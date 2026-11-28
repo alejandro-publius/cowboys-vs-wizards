@@ -1,4 +1,4 @@
-import { TYPES } from "../../game/showdown/cards.js";
+import { TYPES, typeOf } from "../../game/showdown/cards.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "./spell-studies.js";
 
 const wizardClash = {
@@ -133,3 +133,26 @@ export const ATTACK_MOVES = [
   const fresh = cardId === "wizard-wizard" && Object.hasOwn(NEW_SPELL_STUDIES, mode);
   return { ...move, side, kind, fresh };
 });
+
+const movesByCast = new Map(ATTACK_MOVES.map(move => [`${move.cardId}/${move.mode}`, move]));
+const replayMode = {
+  "last-call": "last-call",
+  gun: "attack",
+  blade: "attack",
+  breath: "attack",
+  sweep: "attack",
+  deadeye: "cast",
+  lasso: "cast",
+  hellfire: "cast",
+  vortex: "targeted",
+  "area-vortex": "targeted",
+};
+
+export function moveForBattleBeat(beat) {
+  if (!beat.cardId || beat.counter) return;
+  const card = typeOf(beat.cardId);
+  const mode = beat.kind === "spell-study" ? beat.spellStudy
+    : beat.kind === "trap" ? (card === "wizard-hex" ? "cancel" : "survive")
+    : replayMode[beat.kind];
+  return movesByCast.get(`${card}/${mode}`);
+}

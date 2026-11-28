@@ -210,6 +210,9 @@ export function bindTableUI(root) {
   choices.append(prompt);
   const forecasts = bindAttackForecasts(root, choices);
   const turn = el("p", "table-turn");
+  const turnVenue = el("span", "table-turn-venue");
+  const turnNumber = el("span");
+  turn.append(turnVenue, turnNumber);
   // A best of three's game and tally, copied from the status line, which screen readers already hear.
   const series = el("p", "table-series");
   const headline = el("p", "table-award");
@@ -258,7 +261,8 @@ export function bindTableUI(root) {
         line.textContent.startsWith("Added "),
       );
       const location = field.dataset.battlefield !== "boot-hill" ? status.textContent.split(" · ")[0] : "";
-      turn.textContent = location ? `${location} · Turn ${view.turn}` : `Turn ${view.turn}`;
+      turnVenue.textContent = location ? `${location} · ` : "";
+      turnNumber.textContent = `Turn ${view.turn}`;
       turn.hidden = ended;
       series.textContent = status.querySelector("[data-series]")?.textContent ?? "";
       series.hidden = !series.textContent;

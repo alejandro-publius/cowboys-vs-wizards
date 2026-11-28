@@ -73,6 +73,7 @@ const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bu
     read("src/ui/showdown-3d/table.css"),
     read("src/ui/showdown-3d/character-book.css"),
     read("src/ui/showdown-3d/attack-gallery.css"),
+    read("src/ui/showdown-3d/battle-style.css"),
     read("src/ui/showdown-3d/outpost.css"),
     read("src/ui/showdown-3d/saloon-tables.css"),
     read("src/ui/showdown-3d/saloon-play-tables.css"),

@@ -6,6 +6,8 @@ import { disposeBoard, makeBoard } from "./board.js";
 import { battlefield } from "./battlefields.js";
 import { presentationBeats } from "./event-positions.js";
 import { createCombatEffects } from "./combat-effects.js";
+import { moveForBattleBeat } from "./attack-gallery-data.js";
+import { attackSprite } from "./attack-gallery.js";
 import { locationBadge, locationTag, createLocationMist, tintLocation } from "./location-effects.js";
 import { makeBases } from "./bases.js";
 import { makeCardModel, makeLiveCardModel } from "./card-models.js";
@@ -208,6 +210,12 @@ function build(host, canvas, screen, closeup = false) {
   scene.add(moves);
   const held = new Map();
   const labelLayer = host.querySelector(".sd-world-labels");
+  const moveBadge = closeup ? null : document.createElement("div");
+  if (moveBadge) {
+    moveBadge.className = "sd-move-badge";
+    moveBadge.setAttribute("aria-hidden", "true");
+    host.append(moveBadge);
+  }
   const locationGroup = new T.Group();
   moves.add(locationGroup);
   const mistGroup = new T.Group();
@@ -479,6 +487,7 @@ function build(host, canvas, screen, closeup = false) {
     epoch++;
     fx.clear();
     if (host.dataset.spell || host.style.getPropertyValue("--spell-darkness")) spellDarkness(0);
+    moveBadge?.replaceChildren();
     transfers.clear();
     dressing.reset();
     bases.cowboy.swing(0);
@@ -552,6 +561,11 @@ function build(host, canvas, screen, closeup = false) {
         phase = index + ":" + (hit ? "hit" : "pre");
         synchronize(hit ? beat.hit : beat.pre);
         if (newBeat) {
+          if (moveBadge) {
+            const move = moveForBattleBeat(beat);
+            if (move) moveBadge.replaceChildren(attackSprite(move.id), move.label);
+            else moveBadge.replaceChildren();
+          }
           fx.begin(beat, makePawn, (token) => disposePawn(token.group), lastCall);
           transfers.begin(beat);
         }

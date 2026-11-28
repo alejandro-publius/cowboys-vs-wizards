@@ -11,7 +11,7 @@ const filters = [
   ["new", "New spells", "cage"],
 ];
 
-function sprite(id) {
+export function attackSprite(id) {
   const index = spriteKeys.indexOf(id);
   const picture = document.createElement("span");
   picture.className = "ag-sprite";
@@ -27,7 +27,7 @@ function control(style, label, artwork) {
   button.className = style;
   const title = document.createElement("span");
   title.textContent = label;
-  if (artwork) button.append(sprite(artwork));
+  if (artwork) button.append(attackSprite(artwork));
   button.append(title);
   return button;
 }
@@ -90,7 +90,7 @@ export function mountAttackGallery(play) {
     for (const button of dialog.querySelectorAll("[data-move]")) {
       button.setAttribute("aria-pressed", String(button.dataset.move === move.id));
     }
-    art.replaceChildren(sprite(move.id));
+    art.replaceChildren(attackSprite(move.id));
     art.dataset.feature = move.id;
     art.dataset.tone = move.tone;
     name.textContent = move.label;

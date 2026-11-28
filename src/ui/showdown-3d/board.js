@@ -76,29 +76,54 @@ class SetBuilder {
   }
 }
 
-function tile(b, [x, y, z], color, trim, width, depth) {
-  b.box(color, x, y + 0.06, z, width, 0.12, depth);
-  for (const side of [-1, 1]) {
-    b.box(trim, x, y + 0.124, z + side * (depth / 2 - 0.05), width - 0.05, 0.019, 0.046);
-    b.box(trim, x + side * (width / 2 - 0.05), y + 0.124, z, 0.046, 0.019, depth - 0.05);
+const FRAME = { edge: 0x572e31, copper: 0x935335, corner: 0xb16d43, catch: 0xcb985d };
+const TILE_COLORS = {
+  cowboy: { plinth: 0x533127, inset: 0x4b2e2b, face: 0x3b2527, etch: 0x6d3d32 },
+  wizard: { plinth: 0x412b43, inset: 0x503448, face: 0x38243e, etch: 0x64374b },
+};
+
+function tile(b, [x, y, z], { plinth, inset, face, etch }, width, depth, step) {
+  const edgeX = width / 2 - 0.035;
+  const edgeZ = depth / 2 - 0.035;
+  const insetMargin = step * 1.42;
+
+  b.box(plinth, x, y + 0.043, z, width, 0.086, depth);
+  b.box(FRAME.edge, x, y + 0.091, z, width, 0.01, depth);
+  b.box(FRAME.copper, x, y + 0.103, z, edgeX * 2, 0.014, edgeZ * 2);
+  b.box(inset, x, y + 0.113, z, width - 2 * insetMargin, 0.008, depth - 2 * insetMargin);
+  b.box(face, x, y + 0.118, z, width - 2 * insetMargin - 0.09, 0.004, depth - 2 * insetMargin - 0.09);
+
+  for (const dz of [-1, 1]) {
+    const railZ = z + dz * (edgeZ - 0.5 * step);
+    b.box(etch, x, y + 0.111, railZ, step * 3.4, 0.006, step * 0.44);
+    b.box(etch, x + dz * (edgeX - 0.5 * step), y + 0.111, z, step * 0.44, 0.006, step * 2.6);
+    for (const dx of [-1, 1]) {
+      const railX = x + dx * (edgeX - 0.5 * step);
+      const innerX = railX - dx * step;
+      const innerZ = railZ - dz * step;
+      b.box(FRAME.corner, railX - dx * 1.5 * step, y + 0.118, railZ, 2 * step, 0.016, step);
+      b.box(FRAME.corner, railX, y + 0.118, railZ - dz * step, step, 0.016, 3 * step);
+      b.box(FRAME.corner, innerX, y + 0.12, innerZ, step, 0.016, step);
+      b.box(FRAME.catch, railX, y + 0.1295, railZ, step * 0.66, 0.008, step * 0.66);
+    }
   }
 }
 
 function field(b) {
   for (const side of SIDES) {
-    const { tile: surface, line, dark } = COLORS[side];
+    const colors = TILE_COLORS[side];
     for (let slot = 0; slot < BOARD_SIZE; slot++)
-      tile(b, zone(side, "troop", slot), surface, line, 3.33, 2.35);
+      tile(b, zone(side, "troop", slot), colors, 3.33, 2.35, 0.17);
     for (let slot = 0; slot < TRAP_SLOTS; slot++)
-      tile(b, zone(side, "trap", slot), dark, surface, 1.72, 1.48);
-    tile(b, zone(side, "deck"), dark, surface, 1.87, 1.57);
-    tile(b, zone(side, "discard"), dark, surface, 1.87, 1.57);
+      tile(b, zone(side, "trap", slot), colors, 1.72, 1.48, 0.11);
+    tile(b, zone(side, "deck"), colors, 1.87, 1.57, 0.12);
+    tile(b, zone(side, "discard"), colors, 1.87, 1.57, 0.12);
     const [x, , z] = zone(side, "base");
-    b.piece("round", dark, x, 0.132, z, 3.28, 0.264, 2.85);
+    b.piece("round", COLORS[side].dark, x, 0.132, z, 3.28, 0.264, 2.85);
   }
   const [x, , z] = zone(null, "location");
-  b.piece("round", 0x594557, x, 0.081, z, 2.73, 0.157, 2.29);
-  b.piece("ring", 0xb7a0b0, x, 0.15, z, 2.27, 0.23, 1.92);
+  b.piece("round", 0x4c364f, x, 0.081, z, 2.73, 0.157, 2.29);
+  b.piece("ring", FRAME.corner, x, 0.15, z, 2.27, 0.23, 1.92);
 }
 
 function groundDetails(b) {
