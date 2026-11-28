@@ -43,7 +43,7 @@ test("local build labels follow each page's embedded artwork, decision receipt a
   const git = (...args) => execFileSync("git", args, {cwd: dir, stdio: "ignore"});
   const pages = ["graybox", "illustrated", "reference"];
   const cases = [
-    ["assets/scenes/showdown-title.webp", ["illustrated"]],
+    ["assets/menu/showdown-standoff.webp", ["illustrated"]],
     ["docs/evidence/outrider-gate/receipt.json", ["graybox", "illustrated"]],
     ["prototypes/showdown/main.js", ["reference"]],
     ["src/game/showdown/rules.js", pages],

@@ -4,30 +4,34 @@ export async function checkTitleArt() {
   if (page.scrollWidth > innerWidth || page.scrollHeight > innerHeight) {
     throw new Error(`The opening needs ${page.scrollWidth}×${page.scrollHeight} at ${innerWidth}×${innerHeight}`);
   }
-  const scene = document.querySelector("#title-screen .title-scene");
-  const frame = scene.getBoundingClientRect();
-  const type = await document.fonts.load('900 1rem "Barlow Condensed"', "SHOWDOWN");
-  if (!type.length) throw new Error("The opening wordmark font is missing");
-  for (const part of scene.querySelectorAll("h1, .title-matchup, .title-showdown")) {
-    const heading = part.getBoundingClientRect();
-    if (heading.left < frame.left || heading.right > frame.right || heading.top < frame.top || heading.bottom > frame.bottom) {
-      throw new Error(`The opening clips ${part.className || part.tagName} at ${innerWidth}×${innerHeight}: ${JSON.stringify(heading)} inside ${JSON.stringify(frame)}`);
-    }
+  const title = document.querySelector("#title-screen");
+  const art = title.querySelector(".opening-stage");
+  if (!art?.checkVisibility()) throw new Error("Hidden Showdown illustration");
+  const frame = art.getBoundingClientRect();
+  if (frame.left < 0 || frame.top < 0 || frame.right > innerWidth + 1 || frame.bottom > innerHeight + 1) {
+    throw new Error(`Showdown illustration outside the viewport: ${JSON.stringify(frame)}`);
   }
-  const images = new Set();
-  for (const [selector, pseudo] of [[".opening-stage", "::before"], [".opening-billy"], [".opening-wizard"]]) {
-    const element = document.querySelector(`#title-screen ${selector}`);
-    if (!element?.checkVisibility({opacityProperty: true, visibilityProperty: true})) throw new Error(`Hidden opening art: ${selector}`);
-    const rect = element.getBoundingClientRect();
-    const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
-    if (!rect.width || !rect.height || x <= 0 || y <= 0 || x >= innerWidth || y >= innerHeight) {
-      throw new Error(`Opening art outside the viewport: ${selector} at ${JSON.stringify(rect)}`);
+  const source = getComputedStyle(art).backgroundImage.match(/^url\("(data:image\/webp;[^"]+)"\)$/)?.[1];
+  if (!source) throw new Error("Missing embedded Showdown illustration");
+  const image = new Image();
+  image.src = source;
+  await image.decode();
+  if (image.naturalWidth !== 1672 || image.naturalHeight !== 941) {
+    throw new Error("Unexpected Showdown title artwork");
+  }
+  const full = title.querySelector("#menu-saloon") &&
+    matchMedia("(min-width: 1050px) and (min-height: 620px) and (forced-colors: none)").matches;
+  if (Math.abs(frame.height - frame.width * (full ? 941 : 710) / 1672) > 1) {
+    throw new Error("The Showdown illustration must keep its proportions");
+  }
+  if (art.getAttribute("aria-hidden") !== "true" || !/Cowboys vs. Wizards\s+Showdown/.test(title.querySelector("h1").textContent)) {
+    throw new Error("The illustrated title needs a live heading");
+  }
+  for (const button of title.querySelectorAll("nav button")) {
+    const bounds = button.getBoundingClientRect();
+    const center = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    if (bounds.width < 44 || bounds.height < 44 || !button.contains(center)) {
+      throw new Error(`Covered or undersized menu button: ${button.id}`);
     }
-    const source = getComputedStyle(element, pseudo).backgroundImage.match(/^url\("(data:image\/[^"]+)"\)$/)?.[1];
-    if (!source || images.has(source)) throw new Error(`Missing or repeated opening art: ${selector}`);
-    const image = new Image();
-    image.src = source;
-    await image.decode();
-    images.add(source);
   }
 }
