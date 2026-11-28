@@ -10,6 +10,10 @@ Ordinary verification accepted an altered but arithmetically possible owner-win 
 
 A scorecard integration test found a second path that bypassed this check. A temporary copy of the Office receipt with a later timestamp and 354 wins from 708 draws displaced the verified 509 wins from 708 draws. The scorecard now applies the receipt verifier to each catalog study before accepting its games or card estimates. The regression exercises both receipts through the scorecard and checks that it retains the verified numerator.
 
+### Distinct deal seeds
+
+Full replay reproduced both seats for seed 0 and seed 4,294,967,296 with identical per-card counts, yet verification credited four games. The shuffle wraps seed numbers at 32 bits. The runner, receipt verifier and scorecard now reject a range that starts outside that domain or crosses its upper end. The final valid seed, 4,294,967,295, still works in both seats. Rechecking the two temporary receipts accepted only the two games at seed 0. The original nine study arms use seeds 70,000–70,499 and were unaffected.
+
 ### Draws at the hand cap
 
 A replay of the 1,000 Sheriff’s Office games recorded 44 burns. In 31 game/card-type pairs, a card burned and no copy of that type reached the hand. Counting those burns as draws would inflate the corresponding denominators. Seed 70011 illustrates the difference across seats. Hex burned with Cowboys opening and reached the Wizard hand with Wizards opening. Only the latter game counts for Hex. In that same game, Scout drew Deadeye on the Cowboy turn and Cowboys won, contributing one win in one draw for Deadeye across the pair. The regression in `tests/game/dec4-balance-evidence.test.js` checks the engine events against the receipt counts.

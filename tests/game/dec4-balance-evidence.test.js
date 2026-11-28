@@ -68,6 +68,14 @@ test("the drawn-win denominator distinguishes a burned Hex from a draw and inclu
   assert.deepEqual(perCard["cowboy-sheriff"].drawn, {games: 2, wins: 2, draws: 0});
 });
 
+test("the last uint32 deal is valid, but wrapping the seed cannot create distinct duel evidence", () => {
+  const last = make(0xffffffff, 1);
+  assert.deepEqual(reportProblems(last), []);
+  assert.throws(() => playDeals(engine, 0xffffffff, 2), /uint32/);
+  const alias = {...twoDeals, seeds: {...twoDeals.seeds, from: 2 ** 32, to: 2 ** 32 + 1}};
+  assert.ok(reportProblems(alias).some(message => message.includes("uint32")));
+});
+
 test("corrupt receipts are rejected with a reason", () => {
   const cases = {
     "not an object": () => null,

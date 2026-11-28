@@ -22,7 +22,7 @@ import {SHOWDOWN_SPECS} from "../src/game/card-specs.generated.js";
 import {linkProblem, runChecks} from "./contest-submission-check.mjs";
 import {bundleSealIntact} from "./night-review.mjs";
 import {canonicalPhase} from "./saloon-activity.mjs";
-import {reportProblems} from "./balance-evidence.mjs";
+import {isDealRange, reportProblems} from "./balance-evidence.mjs";
 import {inBand} from "./showdown-balance-contract.mjs";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -282,7 +282,7 @@ function sampleProblem(s) {
   if (s.ruleset !== "showdown") return "ruleset is not showdown";
   if (!SHA.test(s.commit ?? "")) return "commit is not a full 40-hex sha";
   if (typeof s.bot !== "string" || !s.bot || typeof s.decks !== "string" || !s.decks) return "bot or decks missing";
-  if (!int(s.from) || !int(s.to) || s.to < s.from || !int(s.gamesPerDeal, 1)) return "seeds need integers from <= to and gamesPerDeal >= 1";
+  if (!isDealRange(s.from, s.to) || !int(s.gamesPerDeal, 1)) return "seeds need a uint32 range and gamesPerDeal >= 1";
   if (!int(s.games, 1) || s.games !== (s.to - s.from + 1) * s.gamesPerDeal) return "games differs from seeds x gamesPerDeal";
   const r = s.results ?? {};
   if (![r.cowboy, r.wizard, r.draw].every((v) => int(v)) || r.cowboy + r.wizard + r.draw !== s.games) return "results do not sum to games";

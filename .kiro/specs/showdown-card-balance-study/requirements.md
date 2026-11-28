@@ -14,4 +14,6 @@ The question is how often the owning faction wins after drawing a particular car
 
 - CBS-9: A game SHALL enter a card type’s drawn denominator once when any copy reaches the opening hand or enters the hand through a turn or Scout draw. A copy burned at the hand cap supplies no hand entry.
 
+- CBS-10: A study receipt SHALL use an inclusive seed range wholly within 0 through 4,294,967,295 so two numeric labels cannot credit the same shuffled deal twice.
+
 The first cohort uses seeds 70000 through 70499 inclusive, each with both starting seats. All nine arms use the same original engine. For a substitution, comparing all game outcomes with the corresponding control seats estimates the effect of the deck change. Reserve seeds 75000 through 79999 for confirmation after a balance decision has been frozen.

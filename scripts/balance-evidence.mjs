@@ -17,6 +17,7 @@
 // card's in-deck rate equals its faction's rate by construction; drawn and played rates are
 // conditional on game length and bot choices (selection bias). No card-band verdict is printed:
 // which per-card metric the 45-55% target uses is an open Fable/user decision.
+import {isDealSeed} from "../src/game/showdown/seed.js";
 import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from "node:fs";
@@ -39,6 +40,7 @@ export const SEAT_ORDER = SIDES;
 export const LEVELS = ["inDeck", "drawn", "played"];
 // One run stays a bounded shard; larger totals come from many disjoint shards.
 export const MAX_DEALS_PER_RUN = 5000;
+export const isDealRange = (from, to) => isDealSeed(from) && isDealSeed(to) && from <= to;
 const CODE = {c: "cowboy", w: "wizard", d: "draw"};
 
 export const sha256 = (data) => createHash("sha256").update(data).digest("hex");
@@ -69,6 +71,7 @@ export const decksSha256 = (DECKS) => sha256(canonical(DECKS));
 // its owner's hand (opening hand, turn draw or Scout; a burned draw never reaches the hand); played = a copy left
 // the hand by its owner's action (summon, spell, gear, location or set trap).
 export function playDeals(engine, from, deals) {
+  if (!isDealRange(from, from + deals - 1)) throw new RangeError("deal range must stay within uint32 seeds");
   const {createShowdown, playTurn, TYPES, DECKS, typeOf} = engine;
   const types = Object.keys(TYPES).sort();
   const perCard = Object.fromEntries(types.map((type) => [type, {side: TYPES[type].side, inDeck: blank(), drawn: blank(), played: blank()}]));
@@ -177,7 +180,7 @@ export function reportProblems(r) {
   if (typeof r.decks !== "string" || !r.decks) p.push("decks is missing");
   if (typeof r.generatedAt !== "string" || Number.isNaN(Date.parse(r.generatedAt))) p.push("generatedAt is not a time");
   const s = r.seeds ?? {};
-  if (!isCount(s.from) || !isCount(s.to) || s.to < s.from) p.push("seeds.from and seeds.to are not a whole-number range");
+  if (!isDealRange(s.from, s.to)) p.push("seed range must stay within uint32 seeds");
   if (s.gamesPerDeal !== 2) p.push("seeds.gamesPerDeal must be 2: each deal is played from both seats");
   if (!isCount(r.games) || r.games < 1) p.push("games is not a positive count");
   const res = r.results ?? {};
@@ -393,6 +396,7 @@ async function run(named) {
   if (!isCount(from) || !Number.isSafeInteger(deals) || deals < 1 || deals > MAX_DEALS_PER_RUN) {
     throw new Error(`--from <seed> and --deals 1..${MAX_DEALS_PER_RUN} are required`);
   }
+  if (!isDealRange(from, from + deals - 1)) throw new RangeError("deal range must stay within uint32 seeds");
   const commit = gitOut("rev-parse", `${named.commit ?? "HEAD"}^{commit}`);
   const out = resolve(ROOT, named.out ?? join(REPORT_DIR, `showdown-${commit.slice(0, 12)}-s${from}-${from + deals - 1}.json`));
   if (existsSync(out)) throw new Error(`${relative(ROOT, out)} exists; receipts are never overwritten`);
