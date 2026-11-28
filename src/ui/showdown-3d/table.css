@@ -118,6 +118,22 @@
   border-color: #f2d49b;
   background-color: #42353a;
 }
+#showdown:not(.sd-diorama) > header > .sd-combat-sound {
+  display: none;
+}
+:is(#showdown.sd-diorama > header, .sd-gallery-head) > .sd-combat-sound {
+  min-height: 44px;
+  flex-shrink: 0;
+  border: 1px solid #927651;
+  border-radius: 3px;
+  background: #211e29ee;
+  color: #f2d49b;
+  text-shadow: none;
+}
+:is(#showdown.sd-diorama > header, .sd-gallery-head) > .sd-combat-sound[aria-pressed="true"] {
+  background: #f2d49b;
+  color: #211e29;
+}
 #sd-hud-tip {
   position: fixed;
   z-index: 12;

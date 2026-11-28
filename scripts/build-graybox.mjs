@@ -54,6 +54,7 @@ const embeddedArtwork = diorama ? await Promise.all(Object.entries({
 })) : [];
 const pixelFont = diorama ? await readFile(file("assets/fonts/mek-sans/MEKSans-Regular.woff2"), "base64") : "";
 const options = {absWorkingDir: fileURLToPath(root), bundle: true, write: false, platform: "browser", target: "es2022", minify: true,
+  loader: diorama ? {".mp3": "binary"} : {},
   // Escape the child document's markup inside Showdown's own inline script.
   banner: diorama ? {js: `globalThis.__CVW_POCKET_POKER__=${JSON.stringify(await buildPocketPoker()).replace(/</g, "\\u003c")};`} : {},
   define: {__CVW_GRAYBOX_BUILD__: JSON.stringify(label), __CVW_OUTRIDER__: JSON.stringify({cases: outrider.cases, camp: outrider.camp}),

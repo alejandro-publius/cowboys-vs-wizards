@@ -8,6 +8,9 @@ import { presentationBeats } from "./event-positions.js";
 import { createCombatEffects } from "./combat-effects.js";
 import { moveForBattleBeat } from "./attack-gallery-data.js";
 import { attackSprite } from "./attack-gallery.js";
+import { createCombatAudio } from "./combat-audio.js";
+import lastCallAudio from "../../../assets/audio/last-call.mp3";
+import runeCannonAudio from "../../../assets/audio/rune-cannon.mp3";
 import { locationBadge, locationTag, createLocationMist, tintLocation } from "./location-effects.js";
 import { makeBases } from "./bases.js";
 import { makeCardModel, makeLiveCardModel } from "./card-models.js";
@@ -29,6 +32,16 @@ const BOOT_HILL_LIGHT = { hemi: [0xffefd6, 0x796b8e, 2.28], sun: [0xffd2a4, 2.34
 const BOOT_HILL_FOCUS = [0, 0.62, 1.3];
 const GALLERY_FOCUS = [0, 1.05, -1.74];
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
+const combatAudio = createCombatAudio({ "last-call": lastCallAudio, "rune-cannon": runeCannonAudio });
+
+function soundToggle() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "sd-combat-sound";
+  button.textContent = "Sound";
+  button.setAttribute("aria-label", "Combat sound");
+  return combatAudio.bindToggle(button);
+}
 const solid = (color) => new T.MeshStandardMaterial({ color, roughness: 0.88, flatShading: true });
 const flat = (color) => new T.MeshBasicMaterial({ color });
 const meshes = {
@@ -236,6 +249,7 @@ function build(host, canvas, screen, closeup = false) {
     locationId = null;
   const pawnAt = (mark) => (mark?.slot === undefined || mark.at ? null : held.get(mark.side + mark.slot));
   const fx = createCombatEffects(moves, pawnAt, bases, camera);
+  const audio = combatAudio.createPlayback();
   const cameraControl = tableCamera(
     canvas,
     camera,
@@ -500,6 +514,7 @@ function build(host, canvas, screen, closeup = false) {
   }
   function stop() {
     epoch++;
+    audio.clear();
     fx.clear();
     if (host.dataset.spell || host.style.getPropertyValue("--spell-darkness")) spellDarkness(0);
     moveBadge?.replaceChildren();
@@ -606,6 +621,7 @@ function build(host, canvas, screen, closeup = false) {
       );
       transfers.frame(local);
       fx.frame(local);
+      audio.frame(beat, local);
       const summon = beat.kind === "summon" && hit ? beat.targets[0] : null;
       draw(
         summon
@@ -631,7 +647,7 @@ function build(host, canvas, screen, closeup = false) {
 }
 
 export function mountGallery(title, duel, ownedBySide) {
-  const openReplay = mountCardGallery(title, duel, (host, canvas, dialog) => build(host, canvas, dialog, true));
+  const openReplay = mountCardGallery(title, duel, (host, canvas, dialog) => build(host, canvas, dialog, true), soundToggle);
   const openBook = mountCharacterBook(title, duel, {ownedBySide, openReplay, portrait: cardArtwork, handFace: paintedFace});
   const more = title.querySelector(".opening-more");
   more.open = new URLSearchParams(location.search).get("book") === "1";
@@ -671,6 +687,8 @@ function disposePawn(group) {
 export function mountDiorama(root) {
   const field = root.querySelector("#sd-field");
   const table = bindTableUI(root);
+  const sound = soundToggle();
+  if (sound) root.querySelector("#sd-home").before(sound);
   const canvas = document.createElement("canvas");
   canvas.className = "sd-world";
   canvas.setAttribute(

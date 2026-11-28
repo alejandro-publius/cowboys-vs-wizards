@@ -104,7 +104,7 @@ function stage(canvas) {
   };
 }
 
-export function mountGallery(title, duel, makeAttackStage) {
+export function mountGallery(title, duel, makeAttackStage, soundToggle) {
   const galleryRoute = new URLSearchParams(location.search).get("gallery");
   if (atlas)
     document.documentElement.style.setProperty("--sd-card-atlas", `url("data:image/webp;base64,${atlas}")`);
@@ -147,6 +147,8 @@ export function mountGallery(title, duel, makeAttackStage) {
   const heading = dialog.querySelector("#sd-gallery-heading");
   const close = dialog.querySelector(".sd-gallery-close");
   const repeat = dialog.querySelector(".sd-gallery-repeat");
+  const sound = soundToggle();
+  if (sound) close.before(sound);
   const menu = dialog.querySelector(".sd-gallery-menu");
   const canvas = dialog.querySelector("canvas");
   const still = dialog.querySelector(".sd-gallery-still");
