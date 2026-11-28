@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {DECKS, TYPES, typeOf} from "../../src/game/showdown/cards.js";
 import {createShowdown, playTurn} from "../../src/game/showdown/rules.js";
-import {buildReport, combine, coverageOf, playDeals, reportProblems, rerunProblems, sha256, tally} from "../../scripts/balance-evidence.mjs";
+import {buildReport, cardStudy, combine, coverageOf, playDeals, reportProblems, rerunProblems, sha256, tally} from "../../scripts/balance-evidence.mjs";
 
 const engine = {createShowdown, playTurn, TYPES, DECKS, typeOf};
 const ids = {tree: "b".repeat(40), specBlob: "c".repeat(40)};
@@ -41,6 +41,31 @@ test("per-card counts are separate from the faction result: in-deck rates are th
   assert.equal(coverage.inDeck, deckTypes.size);
   assert.deepEqual(coverageOf(perCard), coverage);
   assert.ok(!("cards" in twoDeals), "the scorecard's cards field is not filled from faction or biased counts");
+});
+
+test("the drawn-win denominator distinguishes a burned Hex from a draw and includes a Scout draw", () => {
+  const {engine: study} = cardStudy(engine, "cowboy-sheriffs-office");
+  const hexEvents = [], deadeyeDraws = [];
+  const observed = {...study, playTurn(state, level, watch) {
+    return study.playTurn(state, level, (before, applied) => {
+      for (const event of applied.events) {
+        if (event.type !== "draw" && event.type !== "burn") continue;
+        const card = before.sides[event.side].deck[0];
+        if (card === "wizard-hex-1") hexEvents.push([before.first, event.type]);
+        if (card === "cowboy-deadeye-1" && event.type === "draw") {
+          deadeyeDraws.push([before.first, before.active, event.side]);
+        }
+      }
+      watch(before, applied);
+    });
+  }};
+  const {perCard} = playDeals(observed, 70011, 1);
+  assert.deepEqual(hexEvents, [["cowboy", "burn"], ["wizard", "draw"]]);
+  assert.deepEqual(perCard["wizard-hex"].drawn, {games: 1, wins: 0, draws: 0});
+  assert.deepEqual(deadeyeDraws, [["wizard", "cowboy", "cowboy"]]);
+  assert.deepEqual(perCard["cowboy-deadeye"].drawn, {games: 1, wins: 1, draws: 0});
+  // Both opening hands contain two Sheriffs. Each seat contributes just once.
+  assert.deepEqual(perCard["cowboy-sheriff"].drawn, {games: 2, wins: 2, draws: 0});
 });
 
 test("corrupt receipts are rejected with a reason", () => {

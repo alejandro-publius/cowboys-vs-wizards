@@ -10,6 +10,10 @@ Ordinary verification accepted an altered but arithmetically possible owner-win 
 
 A scorecard integration test found a second path that bypassed this check. A temporary copy of the Office receipt with a later timestamp and 354 wins from 708 draws displaced the verified 509 wins from 708 draws. The scorecard now applies the receipt verifier to each catalog study before accepting its games or card estimates. The regression exercises both receipts through the scorecard and checks that it retains the verified numerator.
 
+### Draws at the hand cap
+
+A replay of the 1,000 Sheriff’s Office games recorded 44 burns. In 31 game/card-type pairs, a card burned and no copy of that type reached the hand. Counting those burns as draws would inflate the corresponding denominators. Seed 70011 illustrates the difference across seats. Hex burned with Cowboys opening and reached the Wizard hand with Wizards opening. Only the latter game counts for Hex. In that same game, Scout drew Deadeye on the Cowboy turn and Cowboys won, contributing one win in one draw for Deadeye across the pair. The regression in `tests/game/dec4-balance-evidence.test.js` checks the engine events against the receipt counts.
+
 ## Contested location follow-up
 
 On the same 500 seeds from both seats, replacing one Sheriff with Sheriff’s Office gained 73 net Cowboy wins per 1,000 games against the default Wizard deck (226 gains, 153 losses). Against a Wizard deck with one Boneyard replacing one Skeleton, the same change gained 76 net wins (242 gains, 166 losses). The observed difference between the two deck effects was three games in this cohort.
