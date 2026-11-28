@@ -20,11 +20,19 @@ Reproduce from the PR checkout with `node docs/evidence/contested-locations/meas
 
 ## B1. Faction imbalance spans both default decks
 
-- **Status:** open. The catalog study has yet to measure the Billy proposal with these decks.
+- **Status:** open. Fifteen cards still fall outside the target band in the exploratory Billy trial. The shipped engine still has 27 outside.
 
 The control Cowboys won 613 of 1,000 games. All ten control Cowboy cards exceeded 55% when drawn and all eleven control Wizard cards fell below 45%. Adjusting individual outliers before testing the known Billy proposal could obscure a shared faction imbalance.
 
 Bone Armor and Captured Wraith were the only two cards inside the target band. Boneyard exceeded the upper boundary by 0.46 percentage points. The two seats share a seed, so a holdout analysis should preserve those pairs when estimating uncertainty.
+
+### Billy attack trial
+
+Reducing Billy’s attack from 2 to 1 moved Cowboys from 613 to 539 wins in the 1,000 control games. On the same seeds and starting seats, Cowboys gained 37 wins and lost 111. With attack 1, Cowboys won 308 of 500 games when opening and 231 of 500 when Wizards opened.
+
+Repeating every deck arm with this one change brought 14 of 29 observed drawn-win rates inside 45–55%, up from two. Billy moved from 561/915 to 487/915. Sheriff’s Office remained high at 496/720 (68.89%), and Boneyard rose from 371/669 to 431/687 (62.74%). The faction change helps explain the catalog-wide pattern, but the two location substitutions still favor their owners in this cohort.
+
+The 9,000 candidate games reuse the exploratory seeds. The script changes the stat only in its own process. These results do not count toward the shipped-engine scorecard. The confirmation seeds remain unused. Reproduce with `node docs/evidence/catalog-billy/measure.mjs` from the PR checkout. [All arm counts, outcome hashes and card denominators](../../../docs/evidence/catalog-billy/result.json)
 
 ## B2. The opposing deck had no competing location
 

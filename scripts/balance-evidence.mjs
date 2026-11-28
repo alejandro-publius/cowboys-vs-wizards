@@ -337,7 +337,7 @@ export async function loadEngine(dir) {
 }
 
 // The control and each one-card substitution use the same seeds and both starting seats.
-function cardStudy(engine, focus) {
+export function cardStudy(engine, focus) {
   const anchors = {cowboy: "cowboy-sheriff", wizard: "wizard-skeleton"};
   const decks = structuredClone(engine.DECKS);
   let measured = SIDES.flatMap(side => Object.keys(decks[side]));
