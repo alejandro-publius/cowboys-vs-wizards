@@ -1,4 +1,6 @@
 import { TYPES, typeOf } from "../../game/showdown/cards.js";
+import { opponent } from "../../game/showdown/rules.js";
+import { attackAnimation } from "./event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "./spell-studies.js";
 
 const wizardClash = {
@@ -155,4 +157,15 @@ export function moveForBattleBeat(beat) {
     : beat.kind === "trap" ? (card === "wizard-hex" ? "cancel" : "survive")
     : replayMode[beat.kind];
   return movesByCast.get(`${card}/${mode}`);
+}
+
+export function moveForAttackTarget(view, slot, target) {
+  const attacker = view.sides[view.active].board[slot];
+  const foes = view.sides[opponent(view.active)].board;
+  const defender = target === "base" ? null : foes[target];
+  if (!attacker || (!defender && target !== "base")) return;
+  const to = defender ? { slot: target } : { at: "base" };
+  const event = { cardId: attacker.cardId, target: defender?.cardId ?? "base", covered: defender?.cover };
+  const animation = attackAnimation(event, to, foes.some(Boolean), view.turn, { match: true });
+  return moveForBattleBeat({ ...event, ...animation });
 }

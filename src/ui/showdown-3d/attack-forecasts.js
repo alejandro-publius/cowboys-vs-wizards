@@ -1,4 +1,7 @@
 // The graybox target owns the forecast and the attack. The illustrated table reads both from that button.
+import { moveForAttackTarget } from "./attack-gallery-data.js";
+import { attackSprite } from "./attack-gallery.js";
+
 export function bindAttackForecasts(root, choices) {
   const board = root.querySelector("#sd-board");
   const note = document.createElement("p");
@@ -33,19 +36,47 @@ export function bindAttackForecasts(root, choices) {
     return repeated ? `${target.name} · Slot ${Number(target.button.dataset.enemy) + 1}` : target.name;
   }
 
+  function details(target) {
+    const copy = document.createElement("span");
+    copy.className = "table-target-copy";
+    const name = document.createElement("strong");
+    name.textContent = label(target);
+    const forecast = document.createElement("span");
+    forecast.textContent = target.forecast;
+    copy.append(name);
+    if (target.move) {
+      const moveName = document.createElement("span");
+      moveName.className = "table-target-move";
+      moveName.textContent = target.move.label;
+      copy.append(" ", moveName);
+    }
+    copy.append(forecast);
+    return target.move ? [attackSprite(target.move.id), copy] : [copy];
+  }
+
   function showTarget(target) {
-    note.textContent = target ? `${label(target)} · ${target.forecast}` : "";
+    note.replaceChildren(...(target ? details(target) : []));
     note.hidden = !target;
   }
 
-  function paint() {
+  function paint(view) {
     clear();
+    const attacker = board.querySelector("button.sd-pick[data-slot]");
+    if (!attacker) return;
+    const slot = Number(attacker.dataset.slot.split("-")[1]);
     for (const button of board.querySelectorAll("button[data-enemy]")) {
       const forecast = button.querySelector('[id^="sd-preview-"]');
-      if (forecast) targets.push({button, name: button.querySelector("strong").textContent, forecast: forecast.textContent});
+      if (!forecast) continue;
+      const target = button.dataset.enemy === "base" ? "base" : Number(button.dataset.enemy);
+      targets.push({button, name: button.querySelector("strong").textContent, forecast: forecast.textContent,
+        move: moveForAttackTarget(view, slot, target)});
     }
     compare.hidden = targets.length < 2;
-    if (!compare.hidden) compare.textContent = `Compare ${targets.length} targets`;
+    if (!compare.hidden) {
+      const move = targets[0].move;
+      if (move && targets.every((target) => target.move === move)) compare.append(attackSprite(move.id));
+      compare.append(`Compare ${targets.length} targets`);
+    }
     if (targets.length === 1) showTarget(targets[0]);
   }
 
@@ -69,11 +100,7 @@ export function bindAttackForecasts(root, choices) {
     for (const target of targets) {
       const option = document.createElement("button");
       option.type = "button";
-      const name = document.createElement("strong");
-      name.textContent = label(target);
-      const forecast = document.createElement("span");
-      forecast.textContent = target.forecast;
-      option.append(name, forecast);
+      option.append(...details(target));
       option.onclick = (click) => {
         click.stopPropagation();
         dialog.close();

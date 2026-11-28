@@ -3,6 +3,7 @@ import test from "node:test";
 import { Group, OrthographicCamera, Vector3 } from "three";
 import { TYPES } from "../../src/game/showdown/cards.js";
 import { attackExample, attackPreviews } from "../../src/ui/showdown-3d/attack-preview.js";
+import { moveForAttackTarget } from "../../src/ui/showdown-3d/attack-gallery-data.js";
 import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
@@ -157,6 +158,7 @@ test("live Wizard attacks cycle through Rune Cannon and all spell studies with i
     const live = present(state, action, { match: true });
     assert.equal(live[0].kind, cast ? "spell-study" : "blade");
     assert.equal(live[0].spellStudy, cast);
+    assert.equal(moveForAttackTarget(viewFor(state, state.active), action.slot, action.target)?.id, cast ?? "rune-cannon");
     assert.deepEqual(live.map(beat => beat.hit), standard.map(beat => beat.hit));
     assert.equal(live[1].kind, "gun");
     assert.equal(live[1].counter, true);
@@ -175,11 +177,13 @@ test("live Last Call tracks an uncovered Wizard and keeps ordinary Sheriff attac
   const duel = fixture([actor("cowboy-sheriff", 3)], [actor("wizard-wizard", 4)]);
   const [shot, counter] = present(duel, action, { match: true });
   assert.equal(shot.kind, "last-call");
+  assert.equal(moveForAttackTarget(viewFor(duel, duel.active), action.slot, action.target)?.id, "last-call");
   assert.equal(shot.hit.sides.wizard.board[0].health, 3);
   assert.equal(counter.kind, "blade");
   assert.equal(counter.hit.sides.cowboy.board[0].health, 1);
   duel.sides.wizard.board[0].cover = true;
   assert.deepEqual(present(duel, action, { match: true }).map(beat => beat.kind), ["gun"]);
+  assert.equal(moveForAttackTarget(viewFor(duel, duel.active), action.slot, action.target), undefined);
   const skeleton = fixture([actor("cowboy-sheriff", 3)], [actor("wizard-skeleton", 3)]);
   assert.equal(present(skeleton, action, { match: true })[0].kind, "gun");
   const lethal = fixture([actor("cowboy-sheriff", 3)], [actor("wizard-wizard", 1)]);
@@ -190,6 +194,7 @@ test("live Last Call tracks an uncovered Wizard and keeps ordinary Sheriff attac
 
 test("Ranger, Dragon counter, and a cancelled Dragon attack use their own contact snapshots", () => {
   const s = createShowdownSession(turnDuel("dragon-c5"));
+  assert.equal(moveForAttackTarget(s.view(), 0, 0)?.id, "ranger");
   const hit = [];
   s.act({ type: "attack", slot: 0, target: 0 }, (step) => hit.push(step));
   const [shot, bite] = presentationBeats(hit);

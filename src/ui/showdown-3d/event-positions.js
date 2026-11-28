@@ -71,10 +71,26 @@ function attackKind(id, to, standing) {
   return "blade";
 }
 
+export function attackAnimation(event, to, standing, turn, { match, spellStudy, lastCall } = {}) {
+  const exposed = !to.at && !event.covered;
+  const type = typeOf(event.cardId);
+  const round = Math.floor((turn - 1) / 2);
+  // The opening uses Rune Cannon. Later casts depend on public turn and target slot.
+  const cast = spellStudy ?? (match && exposed && round > 0
+    ? wizardCasts[(round - 1 + to.slot * 7) % wizardCasts.length]
+    : undefined);
+  if (exposed && type === "wizard-wizard" && Object.hasOwn(SPELL_STUDIES, cast)) {
+    return { kind: "spell-study", spellStudy: cast };
+  }
+  if (exposed && (match || lastCall) && type === "cowboy-sheriff" && typeOf(event.target) === "wizard-wizard") {
+    return { kind: "last-call" };
+  }
+  return { kind: attackKind(event.cardId, to, standing) };
+}
+
 export function presentationBeats(trace, { match = false } = {}) {
   const beats = [];
   for (const { before, after, events, spellStudy, lastCall } of trace) {
-    const round = Math.floor((before.turn - 1) / 2);
     const table = structuredClone(before);
     const fallen = new Map();
     const departures = [];
@@ -251,20 +267,12 @@ export function presentationBeats(trace, { match = false } = {}) {
           const from = own(e.cardId);
           const to = e.target === "base" ? enemyBase : foe(e.target);
           primary = to.slot;
-          const footing = table.sides[other].board.some(Boolean);
-          const exposed = !to.at && !e.covered;
-          // The opening uses Rune Cannon. Later casts depend on public turn and target slot.
-          const cast = spellStudy ?? (match && exposed && round > 0
-            ? wizardCasts[(round - 1 + to.slot * 7) % wizardCasts.length]
-            : undefined);
-          const study = exposed && typeOf(e.cardId) === "wizard-wizard" && Object.hasOwn(SPELL_STUDIES, cast);
-          const ricochet = exposed && (match || lastCall) && typeOf(e.cardId) === "cowboy-sheriff" &&
-            typeOf(e.target) === "wizard-wizard";
-          const kind = ricochet ? "last-call" : study ? "spell-study" : attackKind(e.cardId, to, footing);
+          const standing = table.sides[other].board.some(Boolean);
+          const { kind, spellStudy: study } = attackAnimation(e, to, standing, before.turn, { match, spellStudy, lastCall });
           const damage = to.at === "base" ? e.baseDamage : Math.max(0, (get(to)?.health ?? 0) - e.targetLeft);
           const shooter = get(from);
           const blocked = shooter && e.covered ? Math.max(0, attackOf(before, shooter) - damage) : 0;
-          add(kind, from, [to], { ...e, damage, blocked, ...(study ? { spellStudy: cast } : {}) }, () => {
+          add(kind, from, [to], { ...e, damage, blocked, ...(study ? { spellStudy: study } : {}) }, () => {
             if (e.target === "base")
               table.sides[other].base = Math.max(0, table.sides[other].base - e.baseDamage);
             else hurt(to, e.targetLeft);
