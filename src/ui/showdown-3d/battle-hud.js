@@ -2,7 +2,7 @@
 // separate descriptions, including destinations that change during a duel.
 export function bindBattleHud(root) {
   root.classList.add("sd-battle-hud");
-  const controls = "#sd-home, #sd-restart:not([data-replay-choice]), header .book-launch, header .sd-open-gallery, .table-hand-rules > summary, [data-board-zone-details] > summary, [data-graveyard]";
+  const controls = "#sd-home, #sd-restart:not([data-replay-choice]), header .book-launch, header .sd-open-gallery, header .sd-open-attacks, .table-hand-rules > summary, [data-board-zone-details] > summary, [data-graveyard]";
   const tip = document.createElement("span");
   tip.id = "sd-hud-tip";
   tip.setAttribute("aria-hidden", "true");

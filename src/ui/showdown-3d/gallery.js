@@ -5,6 +5,7 @@ import { opponent } from "../../game/showdown/rules.js";
 import { makeCardModel } from "./card-models.js";
 import { PixelRenderer } from "./graphics/pixel-renderer.js";
 import { attackExample, attackPreviews } from "./attack-preview.js";
+import { mountAttackGallery } from "./attack-gallery.js";
 import { presentationBeats } from "./event-positions.js";
 import { replayCards } from "./replay-cards.js";
 import { bindBattleHud } from "./battle-hud.js";
@@ -111,7 +112,13 @@ export function mountGallery(title, duel, makeAttackStage) {
   dialog.className = "sd-gallery";
   dialog.setAttribute("aria-labelledby", "sd-gallery-heading");
   dialog.innerHTML = `
-    <header class="sd-gallery-head"><h2 id="sd-gallery-heading">Card gallery</h2><button type="button" class="sd-gallery-close">Close</button></header>
+    <header class="sd-gallery-head">
+      <h2 id="sd-gallery-heading">Card gallery</h2>
+      <div class="sd-gallery-controls">
+        <button type="button" class="sd-gallery-repeat" hidden>Replay</button>
+        <button type="button" class="sd-gallery-close">Close</button>
+      </div>
+    </header>
     <div class="sd-gallery-grid">
       <div class="sd-gallery-menu"></div>
       <section class="sd-gallery-main">
@@ -139,6 +146,7 @@ export function mountGallery(title, duel, makeAttackStage) {
   document.body.append(dialog);
   const heading = dialog.querySelector("#sd-gallery-heading");
   const close = dialog.querySelector(".sd-gallery-close");
+  const repeat = dialog.querySelector(".sd-gallery-repeat");
   const menu = dialog.querySelector(".sd-gallery-menu");
   const canvas = dialog.querySelector("canvas");
   const still = dialog.querySelector(".sd-gallery-still");
@@ -174,7 +182,7 @@ export function mountGallery(title, duel, makeAttackStage) {
     reelTimer,
     playingReel,
     hasModel = true,
-    active = galleryRoute === "wizard" ? "wizard-wizard" : ROSTER[0];
+    active = ROSTER[0];
   function stopReel() {
     window.clearTimeout(reelTimer);
     if (playingReel) playingReel.textContent = playingReel === reel ? "Watch all troops" : "Watch new spells";
@@ -204,7 +212,8 @@ export function mountGallery(title, duel, makeAttackStage) {
       battle.lookAt(side === "cowboy" ? [-1.65, 0.98, 0.8] : [2.1, 1.02, 0.65], side === "cowboy" ? 0.61 : -0.33, 0.68);
     }
     if (id === "wizard-hellfire") battle.lookAt([-2.2, 2.0, 0.5], 0.66, 0.51);
-    if (id === "wizard-wizard" && mode === "attack" && !replaySource) {
+    if (id === "wizard-wizard" && mode === "attack" &&
+        (!replaySource || dialog.classList.contains("attack-gallery-replay"))) {
       battle.frame(2.32);
       battle.lookAt([0, 1.03, -3.7], 0.16, 0.55);
     }
@@ -392,9 +401,11 @@ export function mountGallery(title, duel, makeAttackStage) {
     if (dialog.open) return;
     stopReel();
     restoreModel();
-    dialog.classList.remove("book-replay");
+    dialog.classList.remove("book-replay", "attack-gallery-replay");
     heading.textContent = "Card gallery";
     close.textContent = "Close";
+    repeat.hidden = true;
+    repeat.onclick = null;
     attackCanvas.tabIndex = 0;
     attackCanvas.removeAttribute("aria-hidden");
     replaySource?.focus({preventScroll: true});
@@ -425,20 +436,52 @@ export function mountGallery(title, duel, makeAttackStage) {
     else anchor.append(button);
   }
   bindBattleHud(duel);
-  if (galleryRoute === "1" || galleryRoute === "wizard") open();
-  return function openReplay(id) {
-    const moves = attackPreviews(id);
-    if (!moves.length) return;
-    replaySource = document.activeElement;
+  function openDirect(source, back) {
+    replaySource = source;
     dialog.classList.add("book-replay");
-    heading.textContent = id === "wizard-singularity" ? TYPES[id].name + " · Area preview" : TYPES[id].name;
-    close.textContent = "Back to book";
+    close.textContent = back;
     stopReel();
-    setMoves(id);
     attackCanvas.removeAttribute("tabindex");
     attackCanvas.setAttribute("aria-hidden", "true");
     dialog.showModal();
+  }
+  function openReplay(id) {
+    const moves = attackPreviews(id);
+    if (!moves.length) return;
+    heading.textContent = id === "wizard-singularity" ? TYPES[id].name + " · Area preview" : TYPES[id].name;
+    setMoves(id);
+    openDirect(document.activeElement, "Back to book");
     attackMoves.firstElementChild.focus({preventScroll: true});
     watch(id, moves[0][0]);
-  };
+  }
+  function openAttackReplays(entries, source) {
+    const isReel = entries.length > 1;
+    const play = index => {
+      const move = entries[index];
+      heading.textContent = isReel ? `${index + 1} of ${entries.length} · ${move.label}` : move.label;
+      watch(move.cardId, move.mode, () => {
+        if (!dialog.open) return;
+        if (index + 1 < entries.length) reelTimer = window.setTimeout(() => play(index + 1), 460);
+        else repeat.disabled = false;
+      });
+    };
+    attackMoves.replaceChildren();
+    dialog.classList.add("attack-gallery-replay");
+    repeat.textContent = isReel ? "Replay reel" : "Replay";
+    repeat.hidden = false;
+    repeat.onclick = () => {
+      repeat.disabled = true;
+      play(0);
+    };
+    heading.textContent = entries[0].label;
+    openDirect(source, "Back to attacks");
+    close.focus({preventScroll: true});
+    repeat.onclick();
+  }
+  openReplay.attacks = mountAttackGallery(openAttackReplays);
+  if (galleryRoute === "1") open();
+  else if (galleryRoute === "wizard" || galleryRoute === "attacks") {
+    openReplay.attacks(null, galleryRoute === "wizard" ? "new" : "all");
+  }
+  return openReplay;
 }

@@ -1,0 +1,135 @@
+import { TYPES } from "../../game/showdown/cards.js";
+import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "./spell-studies.js";
+
+const wizardClash = {
+  cardId: "wizard-wizard",
+  target: "Enemy troop",
+  effect: "2 orb damage",
+};
+
+function wizardStudy(mode, tone, description) {
+  return {
+    ...wizardClash,
+    id: mode,
+    mode,
+    label: SPELL_STUDIES[mode].label,
+    tone,
+    description,
+  };
+}
+
+export const ATTACK_MOVES = [
+  {
+    id: "last-call", cardId: "cowboy-sheriff", mode: "last-call", label: "Last Call", tone: "warm",
+    description: "A shot ricochets off a bell, a sign, and a horseshoe.",
+    target: "Wizard",
+    effect: "Wizard loses 1 orb and hits back for 2.",
+  },
+  {
+    id: "twin-draw", cardId: "cowboy-billy", mode: "attack", label: "Twin Draw", tone: "warm",
+    description: "Billy fires both revolvers in quick succession.",
+    target: "Wizard",
+    effect: "Wizard loses 2 orbs and hits back for 2.",
+  },
+  {
+    id: "deadeye", cardId: "cowboy-deadeye", mode: "cast", label: "Deadeye", tone: "gold",
+    description: "Ranger lines up a single rifle shot.",
+    target: "Wizard",
+    effect: "Wizard loses 1 orb.",
+  },
+  {
+    id: "gatling", cardId: "cowboy-gatling-crew", mode: "attack", label: "Gatling Sweep", tone: "warm",
+    description: "Gatling Crew rakes the enemy line with a burst.",
+    target: "Wizard",
+    effect: "Defeats Wizard. Each other enemy troop loses 1 orb.",
+  },
+  {
+    id: "powder", cardId: "cowboy-dynamiter", mode: "attack", label: "Powder Blast", tone: "warm",
+    description: "Dynamiter lobs a charge that bursts on impact.",
+    target: "Skeleton",
+    effect: "Defeats Skeleton.",
+  },
+  {
+    id: "lasso", cardId: "cowboy-lasso", mode: "cast", label: "Lasso", tone: "gold",
+    description: "Sheriff throws a loop of rope around Wizard.",
+    target: "Wizard",
+    effect: "Wizard cannot attack on its next turn.",
+  },
+  {
+    id: "bear-trap", cardId: "cowboy-bear-trap", mode: "survive", label: "Bear Trap", tone: "steel",
+    description: "A hidden trap snaps shut as Skeleton attacks.",
+    target: "Attacking Skeleton",
+    effect: "Skeleton loses 2 orbs and still hits the Base for 1.",
+  },
+  {
+    id: "lantern", cardId: "cowboy-captured-wraith", mode: "attack", label: "Lantern Rush", tone: "green",
+    description: "Captured Wraith lunges through a trail of lantern light.",
+    target: "Skeleton",
+    effect: "Skeleton loses 2 orbs and hits back for 1.",
+  },
+  {
+    id: "ember", cardId: "cowboy-captured-dragon", mode: "attack", label: "Ember Sweep", tone: "warm",
+    description: "Captured Dragon sweeps fire across the enemy line.",
+    target: "Skeleton",
+    effect: "Defeats Skeleton. The Base and each other enemy troop lose 1 orb.",
+  },
+  {
+    ...wizardClash,
+    id: "rune-cannon", mode: "attack", label: "Rune Cannon", tone: "violet",
+    description: "A bolt passes through three rune gates.",
+  },
+  {
+    id: "hellfire", cardId: "wizard-hellfire", mode: "cast", label: "Hellfire", tone: "warm",
+    description: "Pillars of fire erupt under the enemy line.",
+    target: "All enemy troops",
+    effect: "Each enemy troop loses 1 orb.",
+  },
+  {
+    id: "singularity", cardId: "wizard-singularity", mode: "targeted", label: "Singularity", tone: "violet",
+    description: "A dark vortex forms around a single troop.",
+    target: "Sheriff",
+    effect: "Sheriff loses 1 orb.",
+  },
+  wizardStudy("frost", "ice", "Ice spires rise around Sheriff and shatter."),
+  wizardStudy("tempest", "ice", "A spinning storm gathers overhead and strikes Sheriff."),
+  wizardStudy("prism", "violet", "A bolt passes through colored panes that shatter on impact."),
+  wizardStudy("clockwork", "gold", "Brass gears turn around Sheriff before the final burst."),
+  wizardStudy("void", "violet", "A dark star pulls Sheriff into a spiral of debris."),
+  wizardStudy("chains", "green", "Green chains reach out from anchors around Sheriff."),
+  wizardStudy("cage", "green", "Glowing green bars assemble around Sheriff."),
+  wizardStudy("swords", "gold", "Golden blades fall from above."),
+  wizardStudy("chimes", "violet", "Colorful pillars rise and send pulses across the board."),
+  wizardStudy("bloom", "green", "Thorny vines bloom around Sheriff."),
+  wizardStudy("icegate", "ice", "A blade of ice drops between two frozen pillars."),
+  wizardStudy("banners", "green", "Spectral pennants surge across the board."),
+  wizardStudy("dragonfire", "warm", "A dragon made of flame sweeps past Sheriff."),
+  wizardStudy("keeper", "ice", "Spinning runes release a blue burst from Wizard's staff."),
+  wizardStudy("ward", "gold", "A golden shield forms and bursts into shards."),
+  wizardStudy("wave", "ice", "A curling wave breaks over Sheriff."),
+  wizardStudy("faultline", "warm", "Glowing cracks race across the ground and erupt under Sheriff."),
+  wizardStudy("scarlet", "warm", "A scarlet crescent cuts across the board."),
+  wizardStudy("astral", "gold", "Golden seals rise and flare around Sheriff."),
+  {
+    id: "hex", cardId: "wizard-hex", mode: "cancel", label: "Hex", tone: "violet",
+    description: "A hidden hex springs as Sheriff begins an attack.",
+    target: "Attacking Sheriff",
+    effect: "Sheriff's attack is cancelled.",
+  },
+  {
+    id: "ranger", cardId: "cowboy-ranger", mode: "attack", label: "Ranger Shot", tone: "gold",
+    description: "Ranger takes aim and fires a measured shot.",
+    target: "Skeleton",
+    effect: "Skeleton loses 2 orbs and hits back for 1.",
+  },
+  {
+    id: "wagon", cardId: "cowboy-covered-wagon", mode: "attack", label: "Wagon Ram", tone: "steel",
+    description: "Covered Wagon rolls forward and rams Skeleton.",
+    target: "Skeleton",
+    effect: "Skeleton loses 1 orb and hits back for 1.",
+  },
+].map(move => {
+  const { cardId, mode } = move;
+  const { side, kind } = TYPES[cardId];
+  const fresh = cardId === "wizard-wizard" && Object.hasOwn(NEW_SPELL_STUDIES, mode);
+  return { ...move, side, kind, fresh };
+});

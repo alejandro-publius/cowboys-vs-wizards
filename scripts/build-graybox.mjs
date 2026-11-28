@@ -41,13 +41,20 @@ const atlas = diorama ? await readFile(file("assets/cards/showdown-diorama.webp"
   throw error;
 }) : "";
 const panorama = diorama ? await artwork("assets/scenes/showdown-storybook.webp") : "";
-const frontier = diorama ? await Promise.all(Object.entries({
-  title: "assets/menu/showdown-standoff.webp", camp: "assets/scenes/showdown-camp.webp",
+const embeddedArtwork = diorama ? await Promise.all(Object.entries({
+  "frontier-title": "assets/menu/showdown-standoff.webp",
+  "frontier-camp": "assets/scenes/showdown-camp.webp",
+  "ag-atlas": "assets/menu/attack-gallery/atlas.webp",
+  "ag-brand": "assets/menu/attack-gallery/brand.webp",
+  "ag-mesa": "assets/menu/attack-gallery/mesa.webp",
+  "ag-lantern": "assets/menu/attack-gallery/lantern.webp",
+  "ag-rune-feature": "assets/menu/attack-gallery/rune-feature.webp",
 }).map(async ([view, path]) => {
   const image = await readFile(file(path), "base64");
-  return `--frontier-${view}:url("data:image/webp;base64,${image}");`;
+  return `--${view}:url("data:image/webp;base64,${image}");`;
 })) : [];
-if (panorama) frontier.push(`--frontier-panorama:url("${panorama}");`);
+if (panorama) embeddedArtwork.push(`--frontier-panorama:url("${panorama}");`);
+const pixelFont = diorama ? await readFile(file("assets/fonts/mek-sans/MEKSans-Regular.woff2"), "base64") : "";
 const options = {absWorkingDir: fileURLToPath(root), bundle: true, write: false, platform: "browser", target: "es2022", minify: true,
   // Escape the child document's markup inside Showdown's own inline script.
   banner: diorama ? {js: `globalThis.__CVW_POCKET_POKER__=${JSON.stringify(await buildPocketPoker()).replace(/</g, "\\u003c")};`} : {},
@@ -65,11 +72,16 @@ const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bu
     read("src/ui/showdown-3d/board.css"),
     read("src/ui/showdown-3d/table.css"),
     read("src/ui/showdown-3d/character-book.css"),
+    read("src/ui/showdown-3d/attack-gallery.css"),
     read("src/ui/showdown-3d/outpost.css"),
     read("src/ui/showdown-3d/saloon-tables.css"),
     read("src/ui/showdown-3d/saloon-play-tables.css"),
     read("src/ui/showdown-3d/saloon-room.css"),
-  ]).then(parts => [`:root{${frontier.join("")}}`, ...parts].join("\n")) : "",
+  ]).then(parts => [
+    `:root{${embeddedArtwork.join("")}}`,
+    `@font-face{font-family:"MEK Sans";src:url("data:font/woff2;base64,${pixelFont}") format("woff2");font-display:swap}`,
+    ...parts,
+  ].join("\n")) : "",
   diorama ? read("src/ui/showdown-3d/graphics/THREE-LICENSE") : "",
   (diorama ? buildSaloonTable : build)({...options, entryPoints: ["src/app.js"]}),
 ]);

@@ -604,7 +604,17 @@ export function mountGallery(title, duel, ownedBySide) {
   const openBook = mountCharacterBook(title, duel, {ownedBySide, openReplay, portrait: cardArtwork, handFace: paintedFace});
   const more = title.querySelector(".opening-more");
   more.open = new URLSearchParams(location.search).get("book") === "1";
-  more.append(title.querySelector(".book-shelf"));
+  const shelf = title.querySelector(".book-shelf");
+  more.append(shelf);
+  for (const anchor of [shelf, duel.querySelector("header")]) {
+    const attacks = document.createElement("button");
+    attacks.type = "button";
+    attacks.className = "sd-open-attacks";
+    attacks.textContent = "Attacks";
+    attacks.setAttribute("aria-haspopup", "dialog");
+    attacks.onclick = () => openReplay.attacks(attacks);
+    anchor.prepend(attacks);
+  }
   return openBook;
 }
 
