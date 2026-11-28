@@ -8,11 +8,12 @@ import { attackExample, attackPreviews } from "./attack-preview.js";
 import { presentationBeats } from "./event-positions.js";
 import { replayCards } from "./replay-cards.js";
 import { bindBattleHud } from "./battle-hud.js";
-import { SPELL_STUDIES } from "./spell-studies.js";
+import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "./spell-studies.js";
 
 export const ROSTER = Object.keys(TYPES);
 const order = new Map(ROSTER.map((id, i) => [id, i]));
 const troopRoster = ROSTER.filter((id) => TYPES[id].kind === "troop");
+const newSpellReel = Object.keys(NEW_SPELL_STUDIES).map(mode => ["wizard-wizard", mode]);
 const sideName = { cowboy: "Cowboys", wizard: "Wizards" };
 const kinds = { troop: "Troop", spell: "Spell", trap: "Trap", gear: "Gear", location: "Location" };
 const atlas = typeof __CVW_DIORAMA_ATLAS__ === "undefined" ? "" : __CVW_DIORAMA_ATLAS__;
@@ -103,6 +104,7 @@ function stage(canvas) {
 }
 
 export function mountGallery(title, duel, makeAttackStage) {
+  const galleryRoute = new URLSearchParams(location.search).get("gallery");
   if (atlas)
     document.documentElement.style.setProperty("--sd-card-atlas", `url("data:image/webp;base64,${atlas}")`);
   const dialog = document.createElement("dialog");
@@ -119,6 +121,7 @@ export function mountGallery(title, duel, makeAttackStage) {
         <label class="sd-gallery-angle">Rotate <input type="range" min="-180" max="180" value="20" aria-label="Rotate the card model"></label>
         <div class="sd-gallery-actions">
           <div class="sd-gallery-moves"></div>
+          <button type="button" class="sd-gallery-new-reel" hidden>Watch new spells</button>
           <button type="button" class="sd-gallery-reel">Watch all troops</button>
         </div>
         <div class="sd-gallery-attack" hidden>
@@ -145,6 +148,7 @@ export function mountGallery(title, duel, makeAttackStage) {
   const cards = dialog.querySelector(".sd-replay-cards");
   const attackMoves = dialog.querySelector(".sd-gallery-moves");
   const reel = dialog.querySelector(".sd-gallery-reel");
+  const spellReel = dialog.querySelector(".sd-gallery-new-reel");
   const choices = new Map();
   for (const [side, heading] of Object.entries(sideName)) {
     const group = document.createElement("section");
@@ -168,13 +172,13 @@ export function mountGallery(title, duel, makeAttackStage) {
     contactTimer,
     battleUnavailable = false,
     reelTimer,
-    playingAll = false,
+    playingReel,
     hasModel = true,
-    active = ROSTER[0];
+    active = galleryRoute === "wizard" ? "wizard-wizard" : ROSTER[0];
   function stopReel() {
     window.clearTimeout(reelTimer);
-    playingAll = false;
-    reel.textContent = "Watch all troops";
+    if (playingReel) playingReel.textContent = playingReel === reel ? "Watch all troops" : "Watch new spells";
+    playingReel = null;
   }
   function restoreModel() {
     window.clearTimeout(contactTimer);
@@ -205,8 +209,13 @@ export function mountGallery(title, duel, makeAttackStage) {
       battle.lookAt([0, 1.03, -3.7], 0.16, 0.55);
     }
     if (id === "wizard-wizard" && SPELL_STUDIES[mode]) {
-      battle.frame(2.34);
-      battle.lookAt([-1.25, 1.52, -3.7], 0.24, 0.57);
+      if (NEW_SPELL_STUDIES[mode]) {
+        attackHost.dataset.spell = "frontier-study";
+        battle.lookAt([0, 1.78, -3.7], 0.17, 0.54, 2.28);
+      } else {
+        battle.frame(2.34);
+        battle.lookAt([-1.25, 1.52, -3.7], 0.24, 0.57);
+      }
     }
     frameCowboy(battle, id, mode);
     battle.paint(example.end, example.before);
@@ -276,12 +285,12 @@ export function mountGallery(title, duel, makeAttackStage) {
       const [actor, ...targets] = snapshot.pieces;
       const target = targets.length === 1 ? targets[0].name : targets.length + " targets";
       attackResult.textContent = actor.name + " vs. " + target;
-      for (const button of attackMoves.children) {
-        const selected = button.dataset.attackMode === mode;
-        button.setAttribute("aria-pressed", String(selected));
-        button.textContent = (selected ? "Replay " : "Play ") + button.dataset.moveName;
-      }
     } else attackResult.textContent = example.summary;
+    for (const button of attackMoves.children) {
+      const selected = button.dataset.attackMode === mode;
+      button.setAttribute("aria-pressed", String(selected));
+      if (direct) button.textContent = (selected ? "Replay " : "Play ") + button.dataset.moveName;
+    }
     const complete = () => {
       if (direct) attackResult.textContent = snapshot.outcome;
       finished?.();
@@ -308,22 +317,25 @@ export function mountGallery(title, duel, makeAttackStage) {
     canvas.hidden = still.hidden = angle.closest("label").hidden = true;
     playPortraits(id, example, snapshot.pieces, reduced, complete);
   }
-  function playReel(index) {
-    if (!playingAll || !dialog.open) return;
-    if (index === troopRoster.length) return stopReel();
-    const id = troopRoster[index];
+  function playReel(entries, index) {
+    if (!playingReel || !dialog.open) return;
+    if (index === entries.length) return stopReel();
+    const [id, mode] = entries[index];
     select(id, true);
-    watch(id, attackPreviews(id)[0][0], () => {
-      if (playingAll) reelTimer = window.setTimeout(() => playReel(index + 1), 460);
+    watch(id, mode, () => {
+      if (playingReel) reelTimer = window.setTimeout(() => playReel(entries, index + 1), 460);
     });
   }
   function setMoves(id) {
+    spellReel.hidden = id !== "wizard-wizard";
+    attackMoves.classList.toggle("sd-gallery-wizard-moves", id === "wizard-wizard");
     attackMoves.replaceChildren(...attackPreviews(id).map(([mode, label]) => {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.attackMode = mode;
       button.dataset.moveName = label.replace(/^Watch /, "").replace(/^Against /, "vs. ");
       button.textContent = label;
+      button.setAttribute("aria-pressed", "false");
       button.onclick = () => {
         stopReel();
         watch(id, mode);
@@ -363,16 +375,19 @@ export function mountGallery(title, duel, makeAttackStage) {
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "Escape") event.stopPropagation();
   });
-  reel.onclick = () => {
-    if (playingAll) {
-      stopReel();
+  function toggleReel(button, entries) {
+    const wasPlaying = playingReel === button;
+    stopReel();
+    if (wasPlaying) {
       restoreModel();
       return;
     }
-    playingAll = true;
-    reel.textContent = "Stop reel";
-    playReel(0);
-  };
+    playingReel = button;
+    button.textContent = "Stop reel";
+    playReel(entries, 0);
+  }
+  reel.onclick = () => toggleReel(reel, troopRoster.map(id => [id, attackPreviews(id)[0][0]]));
+  spellReel.onclick = () => toggleReel(spellReel, newSpellReel);
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
     stopReel();
@@ -410,7 +425,7 @@ export function mountGallery(title, duel, makeAttackStage) {
     else anchor.append(button);
   }
   bindBattleHud(duel);
-  if (new URLSearchParams(location.search).get("gallery") === "1") open();
+  if (galleryRoute === "1" || galleryRoute === "wizard") open();
   return function openReplay(id) {
     const moves = attackPreviews(id);
     if (!moves.length) return;

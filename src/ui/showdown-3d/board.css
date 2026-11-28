@@ -310,9 +310,16 @@
   background: #292b3c;
   border-color: #867568;
 }
-.sd-gallery-moves button:first-child {
+.sd-gallery-moves button:first-child,
+.sd-gallery-moves button[aria-pressed="true"] {
   color: #31232c;
   background: #e4bd87;
+}
+.sd-gallery-wizard-moves {
+  max-height: 10rem;
+  overflow: auto;
+  padding: 4px;
+  scrollbar-width: thin;
 }
 .sd-gallery-attack {
   position: relative;
@@ -320,7 +327,7 @@
   overflow: hidden;
   background: #17243a var(--frontier-panorama, none) center 26% / cover no-repeat;
 }
-.sd-gallery-attack:is([data-spell="singularity"], [data-spell="hellfire"]) {
+.sd-gallery-attack:is([data-spell="singularity"], [data-spell="hellfire"], [data-spell="frontier-study"]) {
   background-image: linear-gradient(rgb(8 9 21 / var(--spell-darkness, 0)), rgb(8 9 21 / var(--spell-darkness, 0))),
     var(--frontier-panorama, none);
 }

@@ -4,7 +4,7 @@ import { attackOf, opponent, TRAP_SLOTS } from "../../game/showdown/rules.js";
 import { cardOf, has, typeOf } from "../../game/showdown/cards.js";
 import { SPELL_STUDIES } from "./spell-studies.js";
 
-const wizardCasts = [undefined, ...Object.keys(SPELL_STUDIES)];
+const wizardCasts = Object.keys(SPELL_STUDIES);
 const zone = (side, at, slot) => ({ side, at, slot });
 const source = (side, at) => zone(side, at);
 export const LAST_CALL_TIMING = Object.freeze({
@@ -74,9 +74,7 @@ function attackKind(id, to, standing) {
 export function presentationBeats(trace, { match = false } = {}) {
   const beats = [];
   for (const { before, after, events, spellStudy, lastCall } of trace) {
-    // Use the public turn to pick a cast so a replay shows the same move.
     const round = Math.floor((before.turn - 1) / 2);
-    const cast = spellStudy ?? (match ? wizardCasts[round % wizardCasts.length] : undefined);
     const table = structuredClone(before);
     const fallen = new Map();
     const departures = [];
@@ -255,6 +253,10 @@ export function presentationBeats(trace, { match = false } = {}) {
           primary = to.slot;
           const footing = table.sides[other].board.some(Boolean);
           const exposed = !to.at && !e.covered;
+          // The opening uses Rune Cannon. Later casts depend on public turn and target slot.
+          const cast = spellStudy ?? (match && exposed && round > 0
+            ? wizardCasts[(round - 1 + to.slot * 7) % wizardCasts.length]
+            : undefined);
           const study = exposed && typeOf(e.cardId) === "wizard-wizard" && Object.hasOwn(SPELL_STUDIES, cast);
           const ricochet = exposed && (match || lastCall) && typeOf(e.cardId) === "cowboy-sheriff" &&
             typeOf(e.target) === "wizard-wizard";

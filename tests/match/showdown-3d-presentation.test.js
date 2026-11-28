@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { Group, OrthographicCamera, Vector3 } from "three";
 import { TYPES } from "../../src/game/showdown/cards.js";
 import { attackExample, attackPreviews } from "../../src/ui/showdown-3d/attack-preview.js";
 import { viewFor } from "../../src/game/showdown/contract.js";
@@ -7,7 +8,8 @@ import { applyAction, createShowdown, legalActions, opponent, random } from "../
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
 import { LAST_CALL_TIMING, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
-import { SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
+import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
+import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 
 function fixture(cowboy, wizard, side = "cowboy") {
   const state = createShowdown(7, { first: side, opening: { cowboy, wizard } });
@@ -50,6 +52,35 @@ test("spell studies retain the Wizard's actual hit and the Sheriff's counter", (
     assert.equal(counter.hit.sides.wizard.board[0].health, 3);
   }
   assert.equal(presentationBeats(standard.trace)[0].kind, "blade");
+});
+
+test("each new spell produces visible geometry at contact and clears on replay reset", () => {
+  const parent = new Group();
+  const camera = new OrthographicCamera(-10, 10, 5, -5, 0.1, 100);
+  camera.position.set(4, 8, 12);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld(true);
+  const feet = (mark) => new Vector3(mark.side === "wizard" ? 3.9 : -3.9, 0.1, -3.55);
+  const effects = createSpellStudyEffects(parent, camera, {
+    feet,
+    at: (mark, key, height) => feet(mark).setY(height),
+    movePawn: () => {},
+  });
+  const visible = () => parent.children[0].children.filter(object => object.visible);
+  for (const mode of Object.keys(NEW_SPELL_STUDIES)) {
+    const [beat] = presentationBeats(attackExample("wizard-wizard", mode).trace);
+    const edge = beat.contact / 1000;
+    for (const t of [0, edge - 0.33, edge, edge + 0.2, beat.duration / 1000]) {
+      effects.draw(beat, null, null, t);
+      const meshes = visible().filter(object => object.isMesh);
+      if (t === edge) assert.ok(meshes.length > 4, `${mode} has a visible impact`);
+      for (const mesh of meshes) {
+        assert.ok([...mesh.position, ...mesh.scale, ...mesh.quaternion].every(Number.isFinite), mode);
+      }
+    }
+    effects.clear();
+    assert.equal(visible().length, 0, mode);
+  }
 });
 
 test("every troop opens a real rules-engine preview, including no-attack Guard, Ride, and Last Stand", () => {
@@ -115,7 +146,7 @@ function present(before, action, options) {
   ], options);
 }
 
-test("live Wizard attacks cycle through Rune Cannon and all eight casts with identical orb changes", () => {
+test("live Wizard attacks cycle through Rune Cannon and all spell studies with identical orb changes", () => {
   const action = { type: "attack", slot: 0, target: 0 };
   const casts = [undefined, ...Object.keys(SPELL_STUDIES)];
   for (const [round, cast] of casts.entries()) {

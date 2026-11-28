@@ -87,7 +87,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
   };
   const creatures = createCreatureCombat(effect, { movePawn, bar, dot, at });
   const lastCall = createLastCall(effect, { at, movePawn, bar, dot, gunFlash, impactSparks, flecks });
-  const spellStudies = createSpellStudyEffects(effect, camera, { at, movePawn });
+  const spellStudies = createSpellStudyEffects(effect, camera, { at, feet: ground, movePawn });
   function dot(part, color, pos, w, h = w, d = w, rx = 0, ry = 0, rz = 0) {
     const n = pool[index++];
     if (!n) return;
