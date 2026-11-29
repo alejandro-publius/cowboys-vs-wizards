@@ -29,7 +29,7 @@ export const WIZARD_TRACK = Object.freeze([
     reward: [["wizard-imp", "wizard-skeleton", 1], ["wizard-hex", "wizard-singularity", 1]]},
   {id: "high-noon", name: "High Noon", level: 1.5, base: 4, deck: DECKS.cowboy,
     lesson: "The whole posse, played with a plan. Your Imp strikes the turn it arrives; your Hex cancels one attack.",
-    reward: [["wizard-dragon", "wizard-wizard", 1]]},
+    reward: [["wizard-dragon", "wizard-wizard", 1], ["wizard-golden-ward", "wizard-singularity", 1]]},
 ].map((duel) => Object.freeze({...duel, deck: Object.freeze({...duel.deck})})));
 
 // The Wizard deck after `wins` track wins: the starter with each earned card swapped in.

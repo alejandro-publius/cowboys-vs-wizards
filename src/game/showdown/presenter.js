@@ -14,7 +14,7 @@ const base = (owner) => `the ${side(owner)}' Base`;
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const targetName = (target) => (target === "base" ? "the Base" : name(target));
 
-function clashForecast(hit, lastStand) {
+function clashForecast(hit, lastStand, attackerHealth) {
   if (hit.targetLeft === 0) {
     let text = "Defeated";
     if (hit.baseDamage) text += `, ${hit.baseDamage} through to the Base`;
@@ -29,7 +29,8 @@ function clashForecast(hit, lastStand) {
   }
   if (hit.covered) return {text: `Survives on ${hit.targetLeft}. It is in cover and does not hit back.`, tone: ""};
   if (!hit.hitBack) return {text: `Survives on ${hit.targetLeft}. It has no attack, so yours is unharmed.`, tone: ""};
-  const yours = hit.attackerLeft ? `drops to ${hit.attackerLeft}` : "is defeated";
+  // Only a ward can leave a troop that was hit back on the orbs it had.
+  const yours = !hit.attackerLeft ? "is defeated" : hit.attackerLeft === attackerHealth ? `stays on ${hit.attackerLeft}` : `drops to ${hit.attackerLeft}`;
   return {text: `Survives on ${hit.targetLeft} and hits back: yours ${yours}`, tone: hit.attackerLeft ? "" : "warn"};
 }
 
@@ -41,7 +42,7 @@ export function presentAttackForecast(view, slot, target) {
   const [hit] = events;
   const result = target === "base"
     ? {text: `${before.board.some(Boolean) ? "Ride past: " : ""}Hit the Base for ${hit.baseDamage}`, tone: "good"}
-    : clashForecast(hit, events.find((e) => e.type === "laststand"));
+    : clashForecast(hit, events.find((e) => e.type === "laststand"), view.sides[view.active].board[slot].health);
   if (events.some((e) => e.type === "sweep")) {
     const changes = [];
     for (const [i, troop] of before.board.entries()) {
@@ -54,6 +55,8 @@ export function presentAttackForecast(view, slot, target) {
     }
     result.text += `${result.text.endsWith(".") ? "" : "."} Sweep also ${changes.join(" and ")}.`;
   }
+  const warded = events.filter((e) => e.type === "wardbreak").map((e) => (e.side === foe ? name(e.cardId) : `your ${name(e.cardId)}`));
+  if (warded.length) result.text += `${result.text.endsWith(".") ? "" : "."} ${warded.length > 1 ? `Wards on ${warded.join(" and ")} stop 1 each` : `Ward on ${warded[0]} stops 1`}.`;
   if (before.trapCount) result.text = "Without trap effects: " + result.text;
   return result;
 }
@@ -86,6 +89,9 @@ export const PRESENTERS = Object.freeze({
   attack: attackText,
   laststand: (e) => `Last Stand: ${name(e.cardId)} took an orb off ${name(e.target)}${e.left === 0 ? ", defeating it" : ""}.`,
   sweep: (e) => `Sweep: ${name(e.cardId)} also hit ${plural(e.count, "other troop")} for 1.`,
+  ward: (e) => `${owned(e.side, e.cardId)} warded ${name(e.target)}.`,
+  wardbreak: (e) => `${owned(e.side, e.cardId)}'s ward stopped 1 damage and broke.`,
+  wardfade: (e) => `${owned(e.side, e.cardId)}'s unused ward faded.`,
 });
 
 // The text a player sees for one engine event. Throws for a type EVENTS does not list or this

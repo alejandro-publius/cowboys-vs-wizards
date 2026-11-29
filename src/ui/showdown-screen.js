@@ -14,7 +14,7 @@
 import {EFFECTS, KEYWORDS, RARITY, TYPES, cardOf, has, tributes, typeOf} from "../game/showdown/cards.js";
 import {presentAttackForecast, presentEvent} from "../game/showdown/presenter.js";
 import {newRunId} from "../match/showdown-playtest.js";
-import {attackOf, canAttack, newestUndeadIndex, opponent} from "../game/showdown/rules.js";
+import {afterWard, attackOf, canAttack, newestUndeadIndex, opponent} from "../game/showdown/rules.js";
 import {createShowdownSession} from "../match/showdown-session.js";
 import {matchOver, matchWinner, newMatch, nextGame, offersSwap, recordGame, swapPool, withSwap} from "../match/showdown-match.js";
 import {createCuePlayer, cuesFor} from "./showdown-cues.js";
@@ -548,12 +548,12 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
           else if (troop.attacked && !troop.cover) note = "Has attacked";
         } else if (!isOwn && aims.has(slot)) {
           cls = " sd-can"; data = `data-enemy="${slot}"`;
-          if (kind === "spell") note = cardOf(pick.card).effect === "tie" ? "Would be stunned" : troop.health === 1 ? "Would be defeated" : `Would drop to ${troop.health - 1}`;
+          if (kind === "spell") { const left = troop.health - afterWard(troop, 1); note = cardOf(pick.card).effect === "tie" ? "Would be stunned" : left === troop.health ? "Its ward stops it" : left === 0 ? "Would be defeated" : `Would drop to ${left}`; }
         }
         const attack = attackOf(view, troop);
         return `<button type="button" class="sd-slot ${side}${cls}" data-frame="troop" data-slot="${side}-${slot}" ${data}${isOwn ? "" : targetDescription(slot)}><strong>${card.name}</strong><span class="sd-type">${FRAME.troop.mark} Troop · ${card.tag}</span>
           ${attack} attack${attack !== card.attack ? ` (+${attack - card.attack})` : ""} ${orbs(troop.health, card.health)} ${keywords(card)}
-          ${troop.gear.length ? `<span class="sd-note">◆ ${troop.gear.map(name).join(", ")}</span>` : ""}${note ? `<span class="sd-note">${note}</span>` : ""}${!isOwn && attacking && aims.has(slot) ? preview(view, slot) : ""}</button>`;
+          ${troop.gear.length ? `<span class="sd-note">◆ ${troop.gear.map(name).join(", ")}</span>` : ""}${troop.ward ? `<span class="sd-note">Ward ${troop.ward}</span>` : ""}${note ? `<span class="sd-note">${note}</span>` : ""}${!isOwn && attacking && aims.has(slot) ? preview(view, slot) : ""}</button>`;
       }).join("");
       return `<div class="sd-side" data-side="${side}">${base}${slots}</div>`;
     };

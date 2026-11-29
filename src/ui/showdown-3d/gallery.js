@@ -480,7 +480,11 @@ export function mountGallery(title, duel, makeAttackStage) {
   }
   openReplay.attacks = mountAttackGallery(openAttackReplays);
   if (galleryRoute === "1") open();
-  else if (galleryRoute === "wizard" || galleryRoute === "attacks") {
+  else if (galleryRoute === "golden-ward") {
+    active = "wizard-golden-ward";
+    open();
+    watch(active, "cast");
+  } else if (galleryRoute === "wizard" || galleryRoute === "attacks") {
     openReplay.attacks(null, galleryRoute === "wizard" ? "new" : "all");
   }
   return openReplay;

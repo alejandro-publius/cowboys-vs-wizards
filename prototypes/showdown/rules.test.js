@@ -7,6 +7,7 @@ import {FRAMES, FRAME_BASE, FRAMING, LOOK, MODEL_ORDER, PLACES, STYLE} from "./a
 import {artDirection} from "./export-art.mjs";
 import {HAND_CAP, OPENING_HAND, applyAction, attackOf, attackOutcome, canAttack, createShowdown, legalActions, playTurn} from "../../src/game/showdown/rules.js";
 import {presentEvent} from "../../src/game/showdown/presenter.js";
+import {WIZARD_TRACK} from "../../src/match/showdown-wizard-campaign.js";
 
 const troop = (type, health = TYPES[type].health, extra = {}) => ({cardId: `${type}-1`, health, attacked: false, stunned: false, cover: false, gear: [], arrived: 0, ...extra});
 // Turn 4, Cowboy to act, nothing spent, boards as given, empty hands.
@@ -38,11 +39,13 @@ test("the card table: every card has what its kind needs, and both decks hold si
   for (const key of Object.keys(KEYWORDS)) {
     if (key !== "ghostly") assert.ok(played.some((card) => card.keys?.includes(key)), `no deck card has ${key}`);
   }
-  // Every effect belongs to a card, and every spell and trap effect is in one of the two decks.
+  // Every effect belongs to a card, and every spell and trap effect is in one of the two decks
+  // or earned on the Wizard preview track (Golden Ward).
+  const earned = WIZARD_TRACK.flatMap((duel) => duel.reward.map(([type]) => TYPES[type]));
   for (const effect of Object.keys(EFFECTS)) {
     const card = Object.values(TYPES).find((each) => each.effect === effect);
     assert.ok(card, `no card has ${effect}`);
-    if (card.kind === "spell" || card.kind === "trap") assert.ok(played.some((each) => each.effect === effect), `no deck card has ${effect}`);
+    if (card.kind === "spell" || card.kind === "trap") assert.ok([...played, ...earned].some((each) => each.effect === effect), `no deck or earned card has ${effect}`);
   }
   for (const [type, card] of Object.entries(TYPES)) assert.ok(RARITY[card.rarity], `${type} has no rarity`);
 });

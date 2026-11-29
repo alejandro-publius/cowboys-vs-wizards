@@ -4,7 +4,7 @@ import { EFFECTS, KEYWORDS, TYPES, tributes } from "../../src/game/showdown/card
 import { face } from "../../src/ui/showdown-screen.js";
 
 const badges = {
-  shot: "✦ −1 ●", tie: "✦ Stun", hellfire: "✦ Foes −1 ●",
+  shot: "✦ −1 ●", tie: "✦ Stun", hellfire: "✦ Foes −1 ●", ward: "✦ Ward 1",
   snare: "△ −2 ●", hex: "△ Cancel",
   sixshooter: "◇ +1 ⚔︎", bonearmor: "◇ +2 ●",
   office: "▰ Lawman +1", boneyard: "▰ Undead +1",
@@ -34,7 +34,7 @@ test("all painted cards share the hand and book layout, original art, and compac
   globalThis.document = { createElement: () => new Element() };
   const { paintedFace, paintCardFaces } = await import("../../src/ui/showdown-3d/table-ui.js");
   const cards = Object.entries(TYPES);
-  assert.equal(cards.length, 29);
+  assert.equal(cards.length, 30);
 
   for (const [index, [type, card]] of cards.entries()) {
     const book = paintedFace(type);

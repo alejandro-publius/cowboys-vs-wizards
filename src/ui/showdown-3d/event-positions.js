@@ -27,6 +27,8 @@ const timings = {
   deadeye: [1310, 880],
   shell: [630, 380],
   hellfire: [1430, 870],
+  ward: [1300, 1240],
+  wardfade: [560, 120],
   vortex: [1790, 1150],
   "area-vortex": [2370, 1625],
   summon: [480, 215],
@@ -136,6 +138,24 @@ export function presentationBeats(trace, { match = false } = {}) {
       beats.push({ kind, from, targets, receiver, duration, contact, pre, hit, fromTroop, ...details });
       for (const target of targets) if (get(target)?.health === 0) clear(target);
     };
+    // A ward breaks on the blow just shown (the rules log the break right after its cause): that beat flashes
+    // the dome at contact and every later snapshot of this action loses the ward.
+    const first = beats.length;
+    const breakWard = (e) => {
+      const at = find(e.side, e.cardId);
+      const struck = beats.findLastIndex((b, k) => k >= first && b.targets.some((m) => !m.at && m.side === at.side && m.slot === at.slot));
+      if (struck < 0) return;
+      const beat = beats[struck];
+      (beat.wardbreaks ??= []).push(at);
+      beat.duration = Math.max(beat.duration, beat.contact + 520);
+      const unward = (snapshot) => delete snapshot?.sides[at.side].board[at.slot]?.ward;
+      unward(beat.hit);
+      for (const later of beats.slice(struck + 1)) {
+        unward(later.pre);
+        unward(later.hit);
+      }
+      unward(table);
+    };
     let primary = null;
     for (let i = 0; i < events.length; i++) {
       const e = events[i],
@@ -244,10 +264,15 @@ export function presentationBeats(trace, { match = false } = {}) {
           const kind = e.areaVortex ? "area-vortex" :
             { "cowboy-deadeye": "deadeye", "wizard-singularity": "vortex" }[spell] ??
             { tie: "lasso", hellfire: "hellfire" }[cardOf(e.cardId).effect] ?? "shell";
-          const hits = [e];
-          while ((kind === "hellfire" || kind === "area-vortex") &&
-            events[i + 1]?.type === "spell" && events[i + 1].cardId === e.cardId)
-            hits.push(events[++i]);
+          const hits = [e], broke = [];
+          while (kind === "hellfire" || kind === "area-vortex") {
+            let k = i + 1;
+            while (events[k]?.type === "wardbreak") k++; // a ward stopped an earlier column of this cast
+            if (events[k]?.type !== "spell" || events[k].cardId !== e.cardId) break;
+            broke.push(...events.slice(i + 1, k));
+            hits.push(events[k]);
+            i = k;
+          }
           const targets = hits.map((h) => foe(h.target));
           add("play", source(s, "hand"), [source(s, "row")], e);
           const casterType = { vortex: "wizard-wizard", lasso: "cowboy-sheriff", deadeye: "cowboy-ranger" }[kind];
@@ -259,7 +284,35 @@ export function presentationBeats(trace, { match = false } = {}) {
               if (t && h.stunned) t.stunned = true;
             });
           });
+          broke.forEach(breakWard);
           departures.push({ from: source(s, "row"), side: s, cardId: e.cardId });
+          break;
+        }
+        case "ward": {
+          // Golden Ward: one shared beat raises a dome on every troop this cast warded.
+          const hits = [e];
+          while (events[i + 1]?.type === "ward" && events[i + 1].cardId === e.cardId) hits.push(events[++i]);
+          const targets = hits.map((h) => own(h.target));
+          add("play", source(s, "hand"), [source(s, "row")], e);
+          add("ward", source(s, "row"), targets, e, () => {
+            for (const at of targets) {
+              const t = get(at);
+              if (t) t.ward = 1;
+            }
+          });
+          departures.push({ from: source(s, "row"), side: s, cardId: e.cardId });
+          break;
+        }
+        case "wardbreak":
+          breakWard(e);
+          break;
+        case "wardfade": {
+          const hits = [e];
+          while (events[i + 1]?.type === "wardfade") hits.push(events[++i]);
+          const targets = hits.map((h) => own(h.cardId));
+          add("wardfade", targets[0], targets, e, () => {
+            for (const at of targets) delete get(at)?.ward;
+          });
           break;
         }
         case "attack": {

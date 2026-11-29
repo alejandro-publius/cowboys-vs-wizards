@@ -45,6 +45,7 @@ function effectBadge(card) {
     case "shot": return "✦ −1 ●";
     case "tie": return "✦ Stun";
     case "hellfire": return "✦ Foes −1 ●";
+    case "ward": return "✦ Ward 1";
     case "snare": return "△ −2 ●";
     case "hex": return "△ Cancel";
   }
@@ -57,6 +58,7 @@ function handRuling(card, evenFight) {
   if (card.kind === "location") return "Applies to both sides. Replaces the location in play.";
   if (card.kind === "trap") return "Set face down. The oldest trap springs first, one per attack, even against the Base.";
   if (card.effect === "hellfire") return "Hits Ghostly troops because it chooses no target.";
+  if (card.effect === "ward") return "Needs one of your troops on the board. Troops that arrive later get no ward.";
   if (EFFECTS[card.effect]?.target) {
     const restriction = evenFight ? "Cannot target Ghostly troops or troops in cover." : "Cannot target Ghostly troops.";
     return card.effect === "tie" ? restriction + " Choose a troop that is not already stunned." : restriction;

@@ -16,6 +16,7 @@ import { tableCamera } from "./table-camera.js";
 import { createTableTransfers } from "./table-transfers.js";
 import { dressTable } from "./table-dressing.js";
 import { makeEmbers, makeFaeries } from "./embers.js";
+import { makeQuietRing } from "./gold-ward.js";
 import { mountCharacterBook } from "./character-book.js";
 import { mountGallery as mountCardGallery } from "./gallery.js";
 export { bookPractice } from "../../match/showdown-book-practice.js";
@@ -108,6 +109,8 @@ function pawn(side, id) {
   const stun = mesh(group, "ring", flat(0xe4b57b), [0, 0.66, 0.14], [0.91, 0.91, 0.91]);
   stun.rotation.x = 0.85;
   stun.rotation.y = 0.12;
+  const ward = makeQuietRing();
+  group.add(ward);
   group.traverse((node) => {
     if (node.isMesh && !node.isInstancedMesh) node.castShadow = node.receiveShadow = true;
   });
@@ -158,6 +161,7 @@ function pawn(side, id) {
       if (rig) rig.pose({});
       miniature.visible = true;
       stun.visible = Boolean(troop.stunned);
+      ward.visible = Boolean(troop.ward);
       while (pips.children.length > troop.health) pips.remove(pips.children.at(-1));
       while (pips.children.length < troop.health)
         mesh(pips, "gem", pipsMaterial, [0, 0, 0], [0.21, 0.21, 0.21]);

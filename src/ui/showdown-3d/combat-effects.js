@@ -5,6 +5,7 @@ import { zone } from "./layout.js";
 import { drawBearTrap, drawHex } from "./trap-effects.js";
 import { createCreatureCombat } from "./creature-combat.js";
 import { createHellfireColumns } from "./hellfire-columns.js";
+import { createGoldWard } from "./gold-ward.js";
 import { createRuneCannon } from "./rune-cannon.js";
 import { createLastCall } from "./last-call.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
@@ -40,6 +41,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
   const effect = new T.Group();
   parent.add(effect);
   const hellfire = createHellfireColumns(effect, camera);
+  const goldWard = createGoldWard(effect);
   const runeCannon = createRuneCannon(effect, camera, { bar, dot });
   const wraith = createWraithAttack(effect, camera, bar, dot);
   const shapes = {
@@ -566,6 +568,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     active = null;
     lens.visible = false;
     hellfire.clear();
+    goldWard.clear();
     runeCannon.clear();
     spellStudies.clear();
     wraith.clear();
@@ -610,6 +613,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
       index = 0;
       creatures.frame();
       for (const piece of pool) piece.visible = false;
+      goldWard.clear();
       if (prop) prop.visible = false;
       const a = at(from, kind === "breath" || kind === "sweep" ? "mouth" : "muzzle");
       const b = at(target, "hit", kind === "trap" ? 0.32 : 1.06);
@@ -988,6 +992,12 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
             t * 0.7,
           );
           break;
+        case "ward":
+          targets.forEach((mark, i) => goldWard.cast(i, ground(mark), t, step.duration / 1000));
+          break;
+        case "wardfade":
+          targets.forEach((mark, i) => goldWard.fade(i, ground(mark), age));
+          break;
         case "draw":
         case "play":
         case "burial":
@@ -995,8 +1005,10 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
         default:
           flecks(b, age, from.side === "wizard" ? palette.violet : palette.gold, 5);
       }
+      // A ward that stopped this blow flares and folds on its own tile only.
+      step.wardbreaks?.forEach((mark, i) => goldWard.absorb(i, ground(mark), origin, age));
       if (
-        !["last-call", "area-vortex", "vortex", "lasso", "summon", "raise", "cover", "set", "gear", "location", "tribute", "burn"].includes(kind) &&
+        !["last-call", "area-vortex", "vortex", "lasso", "summon", "raise", "cover", "set", "gear", "location", "tribute", "burn", "ward", "wardfade"].includes(kind) &&
         !(kind === "trap" && typeOf(step.cardId) === "wizard-hex")
       ) {
         for (const mark of targets) {

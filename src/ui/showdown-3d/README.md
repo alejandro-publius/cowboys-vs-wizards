@@ -31,7 +31,7 @@ Bone Fence's graveyard. Both extend the scenery beyond the original table
 footprint and share the same playable coordinates, inputs and combat timeline.
 Camp rematches and the Outrider replay use the recorded duel's location.
 From the title or a match, open **Card gallery** to rotate each of Showdown's
-29 card subjects. The gallery also opens directly at `?gallery=1` and shows
+30 card subjects. The gallery also opens directly at `?gallery=1` and shows
 the matching subject, scene, and visual cue from
 [Fable's art direction](../../../prototypes/showdown/ART-DIRECTION.md).
 

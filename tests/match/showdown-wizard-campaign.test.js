@@ -60,10 +60,11 @@ test("the track is Fable's table: names, AI decks, levels, Bases, rewards, Wizar
   assert.ok(Object.keys(deckAfter(4)).includes("cowboy-bear-trap"), "Trapline Pass's face-down card is a Bear Trap");
   assert.deepEqual(WIZARD_TRACK.map((d) => d.reward), [
     [["wizard-raven-familiar", "wizard-skeleton", 2]], [["wizard-bone-wall", "wizard-skeleton", 2]],
-    [["wizard-imp", "wizard-skeleton", 1], ["wizard-hex", "wizard-singularity", 1]], [["wizard-dragon", "wizard-wizard", 1]]]);
+    [["wizard-imp", "wizard-skeleton", 1], ["wizard-hex", "wizard-singularity", 1]],
+    [["wizard-dragon", "wizard-wizard", 1], ["wizard-golden-ward", "wizard-singularity", 1]]]);
   assert.deepEqual(WIZARD_STARTER, {"wizard-skeleton": 10, "wizard-wizard": 3, "wizard-singularity": 3});
-  assert.deepEqual(wizardDeckAfter(4), {"wizard-skeleton": 5, "wizard-wizard": 2, "wizard-singularity": 2, "wizard-raven-familiar": 2,
-    "wizard-bone-wall": 2, "wizard-imp": 1, "wizard-hex": 1, "wizard-dragon": 1});
+  assert.deepEqual(wizardDeckAfter(4), {"wizard-skeleton": 5, "wizard-wizard": 2, "wizard-singularity": 1, "wizard-raven-familiar": 2,
+    "wizard-bone-wall": 2, "wizard-imp": 1, "wizard-hex": 1, "wizard-dragon": 1, "wizard-golden-ward": 1});
   assert.ok(Object.isFrozen(WIZARD_TRACK) && WIZARD_TRACK.every((d) => Object.isFrozen(d) && Object.isFrozen(d.deck)));
 });
 

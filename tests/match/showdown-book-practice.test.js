@@ -78,7 +78,12 @@ for (const [id, card] of Object.entries(TYPES)) {
     const {beats, after} = act(session, action);
     const mine = after.sides[seat];
     assert.ok(!mine.hand.includes(action.cardId));
-    if (card.kind === "spell") {
+    if (card.effect === "ward") {
+      assert.ok(mine.discard.includes(action.cardId));
+      const cast = beats.find(b => b.kind === "ward");
+      assert.deepEqual(cast.targets, before.sides[seat].board.flatMap((t, slot) => t ? [{side: seat, slot}] : []));
+      assert.ok(cast.targets.length >= 2 && mine.board.filter(Boolean).every(t => t.ward === 1));
+    } else if (card.kind === "spell") {
       assert.ok(mine.discard.includes(action.cardId));
       const impact = beats.find(b => b.type === "spell" && b.kind !== "play" && b.kind !== "burial");
       assert.equal(impact.targets.length, card.effect === "hellfire" ? 2 : 1);
