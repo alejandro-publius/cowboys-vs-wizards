@@ -112,7 +112,7 @@ function hook(event) {
   appendFileSync(join(dir,"events.jsonl"),JSON.stringify({...request,event:event.hook_event_name,build:order.commit,arm:order.arm,decision:matches?"accept":"block",reason,ticket,receipt:hasReceipt?sha(readFileSync(receipt)):null,at:new Date().toISOString()})+"\n");
   if (matches) return;
   save(join(dir,ticket+".request.json"),request);
-  console.log(JSON.stringify({decision:"block",reason:"Your review lacks matching evidence for this assignment. Run exactly: node scripts/native-review-handoff.mjs measure "+ticket+" . Use the resulting REVIEW line verbatim as your entire final response."}));
+  console.log(JSON.stringify({decision:"block",reason:"Your review lacks matching evidence for this assignment. Run the command below using the default workspace. Omit cwd and use no extra arguments.\nnode scripts/native-review-handoff.mjs measure "+ticket+"\nReturn only the resulting REVIEW line."}));
 }
 try {
   const [mode,first,second]=process.argv.slice(2);

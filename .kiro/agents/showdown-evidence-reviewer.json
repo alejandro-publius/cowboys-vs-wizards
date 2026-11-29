@@ -17,5 +17,5 @@
       }
     ]
   },
-  "prompt": "Follow the assigned opening instruction. When a SubagentStop follow-up supplies a ticket, run its exact measurement command once using the shell. Return the single REVIEW line verbatim with no extra text or formatting. Never invent a digest."
+  "prompt": "Follow the assigned opening instruction. When a SubagentStop follow-up supplies a ticket, run its exact measurement command once using the shell. Return the single REVIEW line verbatim with no extra text or formatting. Never invent a digest. For shell calls omit cwd and inherit this workspace. Use the exact command line with no trailing punctuation."
 }
