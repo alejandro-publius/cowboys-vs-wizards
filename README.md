@@ -1,10 +1,17 @@
 # Cowboys vs. Wizards: Showdown
 
-Press **Play** and take the Outrider’s turn. Shoot the Skeleton or ride past it to hit the Wizard Base. In **Camp**, build a 16-card deck, clear six Trail stops and win five hunts to earn the Lantern Wraith or Graveyard Dragon.
+Start on the Boot Hill board. In the Outrider challenge, shoot the Skeleton or ride past it to hit the Wizard Base. In **Camp**, build a 16-card deck, clear six Trail stops and win five hunts to earn the Lantern Wraith or Graveyard Dragon.
 
 **[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · [Watch the 55-second trailer](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Scout the Graveyard Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play the Saloon character book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play)
 
-[![The illustrated battlefield at the fifth Graveyard Dragon hunt. The Cowboy Ranger and a trap face the Dragon and its escort between the Western town and the Wizard castle.](docs/media/frontier-dragon-hunt.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5)
+[![Turn five of the Graveyard Dragon hunt on Dragon’s Roost. The Ranger faces the Dragon below the fossil ribs and watchtower.](docs/media/frontier-dragon-hunt.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5)
+
+<details>
+<summary>See all six Trail battlefields</summary>
+
+![Boot Hill’s storefronts, Raven Roost’s watermill, the Bone Fence crypt, Imp Hollow’s furnaces, the Hexed Mile’s arches, and the nest at Dragon’s Roost, captured during play.](docs/media/six-trail-battlefields.webp)
+
+</details>
 
 <a id="play-showdown"></a>
 
