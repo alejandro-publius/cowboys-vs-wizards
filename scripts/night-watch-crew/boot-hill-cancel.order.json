@@ -1,0 +1,29 @@
+{
+  "schema": "night-watch-crew-order/1",
+  "requirements": ["KNA-05", "KNA-06"],
+  "case": {
+    "id": "boot-hill-cancel-announcement",
+    "question": "When a Cowboy troop's target pick is cancelled on Boot Hill, does the turn status line (role=status) get rewritten with the same text, so a screen reader would hear the turn announcement again?",
+    "route": "?practice=0",
+    "steps": [
+      "turn 1: click the first playable hand card, then End turn",
+      "at the Cowboys' next turn: click the first Cowboy troop that can act",
+      "click Cancel and count mutation records in #sd-status and #sd-feedback"
+    ],
+    "measure": "DOM mutation records on the live regions in headless Chrome; no screen reader is run"
+  },
+  "items": {
+    "baseline": {
+      "commit": "1b2136f40ffb21c040006a3c6e70dfb5fa3fba03",
+      "label": "Add Boot Hill practice links to the Camp (?practice=0 or 60), 2026-11-20"
+    },
+    "candidate": {
+      "commit": "07e2b791a08b29e72bd07a840b1759ecf4897d81",
+      "label": "origin/main: Ship the Showdown combat animations, 2026-11-27"
+    }
+  },
+  "trial": {
+    "staleCandidate": "efe72344783941281a3de5157fab1a440ce16814",
+    "note": "Supervised trial only: the candidate worker is first handed the candidate's parent commit on purpose. The scheduled run never uses this field."
+  }
+}

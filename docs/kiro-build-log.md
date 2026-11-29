@@ -442,3 +442,11 @@ Kiro added the Bone Fence Outrider study and the Guard targeting check. Source p
 - **Change**: cherry-picked `f7347c0` as `dd0dc28` (message reworded to cite night-shift-saloon 3.3 3.4) and `359a6c6` as `4908189`; authorship kept.
 - **Verification**: `npm test` 966/966; Pages tree at `4908189` 11/11 with `--browser`; Sheriff Ledger browser 12/12; Poker kit exit 0; offline scorecard 3 of 14 (evidence read). Saloon receipts: five observed events, max 827 ms, one machine. [Integration note](evidence/kiro-priority-integration.md).
 - **Remaining**: lane 23; Fable's Saloon presentation decisions; scorecard target alignment; human and new-player checks.
+
+### 2026-11-29 — K-112, KNA-05/06: Night Watch Crew selective retry worker and check (Kiro CLI, 04:10 PST)
+
+- **State**: local commit on `kiro/crew-selective-retry` from `d06c1d1`. Not pushed. This branch now includes the native-kiro-adoption spec, copied unchanged from `f4edd27`.
+- **Performed in**: Kiro CLI (Claude Opus 5.5). It ran locally only. No Crew gateway, dispatch or schedule was used.
+- **Change**: `scripts/night-watch-crew/` adds the work order, a worker for one revision, a receipt check, a report and the Crew job instructions. The worker builds each commit's graybox from `git archive` and plays the Boot Hill Cancel case in headless Chrome.
+- **Verification**: `node --test scripts/night-watch-crew/receipts.test.mjs` passed 9/9. One local `trial` run marked the candidate receipt stale when it was played on `efe72344`, then reran only the candidate. The baseline receipt stayed byte-identical. On both `1b2136f4` and `07e2b791`, Cancel rewrote the turn status with the same text, with 1 mutation record each. [Evidence](evidence/night-watch-crew-selective-retry.md).
+- **Remaining**: native Crew conductor run (KNA-05), one scheduled repeat (KNA-06), and a screen-reader observation.
