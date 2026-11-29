@@ -142,14 +142,55 @@ export function addLandmarks(b) {
   b.box(0x885e46, -14.7, 0.99, 6.9, 1.39, 0.082, 0.112);
 }
 
+// A dry wash divides Boot Hill's outskirts. The two banks share a contour
+// so the western sand can bend into the ruined court on either side of town.
+function bootHillBanks(b, floor) {
+  const sand = 0xac896d, shale = 0x596969;
+  const washX = z => 1.6 * Math.sin(z * 0.27) + 2.3 * Math.sin(z * 0.11);
+  for (let row = -64; row < 64; row++) {
+    const depth = 2.5, z = (row + 0.5) * depth;
+    const lip = washX(z);
+    const west = lip - 0.84, east = lip + 0.84;
+    b.box(sand, (west - 160) / 2, floor - 0.25, z, 160 + west, 0.5, depth);
+    b.box(shale, (east + 160) / 2, floor - 0.25, z, 160 - east, 0.5, depth);
+    b.box(0x806b59, lip, floor - 0.37, z, 1.68, 0.50, depth);
+    if (Math.abs(z) > 40 || Math.abs(z) < 8) continue;
+    b.piece("rock", clay[1], west, floor, z - 0.48, 0.58, 0.27, 1.44, 0, row);
+    b.piece("rock", crag[1], east, floor, z + 0.54, 0.47, 0.32, 1.08, 0, row);
+  }
+
+  // The plank crossing meets a broken flagstone road behind the depot.
+  const crossingZ = -11.8, bridgeX = washX(crossingZ);
+  for (const offset of [-0.7, 0.7])
+    b.box(0x62473b, bridgeX, floor + 0.06, crossingZ + offset, 4.7, 0.16, 0.16);
+  for (let plank = -7; plank <= 7; plank++)
+    b.box(plank % 3 ? 0xa37753 : 0xb48a61, bridgeX + plank * 0.31, floor + 0.21,
+      crossingZ, 0.285, 0.14, 1.76 + 0.08 * Math.cos(plank));
+  for (let i = 0; i < 32; i++) {
+    const x = bridgeX + 2.6 + i * 0.82;
+    const z = crossingZ + 1.5 * Math.sin(i * 0.19);
+    for (let row = -1; row <= 1; row++) {
+      if (row !== 0 && (i + row + 2) % 6 === 0) continue;
+      b.box(crag[(i + row + 4) % 3], x + row * 0.18, floor + 0.055,
+        z + row * 0.64, 0.77, 0.12, 0.57, 0, Math.cos(i + row) * 0.12);
+    }
+  }
+
+  formations(b, clay, [[-18,-14,7.4,3.8,4.8,.2], [-13,-16,5.3,2.7,4.1,1.1],
+    [-9,-17,3.5,1.9,3.6,.6], [-23,11,5.8,2.2,4.8,.7]]);
+  for (const [x,z,h] of [[8,-15,2.7],[10,-16,3.4],[11,-14,1.9],[18,-11,2.8],[19,-13,3.3]])
+    bluePine(b,x,z,h);
+}
+
 // Continue the tabletop at curb height. The shallow step keeps the original
 // field outline readable while the camera can orbit across continuous ground.
 export function addOutskirts(b, venue) {
   const bank = venue?.creek ? 1.35 : 0;
   const floor = -0.16;
-  for (const side of [-1, 1]) {
+  if (!venue) bootHillBanks(b, floor);
+  else for (const side of [-1, 1]) {
     const sand = side < 0;
-    const base = venue?.ground[sand ? 0 : 1] ?? (sand ? 0xac896d : 0x596969);
+    const base = venue.ground[sand ? 0 : 1];
     b.box(base, side * (160 + bank) / 2, floor - 0.25, 0, 160 - bank, 0.5, 320);
   }
   if (bank) b.box(0x225c68, 0, -0.73, 0, bank * 2, 0.16, 320);
