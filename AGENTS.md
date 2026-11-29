@@ -6,7 +6,7 @@ Read imports one level at a time. Never dump the repo or reference collection.
 
 ## Game design R&D
 
-Choose Kiro resource tasks using the [project decision framework](.kiro/steering/goal.md#how-to-choose-the-next-kiro-task). Apply it to feature, balance, playtest and release work.
+Choose Kiro resource tasks using the [project decision framework](docs/submission/resource-leverage-checklist.md#how-to-choose-the-next-kiro-task). Apply it to feature, balance, playtest and release work.
 
 Codex owns the current build, pull request reviews, integration and release
 verification. Mechanics decisions from Alex and Fable 5.2 live in docs/design/.
