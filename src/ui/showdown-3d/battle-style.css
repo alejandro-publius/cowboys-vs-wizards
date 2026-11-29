@@ -231,9 +231,9 @@
 }
 
 @media (min-width: 800px) {
-  /* The desktop zone rail starts after the three icon buttons and Attacks. */
+  /* Align the rail after Attacks, sound, book, gallery and the return button. */
   #showdown.sd-diorama #sd-zone-rails[data-board-zones] {
-    left: calc(156px + var(--duel-attack-width));
+    left: calc(12px + var(--duel-attack-width) + 4 * 44px + 5 * 3px);
   }
 }
 
