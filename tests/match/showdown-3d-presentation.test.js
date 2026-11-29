@@ -55,7 +55,7 @@ test("spell studies retain the Wizard's actual hit and the Sheriff's counter", (
 test("every troop opens a real rules-engine preview, including no-attack Guard, Ride, and Last Stand", () => {
   for (const [id, card] of Object.entries(TYPES)) {
     const previews = attackPreviews(id);
-    const hasCardPreview = ["wizard-singularity", "wizard-hellfire", "cowboy-lasso", "cowboy-deadeye", "cowboy-six-shooter"].includes(id);
+    const hasCardPreview = ["wizard-singularity", "wizard-hellfire", "cowboy-lasso", "cowboy-deadeye", "cowboy-six-shooter", "wizard-bone-armor"].includes(id);
     assert.equal(previews.length > 0, ["troop", "trap", "location"].includes(card.kind) || hasCardPreview, id);
     if (card.kind !== "troop") continue;
     for (const [mode] of previews) {

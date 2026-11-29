@@ -1,3 +1,4 @@
+import { drawGoldWard } from "./gold-ward.js";
 import * as T from "three";
 import { typeOf } from "../../game/showdown/cards.js";
 import { makeCardModel } from "./card-models.js";
@@ -963,6 +964,10 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           break;
         }
         case "gear": {
+          if (id === "wizard-bone-armor") {
+            drawGoldWard(ending, t, {bar, dot, impactSparks});
+            break;
+          }
           if (id !== "cowboy-six-shooter") break;
           const tool = ending.clone().add(new T.Vector3(-0.58, 1.2, 0.58));
           if (age < 0) {

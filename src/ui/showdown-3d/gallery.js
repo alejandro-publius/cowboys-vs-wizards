@@ -208,6 +208,10 @@ export function mountGallery(title, duel, makeAttackStage) {
       battle.frame(2.34);
       battle.lookAt([-1.25, 1.52, -3.7], 0.24, 0.57);
     }
+    if (id === "wizard-bone-armor") {
+      battle.frame(2.65);
+      battle.lookAt([5.13, 1.0, -3.35], .17, .43);
+    }
     frameCowboy(battle, id, mode);
     battle.paint(example.end, example.before);
     battle.animate(example.trace, finished);
@@ -410,7 +414,13 @@ export function mountGallery(title, duel, makeAttackStage) {
     else anchor.append(button);
   }
   bindBattleHud(duel);
-  if (new URLSearchParams(location.search).get("gallery") === "1") open();
+  const gallery = new URLSearchParams(location.search).get("gallery");
+  if (gallery === "1") open();
+  if (gallery === "golden-ward") {
+    open();
+    select("wizard-bone-armor");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) watch("wizard-bone-armor", "equip");
+  }
   return function openReplay(id) {
     const moves = attackPreviews(id);
     if (!moves.length) return;
