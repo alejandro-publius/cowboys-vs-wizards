@@ -47,6 +47,7 @@ const timings = {
 };
 
 const attackTimings = {
+  "wizard-bone-armor": [3150, 780],
   "cowboy-sheriff": [1030, 474],
   "cowboy-billy": [1190, 735],
   "cowboy-mounted-billy": [1100, 640],

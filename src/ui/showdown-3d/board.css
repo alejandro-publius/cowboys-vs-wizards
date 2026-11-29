@@ -325,11 +325,10 @@
   position: relative;
   display: block;
   overflow: hidden;
-  background: #17243a var(--frontier-panorama, none) center 26% / cover no-repeat;
+  background: #263344;
 }
 .sd-gallery-attack:is([data-spell="singularity"], [data-spell="hellfire"], [data-spell="frontier-study"]) {
-  background-image: linear-gradient(rgb(8 9 21 / var(--spell-darkness, 0)), rgb(8 9 21 / var(--spell-darkness, 0))),
-    var(--frontier-panorama, none);
+  background-image: linear-gradient(rgb(8 9 21 / var(--spell-darkness, 0)), rgb(8 9 21 / var(--spell-darkness, 0)));
 }
 .sd-gallery-attack[data-spell="singularity"] .sd-world-labels span:not([data-piece-label], [data-vortex-orbs], [data-grave-label]) {
   display: none;

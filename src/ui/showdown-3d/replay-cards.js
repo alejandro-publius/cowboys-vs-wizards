@@ -62,13 +62,16 @@ export function replayCards(id, example, view = example.end) {
   if (action.type === "gear") {
     const slot = before.sides[side].board.findIndex(t => t?.cardId === action.target);
     const bearer = cardOf(action.target).name;
-    const first = attackOf(before, before.sides[side].board[slot]);
-    const last = attackOf(end, end.sides[side].board[slot]);
+    const armor = id === "wizard-bone-armor";
+    const stat = armor ? "orbs" : "attack";
+    const value = (snapshot, troop) => armor ? troop.health : attackOf(snapshot, troop);
+    const first = value(before, before.sides[side].board[slot]);
+    const last = value(end, end.sides[side].board[slot]);
     const current = view.sides[side].board[slot];
     return { pieces: [
       {id, name: cardOf(id).name, before: "In hand", after: current.gear.includes(action.cardId) ? "Equipped" : "In hand"},
-      {id: typeOf(action.target), name: bearer, before: first + " attack", after: attackOf(view, current) + " attack"},
-    ], outcome: `${bearer} attack ${first} → ${last}` };
+      {id: typeOf(action.target), name: bearer, before: first + " " + stat, after: value(view, current) + " " + stat},
+    ], outcome: `${bearer} ${stat} ${first} → ${last}` };
   }
 
   if (action.type === "ward") {

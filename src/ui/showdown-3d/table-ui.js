@@ -1,6 +1,8 @@
-import { EFFECTS, KEYWORDS, TYPES, typeOf, tributes } from "../../game/showdown/cards.js";
+import { EFFECTS, KEYWORDS, RARITY, TYPES, typeOf, tributes } from "../../game/showdown/cards.js";
 import { portrait as cardArtwork } from "./gallery.js";
 import { bindAttackForecasts } from "./attack-forecasts.js";
+
+import { FRAMES } from "../card-frames.js";
 
 export { cardArtwork };
 
@@ -72,7 +74,7 @@ function statBadge(stat, text) {
   return badge;
 }
 
-export function paintedFace(type) {
+export function paintedFace(type, details = false) {
   const card = TYPES[type];
   const face = el("span", "table-card-face");
   face.setAttribute("aria-hidden", "true");
@@ -90,6 +92,11 @@ export function paintedFace(type) {
     if (card.keys.length) notes.append(el("span", "table-card-rule", card.keys.map(key => KEYWORDS[key][0]).join(" · ")));
   } else {
     notes.append(el("span", "table-card-rule", effectBadge(card)));
+  }
+  if (details) {
+    const frame = FRAMES[card.kind];
+    (artwork ?? notes).append(el("span", "hand-type-seal", frame.mark + " " + frame.line));
+    notes.append(el("span", "hand-rarity", RARITY[card.rarity][0]));
   }
   face.append(title);
   if (artwork) face.append(artwork);
@@ -114,8 +121,9 @@ export function paintCardFaces(root, selector, evenFight = false) {
     } else {
       card.title = original.textContent.replace(/\s+/g, " ").trim();
     }
-    card.append(original, paintedFace(type));
-    card.classList.add("table-card-painted");
+    const painted = paintedFace(type, true);
+    card.append(original, painted);
+    card.classList.add("table-card-painted", TYPES[type].rarity);
     card.classList.toggle("table-captured", type.startsWith("cowboy-captured-"));
   }
 }

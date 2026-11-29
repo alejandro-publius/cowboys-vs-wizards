@@ -12,6 +12,7 @@ export function attackPreviews(id) {
   if (id === "wizard-golden-ward") return [["cast", "Watch Golden Ward"]];
   if (id === "cowboy-lasso") return [["cast", "Watch Lasso"]];
   if (id === "cowboy-deadeye") return [["cast", "Watch Deadeye"]];
+  if (id === "wizard-bone-armor") return [["equip", "Watch Bone Armor"]];
   if (id === "cowboy-six-shooter") return [["equip", "Watch Six-Shooter"]];
   if (id === "wizard-singularity") {
     return [["sheriffs", "Against three Sheriffs"], ["graveyard", "Against Skeleton and Dragon"], ["targeted", "Watch one target"]];
@@ -44,7 +45,7 @@ export function attackExample(id, mode) {
     return spellExample(id, { cowboy: [{ type: "cowboy-sheriff" }], wizard: [{ type: "wizard-wizard" }] });
   if (id === "cowboy-deadeye")
     return spellExample(id, { cowboy: [{ type: "cowboy-ranger" }], wizard: [{ type: "wizard-wizard" }] });
-  if (mode === "equip" || mode === "scout") return cowboySupportExample(id, mode);
+  if (mode === "equip" || mode === "scout") return supportExample(id, mode);
   if (id === "wizard-singularity") {
     if (mode === "targeted") return spellExample(id, { wizard: [{ type: "wizard-wizard" }], cowboy: [{ type: "cowboy-sheriff" }] }, 0);
     return singularityExample(mode);
@@ -89,17 +90,18 @@ function resolvedExample(state, action, viewer) {
   return {before, end, trace: [{before, after: end, events}], summary: events.map(event => presentEvent(event)).join(" ")};
 }
 
-function cowboySupportExample(id, mode) {
-  const state = createShowdown(7, { first: "cowboy", opening: {
+function supportExample(id, mode) {
+  const side = TYPES[id].side;
+  const state = createShowdown(7, { first: side, opening: {
     cowboy: [{ type: "cowboy-sheriff" }],
-    wizard: [{ type: "wizard-skeleton" }],
+    wizard: [{ type: side === "wizard" ? "wizard-wizard" : "wizard-skeleton" }],
   } });
   state.turn = 5;
   const cardId = id + "-71";
-  state.sides.cowboy.hand[0] = cardId;
+  state.sides[side].hand[0] = cardId;
   const type = mode === "equip" ? "gear" : "summon";
   const action = legalActions(state).find(each => each.type === type && each.cardId === cardId);
-  return resolvedExample(state, action, "cowboy");
+  return resolvedExample(state, action, side);
 }
 
 function trapExample(id, mode) {

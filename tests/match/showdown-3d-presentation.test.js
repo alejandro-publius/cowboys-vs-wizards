@@ -87,7 +87,7 @@ test("each new spell produces visible geometry at contact and clears on replay r
 test("every troop opens a real rules-engine preview, including no-attack Guard, Ride, and Last Stand", () => {
   for (const [id, card] of Object.entries(TYPES)) {
     const previews = attackPreviews(id);
-    const hasCardPreview = ["wizard-singularity", "wizard-hellfire", "wizard-golden-ward", "cowboy-lasso", "cowboy-deadeye", "cowboy-six-shooter"].includes(id);
+    const hasCardPreview = ["wizard-singularity", "wizard-hellfire", "wizard-golden-ward", "wizard-bone-armor", "cowboy-lasso", "cowboy-deadeye", "cowboy-six-shooter"].includes(id);
     assert.equal(previews.length > 0, ["troop", "trap", "location"].includes(card.kind) || hasCardPreview, id);
     if (card.kind !== "troop") continue;
     for (const [mode] of previews) {

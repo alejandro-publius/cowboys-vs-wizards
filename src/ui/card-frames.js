@@ -5,6 +5,8 @@ export const FRAMES = Object.freeze({
   troop: Object.freeze({category: "Troop", mark: "●", line: "Troop"}),
   spell: Object.freeze({category: "Spell", mark: "✦", line: "Spell"}),
   trap: Object.freeze({category: "Trap", mark: "▲", line: "Trap"}),
+  gear: Object.freeze({category: "Gear", mark: "◆", line: "Gear"}),
+  location: Object.freeze({category: "Location", mark: "■", line: "Location"}),
   wanted: Object.freeze({category: "Boss (Wanted)", mark: "★", line: "Boss · Wanted"}),
   captured: Object.freeze({category: "Boss (Captured)", mark: "★", line: "Boss · Captured"}),
 });

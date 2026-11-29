@@ -20,14 +20,13 @@ import {matchOver, matchWinner, newMatch, nextGame, offersSwap, recordGame, swap
 import {createCuePlayer, cuesFor} from "./showdown-cues.js";
 import {FACTION, movesOf, railHtml, raiseTarget, sheetHtml} from "./showdown-zones.js";
 import {boardZonesHtml} from "./showdown-board-zones.js";
-import {FRAMES} from "./card-frames.js";
+import {FRAMES as FRAME} from "./card-frames.js";
 import {lessonSetup} from "./wizard-lesson.js";
 
 const name = (cardId) => cardOf(cardId).name;
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const orbs = (now, max) => `<span class="sd-orbs" role="img" aria-label="${now} of ${Math.max(now, max)} orbs">${"●".repeat(now)}<span class="sd-lost">${"○".repeat(Math.max(0, max - now))}</span></span>`;
 // Troop, spell and trap use the pull request 139 frames; gear and location add the reference screen's marks.
-const FRAME = {...FRAMES, gear: {mark: "◆", line: "Gear"}, location: {mark: "■", line: "Location"}};
 const typeLine = (card) => `<span class="sd-type">${FRAME[card.kind].mark} ${card.kind === "troop" ? `Troop · ${card.tag}` : FRAME[card.kind].line} · ${RARITY[card.rarity][0]}</span>`;
 const keywords = (card) => (card.keys ?? []).map((key) => `<span class="sd-key" title="${KEYWORDS[key][1]}">${KEYWORDS[key][0]}</span>`).join(" ");
 function raisePaymentHint({board, discard}, payments) {

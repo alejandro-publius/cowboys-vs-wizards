@@ -28,7 +28,6 @@ const FACEDOWN = 0x2a213b;
 const BOOT_HILL_LIGHT = { hemi: [0xffefd6, 0x796b8e, 2.28], sun: [0xffd2a4, 2.34], moon: [0x9397de, 0.83] };
 const BOOT_HILL_FOCUS = [0, 0.62, 1.3];
 const GALLERY_FOCUS = [0, 1.05, -1.74];
-const HAS_PANORAMA = typeof __CVW_HAS_PANORAMA__ !== "undefined" && __CVW_HAS_PANORAMA__;
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
 const solid = (color) => new T.MeshStandardMaterial({ color, roughness: 0.88, flatShading: true });
 const flat = (color) => new T.MeshBasicMaterial({ color });
@@ -183,15 +182,14 @@ function pawn(side, id) {
 }
 
 function build(host, canvas, screen, closeup = false) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: HAS_PANORAMA });
-  if (HAS_PANORAMA) renderer.setClearColor(0x000000, 0);
+  const renderer = new T.WebGLRenderer({ canvas, antialias: false });
   renderer.setPixelRatio(1);
   renderer.outputColorSpace = T.LinearSRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   const pipeline = new PixelRenderer(renderer);
   const scene = new T.Scene();
-  if (!HAS_PANORAMA) scene.background = new T.Color(0x17243a);
+  scene.background = new T.Color(0x17243a);
   const camera = new T.OrthographicCamera(-20, 20, 10, -10, 0.1, 120);
   const hemi = new T.HemisphereLight(...BOOT_HILL_LIGHT.hemi);
   const sun = new T.DirectionalLight(...BOOT_HILL_LIGHT.sun);
@@ -209,7 +207,7 @@ function build(host, canvas, screen, closeup = false) {
   const bases = makeBases(scene);
   const dressing = dressTable(scene);
   const faeries = makeFaeries(scene);
-  pipeline.configure({ pixelSize: 2, outlines: !HAS_PANORAMA, dither: !HAS_PANORAMA, exposure: 1.035 });
+  pipeline.configure({ pixelSize: 2, outlines: false, dither: false, exposure: 1.035 });
   const moves = new T.Group();
   scene.add(moves);
   const held = new Map();
@@ -248,6 +246,7 @@ function build(host, canvas, screen, closeup = false) {
     },
     closeup ? 1.63 : 1,
     closeup ? GALLERY_FOCUS : BOOT_HILL_FOCUS,
+    !closeup,
   );
   const transfers = createTableTransfers(
     moves,
@@ -405,6 +404,7 @@ function build(host, canvas, screen, closeup = false) {
     if (width && height && view && !canvas.hidden) {
       const now = REDUCED.matches ? 0 : performance.now();
       bases.wizard.ambient(now);
+      board?.userData.animateScenery?.(now);
       if (mistGroup.visible) driftMist(now);
       const frame = Math.floor(now / 78);
       faeries(frame);
@@ -464,7 +464,18 @@ function build(host, canvas, screen, closeup = false) {
     size();
   }
 
-  function spellDarkness(alpha) {
+  const eclipseSky = new T.Color(0x655ab7);
+  const sunset = new T.Color(0xffa664);
+  let eclipseLit = false;
+  function spellDarkness(alpha, eclipse = false) {
+    if (eclipse || eclipseLit) {
+      tintLocation(locationTag(locationId), lighting, hemi, sun);
+      if (eclipse) {
+        hemi.color.lerp(eclipseSky, Math.min(1, alpha * 1.6));
+        sun.color.lerp(sunset, alpha);
+      }
+      eclipseLit = eclipse && alpha > 0;
+    }
     hemi.intensity = lighting.hemi[2] * (1 - alpha * 0.80);
     sun.intensity = lighting.sun[1] * (1 - alpha * 0.89);
     moon.intensity = lighting.moon[1] + alpha * 0.2;
@@ -578,12 +589,14 @@ function build(host, canvas, screen, closeup = false) {
       const vortex = beat.kind === "area-vortex" || beat.kind === "vortex";
       const lantern = beat.kind === "blade" && typeOf(beat.cardId ?? "").endsWith("-wraith");
       const cannon = beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard";
-      const shade = vortex ? 0.77 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : cannon || lantern ? 0.33 : 0;
+      const cowboyGun = beat.kind === "gun" && ["cowboy-billy", "cowboy-dynamiter", "cowboy-gatling-crew"].includes(typeOf(beat.cardId ?? ""));
+      const cowboySignature = cowboyGun || ["last-call", "deadeye", "sweep"].includes(beat.kind);
+      const shade = cowboySignature ? 0.55 : vortex ? 0.77 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : cannon || lantern ? 0.33 : 0;
       if (shade || host.style.getPropertyValue("--spell-darkness")) {
         const darkness = shade
           ? shade * T.MathUtils.smoothstep(local, 120, beat.contact * 0.60) * (1 - T.MathUtils.smoothstep(local, beat.contact + 45, beat.duration))
           : 0;
-        spellDarkness(darkness);
+        spellDarkness(darkness, beat.kind === "last-call");
       }
       dressing.frame(beat, local);
       bases.cowboy.swing(

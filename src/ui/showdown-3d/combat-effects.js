@@ -1,3 +1,4 @@
+import { drawBoneArmor } from "./bone-armor.js";
 import * as T from "three";
 import { typeOf } from "../../game/showdown/cards.js";
 import { makeCardModel } from "./card-models.js";
@@ -7,6 +8,7 @@ import { createCreatureCombat } from "./creature-combat.js";
 import { createHellfireColumns } from "./hellfire-columns.js";
 import { createGoldWard } from "./gold-ward.js";
 import { createRuneCannon } from "./rune-cannon.js";
+import { cowboySignatures } from "./cowboy-signatures.js";
 import { createLastCall } from "./last-call.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
 import { createWraithAttack } from "./wraith-attack.js";
@@ -88,6 +90,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     return v;
   };
   const creatures = createCreatureCombat(effect, { movePawn, bar, dot, at });
+  const signatures = cowboySignatures(bar, dot);
   const lastCall = createLastCall(effect, { at, movePawn, bar, dot, gunFlash, impactSparks, flecks });
   const spellStudies = createSpellStudyEffects(effect, camera, { at, feet: ground, movePawn });
   function dot(part, color, pos, w, h = w, d = w, rx = 0, ry = 0, rz = 0) {
@@ -290,17 +293,21 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
       const stick = fly(start, impact, progress, 2.22);
       const angle = -Math.PI * (0.17 + progress * 2.8);
       const tip = stick.clone().add(new T.Vector3(-0.36 * Math.sin(angle), 0.36 * Math.cos(angle), 0));
-      dot("chip", 0xa63b33, stick, 0.24, 0.61, 0.24, 0, 0, angle);
-      dot("chip", 0xe7a050, stick, 0.255, 0.16, 0.255, 0, 0, angle);
+      for (const lane of [-1, 0, 1]) {
+        const tube = stick.clone().add(new T.Vector3(0.18 * lane * Math.cos(angle), 0.18 * lane * Math.sin(angle), 0));
+        dot("chip", lane === 0 ? 0xd6533d : 0x962e29, tube, 0.17, 0.66, 0.22, 0, 0, angle);
+      }
+      dot("chip", 0xe7a050, stick, 0.55, 0.15, 0.25, 0, 0, angle);
       bar(stick.clone().lerp(tip, 0.7), tip, 0xffba60, 0.09);
       dot("shard", 0xffedbb, tip, 0.22);
       for (let i = 1; i <= 6 && i * 0.041 < progress; i++) {
         const ember = fly(start, impact, progress - i * 0.041, 2.22);
         ember.z += 0.12 * Math.sin(t * 20 + i);
-        dot("chip", i < 3 ? 0xffbe65 : powder[i % 3], ember, 0.19 - i * 0.016);
+        dot("chip", i < 3 ? 0xfff4dd : powder[i % 3], ember, 0.19 - i * 0.016);
       }
       return;
     }
+    signatures.faultline(impact, age);
     const flash = 1 - smooth(age, 0.06, 0.26);
     if (flash > 0.015) {
       const burst = 0.52 + smooth(age, 0, 0.11) * 0.63;
@@ -639,18 +646,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           drawGun(actor, aim, kick);
           movePawn(actor, -0.17 * kick, -0.06 * aim, 0, -0.18 * aim + 0.19 * kick);
           const muzzle = at(from, "muzzle", 1.14);
-          const read = smooth(t, 0.10, 0.28) * (1 - smooth(t, launch - 0.07, edge));
-          if (read > 0.01) {
-            const reach = 0.49 + 0.44 * (1 - aim);
-            for (const corner of [-1, 1]) {
-              const high = b.clone().add(new T.Vector3(corner * reach, 0.09, 0.30));
-              const low = high.clone().add(new T.Vector3(0, -0.51, 0));
-              bar(high, low, 0xd69551, 0.10 * read);
-              bar(low, low.clone().add(new T.Vector3(-corner * 0.23, 0, 0)), 0xffe4a6, 0.078 * read);
-            }
-            bar(muzzle, b, 0xa97a53, 0.037 * read);
-          }
-          tracer(muzzle, b, (t - launch) / 0.18, 0.16, 0xffeca8, 0.36);
+          signatures.reticle(muzzle, b, t, edge);
           gunFlash(muzzle, b, t - launch, 0.86);
           impactSparks(b, age, palette.gold, 1.35);
           break;
@@ -694,6 +690,8 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           const muzzle = kind === "gun" && id === "cowboy-gatling-crew"
             ? crankGatling(actor, from, b, t, trigger - 0.12, edge)
             : at(from, "muzzle", 0.98);
+          if (kind === "gun" && id === "cowboy-billy") signatures.cyclone(muzzle, b, t, edge, dir);
+          if (kind === "gun" && id === "cowboy-gatling-crew") signatures.brassStorm(muzzle, t, trigger - 0.12);
           for (let i = 0; i < n; i++) {
             const offset = (i - n + 1) * gap;
             const f = (t - trigger - offset) / 0.18;
@@ -855,11 +853,12 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
             const last = at(targets.at(-1), "hit", 1.09);
             const aim = first.clone().lerp(last, T.MathUtils.clamp((t - start) / span, 0, 1));
             const muzzle = crankGatling(actor, from, aim, t, start, edge);
+            signatures.brassStorm(muzzle, t, start);
             for (let shot = 0; shot < 8; shot++) {
               const fraction = shot / 7;
               const shotAge = t - start - span * fraction;
               const landing = first.clone().lerp(last, fraction);
-              tracer(muzzle, landing, shotAge / 0.15, 0.15, 0xfca956, 0.28);
+              tracer(muzzle, landing, shotAge / 0.15, 0.23, 0x49363b, 0.38);
               if (shotAge < 0.09) gunFlash(muzzle, landing, shotAge, 0.62);
             }
             for (const mark of targets) {
@@ -967,6 +966,10 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           break;
         }
         case "gear": {
+          if (id === "wizard-bone-armor") {
+            drawBoneArmor(ending, t, {bar, dot, impactSparks});
+            break;
+          }
           if (id !== "cowboy-six-shooter") break;
           const tool = ending.clone().add(new T.Vector3(-0.58, 1.2, 0.58));
           if (age < 0) {
@@ -1015,6 +1018,9 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           const token = pawnAt(mark);
           const troop = mark.slot === undefined ? null : step.hit.sides[mark.side].board[mark.slot];
           react(token, age, troop?.health === 0, dir, at(mark, "hit", 0.93));
+          if (kind === "gun" && id === "cowboy-dynamiter" && token && age >= 0 && age < 0.44) {
+            token.model.position.y += 0.67 * Math.sin(Math.PI * age / 0.44);
+          }
           if (kind === "spell-study" && token && troop?.health > 0) {
             spellStudies.react(step.spellStudy, token, age, dir);
           }

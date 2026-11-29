@@ -10,14 +10,6 @@ import {buildPocketPoker} from "./build-pocket-poker.mjs";
 const root = new URL("../", import.meta.url);
 const file = (name) => new URL(name, root);
 const read = (name) => readFile(file(name), "utf8");
-const artwork = async (name) => {
-  try {
-    return "data:image/webp;base64," + await readFile(file(name), "base64");
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-    return "";
-  }
-};
 // --hosted stages the graybox fallback. --diorama --contest builds the illustrated contest entry.
 // Both are single-file builds of the same Showdown rules and Camp.
 const hosted = process.argv.includes("--hosted");
@@ -40,10 +32,15 @@ const atlas = diorama ? await readFile(file("assets/cards/showdown-diorama.webp"
   if (error.code === "ENOENT") return "";
   throw error;
 }) : "";
-const panorama = diorama ? await artwork("assets/scenes/showdown-storybook.webp") : "";
 const embeddedArtwork = diorama ? await Promise.all(Object.entries({
   "frontier-title": "assets/menu/showdown-standoff.webp",
-  "frontier-camp": "assets/scenes/showdown-camp.webp",
+  "frontier-boot-hill": "assets/scenes/trail-boot-hill.webp",
+  "frontier-raven-roost": "assets/scenes/trail-raven-roost.webp",
+  "frontier-bone-fence": "assets/scenes/trail-bone-fence.webp",
+  "frontier-imp-hollow": "assets/scenes/trail-imp-hollow.webp",
+  "frontier-hexed-mile": "assets/scenes/trail-hexed-mile.webp",
+  "frontier-dragons-roost": "assets/scenes/trail-dragons-roost.webp",
+  "frontier-saloon": "assets/scenes/night-shift-room.webp",
   "ag-atlas": "assets/menu/attack-gallery/atlas.webp",
   "ag-brand": "assets/menu/attack-gallery/brand.webp",
   "ag-mesa": "assets/menu/attack-gallery/mesa.webp",
@@ -53,14 +50,13 @@ const embeddedArtwork = diorama ? await Promise.all(Object.entries({
   const image = await readFile(file(path), "base64");
   return `--${view}:url("data:image/webp;base64,${image}");`;
 })) : [];
-if (panorama) embeddedArtwork.push(`--frontier-panorama:url("${panorama}");`);
 const pixelFont = diorama ? await readFile(file("assets/fonts/mek-sans/MEKSans-Regular.woff2"), "base64") : "";
 const options = {absWorkingDir: fileURLToPath(root), bundle: true, write: false, platform: "browser", target: "es2022", minify: true,
   // Escape the child document's markup inside Showdown's own inline script.
   banner: diorama ? {js: `globalThis.__CVW_POCKET_POKER__=${JSON.stringify(await buildPocketPoker()).replace(/</g, "\\u003c")};`} : {},
   define: {__CVW_GRAYBOX_BUILD__: JSON.stringify(label), __CVW_OUTRIDER__: JSON.stringify({cases: outrider.cases, camp: outrider.camp}),
     __CVW_OUTRIDER_LEDGER__: JSON.stringify(outrider.ledger), __CVW_DIORAMA__: JSON.stringify(diorama), __CVW_CONTEST__: JSON.stringify(contest),
-    __CVW_DIORAMA_ATLAS__: JSON.stringify(atlas), __CVW_HAS_PANORAMA__: JSON.stringify(Boolean(panorama))}};
+    __CVW_DIORAMA_ATLAS__: JSON.stringify(atlas)}};
 const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bundle] = await Promise.all([
   read("src/ui/graybox.html"),
   read("src/ui/graybox.css"),

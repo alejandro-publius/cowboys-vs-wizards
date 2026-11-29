@@ -13,16 +13,16 @@ export const OPEN_WINS_PER_PACK = 3;
 // After the Trail: four rivals that bridge from the last Trail duel to the even match.
 // reward: cards paid on the first win. packs: packs paid on the first win.
 export const RIVALS = Object.freeze([
-  {id: "stargazer", name: "The Stargazer", lesson: "She fights with spells and face-down cards. Beat her for your first gear: a card one troop carries.",
+  {id: "stargazer", battlefield: "hexed-mile", name: "The Stargazer", lesson: "She fights with spells and face-down cards. Beat her for your first gear: a card one troop carries.",
     level: 1, base: 5, first: "cowboy", reward: ["cowboy-six-shooter"], packs: 1,
     deck: {"wizard-skeleton": 4, "wizard-raven-familiar": 2, "wizard-wizard": 3, "wizard-singularity": 3, "wizard-hellfire": 2, "wizard-hex": 2}},
-  {id: "imp", name: "The Imp", lesson: "Fast and reckless. A troop that takes cover keeps a big hit off your Base. Beat him for your first location.",
+  {id: "imp", battlefield: "imp-hollow", name: "The Imp", lesson: "Fast and reckless. A troop that takes cover keeps a big hit off your Base. Beat him for your first location.",
     level: 1, base: 5, reward: ["cowboy-sheriffs-office"], packs: 1,
     deck: {"wizard-imp": 3, "wizard-jack-o-lantern": 3, "wizard-skeleton": 4, "wizard-headless-horseman": 2, "wizard-singularity": 2, "wizard-bone-armor": 1, "wizard-hex": 1}},
-  {id: "bonewright", name: "The Bonewright", lesson: "His Boneyard makes every Undead hit harder. A location of your own replaces it.",
+  {id: "bonewright", battlefield: "bone-fence", name: "The Bonewright", lesson: "His Boneyard makes every Undead hit harder. A location of your own replaces it.",
     level: 1.5, base: 4, first: "cowboy", reward: [], packs: 1,
     deck: {"wizard-skeleton": 5, "wizard-bone-wall": 3, "wizard-wizard": 3, "wizard-headless-horseman": 2, "wizard-boneyard": 2, "wizard-bone-armor": 1}},
-  {id: "coven", name: "The Graveyard Coven", lesson: "Everything the Wizards have, played as well as they can play it.",
+  {id: "coven", battlefield: "hexed-mile", name: "The Graveyard Coven", lesson: "Everything the Wizards have, played as well as they can play it.",
     level: 2, base: 4, first: "cowboy", reward: [], packs: 2,
     deck: {...DECKS.wizard, "wizard-skeleton": 3, "wizard-boneyard": 1}},
 ]);
@@ -32,11 +32,11 @@ export const RIVALS = Object.freeze([
 // start of the Wizards' turn `lands`, so the player has a few turns to get ready and always meets it.
 // hunts: one entry per hunt, each a little harder.
 export const BOUNTIES = Object.freeze([
-  {id: "lantern-wraith", name: "The Lantern Wraith", boss: "wizard-lantern-wraith", reward: "cowboy-captured-wraith", entrance: "board",
+  {id: "lantern-wraith", battlefield: "bone-fence", name: "The Lantern Wraith", boss: "wizard-lantern-wraith", reward: "cowboy-captured-wraith", entrance: "board",
     lesson: "Wanted: the Lantern Wraith. It stands on the board from the start, and spells cannot touch it.",
     hunts: [{level: 1, base: 4, orbs: 4}, {level: 1, base: 4, orbs: 5}, {level: 1.5, base: 4, orbs: 6}, {level: 1.5, base: 4, orbs: 7}, {level: 2, base: 4, orbs: 8}],
     deck: {"wizard-skeleton": 6, "wizard-jack-o-lantern": 3, "wizard-raven-familiar": 2, "wizard-bone-wall": 2, "wizard-singularity": 2, "wizard-hex": 1}},
-  {id: "graveyard-dragon", name: "The Graveyard Dragon", boss: "wizard-dragon", reward: "cowboy-captured-dragon", entrance: "lands", lands: 4,
+  {id: "graveyard-dragon", battlefield: "dragons-roost", name: "The Graveyard Dragon", boss: "wizard-dragon", reward: "cowboy-captured-dragon", entrance: "lands", lands: 4,
     lesson: "Wanted: the Graveyard Dragon. It lands on the Wizards' second turn. Get troops out before it does: its fire sweeps your whole line.",
     hunts: [{level: 1, base: 4, orbs: 2}, {level: 1, base: 4, orbs: 3}, {level: 1.5, base: 4, orbs: 3}, {level: 1.5, base: 4, orbs: 4}, {level: 2, base: 4, orbs: 4}],
     // No Guard troop in this escort: a Bone Wall in front of the Dragon made the hunt close to unwinnable.
@@ -109,7 +109,7 @@ export function duelFor(save, id, deck = save.deck) {
     const at = RIVALS.findIndex((rival) => rival.id === key);
     if (at < 0 || at > save.rivals.length) return null;
     const rival = RIVALS[at];
-    return {id, kind, name: rival.name, lesson: rival.lesson, level: rival.level,
+    return {id, kind, battlefield: rival.battlefield, name: rival.name, lesson: rival.lesson, level: rival.level,
       options: {decks: {cowboy: deck, wizard: rival.deck}, baseOrbs: {cowboy: 5 + grit, wizard: rival.base}, ...(rival.first ? {first: rival.first} : {})}};
   }
   if (kind === "hunt") {
@@ -117,7 +117,7 @@ export function duelFor(save, id, deck = save.deck) {
     const cleared = save.hunts[key] ?? 0;
     if (!bounty || cleared >= HUNTS) return null;
     const hunt = bounty.hunts[cleared];
-    return {id, kind, name: `${bounty.name}, hunt ${cleared + 1} of ${HUNTS}`, lesson: bounty.lesson, level: hunt.level,
+    return {id, kind, battlefield: bounty.battlefield, name: `${bounty.name}, hunt ${cleared + 1} of ${HUNTS}`, lesson: bounty.lesson, level: hunt.level,
       options: {decks: {cowboy: deck, wizard: bounty.deck}, baseOrbs: {cowboy: 5 + grit, wizard: hunt.base}, first: "cowboy",
         ...(bounty.entrance === "board" ? {opening: {wizard: [{type: bounty.boss, health: hunt.orbs}]}}
           : {arrivals: {wizard: [{type: bounty.boss, turn: bounty.lands, health: hunt.orbs}]}})}};

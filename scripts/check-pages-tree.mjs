@@ -333,9 +333,13 @@ async function browserChecks() {
       assert.equal(shot.report, shot.event, "the illustrated board reports the move that actually landed");
     };
 
+    await open("");
+    await wait(`document.querySelector('#showdown:not([hidden]) #sd-field[data-battlefield="boot-hill"] canvas.sd-world')?.width > 0`);
+    check("The bare illustrated entry starts a fresh career on the playable Boot Hill board");
+
     const checkOpeningAt = async (width, height) => {
       await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: width < 1000});
-      await open("");
+      await open("?menu=1");
       await waitForTitle();
       await evaluate("document.fonts.ready.then(() => true)");
       assert.deepEqual(await evaluate("[innerWidth, innerHeight]"), [width, height], "title viewport");
@@ -359,7 +363,7 @@ async function browserChecks() {
       await shotShown("Outrider struck the Wizards' Base for 1", "Try fighting instead");
       check(`${width} x ${height}: Play opens Bone Fence and the Outrider rides past the Skeleton to hit the Base`);
 
-      await open("");
+      await open("?menu=1");
       await waitForTitle();
       const more = "#title-screen summary[data-title-more]";
       const gallery = "#title-screen details .sd-open-gallery";
@@ -496,7 +500,7 @@ async function browserChecks() {
     const mainLandmarks = async () => (await axTree())
       .filter((node) => node.role?.value === "main")
       .map((node) => node.name?.value);
-    for (const rel of ["", "graybox/"]) {
+    for (const rel of ["?menu=1", "graybox/"]) {
       await send("Storage.clearDataForOrigin", {origin: new URL(site).origin, storageTypes: "all"});
       await open(rel);
       if (rel === "graybox/") assert.equal(await evaluate(`Boolean(document.getElementById('menu-challenge'))`), false);
@@ -512,7 +516,7 @@ async function browserChecks() {
     const reward = rewardSave.offer[0];
     const storedCareer = `localStorage.getItem(${JSON.stringify(SAVE_KEY)})`;
     await evaluate(`localStorage.setItem(${JSON.stringify(SAVE_KEY)}, ${JSON.stringify(JSON.stringify(rewardSave))})`);
-    await open("");
+    await open("?menu=1");
     await click("#menu-play");
     await click(`#camp-claim [data-choose="${reward}"]`);
     await wait(`!!document.querySelector('#camp-claim [data-build-reward]')`);
@@ -723,7 +727,7 @@ async function browserChecks() {
     clean();
     check(`${BASE_PATH}showdown/: the Last Stand forecast matches both cards going to the graveyard`);
 
-    for (const rel of ["", "3d/"]) {
+    for (const rel of ["?menu=1", "3d/?menu=1"]) {
       await send("Storage.clearDataForOrigin", {origin: new URL(site).origin, storageTypes: "all"});
       await open(rel);
       await openCampFromTitle();
@@ -765,7 +769,7 @@ async function browserChecks() {
       const before = JSON.stringify(rewardSave);
       await evaluate(`localStorage.setItem(${JSON.stringify(SAVE_KEY)}, ${JSON.stringify(before)})`);
       await send("Emulation.setDeviceMetricsOverride", {width: 740, height: 375, deviceScaleFactor: 1, mobile: true});
-      await open("");
+      await open("?menu=1");
       await waitForTitle();
       await activateByKey("#menu-saloon");
       await waitForSaloonHome();
@@ -940,7 +944,7 @@ async function browserChecks() {
       await selectOutrider(activate);
       clean();
     };
-    await open("");
+    await open("?menu=1");
     await waitForTitle();
     assert.ok(axNamed(await axTree(), "button", /^Play Showdown$/, enabled), "the primary title button names the game");
     await activateByKey("#menu-challenge");
@@ -1001,7 +1005,7 @@ async function browserChecks() {
     check("Tab and Enter open Ride or Fight?, play the Outrider's Base attack and return to Camp");
     check("Chrome exposes the challenge and targets, recorded Saloon dialog and results, and replay keyboard focus in its accessibility tree");
 
-    await open("");
+    await open("?menu=1");
     await waitForTitle();
     await activateByKey("#menu-challenge");
     await challengeOpens(activateByKey);
