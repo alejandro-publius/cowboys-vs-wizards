@@ -41,11 +41,14 @@ const atlas = diorama ? await readFile(file("assets/cards/showdown-diorama.webp"
   throw error;
 }) : "";
 const panorama = diorama ? await artwork("assets/scenes/showdown-storybook.webp") : "";
-const [titleFont, fontLicense] = diorama ? await Promise.all([
+const [titleFont, fontLicense, atlasFont, atlasFontLicense] = diorama ? await Promise.all([
   readFile(file("assets/fonts/barlow-condensed/BarlowCondensed-Black.woff2"), "base64"),
   read("assets/fonts/barlow-condensed/OFL.txt"),
-]) : ["", ""];
+  readFile(file("assets/fonts/mek-sans/MEKSans-Regular.woff2"), "base64"),
+  read("assets/fonts/mek-sans/LICENSE"),
+]) : ["", "", "", ""];
 const frontier = diorama ? await Promise.all(Object.entries({
+  atlas: "frontier-atlas", "atlas-symbols": "frontier-atlas-symbols",
   title: "showdown-title", camp: "showdown-camp", billy: "billy-poses", wizard: "actors/wizard-wizard",
 }).map(async ([view, scene]) => {
   const image = await readFile(file(`assets/scenes/${scene}.webp`), "base64");
@@ -70,6 +73,7 @@ const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bu
     read("src/ui/showdown-3d/table.css"),
     read("src/ui/showdown-3d/character-book.css"),
     read("src/ui/showdown-3d/outpost.css"),
+    read("src/ui/showdown-3d/frontier-atlas.css"),
     read("src/ui/showdown-3d/saloon-tables.css"),
     read("src/ui/showdown-3d/saloon-play-tables.css"),
     read("src/ui/showdown-3d/saloon-room.css"),
@@ -92,8 +96,9 @@ const preview = diorama
 const pageTemplate = saloonBook ? template.replace("<body>", '<body data-entry-room="saloon">') : template;
 await writeFile(file(output), pageTemplate.replace("@@PAGE_PREVIEW@@", () => preview).replace("@@STYLE@@", () => `${style}\n${showdownStyle}\n${replayStyle}\n${boardStyle}`)
   .replace("Cowboys vs. Wizards | Graybox", diorama ? "Cowboys vs. Wizards" : "Cowboys vs. Wizards | Graybox")
+  .replace("@@ATLAS_FONT@@", () => `data:font/woff2;base64,${atlasFont}`)
   .replace("@@TITLE_FONT@@", () => `data:font/woff2;base64,${titleFont}`)
   .replace("@@TITLE_NAME@@", diorama ? ' <span class="title-showdown">Showdown</span>' : "")
   .replace("@@TITLE_STAGE@@", diorama ? '<div class="opening-stage" aria-hidden="true"><i class="opening-billy"></i><i class="opening-wizard"></i></div><details class="opening-more"><summary data-title-more aria-label="More" title="More">•••</summary></details>' : "")
-  .replace("@@SCRIPT@@", () => script + (boardLicense ? `\n/*\n${boardLicense}\n${fontLicense}\n*/` : "")));
+  .replace("@@SCRIPT@@", () => script + (boardLicense ? `\n/*\n${boardLicense}\n${fontLicense}\n${atlasFontLicense}\n*/` : "")));
 console.log(`Built ${output} (${diorama ? "3D diorama" : "graybox"}, build ${label ?? "not identified"}); Outrider gate: ${outrider.note}`);
