@@ -188,6 +188,14 @@ export function makeBoard(scene, venue) {
     fieldDetails(b, venue.ground, venue.creek);
     field(b);
     venue.decorate(b);
+    const motion = venue.motion(b);
+    const moving = new T.Group();
+    moving.position.set(...motion.center);
+    const parts = new SetBuilder(moving);
+    motion.build(parts);
+    parts.finish();
+    island.add(moving);
+    island.userData.animateScenery = ms => motion.move(moving, ms);
     b.finish();
     return island;
   }
@@ -202,7 +210,7 @@ export function makeBoard(scene, venue) {
     [0x4d5e5e, 0x526471, 0, 0.25, 1],
   ]);
   crossingDistrict(b);
-  island.userData.animateCrossing = crossingMotion(b, island);
+  island.userData.animateScenery = crossingMotion(b, island);
   groundDetails(b);
   courtPaving(b);
   field(b);

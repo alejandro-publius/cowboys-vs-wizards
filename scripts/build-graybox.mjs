@@ -10,14 +10,6 @@ import {buildPocketPoker} from "./build-pocket-poker.mjs";
 const root = new URL("../", import.meta.url);
 const file = (name) => new URL(name, root);
 const read = (name) => readFile(file(name), "utf8");
-const artwork = async (name) => {
-  try {
-    return "data:image/webp;base64," + await readFile(file(name), "base64");
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-    return "";
-  }
-};
 // --hosted stages the graybox fallback. --diorama --contest builds the illustrated contest entry.
 // Both are single-file builds of the same Showdown rules and Camp.
 const hosted = process.argv.includes("--hosted");
@@ -40,24 +32,26 @@ const atlas = diorama ? await readFile(file("assets/cards/showdown-diorama.webp"
   if (error.code === "ENOENT") return "";
   throw error;
 }) : "";
-const panorama = diorama ? await artwork("assets/scenes/showdown-storybook.webp") : "";
+
 const [titleFont, fontLicense] = diorama ? await Promise.all([
   readFile(file("assets/fonts/barlow-condensed/BarlowCondensed-Black.woff2"), "base64"),
   read("assets/fonts/barlow-condensed/OFL.txt"),
 ]) : ["", ""];
 const frontier = diorama ? await Promise.all(Object.entries({
-  title: "showdown-title", camp: "showdown-camp", billy: "billy-poses", wizard: "actors/wizard-wizard",
+  "boot-hill": "trail-boot-hill", "raven-roost": "trail-raven-roost", "bone-fence": "trail-bone-fence",
+  "imp-hollow": "trail-imp-hollow", "hexed-mile": "trail-hexed-mile", "dragons-roost": "trail-dragons-roost",
+  saloon: "night-shift-room", billy: "billy-poses", wizard: "actors/wizard-wizard",
 }).map(async ([view, scene]) => {
   const image = await readFile(file(`assets/scenes/${scene}.webp`), "base64");
   return `--frontier-${view}:url("data:image/webp;base64,${image}");`;
 })) : [];
-if (panorama) frontier.push(`--frontier-panorama:url("${panorama}");`);
+
 const options = {absWorkingDir: fileURLToPath(root), bundle: true, write: false, platform: "browser", target: "es2022", minify: true,
   // Escape the child document's markup inside Showdown's own inline script.
   banner: diorama ? {js: `globalThis.__CVW_POCKET_POKER__=${JSON.stringify(await buildPocketPoker()).replace(/</g, "\\u003c")};`} : {},
   define: {__CVW_GRAYBOX_BUILD__: JSON.stringify(label), __CVW_OUTRIDER__: JSON.stringify({cases: outrider.cases, camp: outrider.camp}),
     __CVW_OUTRIDER_LEDGER__: JSON.stringify(outrider.ledger), __CVW_DIORAMA__: JSON.stringify(diorama), __CVW_CONTEST__: JSON.stringify(contest),
-    __CVW_DIORAMA_ATLAS__: JSON.stringify(atlas), __CVW_HAS_PANORAMA__: JSON.stringify(Boolean(panorama))}};
+    __CVW_DIORAMA_ATLAS__: JSON.stringify(atlas)}};
 const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bundle] = await Promise.all([
   read("src/ui/graybox.html"),
   read("src/ui/graybox.css"),

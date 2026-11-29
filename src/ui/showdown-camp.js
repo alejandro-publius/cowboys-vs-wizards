@@ -131,13 +131,14 @@ export function mountCamp(root, {campaign, writeCamp = (change) => change(), pla
 
     paintCardFaces?.($("camp-claim"), "[data-choose], [data-opened]");
 
-    const tile = (duel, note, off = duel.state !== "open") => `<li><button type="button" class="sd-tile ${duel.state}" ${duel.kind === "trail" ? `data-trail="${duel.index}" ` : ""}${off || progress.offer ? "disabled" : `data-duel="${duel.id}"`}>
+    const tile = (duel, note, off = duel.state !== "open") => `<li><button type="button" class="sd-tile ${duel.state}" ${duel.kind === "trail" ? `data-trail="${duel.index}" style="--camp-landscape:var(--frontier-${TRAIL[duel.index].id})" ` : ""}${off || progress.offer ? "disabled" : `data-duel="${duel.id}"`}>
       <strong>${duel.state === "won" ? "✓ " : ""}${duel.name}</strong><span class="sd-note">${note}</span></button></li>`;
     $("camp-trail").innerHTML = list.filter((duel) => duel.kind === "trail").map((duel) => {
       const reward = pays(TRAIL[duel.index].reward.map(([type, , copies]) => [type, copies]));
       return tile(duel, duel.state === "won" ? `Earned ${reward}` : duel.state === "locked" ? `Locked · win to earn ${reward}` : `Win to earn ${reward}`);
     }).join("");
     if (paintCardFaces) {
+      root.style.setProperty("--camp-landscape", `var(--frontier-${next?.id ?? "boot-hill"})`);
       const choice = $("camp-trail").querySelector(".open");
       const start = $("camp-start-trail");
       $("camp-current-stop").textContent = next?.name ?? "Trail complete";

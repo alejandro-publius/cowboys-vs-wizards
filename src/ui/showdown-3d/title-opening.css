@@ -1,4 +1,4 @@
-/* The original title board, Billy's right-hand aiming frame and the Wizard roster cutout. */
+/* The Boot Hill set behind Billy’s aiming frame and the Wizard roster cutout. */
 @font-face {
   font-family: "Barlow Condensed";
   font-style: normal;
@@ -14,7 +14,7 @@
   min-height: 100svh;
   display: grid;
   place-items: center;
-  padding: clamp(8px, 2.2vmin, 24px);
+  padding: 0;
   background: #100f17;
 }
 .title-scene {
@@ -26,13 +26,14 @@
   align-content: start;
   justify-items: center;
   gap: 0;
-  width: min(100%, 1380px);
-  height: min(880px, calc(100svh - 2 * clamp(8px, 2.2vmin, 24px)));
+  width: 100%;
+  height: 100svh;
   min-height: 310px;
   border: 1px solid var(--rim);
   box-shadow: inset 0 0 0 4px #171a22, inset 0 0 0 5px #785d494d;
   background:
-    radial-gradient(ellipse 72% 69% at 50% 0%, #514034, #29242f 55%, transparent),
+    linear-gradient(180deg, #151a27d9, #242034a6 46%, #14162222 85%),
+    var(--frontier-boot-hill) center / cover,
     var(--stage-ink);
 }
 .title-scene::before {
@@ -84,7 +85,6 @@
   text-shadow: 0 1px #edc284, 0 3px #a56942, 0 5px #754530, 0 7px #33212a, 0 9px 10px #100b15aa;
 }
 .opening-stage {
-  --table-width: 100%;
   position: absolute;
   bottom: 2%;
   left: 50%;
@@ -92,17 +92,6 @@
   pointer-events: none;
   width: min(100%, 159svh, 1240px);
   aspect-ratio: 1440 / 565;
-}
-.opening-stage::before {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: var(--table-width);
-  transform: translateX(-50%);
-  aspect-ratio: 1440 / 475;
-  background: var(--frontier-title) center bottom / 100% auto no-repeat;
-  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 90%, transparent);
 }
 .opening-stage i {
   position: absolute;
@@ -236,7 +225,6 @@
   #title-screen h1 { padding-top: 0; }
   .title-showdown { font-size: clamp(36px, 14vw, 80px); }
   .opening-stage {
-    --table-width: 148%;
     position: relative;
     width: 100%;
     bottom: auto;

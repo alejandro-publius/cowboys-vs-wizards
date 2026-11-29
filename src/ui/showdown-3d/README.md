@@ -92,3 +92,9 @@ the inward slide. Dragons brace and move a shorter distance. The combat
 timeline still applies orb loss at contact and moves defeated cards to
 the graveyard. The ordinary match spell targets one troop. The gallery
 also stages an area replay.
+
+### Trail scenery
+
+Boot Hill uses the crossing in `crossing-district.js` and the other five Trail sets use the profiles in `battlefields.js` and the miniatures in `trail-districts.js`. All six are built from the game's Three.js geometry. The six `assets/scenes/trail-*.webp` illustrations in Camp are orthographic captures of those sets using the game's pixel renderer. The builder and Saloon use a capture of the existing Night Shift stage. These captures have no external art source.
+
+To check a stop without advancing the Trail, open the illustrated build with `?even-fight=1&battlefield=dragons-roost&seed=0`. Any of the six Trail IDs works.

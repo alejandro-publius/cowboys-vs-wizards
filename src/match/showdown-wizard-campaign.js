@@ -18,16 +18,16 @@ export const WIZARD_STARTER = Object.freeze({"wizard-skeleton": 10, "wizard-wiza
 // reward: [card earned, card it replaces, copies], paid on the first win. Numbers are Fable's final table (../ruling.md):
 // Wagon Ring's deck is the one measured replacement; Trapline Pass ships at Cowboy Base 3. The Wizard Base is 5 + grit.
 export const WIZARD_TRACK = Object.freeze([
-  {id: "dry-gulch", name: "Dry Gulch", level: 0, base: 3, deck: {"cowboy-sheriff": 16},
+  {id: "dry-gulch", battlefield: "boot-hill", name: "Dry Gulch", level: 0, base: 3, deck: {"cowboy-sheriff": 16},
     lesson: "Your Wizard costs one tribute, then raises the last Undead in your graveyard with 1 orb. Pay with a Skeleton and it returns, unless all three slots are full.",
     reward: [["wizard-raven-familiar", "wizard-skeleton", 2]]},
-  {id: "wagon-ring", name: "Wagon Ring", level: 0, base: 4, deck: {"cowboy-sheriff": 14, "cowboy-covered-wagon": 2},
+  {id: "wagon-ring", battlefield: "raven-roost", name: "Wagon Ring", level: 0, base: 4, deck: {"cowboy-sheriff": 14, "cowboy-covered-wagon": 2},
     lesson: "A Raven Familiar draws a card when it arrives. Pay for the Wizard with it and an earlier Skeleton rises instead. A Covered Wagon has Guard: it must fall first.",
     reward: [["wizard-bone-wall", "wizard-skeleton", 2]]},
-  {id: "trapline-pass", name: "Trapline Pass", level: 1, base: 3, deck: deckAfter(4),
+  {id: "trapline-pass", battlefield: "hexed-mile", name: "Trapline Pass", level: 1, base: 3, deck: deckAfter(4),
     lesson: "A Bone Wall has Guard. Their face-down card is a Bear Trap: send a raised 1-orb Skeleton in first.",
     reward: [["wizard-imp", "wizard-skeleton", 1], ["wizard-hex", "wizard-singularity", 1]]},
-  {id: "high-noon", name: "High Noon", level: 1.5, base: 4, deck: DECKS.cowboy,
+  {id: "high-noon", battlefield: "boot-hill", name: "High Noon", level: 1.5, base: 4, deck: DECKS.cowboy,
     lesson: "The whole posse, played with a plan. Your Imp strikes the turn it arrives; your Hex cancels one attack.",
     reward: [["wizard-dragon", "wizard-wizard", 1]]},
 ].map((duel) => Object.freeze({...duel, deck: Object.freeze({...duel.deck})})));
@@ -128,7 +128,7 @@ export function createWizardPreview(storage) {
     const index = save.wins;
     const open = WIZARD_TRACK[index];
     if (!open || id !== trackId(open)) return null;
-    return {id, kind: "wizard", seat: "wizard", preview: true, index, name: open.name, lesson: open.lesson, level: open.level, reward: open.reward,
+    return {id, kind: "wizard", seat: "wizard", preview: true, index, battlefield: open.battlefield, name: open.name, lesson: open.lesson, level: open.level, reward: open.reward,
       options: {decks: {wizard, cowboy: {...open.deck}}, baseOrbs: {wizard: WIZARD_BASE + Math.min(save.losses, GRIT_CAP), cowboy: open.base}, first: "wizard"}};
   }
   return {
