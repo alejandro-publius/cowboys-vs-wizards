@@ -42,6 +42,7 @@ export function bindAttackForecasts(root, choices) {
     const name = document.createElement("strong");
     name.textContent = label(target);
     const forecast = document.createElement("span");
+    forecast.className = "table-target-outcome";
     forecast.textContent = target.forecast;
     copy.append(name);
     if (target.move) {

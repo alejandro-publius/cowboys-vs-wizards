@@ -570,12 +570,12 @@ async function browserChecks() {
       const note = document.querySelector('.table-forecast-note');
       return {prompt: document.getElementById('sd-prompt').textContent, visible: painted.checkVisibility() ? painted.innerText : '',
         preview: document.getElementById('sd-preview-base').textContent,
-        note: note?.checkVisibility({opacityProperty: true, visibilityProperty: true}) ? note.innerText : ''};
+        note: note?.checkVisibility({opacityProperty: true, visibilityProperty: true}) ? [note.querySelector('strong').innerText, note.querySelector('.table-target-outcome').innerText] : []};
     })()`);
     assert.equal(threat.prompt, `No enemy troops: strike the Base. ${trapRisk} Or take ${coverRule}`, "the accessible prompt retains trap timing and the full cover rule");
     assert.equal(threat.visible, "Strike Base · trap before damage · or take cover", "the table draws both choices and the trap timing");
     assert.equal(threat.preview, "Without trap effects: Hit the Base for 3", "the Imp's printed damage is conditional while a trap is set");
-    assert.equal(threat.note, `Cowboy Base · ${threat.preview}`, "the single legal target's conditional forecast is shown before attacking");
+    assert.deepEqual(threat.note, ["Cowboy Base", threat.preview], "the single legal target's conditional forecast is shown before attacking");
     assert.doesNotMatch(Object.values(threat).join(" "), /Bear Trap|Hex/, "the forecast keeps the trap's identity private");
     assert.ok(axNamed(await axTree(), "button", /Cowboy Base/, (node) => enabled(node) && node.description?.value?.includes(trapRisk)), "the legal target carries the trap warning");
     await activateByKey('[data-base="cowboy"]');
@@ -985,7 +985,7 @@ async function browserChecks() {
     check("Chrome exposes distinct Base and Skeleton attack previews as accessible descriptions");
     await activateByKey(".table-compare");
     const attackRows = ".table-forecast-dialog[open] .table-target-list button";
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('${attackRows}')].map(b => [b.querySelector('strong').innerText, b.querySelector('span').innerText])`),
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('${attackRows}')].map(b => [b.querySelector('strong').innerText, b.querySelector('.table-target-outcome').innerText])`),
       [["Wizard Base", aim.base], ["Skeleton", aim.skeleton]], "the target picker shows each legal attack with its own public forecast");
     await press("Escape", 27);
     assert.ok(await evaluate("!document.querySelector('.table-forecast-dialog').open && document.activeElement.matches('.table-compare')"),
