@@ -33,6 +33,8 @@ const atlas = diorama ? await readFile(file("assets/cards/showdown-diorama.webp"
   throw error;
 }) : "";
 const embeddedArtwork = diorama ? await Promise.all(Object.entries({
+  "frontier-atlas": "assets/scenes/frontier-atlas.webp",
+  "frontier-atlas-symbols": "assets/scenes/frontier-atlas-symbols.webp",
   "frontier-title": "assets/menu/showdown-standoff.webp",
   "frontier-boot-hill": "assets/scenes/trail-boot-hill.webp",
   "frontier-raven-roost": "assets/scenes/trail-raven-roost.webp",
@@ -71,6 +73,7 @@ const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bu
     read("src/ui/showdown-3d/attack-gallery.css"),
     read("src/ui/showdown-3d/battle-style.css"),
     read("src/ui/showdown-3d/outpost.css"),
+    read("src/ui/showdown-3d/frontier-atlas.css"),
     read("src/ui/showdown-3d/saloon-tables.css"),
     read("src/ui/showdown-3d/saloon-play-tables.css"),
     read("src/ui/showdown-3d/saloon-room.css"),

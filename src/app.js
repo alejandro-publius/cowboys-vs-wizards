@@ -402,7 +402,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     else if (query.get("room") === "wanted" && evenFight === null) openWanted();
     else if (outpost && !directBook && query.get("saloon") === "play") openSaloon();
     else if (diorama && [...query.keys()].every((key) => key === "release")) {
-      startCampDuel("trail");
+      if (!startCampDuel("trail")) toCamp();
     }
   }
   });
