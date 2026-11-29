@@ -42,6 +42,23 @@ Repeating every deck arm with this one change brought 14 of 29 observed drawn-wi
 
 The 9,000 candidate games reuse the exploratory seeds. The script changes the stat only in its own process. These results do not count toward the shipped-engine scorecard. The confirmation seeds remain unused. Reproduce with `node docs/evidence/catalog-billy/measure.mjs` from the PR checkout. [All arm counts, outcome hashes and card denominators](../../../docs/evidence/catalog-billy/result.json)
 
+### What the eight substitutions changed
+
+Captured Wraith and Bone Armor both fell within the drawn-win target, but substituting them for a basic troop moved match results in opposite directions. Replacing one Sheriff with Captured Wraith cost Cowboys 57 wins across 1,000 games. Replacing one Skeleton with Bone Armor gained Wizards 87 wins. The largest observed gain was Boneyard’s 135 additional Wizard wins.
+
+| Card substituted | Change in owner wins (percentage points) | Approximate 95% interval (percentage points) |
+| --- | ---: | ---: |
+| cowboy-captured-dragon | +0.4 | -4.14 to +4.94 |
+| cowboy-captured-wraith | -5.7 | -10.04 to -1.36 |
+| cowboy-gatling-crew | +2.9 | -1.44 to +7.24 |
+| cowboy-sheriffs-office | +7.3 | +3.07 to +11.53 |
+| cowboy-six-shooter | +4.1 | -0.23 to +8.43 |
+| wizard-bone-armor | +8.7 | +4.69 to +12.71 |
+| wizard-boneyard | +13.5 | +9.51 to +17.49 |
+| wizard-lantern-wraith | +3.9 | -0.09 to +7.89 |
+
+For each of 500 seeds, the comparison pairs a substitution with the control for the same starting seat and averages the two seat differences. The interval uses the sample standard deviation of those 500 averages divided by the square root of 500, with a normal multiplier of 1.96. These are pointwise exploratory intervals under a representative-seed assumption. They describe the one-copy substitutions in these matchups, with no adjustment for examining eight cards. The calculation reads the existing outcomes and uses no confirmation seeds. [Reproduce the comparison](../../../docs/evidence/catalog-deck-effects/measure.mjs)
+
 ## B2. The opposing deck had no competing location
 
 - **Status:** answered. The contested location follow-up above measures the requested matchup.
