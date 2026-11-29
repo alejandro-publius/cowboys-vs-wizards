@@ -42,6 +42,10 @@ The [judge walkthrough](../JUDGE-GUIDE.md) shows the current illustrated challen
 
 **Bear Trap tells you when it defeats an attacker.** Kiro IDE generated a native Bug Fix spec. A Kiro CLI worker fixed the combat log, and Codex checked all 80 games against the parent. Only the 12 fatal Bear Trap messages changed. [Requirements, red/green result and preservation check](../evidence/showdown-bear-trap.md).
 
+## Night Watch worker reassignment
+
+Kiro CLI built a worker that opens a pinned Showdown revision, plays a Boot Hill interaction, and records what the browser did. The receipt checker identifies which revision needs to run again. Reviewers can follow the [Crew trial and its evidence](../evidence/crew-selective-retry/README.md).
+
 ## Release evidence
 
 The two-position release passed 606 repository tests and 29 HTTP browser checks. A separate Chrome run selected both targets on both seeds and compared the saved career after each. [Paired decisions in PR 165](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/165).

@@ -442,3 +442,7 @@ Kiro added the Bone Fence Outrider study and the Guard targeting check. Source p
 - **Change**: cherry-picked `f7347c0` as `dd0dc28` (message reworded to cite night-shift-saloon 3.3 3.4) and `359a6c6` as `4908189`; authorship kept.
 - **Verification**: `npm test` 966/966; Pages tree at `4908189` 11/11 with `--browser`; Sheriff Ledger browser 12/12; Poker kit exit 0; offline scorecard 3 of 14 (evidence read). Saloon receipts: five observed events, max 827 ms, one machine. [Integration note](evidence/kiro-priority-integration.md).
 - **Remaining**: lane 23; Fable's Saloon presentation decisions; scorecard target alignment; human and new-player checks.
+
+### 2026-11-29 · Night Watch selective worker reassignment
+
+Kiro CLI 3.7.1 with Opus 5.5 wrote the worker, revision check and reproducible job in session `99a5f9f2-d282-4c39-a4c9-080874c3c539`. Its local trial retained the valid receipt and reran one stale candidate. The [local control](evidence/night-watch-crew-selective-retry.md) includes the original worker receipts. The [Crew evidence](evidence/crew-selective-retry/README.md) records native execution separately.

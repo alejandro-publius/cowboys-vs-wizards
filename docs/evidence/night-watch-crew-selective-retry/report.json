@@ -1,0 +1,60 @@
+{
+  "schema": "night-watch-crew-report/1",
+  "case": {
+    "id": "boot-hill-cancel-announcement",
+    "question": "When a Cowboy troop's target pick is cancelled on Boot Hill, does the turn status line (role=status) get rewritten with the same text, so a screen reader would hear the turn announcement again?",
+    "route": "?practice=0",
+    "steps": [
+      "turn 1: click the first playable hand card, then End turn",
+      "at the Cowboys' next turn: click the first Cowboy troop that can act",
+      "click Cancel and count mutation records in #sd-status and #sd-feedback"
+    ],
+    "measure": "DOM mutation records on the live regions in headless Chrome; no screen reader is run"
+  },
+  "order": {
+    "sha256": "dda936b651dcf501be9734f4490eafa30e4d534809ef656e7f657c8960b315e8"
+  },
+  "trigger": "manual",
+  "triggeredAt": "2026-11-29T12:10:13.339Z",
+  "run": "nwc-20261129121006-42200",
+  "baseline": {
+    "commit": "1b2136f40ffb21c040006a3c6e70dfb5fa3fba03",
+    "html": "8bbbee4386662ad53712b9fcf614197df2e4e1d1f6b4777447f2c8450b78a399",
+    "repeatsTurnAnnouncement": true,
+    "statusMutations": 1,
+    "statusBefore": "Practice: Boot Hill · turn 3 · your turn",
+    "statusAfter": "Practice: Boot Hill · turn 3 · your turn",
+    "feedbackMutations": 1,
+    "promptAfter": "First play cards (one troop, one other card). Then act with your troops. Once a troop acts, no more cards this turn.",
+    "cancelHiddenAfter": true,
+    "receiptSha256": "0f509d8258d956a04cd14dcaf25a4809c87195dcbf4b27ac747f0a1fad957fd5"
+  },
+  "candidate": {
+    "commit": "07e2b791a08b29e72bd07a840b1759ecf4897d81",
+    "html": "d78ce793b2e4ea1da1342f6327439012af47f1e9f5d7cc701398086d736bd253",
+    "repeatsTurnAnnouncement": true,
+    "statusMutations": 1,
+    "statusBefore": "Practice: Boot Hill · turn 3 · your turn",
+    "statusAfter": "Practice: Boot Hill · turn 3 · your turn",
+    "feedbackMutations": 1,
+    "promptAfter": "First play cards (one troop, one other card). Then act with your troops. Once a troop acts, no more cards this turn.",
+    "cancelHiddenAfter": true,
+    "receiptSha256": "27a67fda8a19b12fbd03664c4203e5a4ddf0974d777c6a9b7812e20265d230fa"
+  },
+  "comparison": {
+    "same": true,
+    "differences": []
+  },
+  "selectiveRetry": {
+    "staleRevision": "efe72344783941281a3de5157fab1a440ce16814",
+    "staleReasons": [
+      "played efe723447839, the order names 07e2b791a08b"
+    ],
+    "workersRun": {
+      "baseline": 1,
+      "candidate": 2
+    },
+    "baselineRetainedUnchanged": true,
+    "baselineReceiptSha256": "0f509d8258d956a04cd14dcaf25a4809c87195dcbf4b27ac747f0a1fad957fd5"
+  }
+}
