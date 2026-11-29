@@ -5,7 +5,7 @@ const orbs = (n) => `${n} orb${n === 1 ? "" : "s"}`;
 
 function troopState(troop) {
   if (!troop?.health) return "Defeated";
-  return troop.stunned ? `${orbs(troop.health)} · Stunned` : orbs(troop.health);
+  return [orbs(troop.health), troop.stunned && "Stunned", troop.ward && `Ward ${troop.ward}`].filter(Boolean).join(" · ");
 }
 
 // Keep the same portraits through every contact, even after a defeated troop leaves its slot.
@@ -69,6 +69,16 @@ export function replayCards(id, example, view = example.end) {
       {id, name: cardOf(id).name, before: "In hand", after: current.gear.includes(action.cardId) ? "Equipped" : "In hand"},
       {id: typeOf(action.target), name: bearer, before: first + " attack", after: attackOf(view, current) + " attack"},
     ], outcome: `${bearer} attack ${first} → ${last}` };
+  }
+
+  if (action.type === "ward") {
+    // Golden Ward's cast, then any blow a ward stopped in the example's later steps.
+    const warded = events.filter(e => e.type === "ward").map(e => before.sides[side].board.findIndex(t => t?.cardId === e.target));
+    const stopped = example.trace.flatMap(step => step.events).filter(e => e.type === "wardbreak");
+    return { pieces: [
+      {id, name: cardOf(id).name, before: "In hand", after: view.sides[side].discard.includes(action.cardId) ? "Cast" : "In hand"},
+      ...warded.slice(0, 3).map(slot => troopPiece(side, slot)),
+    ], outcome: [`${warded.length} troops warded`, ...stopped.map(e => `${cardOf(e.cardId).name}'s ward stopped 1`)].join(" · ") };
   }
 
   const summoned = events.find(event => event.type === "summon");

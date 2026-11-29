@@ -2,7 +2,8 @@
 // ("Property tests worth writing"), checked over generated legal play (generate.js).
 // Each property: check(input, engine, categories) throws a Violation on failure and adds
 // the boundary categories it reached; makeInput(rng) builds one case from its seeded stream.
-import { EFFECTS, cardOf, typeOf } from "../../../../src/game/showdown/cards.js";
+import { DECKS, EFFECTS, cardOf, typeOf } from "../../../../src/game/showdown/cards.js";
+import { WIZARD_TRACK, wizardDeckAfter } from "../../../../src/match/showdown-wizard-campaign.js";
 import { Violation, need } from "../invariants.js";
 import { caseRng } from "../rng.js";
 import { ENGINE } from "./engine.js";
@@ -242,6 +243,14 @@ function checkBot(input, engine, seen) {
   if (state.result) seen.add("bot-game-finished");
 }
 
+// Golden Ward is earned only on the Wizard preview, so some SP5 cases play its Open Range deal
+// (the same decks preview.duel(OPEN_RANGE_ID) uses). The extra draw comes after generateInput,
+// so every other case is generated exactly as before.
+const eventInput = (rng) => {
+  const input = generateInput(rng);
+  return rng.chance(0.3) ? { ...input, duel: "wizard:open", options: { decks: { wizard: wizardDeckAfter(WIZARD_TRACK.length), cowboy: { ...DECKS.cowboy } } } } : input;
+};
+
 const botInput = (rng) => ({
   ...generateInput(rng, { choices: rng.int(24) }),
   levels: { cowboy: rng.pick(BOT_LEVELS), wizard: rng.pick(BOT_LEVELS) },
@@ -259,7 +268,7 @@ export const PROPERTIES = [
     categories: ["base-zero", "base-overkill", "hand-at-cap", "traps-full", "troop-one-orb", "troop-over-start-orbs-by-gear", "boss-on-board", "burn", "fatigue"] },
   { id: "SP4", title: "viewFor(state, side) never shows a card id from the other hand or traps, or from either deck", cases: 80, check: checkView,
     categories: ["other-hand-held", "other-trap-set", "own-deck-empty"] },
-  { id: "SP5", title: "every event returned matches its EVENTS entry exactly", cases: 150, check: checkEvents,
+  { id: "SP5", title: "every event returned matches its EVENTS entry exactly", cases: 150, check: checkEvents, makeInput: eventInput,
     categories: Object.keys(ENGINE.EVENTS).map((type) => `event:${type}`) },
   { id: "SP6", title: "the same seed and the same actions give the same game", cases: 60, check: checkReplay,
     categories: ["replayed-actions", "replayed-to:base", "seed-chooses-first"] },

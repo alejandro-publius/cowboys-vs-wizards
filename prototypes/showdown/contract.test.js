@@ -44,6 +44,21 @@ test("every event the rules report is in the contract with exactly its fields, a
   fire.sides.wizard.board[0] = stand("wizard-dragon-1");
   fire.sides.cowboy.board = [stand("cowboy-sheriff-1"), stand("cowboy-sheriff-2"), null];
   for (const event of applyAction(fire, {type: "attack", slot: 0, target: 0}).events) met.add(event.type);
+  // Golden Ward is earned, not in a ladder deck: cast it, break one ward on a hit back, let the other fade.
+  let ward = createShowdown(3, {first: "wizard"});
+  Object.assign(ward, {turn: 4});
+  ward.sides.wizard.hand = ["wizard-golden-ward-1"];
+  ward.sides.wizard.board = [stand("wizard-skeleton-1"), stand("wizard-skeleton-2"), null];
+  ward.sides.cowboy.board = [stand("cowboy-sheriff-1"), null, null];
+  ward.sides.cowboy.traps = [];
+  for (const action of [{type: "spell", cardId: "wizard-golden-ward-1"}, {type: "attack", slot: 0, target: 0}, {type: "end"}, {type: "end"}]) {
+    const applied = applyAction(ward, action);
+    for (const {type, ...fields} of applied.events) {
+      assert.deepEqual(Object.keys(fields).sort(), [...EVENTS[type].fields].sort(), `Golden Ward: fields of "${type}"`);
+      met.add(type);
+    }
+    ward = applied.state;
+  }
   assert.deepEqual([...met].sort(), Object.keys(EVENTS).sort());
 });
 

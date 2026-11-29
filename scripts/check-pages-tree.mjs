@@ -16,7 +16,7 @@
 //     import reachable from poker/index.html resolves inside poker/ and is served, and that import
 //     graph is exactly the six staged files; the root carries the saloon link
 // --browser, native headless Chrome with a fresh profile:
-//   - the 29-card index, both Wanted papers, a free scouting win, paid fifth captures and saved deck replacements
+//   - the 30-card index, both Wanted papers, a free scouting win, paid fifth captures and saved deck replacements
 //   - the title fits desktop, portrait and short landscape. Play lands a real Outrider attack from /
 //   - the title challenge and its deep link open the same playable Bone Fence board, with its
 //     "Choose the Outrider" instruction drawn on the first screen (not only screen-reader text)

@@ -146,6 +146,10 @@ export const LOOK = Object.freeze({
     subject: "A wide graveyard on a slope: crooked headstones, a leaning iron fence, open graves with fresh earth beside them, a dead black tree, and wrought-iron lanterns with green flames along a winding path that leads up to a rune-carved stone gateway.",
     scene: "Deep night under a large full moon, mist lying in the hollows, the gateway glowing violet at the top of the hill.",
     cue: "A place that makes every Undead stronger: the open graves are the detail to notice."},
+  "wizard-golden-ward": {
+    subject: "A clear dome of golden hexagon cells rising out of a thin gold ring traced on the flagstones, the dark outline of a small troop standing inside it seen from behind, a few cells on one side flaring white-gold where a blow has just landed.",
+    scene: "The Wizard end of the street at night, cracked flagstones and headstones in violet moonlight, the dome's warm light the brightest thing on the ground.",
+    cue: "One hit softened: the struck cells flare and the shell is about to fold back into its ring. Thin, golden and see-through, so the troop inside stays readable."},
 });
 
 // Places: the board, the two Bases, the camp, and one view per duel, so the whole game shares one map.
