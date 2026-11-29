@@ -487,7 +487,7 @@ function build(host, canvas, screen, closeup = false) {
     const name = venue ? id : "boot-hill";
     if (board && host.dataset.battlefield === name) return;
     if (board) disposeBoard(board);
-    board = makeBoard(scene, venue);
+    board = makeBoard(scene, venue, name);
     host.dataset.battlefield = name;
     lighting = venue?.lighting ?? BOOT_HILL_LIGHT;
     const [sky, earth] = lighting.hemi;

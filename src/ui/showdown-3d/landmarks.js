@@ -190,13 +190,13 @@ export function addOutskirts(b, venue) {
   if (!venue) bootHillBanks(b, floor);
   else for (const side of [-1, 1]) {
     const sand = side < 0;
-    const base = venue.ground[sand ? 0 : 1];
+    const base = venue.ground[venue.creek && !sand ? 1 : 0];
     b.box(base, side * (160 + bank) / 2, floor - 0.25, 0, 160 - bank, 0.5, 320);
   }
   if (bank) b.box(0x225c68, 0, -0.73, 0, bank * 2, 0.16, 320);
 
-  // Broad patches break up the sand and flagstone without competing with
-  // card silhouettes. Hash the grid so replaying a seed never moves scenery.
+  // Low shelves fracture into smaller stones at their feet. Replaying a seed
+  // keeps each outcrop in place beyond the edge of the playing field.
   for (let row = -15; row <= 15; row++) {
     for (let col = -15; col <= 15; col++) {
       const key = Math.imul(row + 51, 73856093) ^ Math.imul(col + 47, 19349663);
@@ -205,7 +205,12 @@ export function addOutskirts(b, venue) {
       const z = row * 3.1 + ((n >>> 8) % 23) / 10;
       if ((Math.abs(x) < 15 && Math.abs(z) < 8) || Math.abs(x) < bank + 1.6) continue;
       const palette = venue?.ground ?? (x < 0 ? clay : crag);
-      b.box(palette[n % 3], x, floor + 0.013, z, 0.7 + (n % 13) / 9, 0.025, 0.32 + (n % 7) / 10, 0, (n % 11) * 0.07);
+      const span = 0.5 + (n % 13) / 13, turn = (n % 11) * 0.13;
+      b.piece("rock", palette[n % 3], x, floor + 0.025, z, span, 0.13, span * 0.57, 0, turn);
+      b.piece("rock", palette[(n + 1) % 3], x + span * 0.56, floor + 0.03,
+        z + 0.21, span * 0.41, 0.11, span * 0.31, 0, -turn);
+      b.piece("rock", palette[n % 3], x - span * 0.33, floor + 0.02,
+        z + 0.45, span * 0.30, 0.07, span * 0.19, 0, turn);
       if (Math.abs(x) < 21 && Math.abs(z) < 12) continue;
       if (n % 13 === 0) {
         if (venue?.creek) bluePine(b, x, z, 1.2 + n % 3 * 0.45);
