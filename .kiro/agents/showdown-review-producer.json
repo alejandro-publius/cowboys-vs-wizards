@@ -17,7 +17,8 @@
       {
         "capability": "shell",
         "match": [
-          "node scripts/native-review-handoff.mjs measure *"
+          "node scripts/native-review-handoff.mjs measure *",
+          "node scripts/native-review-handoff.mjs assigned *"
         ],
         "effect": "allow"
       }

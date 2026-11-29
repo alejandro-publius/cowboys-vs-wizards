@@ -1,6 +1,6 @@
 {
   "name": "showdown-evidence-reviewer",
-  "description": "Review one assigned frozen Showdown revision; only the project’s receipt command is available.",
+  "description": "Review one assigned frozen Showdown revision; only the project\u2019s receipt command is available.",
   "tools": [
     "shell"
   ],
@@ -10,7 +10,8 @@
       {
         "capability": "shell",
         "match": [
-          "node scripts/native-review-handoff.mjs measure *"
+          "node scripts/native-review-handoff.mjs measure *",
+          "node scripts/native-review-handoff.mjs assigned *"
         ],
         "effect": "allow"
       }

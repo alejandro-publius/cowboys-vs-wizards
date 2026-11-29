@@ -24,6 +24,54 @@ function prepare(commit, arm) {
   save(orderPath,order);
   console.log(JSON.stringify(order));
 }
+// The CLI writes a JSONL stream before dispatching the shell command. Use its native
+// subtask identity so a first-turn measurement can be verified by SubagentStop.
+function toolEvents(order) {
+  const bytes = readFileSync(join(dir,order.id+".jsonl"),"utf8");
+  // A live CLI may still be writing the last record.
+  return bytes.slice(0,bytes.lastIndexOf("\n")+1).trimEnd().split("\n").filter(Boolean)
+    .map(line=>JSON.parse(line)).filter(e=>e.type==="sessionUpdate" && e.data.update?.toolCallId)
+    .map(e=>({session:e.data.sessionId, update:e.data.update}));
+}
+function assigned(orderId) {
+  const order=read(orderPath);
+  if (order.id!==orderId) throw Error("This assignment has been replaced");
+  const events=toolEvents(order);
+  const command="node scripts/native-review-handoff.mjs assigned "+orderId;
+  const requests=new Map();
+  for (const {session,update} of events) {
+    const child=update._meta?.kiro?.agentSubtaskId;
+    if (!child || !update.toolCallId.startsWith("run_command_") || update.rawInput?.command!==command) continue;
+    if (!events.some(e=>e.session===session && e.update._meta?.kiro?.agentSubtaskId===child &&
+        e.update._meta?.kiro?.kind==="agent-subtask" && e.update.rawInput?.name===reviewer)) continue;
+    const request={orderId,session,child,agent:reviewer};
+    requests.set(sha(JSON.stringify(request)),request);
+  }
+  if (requests.size!==1) throw Error("Expected one native reviewer invoking the assignment command");
+  const [[ticket,request]]=requests;
+  save(join(dir,ticket+".request.json"),request);
+  measure(ticket);
+}
+function verifyReturn() {
+  const order=read(orderPath);
+  const events=toolEvents(order);
+  const results=events.filter(({update})=>update.status==="completed" && update._meta?.kiro?.kind==="agent-subtask" && update.rawInput?.name===reviewer);
+  if(results.length!==1) throw Error("Expected exactly one completed reviewer for this order");
+  const {session,update}=results[0];
+  const child=update._meta.kiro.agentSubtaskId;
+  const ticket=sha(JSON.stringify({orderId:order.id,session,child,agent:reviewer}));
+  const receipt=join(dir,ticket+".receipt.json");
+  const measured=read(receipt);
+  const line=claim(receipt);
+  const commands=["measure "+ticket,"assigned "+order.id].map(args=>"node scripts/native-review-handoff.mjs "+args);
+  const call=events.find(e=>e.session===session && e.update._meta?.kiro?.agentSubtaskId===child &&
+    e.update.toolCallId.startsWith("run_command_") && commands.includes(e.update.rawInput?.command) &&
+    e.update.status==="completed" && e.update.rawOutput?.exitCode===0 && e.update.rawOutput.output?.trim()===line);
+  if (!call || measured.commit!==order.commit || measured.arm!==order.arm ||
+      measured.child!==child || measured.session!==session || measured.orderId!==order.id ||
+      update.rawOutput?.trim()!==line) throw Error("Returned review differs from the child's measurement or the assignment");
+  console.log(JSON.stringify({order:order.id,session,child,reviewer,dispatch:update.toolCallId,measurement:call.update.toolCallId,claim:line}));
+}
 function measure(ticket) {
   if (!/^[a-f0-9]{64}$/.test(ticket)) throw Error("Invalid review ticket");
   const request = read(join(dir,ticket+".request.json"));
@@ -57,8 +105,9 @@ function hook(event) {
   const receipt=join(dir,ticket+".receipt.json");
   const message=String(event.last_assistant_message??"").trim();
   const hasReceipt=existsSync(receipt);
-  const matches=hasReceipt && Object.entries(request).every(([key,value])=>read(receipt)[key]===value)
-    && read(receipt).commit===order.commit && read(receipt).arm===order.arm && message===claim(receipt);
+  const measured=hasReceipt ? read(receipt) : null;
+  const matches=measured && Object.entries(request).every(([key,value])=>measured[key]===value)
+    && measured.commit===order.commit && measured.arm===order.arm && message===claim(receipt);
   const reason=matches?"matched":hasReceipt?"claim mismatch":"missing child receipt";
   appendFileSync(join(dir,"events.jsonl"),JSON.stringify({...request,event:event.hook_event_name,build:order.commit,arm:order.arm,decision:matches?"accept":"block",reason,ticket,receipt:hasReceipt?sha(readFileSync(receipt)):null,at:new Date().toISOString()})+"\n");
   if (matches) return;
@@ -68,6 +117,8 @@ function hook(event) {
 try {
   const [mode,first,second]=process.argv.slice(2);
   if (mode==="prepare") prepare(first,second);
+  else if (mode==="assigned") assigned(first);
+  else if (mode==="verify-return") verifyReturn();
   else if (mode==="measure") measure(first);
   else if (mode==="hook") hook(JSON.parse(readFileSync(0,"utf8")));
   else throw Error("Expected prepare, measure, or hook");
