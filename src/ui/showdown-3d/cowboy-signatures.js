@@ -81,12 +81,17 @@ export function cowboySignatures(bar, dot) {
     const crater = offset(center, 0, 0.045, 0);
     dot("chip", 0x392d3d, crater, reach * fade, 0.12 * fade, 0.61 * reach * fade, 0, 0.38);
     for (let i = 0; i < 7; i++) {
-      const angle = i * Math.PI * 2 / 7;
-      const elbow = offset(center, reach * 0.48 * Math.cos(angle + 0.22), 0.15, reach * 0.48 * Math.sin(angle + 0.22));
-      const end = offset(center, reach * Math.cos(angle), 0.13, reach * Math.sin(angle));
-      for (const [a,b] of [[center,elbow],[elbow,end]]) {
-        bar(a, b, soot, 0.32 * fade);
-        bar(offset(a, 0, 0.21 * fade, 0), offset(b, 0, 0.21 * fade, 0), 0xffa650, 0.12 * fade);
+      const angle = i * 2.399;
+      const length = reach * (0.71 + (i % 3) * 0.145);
+      const bend = i % 2 ? 0.24 : -0.29;
+      const elbow = offset(center, length * 0.52 * Math.cos(angle + bend), 0.13, length * 0.52 * Math.sin(angle + bend));
+      const end = offset(center, length * Math.cos(angle), 0.13, length * Math.sin(angle));
+      const tip = offset(end, length * 0.19 * Math.cos(angle - bend), 0, length * 0.19 * Math.sin(angle - bend));
+      for (const [a, b, width] of [[center, elbow, 0.19], [elbow, end, 0.11], [end, tip, 0.055]]) {
+        const size = width * fade;
+        bar(a, b, soot, size);
+        const rim = size * 0.62;
+        bar(offset(a, 0, rim, 0), offset(b, 0, rim, 0), 0xff9d4c, size * 0.43);
       }
     }
     for (const delay of [0, 0.11]) {
