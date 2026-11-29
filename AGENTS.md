@@ -26,6 +26,8 @@ possible. Use human playtests to judge clarity and fun.
 
 ## Working constraints
 
+- Use keyboard input and browser accessibility trees for automated accessibility checks. Leave macOS VoiceOver and its settings under the user’s control.
+
 - Source new art and motion from the user’s Tripo exports or finished assets
   and animation clips in GitHub repos they supplied. Confirm reuse rights
   and record the source. Plan any new design, asset or animation with the

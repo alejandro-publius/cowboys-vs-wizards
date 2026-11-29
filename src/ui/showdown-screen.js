@@ -149,6 +149,10 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   let players = 1, match = null, curtain = false, seat = "cowboy", camp = campaign;
   let settling = false;
   let deckLists, moves, sheet = null;
+  // Play by ear (PBE-2): the live regions are rewritten only when they have something new. told counts recorded
+  // batches; spoken is the batch #sd-feedback last announced and saidStatus the #sd-status markup last written. A pick,
+  // a cancel or Escape renders again without a new batch, so neither region repeats itself.
+  let told = 0, spoken = -1, saidStatus = null, saidMoves = null;
   const graveyardDialog = $("sd-graveyard-sheet");
   const cues = createCuePlayer(root, cueOptions);
   const boardPresentation = mountBoard?.(root);
@@ -164,6 +168,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   // Logs a batch of events and returns its placeholder cues, each tied to its log line.
   function record(events, before) {
     latest = events.map((event) => presentEvent(event));
+    told += 1;
     const first = lines.length;
     for (const [i, event] of events.entries()) lines.push({turn: event.type === "turn", text: latest[i]});
     const after = session.view();
@@ -226,6 +231,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     $("sd-restart").removeAttribute("data-replay-choice");
     playbackIdle = true;
     bootHillOffered = false;
+    saidStatus = saidMoves = null; // a new deal speaks its turn line even when it matches the last one
     cues.clear();
     boardPresentation?.clear();
     boardPresentation?.setBattlefield?.(current.battlefield);
@@ -295,6 +301,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     settling = true;
     $("sd-end").disabled = true;
     $("sd-status").textContent = "Saving duel result…";
+    saidStatus = null;
     const complete = (payment) => {
       settling = false;
       Object.assign(outcome, payment);
@@ -500,6 +507,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
       boardPresentation?.clear();
       for (const id of ["sd-board", "sd-hand", "sd-result", "sd-prompt", "sd-feedback", "sd-status", "sd-location",
         "sd-zone-rails", "sd-zone-move", "sd-cowboy-graveyard", "sd-wizard-graveyard"]) $(id).replaceChildren();
+      spoken = -1;
+      saidStatus = saidMoves = null;
       $("sd-curtain-text").textContent = `Pass the screen to the ${FACTION[session.view().active]} player.`;
       if (rises && !root.hidden) $("sd-ready").focus();
       return;
@@ -533,7 +542,12 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
         <span class="sd-note">Hand ${s.handCount} · Deck ${s.deckCount} · Graveyard ${s.discard.length}</span>${backs}
         <span class="sd-note">▲ ${traps}</span>${baseOpen ? preview(view, "base") : ""}</button>`;
       const slots = s.board.map((troop, slot) => {
-        if (!troop) return `<button type="button" class="sd-slot ${side}" data-slot="${side}-${slot}" disabled><span class="sd-note">empty</span></button>`;
+        // PBE-3: a slot's name starts with whose it is and where, read from a hidden label, so a listener hears
+        // "Wizards' slot 1: Skeleton …" while the button's text (and every check that reads it) is unchanged.
+        const at = `${side}-${slot}`;
+        const named = `<span id="sd-where-${at}" hidden>${solo() && isOwn ? "Your" : `${sides(side)}'`} slot ${slot + 1}:</span>`;
+        const label = `id="sd-troop-${at}" aria-labelledby="sd-where-${at} sd-troop-${at}"`;
+        if (!troop) return `${named}<button type="button" class="sd-slot ${side}" data-slot="${at}" ${label} disabled><span class="sd-note">empty</span></button>`;
         const card = cardOf(troop.cardId);
         let cls = "", data = "disabled", note = troop.cover ? "In cover" : troop.stunned ? "Stunned" : "";
         if (isOwn && mine) {
@@ -551,7 +565,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
           if (kind === "spell") { const left = troop.health - afterWard(troop, 1); note = cardOf(pick.card).effect === "tie" ? "Would be stunned" : left === troop.health ? "Its ward stops it" : left === 0 ? "Would be defeated" : `Would drop to ${left}`; }
         }
         const attack = attackOf(view, troop);
-        return `<button type="button" class="sd-slot ${side}${cls}" data-frame="troop" data-slot="${side}-${slot}" ${data}${isOwn ? "" : targetDescription(slot)}><strong>${card.name}</strong><span class="sd-type">${FRAME.troop.mark} Troop · ${card.tag}</span>
+        return `${named}<button type="button" class="sd-slot ${side}${cls}" data-frame="troop" data-slot="${at}" ${label} ${data}${isOwn ? "" : targetDescription(slot)}><strong>${card.name}</strong><span class="sd-type">${FRAME.troop.mark} Troop · ${card.tag}</span>
           ${attack} attack${attack !== card.attack ? ` (+${attack - card.attack})` : ""} ${orbs(troop.health, card.health)} ${keywords(card)}
           ${troop.gear.length ? `<span class="sd-note">◆ ${troop.gear.map(name).join(", ")}</span>` : ""}${troop.ward ? `<span class="sd-note">Ward ${troop.ward}</span>` : ""}${note ? `<span class="sd-note">${note}</span>` : ""}${!isOwn && attacking && aims.has(slot) ? preview(view, slot) : ""}</button>`;
       }).join("");
@@ -574,10 +588,15 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     const score = match ? ` · <span data-series>game ${match.game} of 3 · ${solo() ? `you ${match.wins[own]}, ${sides(foe)} ${match.wins[foe]}` : `Cowboys ${match.wins.cowboy}, Wizards ${match.wins.wizard}`}</span>` : "";
     const verdict = !r ? "" : r.winner === null ? "Draw." : !solo() ? `The ${sides(r.winner)} win: the ${FACTION[opponent(r.winner)]} Base fell.`
       : r.winner === own ? `You win: the ${FACTION[foe]} Base fell.` : "You lose: your Base fell.";
-    $("sd-status").innerHTML = r ? `<span class="sd-result ${!solo() || r.winner === own ? "sd-good" : "sd-warn"}">${verdict}</span>${score}`
+    const statusHtml = r ? `<span class="sd-result ${!solo() || r.winner === own ? "sd-good" : "sd-warn"}">${verdict}</span>${score}`
       : `${duel.name}${score} · turn ${view.turn} · ${solo() ? (view.active === own ? "your turn" : `the ${sides(foe)}' turn`) : `the ${sides(view.active)}' turn`}`;
-    $("sd-feedback").textContent = session.failure?.() ? `The lesson Wizard stopped: ${session.failure()} Use Back to camp or Restart this duel.`
+    if (statusHtml !== saidStatus) $("sd-status").innerHTML = saidStatus = statusHtml;
+    const feedback = session.failure?.() ? `The lesson Wizard stopped: ${session.failure()} Use Back to camp or Restart this duel.`
       : latest.length ? `Last: ${latest.join(" ")}` : "";
+    // A new batch is spoken even when its words match the last one; a redraw only drops a stale addition (the
+    // challenge's Continue note) or shows the lesson failure.
+    if (spoken !== told || $("sd-feedback").textContent !== feedback) $("sd-feedback").textContent = feedback;
+    spoken = told;
     $("sd-result").innerHTML = r ? rewardPanel() : "";
 
     const canCover = attacking && options.some((a) => a.type === "cover" && a.slot === pick.troop);
@@ -615,7 +634,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     $("sd-log").scrollTop = $("sd-log").scrollHeight;
     for (const side of ["cowboy", "wizard"]) $(`sd-${side}-graveyard`).textContent = view.sides[side].discard.map(name).join(", ") || "empty";
     const recent = moves?.lines ?? [];
-    $("sd-zone-move").textContent = recent.length > 4 ? `(+${recent.length - 4} earlier) ${recent.slice(-4).join(" · ")}` : recent.join(" · ");
+    const moved = recent.length > 4 ? `(+${recent.length - 4} earlier) ${recent.slice(-4).join(" · ")}` : recent.join(" · ");
+    if (moved !== saidMoves) $("sd-zone-move").textContent = saidMoves = moved;
     // Keywords from the duel's two public deck lists, so the list never depends on a hidden card.
     const inPlay = new Set(Object.values(deckLists).flatMap((counts) => Object.keys(counts)).flatMap((type) => TYPES[type].keys ?? []));
     $("sd-keywords").innerHTML = Object.entries(KEYWORDS).filter(([key]) => inPlay.has(key)).map(([, [word, rule]]) => `<li><strong>${word}.</strong> ${rule}</li>`).join("")
@@ -632,8 +652,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   // play. A mouse click (detail 1 or more) never moves focus, and Escape moves it only from a duel button.
   let origin = null; // the button that opened the current pick
   const pickKey = (p) => p ? p.card ?? `troop-${p.troop}` : null;
-  const keyOf = (b) => !b || !root.contains(b) ? null : b.id ? `#${b.id}`
-    : b.dataset.card ? `[data-card="${b.dataset.card}"]` : b.dataset.slot ? `[data-slot="${b.dataset.slot}"]` : b.dataset.base ? `[data-base="${b.dataset.base}"]` : null;
+  const keyOf = (b) => !b || !root.contains(b) ? null
+    : b.dataset.card ? `[data-card="${b.dataset.card}"]` : b.dataset.slot ? `[data-slot="${b.dataset.slot}"]` : b.dataset.base ? `[data-base="${b.dataset.base}"]` : b.id ? `#${b.id}` : null;
   // The first enabled, shown match of the earliest selector in the list that has one.
   const usable = (...selectors) => {
     for (const selector of selectors) {
