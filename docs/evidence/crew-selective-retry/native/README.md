@@ -1,5 +1,9 @@
 # Native Kiro Crew selective-retry trial
 
+The owner-authorized run retained the accepted baseline and dispatched a new worker for the stale candidate. The replacement browser exited before producing its receipt. See the [owner Conductor ledger](owner-conductor.json) and [schedule restoration record](schedule-restoration.json).
+
+## Initial isolated gateway
+
 On November 29, 2026, Kiro Crew 0.13.1 opened a Conductor goal for the Boot Hill practice renderer. It created two ledger items and bound each to a different native worker. Both workers stopped during startup. The Board recorded zero acceptances. KNA-05 remains open, and the KNA-06 one-shot was never registered.
 
 | Native item | Worker session | Last native event |

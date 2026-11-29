@@ -2,17 +2,22 @@
 
 Night Watch compares how two revisions play. An older build can produce a perfectly plausible observation. If a worker tests the wrong commit, the result can mislead a release decision. This trial gives Crew one correct baseline and one such stale result. The unit of retry is a single revision.
 
-## Native result on November 29
+## What ran on November 29
 
-| Stage | What happened |
+| Stage | Outcome |
 | --- | --- |
-| Kiro CLI local control | The worker ran once for the baseline and twice for the candidate. The corrected candidate passed and the original baseline bytes were retained. [Local report](../night-watch-crew-selective-retry/report.json). |
-| Native Crew 0.13.1 | The authenticated Conductor created and bound two Board items. Both worker slots refused to start. The Board had two open items and zero accepted results. [Board events and worker diagnostics](native/conductor.json). |
-| Scheduled repeat | Pending. The spec requires a successful supervised run before submitting one scheduled repeat. |
+| Kiro CLI local control | The worker ran once for the baseline and twice for the candidate. It corrected the stale candidate and kept the original baseline bytes. [Local report](../night-watch-crew-selective-retry/report.json). |
+| Isolated Crew gateway | Crew bound two workers. Both refused to launch with an outdated shared permission profile. [Initial Board record](native/conductor.json). |
+| Owner-authorized Crew run | The Conductor accepted the baseline, rejected the candidate for playing the wrong revision, and dispatched one replacement worker for that same candidate. The baseline digest remained unchanged. [Decision, worker identities and command outcomes](native/owner-conductor.json). |
+| Replacement result | The replacement invoked the actual measurement on the correct revision. Both browser launches ended with Node exit 13 before writing a receipt. The Board retained one accepted item and one open item. |
+| Independent terminal control | The identical worker and order completed on revision `3c771b3` outside Crew. Cancelling target selection rewrote the status once on the baseline and zero times on the corrected revision. [Terminal receipt](terminal-control/candidate.receipt.json). |
+| One-shot scheduled repeat | Pending. The spec requires a successful supervised result before the scheduler runs the same order. |
 
-The native [order](native/order.json) names baseline `d06c1d1` and candidate `3c771b3`, both available in game PR #255. The supplied [baseline](native/baseline.receipt.json) and [initial candidate](native/initial-candidate.receipt.json) were measured in headless Chrome before dispatch. The initial candidate was deliberately measured on the baseline revision. The checker retained baseline digest `6dd392c2…1195e` and requested only the candidate. The Board records creation and binding. Neither native child executed the measurement.
+The [native order](native/order.json) requests baseline `d06c1d1` and candidate `3c771b3`, both in game PR #255. Two headless Chrome runs prepared the original [baseline](native/baseline.receipt.json) and [intentionally stale candidate](native/initial-candidate.receipt.json). Baseline digest `6dd392c2…1195e` was identical before and after the native retry decision.
 
-Crew reported that the shared worker profile was derived from an older default agent. It refused to use outdated permissions, and the isolated gateway could not regenerate that shared profile. The regular gateway was offline with an enabled schedule. The original frozen order and input receipts are available for a supervised retry after the owner reconciles the profiles.
+In Crew goal `a09507ad550e07a1`, the Conductor recorded its decision on the original candidate item and sent the replacement worker a native session message. Crew 0.13.1 refused a second formal binding to that item. The independent terminal result is a control for the browser failure. The outstanding acceptance criterion is a corrected receipt from the native replacement itself.
+
+Night Watch was paused before the regular gateway started, then re-enabled after the gateway stopped. Its run count stayed unchanged. The pause/resume bookkeeping counter advanced twice. [Restoration record](native/schedule-restoration.json).
 
 ## What the worker observes
 

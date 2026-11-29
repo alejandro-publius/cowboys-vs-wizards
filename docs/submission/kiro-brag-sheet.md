@@ -44,7 +44,7 @@ The [judge walkthrough](../JUDGE-GUIDE.md) shows the current illustrated challen
 
 ## Night Watch worker reassignment
 
-Kiro CLI built a worker that opens a pinned Showdown revision, plays a Boot Hill interaction, and records what the browser did. The receipt checker identifies which revision needs to run again. The local trial preserved the baseline and reran only the stale candidate. Native Crew created both Board assignments, then refused to launch the workers because their shared permission profile was outdated. The scheduled repeat awaits a successful supervised run. Reviewers can follow the [Crew trial and its evidence](../evidence/crew-selective-retry/README.md).
+Kiro CLI built a worker that plays a real interaction on an assigned Showdown revision. Native Crew accepted the valid baseline, rejected the result from the wrong build, and dispatched one replacement for the stale candidate. The replacement's browser exited before producing its corrected result. The same worker completed from a regular terminal. The one-shot scheduled repeat remains pending. [Board decisions, browser receipts and reproduction](../evidence/crew-selective-retry/README.md).
 
 ## Release evidence
 
