@@ -452,7 +452,18 @@ function build(host, canvas, screen, closeup = false) {
     size();
   }
 
-  function spellDarkness(alpha) {
+  const eclipseSky = new T.Color(0x655ab7);
+  const sunset = new T.Color(0xffa664);
+  let eclipseLit = false;
+  function spellDarkness(alpha, eclipse = false) {
+    if (eclipse || eclipseLit) {
+      tintLocation(locationTag(locationId), lighting, hemi, sun);
+      if (eclipse) {
+        hemi.color.lerp(eclipseSky, Math.min(1, alpha * 1.6));
+        sun.color.lerp(sunset, alpha);
+      }
+      eclipseLit = eclipse && alpha > 0;
+    }
     hemi.intensity = lighting.hemi[2] * (1 - alpha * 0.80);
     sun.intensity = lighting.sun[1] * (1 - alpha * 0.89);
     moon.intensity = lighting.moon[1] + alpha * 0.2;
@@ -567,7 +578,7 @@ function build(host, canvas, screen, closeup = false) {
         const darkness = shade
           ? shade * T.MathUtils.smoothstep(local, 120, beat.contact * 0.60) * (1 - T.MathUtils.smoothstep(local, beat.contact + 45, beat.duration))
           : 0;
-        spellDarkness(darkness);
+        spellDarkness(darkness, beat.kind === "last-call");
       }
       dressing.frame(beat, local);
       bases.cowboy.swing(

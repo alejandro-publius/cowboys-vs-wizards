@@ -145,9 +145,9 @@ export function createLastCall(parent, { at, movePawn, bar, dot, gunFlash, impac
         const end = waypoints[i].clone().lerp(waypoints[i + 1], clamp((t - times[i]) / (times[i + 1] - times[i]), 0, 1));
         const light = 1 - smooth(t, times[i + 1] + 0.07, contact + 0.26);
         if (light > 0.02) {
-          const rim = new T.Vector3(0, 0.035, 0.06);
+          const rim = new T.Vector3(0, 0.13 * light, 0.17 * light);
           bar(waypoints[i], end, 0x342b38, 0.25 * light);
-          bar(waypoints[i].clone().add(rim), end.clone().add(rim), 0xf5fcff, 0.105 * light);
+          bar(waypoints[i].clone().add(rim), end.clone().add(rim), 0xf5fcff, 0.13 * light);
         }
         if (t < times[i + 1]) dot("shard", 0xfff4ca, end, 0.19, 0.11, 0.12, 0, 0, t * 19);
       }
