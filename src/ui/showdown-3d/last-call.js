@@ -63,24 +63,26 @@ function makeSet(parent) {
   signPost.add(sign);
   for (const x of [-0.54, 0.54]) plank(sign, iron, x, -0.13, 0, 0.043, 0.27, 0.048);
   plank(sign, wood, 0, -0.46, 0, 1.61, 0.65, 0.19);
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 96;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#532e27";
-  ctx.fillRect(0, 0, 256, 96);
-  ctx.strokeStyle = "#c18a53";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(6, 6, 244, 84);
-  ctx.fillStyle = "#f1c98d";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = "900 51px Georgia, serif";
-  ctx.fillText("WANTED", 128, 51, 224);
-  const map = new T.CanvasTexture(canvas);
-  map.colorSpace = T.SRGBColorSpace;
-  piece(sign, new T.PlaneGeometry(1.53, 0.57),
-    new T.MeshBasicMaterial({ map }), 0, -0.46, 0.10);
+  // A punched skull silhouette stays legible at the board's native pixel scale.
+  plank(sign, iron, 0, -0.46, 0.11, 1.51, 0.56, 0.04);
+  const bone = new T.MeshBasicMaterial({color: 0xf8dba0});
+  plank(sign, bone, 0, -0.39, 0.15, 0.69, 0.32, 0.04);
+  plank(sign, bone, 0, -0.58, 0.15, 0.40, 0.17, 0.04);
+  for (const x of [-0.16, 0.16]) plank(sign, iron, x, -0.41, 0.18, 0.13, 0.11, 0.03);
+  plank(sign, iron, 0, -0.52, 0.18, 0.09, 0.10, 0.03);
+
+  const dial = station();
+  const dialRim = new T.MeshBasicMaterial({color: 0xd89d56});
+  piece(dial, new T.CylinderGeometry(1.28, 1.28, 0.09, 24), iron, 0, 0, 0);
+  const halo = piece(dial, new T.TorusGeometry(1.23, 0.065, 4, 24), dialRim, 0, 0.08, 0);
+  halo.rotation.x = Math.PI / 2;
+  const chamber = new T.CylinderGeometry(0.24, 0.24, 0.035, 8);
+  for (let i = 0; i < 6; i++) {
+    const angle = i * Math.PI / 3;
+    const x = 0.83 * Math.cos(angle), z = 0.83 * Math.sin(angle);
+    piece(dial, chamber, dialRim, x, 0.072, z);
+    piece(dial, chamber, wood, x, 0.10, z).scale.setScalar(0.72);
+  }
 
   const shoePost = station();
   plank(shoePost, wood, 0, 0.83, -0.15, 0.42, 1.66, 0.28).rotation.z = -0.05;
@@ -91,7 +93,7 @@ function makeSet(parent) {
   const heel = piece(shoe, new T.TorusGeometry(0.29, 0.074, 6, 16, shoeArc), iron, 0, 0, 0);
   heel.rotation.z = Math.PI / 2 + (2 * Math.PI - shoeArc) / 2;
   for (const x of [-0.27, 0.27]) plank(shoe, brass, x, 0.07, 0.065, 0.065, 0.06, 0.035);
-  return { set, bellPost, bell, signPost, sign, shoePost, shoe };
+  return { set, dial, bellPost, bell, signPost, sign, shoePost, shoe };
 }
 
 export function createLastCall(parent, { at, movePawn, bar, dot, gunFlash, impactSparks, flecks }) {
@@ -108,10 +110,12 @@ export function createLastCall(parent, { at, movePawn, bar, dot, gunFlash, impac
     [props.bellPost, props.signPost, props.shoePost].forEach((prop, i) => {
       prop.position.set(stations[i].x, 0.08, stations[i].z);
     });
+    props.dial.position.set(start.x, 0.27, start.z);
     muzzle = undefined;
     props.set.visible = true;
   }
   function scenery(t) {
+    props.dial.rotation.y = Math.PI * (0.50 * smooth(t, -0.5, release) + 0.17 * smooth(t, release, contact));
     const bellAge = Math.max(0, t - bellTime);
     const signAge = Math.max(0, t - signTime);
     const air = clamp((t - shoeTime) / 0.53, 0, 1);
@@ -142,13 +146,17 @@ export function createLastCall(parent, { at, movePawn, bar, dot, gunFlash, impac
         const light = 1 - smooth(t, times[i + 1] + 0.07, contact + 0.26);
         if (light > 0.02) {
           const rim = new T.Vector3(0, 0.035, 0.06);
-          bar(waypoints[i], end, 0xc07442, 0.14 * light);
-          bar(waypoints[i].clone().add(rim), end.clone().add(rim), 0xffe6a8, 0.063 * light);
+          bar(waypoints[i], end, 0x342b38, 0.25 * light);
+          bar(waypoints[i].clone().add(rim), end.clone().add(rim), 0xf5fcff, 0.105 * light);
         }
         if (t < times[i + 1]) dot("shard", 0xfff4ca, end, 0.19, 0.11, 0.12, 0, 0, t * 19);
       }
       stations.forEach((point, i) => {
         const after = t - times[i + 1];
+        if (after >= 0 && after < 0.31) {
+          const radius = 0.39 + 4.8 * after;
+          dot("ring", 0xffcd78, point, radius, radius, 1 - after / 0.31, 0, 0.18, 0);
+        }
         impactSparks(point, after, sparks, [0.92, 1.12, 0.73][i]);
         if (after >= 0 && after < 0.08) dot("shard", 0xfff3c4, point, 0.26, 0.43, 0.22, 0, 0, 0.52);
       });
