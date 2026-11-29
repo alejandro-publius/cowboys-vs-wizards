@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { EFFECTS, KEYWORDS, TYPES, tributes } from "../../src/game/showdown/cards.js";
+import { EFFECTS, KEYWORDS, RARITY, TYPES, tributes } from "../../src/game/showdown/cards.js";
 import { face } from "../../src/ui/showdown-screen.js";
 
 const badges = {
@@ -75,7 +75,11 @@ test("all painted cards share the hand and book layout, original art, and compac
       button.append("Current availability.");
       paintCardFaces({ querySelectorAll: () => [button] }, "[data-card]", evenFight);
       const hand = button.querySelector(".table-card-face");
-      assert.equal(JSON.stringify(hand), JSON.stringify(book), type);
+      assert.equal(hand.children[0].textContent, title.textContent, type);
+      const handArt = hand.querySelector(".sd-card-art");
+      assert.deepEqual(handArt.style, art.style, type);
+      assert.equal(handArt.querySelector(".hand-type-seal").textContent.split(" ")[1].toLowerCase(), card.kind, type);
+      assert.equal(hand.querySelector(".table-card-copy").querySelector(".hand-rarity").textContent, RARITY[card.rarity][0], type);
       const details = button.querySelector(".table-card-original").textContent.replace(/\s+/g, " ").trim();
       assert.equal(button["aria-label"], "Play " + card.name, type);
       assert.equal(button["aria-describedby"], button.querySelector(".table-card-original").id, type);

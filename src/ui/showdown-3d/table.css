@@ -858,3 +858,62 @@
   font-variant-numeric: tabular-nums;
   font-size: 1.15em;
 }
+
+/* The corner stamp identifies the play type. The lower metal edge is the
+   rarity finish, away from the title, tribute cost and character silhouette. */
+#sd-hand .hand-type-seal {
+  display: inline-block;
+  padding: 2px 3px;
+  font: 700 clamp(8px, .7vw, 10px)/1 system-ui, sans-serif;
+  color: #fff4d8;
+  background: var(--ink);
+  border-right: 1px solid var(--foil);
+  border-bottom: 1px solid var(--foil);
+  border-radius: 0 0 4px 0;
+}
+#sd-hand .sd-card-art > .hand-type-seal { position: absolute; left: 0; top: 0; }
+#sd-hand .hand-rarity {
+  padding: 2px 0 1px;
+  text-align: center;
+  font: 700 clamp(8px, .66vw, 10px)/1.1 system-ui, sans-serif;
+  letter-spacing: .04em;
+  color: var(--rarity-metal, #d3bb9c);
+  border-top: 1px solid var(--rarity-metal, #806651);
+}
+#sd-hand .common { --rarity-metal: #d2d7dc; }
+#sd-hand .uncommon { --rarity-metal: #8ee0c4; }
+#sd-hand .rare { --rarity-metal: #a9dcff; }
+#sd-hand .legendary { --rarity-metal: #ffdf8f; }
+#sd-hand .sd-card.table-card-painted:is(.uncommon,.rare,.legendary) {
+  padding: 3px;
+  background: var(--hand-foil);
+  background-size: 150% 100%;
+  box-shadow: 0 4px 8px #15101cca;
+}
+#sd-hand .uncommon { --hand-foil: linear-gradient(125deg,#345659,#ade5cf 30%,#4a837e 48%,#c4e2aa 76%,#4d686b); }
+#sd-hand .rare { --hand-foil: linear-gradient(125deg,#545887,#a9f6ed 20%,#b3aeff 38%,#f5cde8 49%,#658fbe 63%,#bbf2ff 82%,#625587); }
+#sd-hand .legendary { --hand-foil: linear-gradient(125deg,#aa692f,#ffe398 12%,#d9a5fa 28%,#8af3ef 44%,#fff3ba 56%,#ff94ac 72%,#ebcc7e 88%,#936136); }
+#sd-hand .sd-card:is(.rare,.legendary) .sd-card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--hand-foil);
+  background-size: 150% 100%;
+  clip-path: polygon(0 52%, 5% 65%, 3% 86%, 19% 94%, 32% 100%, 0 100%, 0 52%, 100% 0, 100% 36%, 93% 19%, 85% 10%, 68% 0, 100% 0);
+  opacity: .65;
+}
+#sd-hand .sd-card-art > span { z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  #sd-hand .sd-card:is(.rare,.legendary),
+  #sd-hand .sd-card:is(.rare,.legendary) .sd-card-art::after { transition: background-position 380ms ease, transform 140ms ease-out; }
+  #sd-hand .sd-card:is(.rare,.legendary):is(:hover,:focus-visible,.sd-pick),
+  #sd-hand .sd-card:is(.rare,.legendary):is(:hover,:focus-visible,.sd-pick) .sd-card-art::after { background-position: 100% 50%; }
+}
+#sd-hand .sd-card:is(.rare,.legendary) .hand-rarity {
+  background: var(--hand-foil);
+  color: #272035;
+  border: 0;
+  font-weight: 850;
+  clip-path: polygon(0 50%, 4px 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 4px 100%);
+}

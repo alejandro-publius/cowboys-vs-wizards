@@ -1,6 +1,8 @@
-import { EFFECTS, KEYWORDS, TYPES, typeOf, tributes } from "../../game/showdown/cards.js";
+import { EFFECTS, KEYWORDS, RARITY, TYPES, typeOf, tributes } from "../../game/showdown/cards.js";
 import { portrait as cardArtwork } from "./gallery.js";
 import { bindAttackForecasts } from "./attack-forecasts.js";
+
+import { FRAMES } from "../card-frames.js";
 
 export { cardArtwork };
 
@@ -112,7 +114,15 @@ export function paintCardFaces(root, selector, evenFight = false) {
     } else {
       card.title = original.textContent.replace(/\s+/g, " ").trim();
     }
-    card.append(original, paintedFace(type));
+    const painted = paintedFace(type);
+    if (inHand) {
+      const spec = TYPES[type];
+      const frame = FRAMES[spec.kind];
+      const seal = el("span", "hand-type-seal", frame.mark + " " + frame.line);
+      (painted.querySelector(".sd-card-art") ?? painted.querySelector(".table-card-copy")).append(seal);
+      painted.querySelector(".table-card-copy").append(el("span", "hand-rarity", RARITY[spec.rarity][0]));
+    }
+    card.append(original, painted);
     card.classList.add("table-card-painted");
     card.classList.toggle("table-captured", type.startsWith("cowboy-captured-"));
   }
