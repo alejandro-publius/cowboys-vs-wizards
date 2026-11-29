@@ -1,5 +1,11 @@
 # Cowboys vs. Wizards: Showdown
 
+[![Tests on main](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/ci.yml?query=branch%3Amain)
+[![GitHub Pages deployment](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/pages.yml?query=branch%3Amain)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Kiro Night Shift workflows](https://img.shields.io/badge/Kiro-Night%20Shift-7652a3)](docs/evidence/frontier-workflows.md)
+[![Billy balance audit: 100,000 duels](https://img.shields.io/badge/Billy%20audit-100%2C000%20duels-94631c)](docs/evidence/billy-seat-audit/README.md)
+
 Press **Play** and take the Outrider’s turn. Shoot the Skeleton or ride past it to hit the Wizard Base. In **Camp**, build a 16-card deck, clear six Trail stops and win five hunts to earn the Lantern Wraith or Graveyard Dragon.
 
 **[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · [Watch the 55-second trailer](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Scout the Graveyard Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play the Saloon character book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play)
