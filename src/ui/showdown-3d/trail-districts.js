@@ -65,7 +65,46 @@ export function cemeteryGate(b) {
   }
 }
 
+function oreTipple(b) {
+  const x = -2.4, z = -10.3;
+  // Timber headframe, flared hopper and a chute over a loaded wagon.
+  for (const dx of [-1.28, 1.28]) for (const dz of [-0.86, 0.86]) {
+    b.box(0x635047, x + dx, 2.88, z + dz, 0.28, 5.76, 0.31);
+    b.box(0xaa8260, x + dx, 0.22, z + dz, 0.75, 0.44, 0.73);
+  }
+  for (const dz of [-0.94, 0.94]) {
+    b.box(0x947352, x, 2.62, z + dz, 3.12, 0.25, 0.25);
+    for (const side of [-1, 1])
+      b.box(0xa17a53, x, 1.37, z + dz, 0.17, 3.5, 0.20, 0, 0, side * 0.82);
+    for (let row = 0; row < 5; row++)
+      b.box(row % 2 ? 0x87553f : 0xa16a49, x, 3.05 + row * 0.31,
+        z + dz, 1.15 + row * 0.51, 0.32, 0.25);
+    b.box(0x56434a, x, 4.56, z + dz, 3.66, 0.18, 0.28);
+  }
+  for (const side of [-1, 1])
+    b.box(0x515359, x + side * 0.92, 5.98, z, 2.18, 0.24, 2.69, 0, 0, -side * 0.40);
+  lamp(b, x - 0.93, z + 1.12, 3.08, 0xffc477);
+  const railZ = z + 1.22;
+  for (const pier of [-2.4, 0.2, 2.8]) {
+    for (const dz of [-0.55, 0.55])
+      b.box(0x6a5145, pier, 1.05, railZ + dz, 0.22, 2.1, 0.23);
+    b.box(0x997052, pier, 2.05, railZ, 0.34, 0.18, 1.66);
+  }
+  for (const dz of [-0.53, 0.53]) {
+    b.box(0x795a46, 0.23, 1.86, railZ + dz, 6.08, 0.30, 0.19);
+    b.box(0xb1a28c, 0.23, 2.20, railZ + dz, 6.08, 0.12, 0.12);
+  }
+  for (const wheelX of [-0.58, 0.58]) for (const dz of [-0.55, 0.55])
+    b.piece("round", 0x35313b, wheelX, 2.45, railZ + dz, 0.53, 0.18, 0.53, Math.PI / 2);
+  b.box(0x5d5556, 0, 2.81, railZ, 1.80, 0.51, 1.02);
+  b.box(0x978b79, 0, 3.10, railZ, 2.03, 0.15, 1.15);
+  for (let i = 0; i < 6; i++)
+    b.piece("rock", i % 2 ? 0xb58058 : 0x835452, -0.60 + (i % 3) * 0.54,
+      3.23 + 0.12 * (i % 2), railZ - 0.25 + Math.floor(i / 3) * 0.48, 0.64, 0.53, 0.57, 0, i);
+}
+
 export function impHollow(b) {
+  oreTipple(b);
   formations(b, [0x513d42, 0x764b48, 0xa7674a], [
     [-13,-9,7,4.3,4,.3], [-8,-10.8,8,5.5,4,.6], [-3.5,-11,5.2,3.7,4,.2], [12,-10.5,8,4.2,4,.8],
     [-16,7,5,1.4,2,.3], [13,7.9,4,1.7,2.4,.3]]);
@@ -145,9 +184,43 @@ export function hexedMile(b) {
   }
 }
 
+function ruinedViaduct(b) {
+  const z = -10.9;
+  // Broken elevated road above the fossil beds. The surviving arch frames the ridge.
+  for (const [x, height] of [[-1.2, 5.6], [2.8, 7.25], [6.8, 7.25], [10.8, 5.2]]) {
+    const courses = Math.floor(height / 0.58);
+    for (let row = 0; row < courses; row++) {
+      const w = row < 3 ? 1.76 : 1.25, h = 0.58;
+      b.box(row % 3 ? 0x5c6675 : 0x78828a, x, (row + 0.5) * h, z, w, h - 0.024, 1.79);
+      if (row % 3 === 0) b.box(0x8b9798, x, (row + 1) * h, z, w + 0.14, 0.11, 1.89);
+    }
+  }
+  for (const [center, spans] of [[0.8, [0, 1, 2, 6, 7, 8]], [4.8, [0,1,2,3,4,5,6,7,8]], [8.8, [0,1,2,7,8]]]) {
+    for (const index of spans) {
+      const angle = (index + 0.5) * Math.PI / 9;
+      b.box(index === 4 ? 0xb1ac97 : index % 2 ? 0x929a99 : 0x737e88,
+        center + 2 * Math.cos(angle), 5.06 + 2 * Math.sin(angle), z, 0.63, 0.74, 1.72, 0, 0, angle - Math.PI / 2);
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    const x = 2.41 + i * 0.66;
+    b.box(i % 2 ? 0x828b90 : 0x959e9a, x, 7.35, z, 0.64, 0.35, 1.95);
+    if (i % 2 === 0) b.box(0x697580, x, 7.77, z - 0.74, 0.62, 0.54, 0.40);
+  }
+  // A bronze standard and its torn swallowtail catch the nest's jade highlights.
+  b.box(0x6f5951, 6.83, 8.51, z, 0.14, 2.08, 0.15);
+  b.box(0xbba37a, 6.09, 9.35, z, 1.61, 0.10, 0.16);
+  for (let i = 0; i < 5; i++) {
+    const h = [1.24, 1.04, 0.87, 1.25, 1.62][i];
+    b.box(i % 2 ? 0x518479 : 0x6d9b8b, 5.46 + i * 0.27, 9.26 - h / 2,
+      z + 0.09 + 0.07 * (i % 2), 0.29, h, 0.11);
+  }
+}
+
 export function dragonsRoost(b) {
+  ruinedViaduct(b);
   formations(b, [0x414657, 0x5b6274, 0x828697], [
-    [-10,-12,8,6.7,5,.3], [-6,-11,6,4.1,5,.5], [2,-12,7.4,5.8,5.4,.2], [8,-11,8,6.5,4.7,.75],
+    [-10,-12,8,6.7,5,.3], [-6,-11,6,4.1,5,.5], [2,-12.8,6.4,3.1,4.3,.2], [8,-12.5,6.6,4.2,3.9,.75],
     [13,-9,6.5,4.6,4,.25], [-13,7.5,4,1.7,2,.3], [12,8,4.4,1.25,2.5,.6]]);
   // The ribs rise out of layered rock and curve over a clutch of eggs.
   const x = 4, z = -7.9;
