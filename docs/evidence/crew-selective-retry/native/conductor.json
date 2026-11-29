@@ -1,0 +1,85 @@
+{
+  "boardAtCapture": {
+    "accepted": 0,
+    "at_limit": false,
+    "not_done": 0,
+    "open": 2,
+    "patrol_on": true,
+    "settled": ""
+  },
+  "createdAt": "2026-11-29T04:10:57-08:00",
+  "evidenceSource": "Authenticated local Crew Board, Crew workers, and their terminal error records. Home paths shortened to ~.",
+  "frozenInputs": {
+    "baseline.receipt.json": "6dd392c22f4d4bf13305d8bdcbf2b337c685b17905a171613525c6c13f51195e",
+    "initial-candidate.receipt.json": "83e42062c567f808b62241278dd15a9ef7e9b41162babba661863a542d1353b6",
+    "order.json": "b86044a5cead66d3a15c244d3d8ec33b5c70d6d517dd8c08cc575acef1ee633e"
+  },
+  "generation": "b3d3afa22fb0448e",
+  "goalId": "7e0e83cf43ddd229",
+  "items": [
+    {
+      "accepted": false,
+      "events": [
+        {
+          "id": "20e0b2dffcef0c13",
+          "item_id": "it_f5ff1878",
+          "kind": "create",
+          "status": null,
+          "text": "baseline: run fixture.py 01 baseline",
+          "ts": "2026-11-29T04:11:13-08:00"
+        },
+        {
+          "id": "b6c2adfbc79ff5ae",
+          "item_id": "it_f5ff1878",
+          "kind": "bind",
+          "status": null,
+          "text": "",
+          "ts": "2026-11-29T04:11:13-08:00"
+        }
+      ],
+      "itemId": "it_f5ff1878",
+      "state": "open",
+      "title": "baseline: run fixture.py 01 baseline",
+      "workerError": {
+        "message": "~/.kiro/agents/kirocrew-worker.json mirrors an older generation of ~/.kiro/agents/kirocrew.json, and this instance's data home does not own ~/.kiro/agents, so the mirror cannot be re-derived; refusing to start the worker rather than run grants absent from the default agent. To let this instance own its specs, remove the stale kirocrew*.json specs from that directory and restart",
+        "timestamp": "2026-11-29T12:11:13.239712+00:00"
+      },
+      "workerSlot": "chat-1-1795954273"
+    },
+    {
+      "accepted": false,
+      "events": [
+        {
+          "id": "246718b6ab769d1e",
+          "item_id": "it_9f744f3f",
+          "kind": "create",
+          "status": null,
+          "text": "candidate: run fixture.py 01 initial-candidate then repair-candidate",
+          "ts": "2026-11-29T04:11:32-08:00"
+        },
+        {
+          "id": "0bd4b1b9d35c5fe0",
+          "item_id": "it_9f744f3f",
+          "kind": "bind",
+          "status": null,
+          "text": "",
+          "ts": "2026-11-29T04:11:32-08:00"
+        }
+      ],
+      "itemId": "it_9f744f3f",
+      "state": "open",
+      "title": "candidate: run fixture.py 01 initial-candidate then repair-candidate",
+      "workerError": {
+        "message": "~/.kiro/agents/kirocrew-worker.json mirrors an older generation of ~/.kiro/agents/kirocrew.json, and this instance's data home does not own ~/.kiro/agents, so the mirror cannot be re-derived; refusing to start the worker rather than run grants absent from the default agent. To let this instance own its specs, remove the stale kirocrew*.json specs from that directory and restart",
+        "timestamp": "2026-11-29T12:11:32.370736+00:00"
+      },
+      "workerSlot": "chat-2-1795954292"
+    }
+  ],
+  "kiroCliVersion": "3.7.1",
+  "kiroCrewVersion": "0.13.1",
+  "nativeCorrection": "not attempted: the standard worker template was refused before either native assignment could execute",
+  "nativeSchedule": "not created: KNA-05 did not pass",
+  "slot": "cvw-k112-supervised",
+  "template": "kirocrew-conductor"
+}

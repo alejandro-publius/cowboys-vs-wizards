@@ -1,0 +1,21 @@
+{
+  "items": {
+    "baseline": {
+      "verdict": "valid",
+      "reasons": [],
+      "sha256": "6dd392c22f4d4bf13305d8bdcbf2b337c685b17905a171613525c6c13f51195e"
+    },
+    "candidate": {
+      "verdict": "stale",
+      "reasons": [
+        "played d06c1d1325a8, the order names 3c771b350a46"
+      ],
+      "sha256": "83e42062c567f808b62241278dd15a9ef7e9b41162babba661863a542d1353b6"
+    }
+  },
+  "rerun": [
+    "candidate"
+  ],
+  "blocked": [],
+  "complete": false
+}

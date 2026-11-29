@@ -1,0 +1,32 @@
+{
+  "schema": "night-watch-crew-order/1",
+  "requirements": [
+    "KNA-05",
+    "KNA-06"
+  ],
+  "case": {
+    "id": "boot-hill-cancel-announcement",
+    "question": "When a Cowboy troop's target pick is cancelled on Boot Hill, does the turn status line (role=status) get rewritten with the same text, so a screen reader would hear the turn announcement again?",
+    "route": "?practice=0",
+    "steps": [
+      "turn 1: click the first playable hand card, then End turn",
+      "at the Cowboys' next turn: click the first Cowboy troop that can act",
+      "click Cancel and count mutation records in #sd-status and #sd-feedback"
+    ],
+    "measure": "DOM mutation records on the live regions in headless Chrome; no screen reader is run"
+  },
+  "items": {
+    "baseline": {
+      "commit": "d06c1d1325a89d392ac6ec0f88046e115aff5a8f",
+      "label": "Apply the Felix framework to Kiro task selection and NSB-1 review"
+    },
+    "candidate": {
+      "commit": "3c771b350a4672634b71828326bf7d1a2c55609e",
+      "label": "Make illustrated Boot Hill keyboard feedback precise and record Kiro evidence (PBE-1 through PBE-6)"
+    }
+  },
+  "trial": {
+    "staleCandidate": "d06c1d1325a89d392ac6ec0f88046e115aff5a8f",
+    "note": "Supervised trial only: the candidate worker is first handed the candidate's parent commit on purpose. The scheduled run never uses this field."
+  }
+}

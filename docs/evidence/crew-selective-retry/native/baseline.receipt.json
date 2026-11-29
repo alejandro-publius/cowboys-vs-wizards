@@ -1,0 +1,68 @@
+{
+  "schema": "night-watch-crew-receipt/1",
+  "item": "baseline",
+  "case": "boot-hill-cancel-announcement",
+  "requestedRevision": "d06c1d1325a89d392ac6ec0f88046e115aff5a8f",
+  "commit": "d06c1d1325a89d392ac6ec0f88046e115aff5a8f",
+  "order": {
+    "file": ".artifacts/crew-selective-retry/native/inputs/order.json",
+    "sha256": "422765184c58cb1c29dea9b3dcb4d5c519bc20939dcc52eb63a45c28ffb5ee52"
+  },
+  "worker": {
+    "sha256": "62c094574fdc6842a2f7da11854d9ec11eb6a2e40c4b503fa00481434dbeaf78",
+    "node": "v26.0.0"
+  },
+  "sources": {
+    "src/ui/showdown-screen.js": "896c4d42736939cd3299bd0b99b661466da149c3",
+    "src/match/showdown-practice.js": "45bc0dfa6d926f3d987a79a1ee811227b936d2b7",
+    "src/app.js": "b2200527a291189543131560c488631d656d91df"
+  },
+  "build": {
+    "sha256": "d78ce793b2e4ea1da1342f6327439012af47f1e9f5d7cc701398086d736bd253",
+    "bytes": 216582,
+    "log": "Built dist/cowboys-vs-wizards-board-duel.html (graybox, build not identified); Outrider gate: 10 of 10 fresh; linked case-a, case-e"
+  },
+  "run": {
+    "id": "k112-frozen-input",
+    "startedAt": "2026-11-29T12:07:56.046Z",
+    "finishedAt": "2026-11-29T12:07:59.776Z"
+  },
+  "observation": {
+    "chrome": "Google Chrome 158.0.8127.89",
+    "steps": [
+      {
+        "saw": "Practice: Boot Hill · turn 1 · your turn"
+      },
+      {
+        "click": "first playable hand card",
+        "target": "cowboy-sheriff-3"
+      },
+      {
+        "click": "End turn",
+        "target": "sd-end"
+      },
+      {
+        "saw": "Practice: Boot Hill · turn 3 · your turn"
+      },
+      {
+        "click": "first Cowboy troop that can act",
+        "target": "0"
+      },
+      {
+        "click": "Cancel",
+        "target": "sd-cancel"
+      }
+    ],
+    "boardLogSha256": "1747f69d20916082cde05edd2b8291a61bc7152e870dd75dcaadc45ef255d59f",
+    "statusBefore": "Practice: Boot Hill · turn 3 · your turn",
+    "statusAfter": "Practice: Boot Hill · turn 3 · your turn",
+    "statusMutations": 1,
+    "feedbackBefore": "Last: Turn 2: the Wizards. The Wizards drew a card. The Wizards' Skeleton arrived. Turn 3: the Cowboys. The Cowboys drew a card.",
+    "feedbackAfter": "Last: Turn 2: the Wizards. The Wizards drew a card. The Wizards' Skeleton arrived. Turn 3: the Cowboys. The Cowboys drew a card.",
+    "feedbackMutations": 1,
+    "promptBefore": "Choose what to attack. Or take cover: until your next turn it keeps extra damage off your Base, but it will not hit back.",
+    "promptAfter": "First play cards (one troop, one other card). Then act with your troops. Once a troop acts, no more cards this turn.",
+    "cancelHiddenAfter": true,
+    "repeatsTurnAnnouncement": true
+  }
+}
