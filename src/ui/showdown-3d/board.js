@@ -1,4 +1,5 @@
 import * as T from "three";
+import { illustratedGround } from "./ground-illustration.js";
 import { addWestern } from "./western.js";
 import { addArcane } from "./arcane.js";
 import { BOARD_SIZE, TRAP_SLOTS } from "../../game/showdown/rules.js";
@@ -178,13 +179,13 @@ function fieldDetails(b, colors, hasCreek) {
   }
 }
 
-export function makeBoard(scene, venue) {
+export function makeBoard(scene, venue, name) {
   const island = new T.Group();
   scene.add(island);
   const b = new SetBuilder(island);
   addOutskirts(b, venue);
   if (venue) {
-    for (const [profile, layers] of venue.terrain) terrain(island, profile, layers);
+    for (const [profile, layers] of venue.terrain) terrain(island, profile, layers, name);
     fieldDetails(b, venue.ground, venue.creek);
     field(b);
     venue.decorate(b);
@@ -203,12 +204,12 @@ export function makeBoard(scene, venue) {
     [0xa57955, 0x533a33, -0.54, 0.83, 0.966],
     [0xa57955, 0x84533c, -0.25, 0.3, 0.99],
     [0xa8886f, 0x9c6353, 0, 0.25, 1],
-  ]);
+  ], "boot-hill");
   terrain(island, arcaneProfile, [
     [0x4b555d, 0x283747, -0.54, 0.83, 0.966],
     [0x586b68, 0x48545e, -0.25, 0.3, 0.99],
     [0x4d5e5e, 0x526471, 0, 0.25, 1],
-  ]);
+  ], "wizard-court");
   crossingDistrict(b);
   island.userData.animateScenery = crossingMotion(b, island);
   groundDetails(b);
@@ -273,13 +274,14 @@ const arcaneProfile = [
   ...westernProfile.slice(11),
 ];
 
-function terrain(group, profile, layers) {
+function terrain(group, profile, layers, name) {
   layers.forEach(([topColor, edgeColor, top, depth, scale, emissive = 0]) => {
     const shape = new T.Shape(profile.map(([x, z]) => new T.Vector2(x * scale * 2.24, -z * scale * 1.85)));
     const geometry = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false, steps: 1 });
     geometry.rotateX(-Math.PI / 2);
     geometry.translate(0, top - depth, 0);
-    const materials = [new T.MeshStandardMaterial({ color: topColor, roughness: 1, emissive }),
+    const map = top === 0 ? illustratedGround(name, topColor) : null;
+    const materials = [new T.MeshStandardMaterial({ color: map ? 0xffffff : topColor, map, roughness: 1, emissive }),
       new T.MeshStandardMaterial({ color: edgeColor, roughness: 1 })];
     const mesh = new T.Mesh(geometry, materials);
     mesh.receiveShadow = true;
