@@ -4,6 +4,7 @@ import { addArcane } from "./arcane.js";
 import { BOARD_SIZE, TRAP_SLOTS } from "../../game/showdown/rules.js";
 import { COLORS, SIDES, zone } from "./layout.js";
 import { westernDetail, wizardDetail, duskDetail } from "./presentation-set.js";
+import { crossingDistrict, crossingMotion } from "./crossing-district.js";
 import { addLandmarks, addOutskirts } from "./landmarks.js";
 
 // Flat-shaded miniatures use one palette and a small library of shared geometry.
@@ -200,6 +201,8 @@ export function makeBoard(scene, venue) {
     [0x586b68, 0x48545e, -0.25, 0.3, 0.99],
     [0x4d5e5e, 0x526471, 0, 0.25, 1],
   ]);
+  crossingDistrict(b);
+  island.userData.animateCrossing = crossingMotion(b, island);
   groundDetails(b);
   courtPaving(b);
   field(b);

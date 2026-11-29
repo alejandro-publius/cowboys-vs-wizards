@@ -391,6 +391,7 @@ function build(host, canvas, screen, closeup = false) {
     if (width && height && view && !canvas.hidden) {
       const now = REDUCED.matches ? 0 : performance.now();
       bases.wizard.ambient(now);
+      board?.userData.animateCrossing?.(now);
       if (mistGroup.visible) driftMist(now);
       const frame = Math.floor(now / 78);
       faeries(frame);
