@@ -1,0 +1,210 @@
+{
+  "native": {
+    "source": "07e2b791a08b29e72bd07a840b1759ecf4897d81",
+    "run": "wf_337d054c2ef416b8",
+    "state": "failed",
+    "step": "author-proposal",
+    "reason": "PreToolUse refused success because the candidate had no passing release stamp.",
+    "card": "wizard-bone-wall",
+    "proposal": "health = 5",
+    "session": "sess_03655397-3328-4d45-bdf3-53d645a8269e",
+    "author": "sess_550a7125-5af0-4c9f-b1a6-8d41b12ae245"
+  },
+  "replay": {
+    "seeds": {
+      "from": 0,
+      "to": 99,
+      "count": 100
+    },
+    "openers": [
+      "cowboy",
+      "wizard"
+    ],
+    "botLevel": 2,
+    "decks": "even-match",
+    "baseline": {
+      "results": {
+        "games": 200,
+        "cowboy": 125,
+        "wizard": 75,
+        "draw": 0,
+        "first": 113,
+        "second": 87
+      },
+      "byOpener": {
+        "cowboy": {
+          "games": 100,
+          "cowboy": 69,
+          "wizard": 31,
+          "draw": 0
+        },
+        "wizard": {
+          "games": 100,
+          "cowboy": 56,
+          "wizard": 44,
+          "draw": 0
+        }
+      },
+      "recordsSha256": "c63067b2d63ea525fd8a6e33bd97d6ad0c5f72d292a02eede4c0ee5f571e70f5",
+      "boneWall": {
+        "side": "wizard",
+        "name": "Bone Wall",
+        "kind": "troop",
+        "showdownOnly": true,
+        "copies": 2,
+        "status": "observed",
+        "gamesPlayed": 163,
+        "plays": 229,
+        "engineStats": {
+          "stars": 3,
+          "attack": 0,
+          "health": 4
+        }
+      }
+    },
+    "candidate": {
+      "results": {
+        "games": 200,
+        "cowboy": 112,
+        "wizard": 88,
+        "draw": 0,
+        "first": 114,
+        "second": 86
+      },
+      "byOpener": {
+        "cowboy": {
+          "games": 100,
+          "cowboy": 63,
+          "wizard": 37,
+          "draw": 0
+        },
+        "wizard": {
+          "games": 100,
+          "cowboy": 49,
+          "wizard": 51,
+          "draw": 0
+        }
+      },
+      "recordsSha256": "50bec37f09e84101d25e851449066406b6cfc82b2689aae25a2c9bae63604dd4",
+      "boneWall": {
+        "side": "wizard",
+        "name": "Bone Wall",
+        "kind": "troop",
+        "showdownOnly": true,
+        "copies": 2,
+        "status": "observed",
+        "gamesPlayed": 169,
+        "plays": 254,
+        "engineStats": {
+          "stars": 3,
+          "attack": 0,
+          "health": 5
+        }
+      }
+    },
+    "winnerChanges": [
+      {
+        "seed": 2,
+        "first": "wizard",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 4,
+        "first": "wizard",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 31,
+        "first": "wizard",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 41,
+        "first": "wizard",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 46,
+        "first": "cowboy",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 48,
+        "first": "wizard",
+        "before": "wizard",
+        "after": "cowboy"
+      },
+      {
+        "seed": 57,
+        "first": "wizard",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 68,
+        "first": "wizard",
+        "before": "wizard",
+        "after": "cowboy"
+      },
+      {
+        "seed": 76,
+        "first": "cowboy",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 77,
+        "first": "cowboy",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 77,
+        "first": "wizard",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 80,
+        "first": "cowboy",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 84,
+        "first": "cowboy",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 86,
+        "first": "wizard",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 91,
+        "first": "cowboy",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 91,
+        "first": "wizard",
+        "before": "cowboy",
+        "after": "wizard"
+      },
+      {
+        "seed": 92,
+        "first": "wizard",
+        "before": "cowboy",
+        "after": "wizard"
+      }
+    ]
+  }
+}

@@ -48,7 +48,7 @@ export const WATCHED_DIRS = ["src", "tests", "prototypes/showdown", ".kiro/specs
 export const WATCHED_FILES = [
   "package.json", "package-lock.json",
   "scripts/verify-duel.mjs", "scripts/check-sourced-animation.mjs", "scripts/deck-balance.mjs", "scripts/play-match.mjs",
-  "scripts/showdown-smoke.mjs", "scripts/night-review.mjs",
+  "scripts/showdown-smoke.mjs", "scripts/card-summoning-trial.mjs", "scripts/night-review.mjs",
   ".kiro/workflows/card-summoning-circle.workflow.json", ".kiro/specs/duel-card-pipeline/requirements.md",
   "scripts/contest-release-gate.mjs", "scripts/contest-gate-properties.mjs",
   "assets/models/dragon.glb", "assets/models/mounted-billy.glb",
