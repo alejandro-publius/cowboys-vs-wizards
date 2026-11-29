@@ -90,6 +90,8 @@ Instead of attacking, a troop may take cover, even on the turn it arrives. Until
 
 **Stunned** is a status, not a keyword: a stunned troop cannot attack on its owner's next turn. It can still take cover.
 
+**Warded.** Cast Golden Ward when you have at least one troop. Each friendly troop already on the board prevents 1 orb from the next hit that would damage it. Calculate any damage to its Base after applying the ward. Each ward is spent separately and expires at the start of your next turn. A troop can hold one ward at a time.
+
 ## 10. Rulings
 
 - **Ride and Guard.** A rider cannot ride past a Guard troop. Riding past is always 1 orb, whatever the rider's attack. With no enemy troops a rider strikes the Base for its full attack like any troop.

@@ -52,7 +52,7 @@ export const DECK_LISTS = Object.freeze({
     cowboy: {"cowboy-sheriff": 2, "cowboy-outrider": 2, "cowboy-covered-wagon": 2, "cowboy-billy": 2, "cowboy-ranger": 1,
       "cowboy-dynamiter": 1, "cowboy-mounted-billy": 1, "cowboy-deadeye": 1, "cowboy-lasso": 1, "cowboy-bear-trap": 1,
       "cowboy-six-shooter": 1, "cowboy-sheriffs-office": 1},
-    wizard: {"wizard-skeleton": 2, "wizard-jack-o-lantern": 1, "wizard-raven-familiar": 1, "wizard-imp": 1, "wizard-bone-wall": 2,
+    wizard: {"wizard-golden-ward": 1, "wizard-skeleton": 1, "wizard-jack-o-lantern": 1, "wizard-raven-familiar": 1, "wizard-imp": 1, "wizard-bone-wall": 2,
       "wizard-wizard": 2, "wizard-headless-horseman": 1, "wizard-dragon": 1, "wizard-singularity": 1, "wizard-hellfire": 1,
       "wizard-hex": 1, "wizard-bone-armor": 1, "wizard-boneyard": 1},
   }),
@@ -193,7 +193,7 @@ function playShape(state, cardId) {
     return summonMove(cardId, troops.slice(0, need));
   }
   if (card.kind === "spell") {
-    const targets = occupied(enemy.board);
+    const targets = occupied(card.effect === "ward" ? own.board : enemy.board);
     if (!EFFECTS[card.effect].target) return targets.length ? {type: "spell", cardId} : null;
     const target = targets.find((slot) => !has(enemy.board[slot].cardId, "ghostly") && !(card.effect === "tie" && enemy.board[slot].stunned));
     return target === undefined ? null : {type: "spell", cardId, target};
