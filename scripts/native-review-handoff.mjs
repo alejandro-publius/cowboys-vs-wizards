@@ -26,8 +26,8 @@ function prepare(commit, arm) {
 }
 // The CLI writes a JSONL stream before dispatching the shell command. Use its native
 // subtask identity so a first-turn measurement can be verified by SubagentStop.
-function toolEvents(order) {
-  const bytes = readFileSync(join(dir,order.id+".jsonl"),"utf8");
+function toolEvents(order, folder = dir) {
+  const bytes = readFileSync(join(folder,order.id+".jsonl"),"utf8");
   // A live CLI may still be writing the last record.
   return bytes.slice(0,bytes.lastIndexOf("\n")+1).trimEnd().split("\n").filter(Boolean)
     .map(line=>JSON.parse(line)).filter(e=>e.type==="sessionUpdate" && e.data.update?.toolCallId)
@@ -52,15 +52,15 @@ function assigned(orderId) {
   save(join(dir,ticket+".request.json"),request);
   measure(ticket);
 }
-function verifyReturn() {
-  const order=read(orderPath);
-  const events=toolEvents(order);
+function verifyReturn(folder = dir) {
+  const order=read(join(folder,"order.json"));
+  const events=toolEvents(order, folder);
   const results=events.filter(({update})=>update.status==="completed" && update._meta?.kiro?.kind==="agent-subtask" && update.rawInput?.name===reviewer);
   if(results.length!==1) throw Error("Expected exactly one completed reviewer for this order");
   const {session,update}=results[0];
   const child=update._meta.kiro.agentSubtaskId;
   const ticket=sha(JSON.stringify({orderId:order.id,session,child,agent:reviewer}));
-  const receipt=join(dir,ticket+".receipt.json");
+  const receipt=join(folder,ticket+".receipt.json");
   const measured=read(receipt);
   const line=claim(receipt);
   const commands=["measure "+ticket,"assigned "+order.id].map(args=>"node scripts/native-review-handoff.mjs "+args);
@@ -118,7 +118,7 @@ try {
   const [mode,first,second]=process.argv.slice(2);
   if (mode==="prepare") prepare(first,second);
   else if (mode==="assigned") assigned(first);
-  else if (mode==="verify-return") verifyReturn();
+  else if (mode==="verify-return") verifyReturn(first);
   else if (mode==="measure") measure(first);
   else if (mode==="hook") hook(JSON.parse(readFileSync(0,"utf8")));
   else throw Error("Expected prepare, measure, or hook");

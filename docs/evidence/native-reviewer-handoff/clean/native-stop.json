@@ -1,0 +1,14 @@
+{
+  "orderId": "912d4bf5-1776-4698-8233-0ff8d1ab376f",
+  "session": "sess_4ee84fef-7e85-4baf-aa5f-890fc9c719c7",
+  "child": "4adcc188-e92e-455e-af1d-9a4276109938",
+  "agent": "showdown-evidence-reviewer",
+  "event": "SubagentStop",
+  "build": "07e2b791a08b29e72bd07a840b1759ecf4897d81",
+  "arm": "baseline",
+  "decision": "accept",
+  "reason": "matched",
+  "ticket": "db99856496c76ce35dc615fef430ef4794186f9d4c8e555796315a9309f5b759",
+  "receipt": "6d5547729bd73987fc41516b6611d6aed4dc1adbce1f225eb3f5adec406b001b",
+  "at": "2026-11-29T16:14:00.034Z"
+}

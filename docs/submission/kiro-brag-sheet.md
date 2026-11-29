@@ -85,6 +85,9 @@ Fact check: Kiro CLI ran these steps by mouse clicks in headless Chrome against 
 
 ## What Kiro did on Showdown
 
+**Kiro can send an unsupported review back to its author.** In two native CLI runs, the named reviewer first had to correct a claim with no receipt, then passed a separate review on its first attempt by reporting a measured red result. The producer checks the revision, child identity and exact receipt before forwarding either verdict. [Native decisions and replay commands](../evidence/native-reviewer-handoff/README.md).
+
+
 Each row gives the checks recorded for that PR and its revision.
 
 | PR | Kiro CLI work | Checks recorded on that PR | Not covered |
