@@ -141,3 +141,38 @@ export function addLandmarks(b) {
   }
   b.box(0x885e46, -14.7, 0.99, 6.9, 1.39, 0.082, 0.112);
 }
+
+// Continue the tabletop at curb height. The shallow step keeps the original
+// field outline readable while the camera can orbit across continuous ground.
+export function addOutskirts(b, venue) {
+  const bank = venue?.creek ? 1.35 : 0;
+  const floor = -0.16;
+  for (const side of [-1, 1]) {
+    const sand = side < 0;
+    const base = venue?.ground[sand ? 0 : 1] ?? (sand ? 0xac896d : 0x596969);
+    b.box(base, side * (160 + bank) / 2, floor - 0.25, 0, 160 - bank, 0.5, 320);
+  }
+  if (bank) b.box(0x225c68, 0, -0.73, 0, bank * 2, 0.16, 320);
+
+  // Broad patches break up the sand and flagstone without competing with
+  // card silhouettes. Hash the grid so replaying a seed never moves scenery.
+  for (let row = -15; row <= 15; row++) {
+    for (let col = -15; col <= 15; col++) {
+      const key = Math.imul(row + 51, 73856093) ^ Math.imul(col + 47, 19349663);
+      const n = key >>> 0;
+      const x = col * 3.3 + (n % 23) / 10;
+      const z = row * 3.1 + ((n >>> 8) % 23) / 10;
+      if ((Math.abs(x) < 15 && Math.abs(z) < 8) || Math.abs(x) < bank + 1.6) continue;
+      const palette = venue?.ground ?? (x < 0 ? clay : crag);
+      b.box(palette[n % 3], x, floor + 0.013, z, 0.7 + (n % 13) / 9, 0.025, 0.32 + (n % 7) / 10, 0, (n % 11) * 0.07);
+      if (Math.abs(x) < 21 && Math.abs(z) < 12) continue;
+      if (n % 13 === 0) {
+        if (venue?.creek) bluePine(b, x, z, 1.2 + n % 3 * 0.45);
+        else if (!venue && x < 0) cacti(b, x, z, 0.9 + n % 3 * 0.3);
+        else crystal(b, x, z, 0.85 + n % 3 * 0.24);
+      } else if (n % 19 === 0) {
+        formations(b, palette, [[x, z, 2.4, 1 + (n % 4) * 0.35, 1.8, n % 7]]);
+      }
+    }
+  }
+}

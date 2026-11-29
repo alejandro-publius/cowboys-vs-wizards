@@ -25,7 +25,6 @@ const FACEDOWN = 0x2a213b;
 const BOOT_HILL_LIGHT = { hemi: [0xffefd6, 0x796b8e, 2.28], sun: [0xffd2a4, 2.34], moon: [0x9397de, 0.83] };
 const BOOT_HILL_FOCUS = [0, 0.62, 1.3];
 const GALLERY_FOCUS = [0, 1.05, -1.74];
-const HAS_PANORAMA = typeof __CVW_HAS_PANORAMA__ !== "undefined" && __CVW_HAS_PANORAMA__;
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
 const solid = (color) => new T.MeshStandardMaterial({ color, roughness: 0.88, flatShading: true });
 const flat = (color) => new T.MeshBasicMaterial({ color });
@@ -177,15 +176,14 @@ function pawn(side, id) {
 }
 
 function build(host, canvas, screen, closeup = false) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: HAS_PANORAMA });
-  if (HAS_PANORAMA) renderer.setClearColor(0x000000, 0);
+  const renderer = new T.WebGLRenderer({ canvas, antialias: false });
   renderer.setPixelRatio(1);
   renderer.outputColorSpace = T.LinearSRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   const pipeline = new PixelRenderer(renderer);
   const scene = new T.Scene();
-  if (!HAS_PANORAMA) scene.background = new T.Color(0x17243a);
+  scene.background = new T.Color(0x17243a);
   const camera = new T.OrthographicCamera(-20, 20, 10, -10, 0.1, 120);
   const hemi = new T.HemisphereLight(...BOOT_HILL_LIGHT.hemi);
   const sun = new T.DirectionalLight(...BOOT_HILL_LIGHT.sun);
@@ -203,7 +201,7 @@ function build(host, canvas, screen, closeup = false) {
   const bases = makeBases(scene);
   const dressing = dressTable(scene);
   const faeries = makeFaeries(scene);
-  pipeline.configure({ pixelSize: 2, outlines: !HAS_PANORAMA, dither: !HAS_PANORAMA, exposure: 1.035 });
+  pipeline.configure({ pixelSize: 2, outlines: false, dither: false, exposure: 1.035 });
   const moves = new T.Group();
   scene.add(moves);
   const held = new Map();

@@ -4,7 +4,7 @@ import { addArcane } from "./arcane.js";
 import { BOARD_SIZE, TRAP_SLOTS } from "../../game/showdown/rules.js";
 import { COLORS, SIDES, zone } from "./layout.js";
 import { westernDetail, wizardDetail, duskDetail } from "./presentation-set.js";
-import { addLandmarks } from "./landmarks.js";
+import { addLandmarks, addOutskirts } from "./landmarks.js";
 
 // Flat-shaded miniatures use one palette and a small library of shared geometry.
 class SetBuilder {
@@ -180,9 +180,10 @@ function fieldDetails(b, colors, hasCreek) {
 export function makeBoard(scene, venue) {
   const island = new T.Group();
   scene.add(island);
+  const b = new SetBuilder(island);
+  addOutskirts(b, venue);
   if (venue) {
     for (const [profile, layers] of venue.terrain) terrain(island, profile, layers);
-    const b = new SetBuilder(island);
     fieldDetails(b, venue.ground, venue.creek);
     field(b);
     venue.decorate(b);
@@ -199,7 +200,6 @@ export function makeBoard(scene, venue) {
     [0x586b68, 0x48545e, -0.25, 0.3, 0.99],
     [0x4d5e5e, 0x526471, 0, 0.25, 1],
   ]);
-  const b = new SetBuilder(island);
   groundDetails(b);
   courtPaving(b);
   field(b);
