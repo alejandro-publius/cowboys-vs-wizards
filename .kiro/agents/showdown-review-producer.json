@@ -13,6 +13,13 @@
           "showdown-evidence-reviewer"
         ],
         "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "node scripts/native-review-handoff.mjs measure *"
+        ],
+        "effect": "allow"
       }
     ]
   },
