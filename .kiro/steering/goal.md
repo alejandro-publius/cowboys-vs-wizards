@@ -8,6 +8,19 @@ Written by Claude in Claude Code on 2026-11-22 as Step 1 of the user's
 December 4 plan. Targets come from the user and the rules quoted in
 `docs/submission/rules-check.md`. Only the user changes a target.
 
+## How to choose the next Kiro task
+
+Use Felix Rieseberg’s four questions when choosing work from the resource tracker. Keep the answer with the existing task or receipt.
+
+- **Altitude.** Which decision should get easier for a player, card designer, or release reviewer? Describe what that person will do after seeing the result.
+- **Depth.** Start with the smallest deal, event trace, frame, or pair of commits that could disprove the claim. Name the independent check. Use a human observer when the claim concerns what a player understands.
+- **Range.** Borrow one method that addresses the uncertainty. For example, apply paired comparisons to a balance change or an unprompted teach-back to a confusing card.
+- **Speed.** Reuse the recorded deal and automate the repeatable part. Spend a native Kiro run where its result can change the decision.
+
+For example, Billy’s proposed attack reduction changes one hit on Bone Wall. Replay the same seed at both attack values, find the first different event, then show a new player the exchange and ask what happened. Record their words before explaining. The engine verifies the orb count. The observation tests whether the player understood it.
+
+Select the Kiro capability after identifying that question. A Workflow can compare two builds, a Power can replay a deal, and a hook can reject stale evidence. Record what the result changed and which question is still open. [Felix Rieseberg, *How to be more ambitious*](https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/)
+
 ## Scorecard
 
 Each line passes or fails at a commit, judged from its "Scored on" source.
