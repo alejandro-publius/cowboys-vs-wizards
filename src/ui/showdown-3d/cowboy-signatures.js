@@ -77,14 +77,16 @@ export function cowboySignatures(bar, dot) {
   function faultline(center, age) {
     if (age < 0 || age >= 0.55) return;
     const fade = 1 - smooth(age, 0.31, 0.55);
-    const reach = 0.22 + 1.72 * smooth(age, 0, 0.23);
+    const reach = 0.38 + 2.56 * smooth(age, 0, 0.21);
+    const crater = offset(center, 0, 0.045, 0);
+    dot("chip", 0x392d3d, crater, reach * fade, 0.12 * fade, 0.61 * reach * fade, 0, 0.38);
     for (let i = 0; i < 7; i++) {
       const angle = i * Math.PI * 2 / 7;
-      const elbow = offset(center, reach * 0.48 * Math.cos(angle + 0.22), 0.07, reach * 0.48 * Math.sin(angle + 0.22));
-      const end = offset(center, reach * Math.cos(angle), 0.04, reach * Math.sin(angle));
+      const elbow = offset(center, reach * 0.48 * Math.cos(angle + 0.22), 0.15, reach * 0.48 * Math.sin(angle + 0.22));
+      const end = offset(center, reach * Math.cos(angle), 0.13, reach * Math.sin(angle));
       for (const [a,b] of [[center,elbow],[elbow,end]]) {
-        bar(a, b, soot, 0.21 * fade);
-        bar(offset(a, 0, 0.11 * fade, 0), offset(b, 0, 0.11 * fade, 0), 0xff914c, 0.085 * fade);
+        bar(a, b, soot, 0.32 * fade);
+        bar(offset(a, 0, 0.21 * fade, 0), offset(b, 0, 0.21 * fade, 0), 0xffa650, 0.12 * fade);
       }
     }
     for (const delay of [0, 0.11]) {

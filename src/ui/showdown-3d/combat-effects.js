@@ -291,14 +291,17 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
       const stick = fly(start, impact, progress, 2.22);
       const angle = -Math.PI * (0.17 + progress * 2.8);
       const tip = stick.clone().add(new T.Vector3(-0.36 * Math.sin(angle), 0.36 * Math.cos(angle), 0));
-      dot("chip", 0xa63b33, stick, 0.24, 0.61, 0.24, 0, 0, angle);
-      dot("chip", 0xe7a050, stick, 0.255, 0.16, 0.255, 0, 0, angle);
+      for (const lane of [-1, 0, 1]) {
+        const tube = stick.clone().add(new T.Vector3(0.18 * lane * Math.cos(angle), 0.18 * lane * Math.sin(angle), 0));
+        dot("chip", lane === 0 ? 0xd6533d : 0x962e29, tube, 0.17, 0.66, 0.22, 0, 0, angle);
+      }
+      dot("chip", 0xe7a050, stick, 0.55, 0.15, 0.25, 0, 0, angle);
       bar(stick.clone().lerp(tip, 0.7), tip, 0xffba60, 0.09);
       dot("shard", 0xffedbb, tip, 0.22);
       for (let i = 1; i <= 6 && i * 0.041 < progress; i++) {
         const ember = fly(start, impact, progress - i * 0.041, 2.22);
         ember.z += 0.12 * Math.sin(t * 20 + i);
-        dot("chip", i < 3 ? 0xffbe65 : powder[i % 3], ember, 0.19 - i * 0.016);
+        dot("chip", i < 3 ? 0xfff4dd : powder[i % 3], ember, 0.19 - i * 0.016);
       }
       return;
     }
@@ -1003,6 +1006,9 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           const token = pawnAt(mark);
           const troop = mark.slot === undefined ? null : step.hit.sides[mark.side].board[mark.slot];
           react(token, age, troop?.health === 0, dir, at(mark, "hit", 0.93));
+          if (kind === "gun" && id === "cowboy-dynamiter" && token && age >= 0 && age < 0.44) {
+            token.model.position.y += 0.67 * Math.sin(Math.PI * age / 0.44);
+          }
           if (kind === "spell-study" && token && troop?.health > 0) {
             spellStudies.react(step.spellStudy, token, age, dir);
           }
