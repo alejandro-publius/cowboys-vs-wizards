@@ -82,7 +82,7 @@ const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bu
     `@font-face{font-family:"MEK Sans";src:url("data:font/woff2;base64,${pixelFont}") format("woff2");font-display:swap}`,
     ...parts,
   ].join("\n")) : "",
-  diorama ? read("src/ui/showdown-3d/graphics/THREE-LICENSE") : "",
+  diorama ? Promise.all([read("src/ui/showdown-3d/graphics/THREE-LICENSE"), read("assets/fonts/mek-sans/LICENSE")]).then(parts => parts.join("\n")) : "",
   (diorama ? buildSaloonTable : build)({...options, entryPoints: ["src/app.js"]}),
 ]);
 const script = bundle.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");

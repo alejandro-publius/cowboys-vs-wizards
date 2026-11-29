@@ -74,6 +74,8 @@ const TYPE_TEXT = {
   troop: ["A fighter that stays on the board until it is defeated.", "Up to the card's copy limit.", "Single solid border in the faction's colour.", "In the game"],
   spell: ["A one-time effect that goes to the graveyard after it resolves.", "Up to the card's copy limit.", "Double border.", "In the game"],
   trap: ["A card set face down that answers the other side's move.", "Not deck-eligible yet.", "Dashed border.", "Prototype only"],
+  gear: ["Equipment attached to a friendly troop.", "Used in Showdown decks.", "Bronze foil with a diamond type seal.", "In Showdown"],
+  location: ["A battlefield effect shared by both sides that replaces the previous location.", "Used in Showdown decks.", "Stone foil with a square type seal.", "In Showdown"],
   wanted: ["A unique enemy you hunt on the Wanted board.", "Cannot be added to a deck.", "Thick border with a WANTED banner across the top.", "In the game"],
   captured: ["The boss's own card, earned by clearing its bounty five times.", "One copy per deck.", "The same thick border, with the banner reading CAPTURED.", "In the game"],
 };
