@@ -1,21 +1,15 @@
 # Showdown in 3D
 
-Build the offline preview with `npm ci` and `npm run build -- --diorama`. Open
-`dist/cowboys-vs-wizards-showdown-3d.html`, select **Play**, and enter a Camp duel.
-The seeded `?seed=0` and recorded `?turn=dragon-c5` URLs work here as they do in
-the graybox.
+Build the illustrated release with `npm ci` and `npm run build -- --diorama --contest`.
+Open `dist/cowboys-vs-wizards-showdown-3d.html` to start a Trail duel. The bare
+entry opens the board, `?menu=1` opens the illustrated title, and `?seed=0`
+opens the title with a reproducible deal. Recorded positions such as
+`?turn=dragon-c5` retain their own entry points.
 
-The title and Camp use two camera views rendered from the same terrain,
-landmarks and models as the duel. The embedded WebP stills in
-`assets/scenes/` keep both screens playable offline and on browsers without
-WebGL. Camp's native Trail buttons are positioned over the map. Its Play
-button opens the same available duel, and Camp's rewards reuse the board's
-rendered miniature card faces.
-
-Boot Hill's sunset-and-moonrise panorama frames the board. Every troop is a
-3D miniature drawn through the board's pixel renderer, including the Sheriff.
-Card faces use thumbnails rendered from the same models. The animated moves
-use the same contact events as the rules engine.
+The pixel-rendered terrain fills the battlefield viewport. The Camp and Saloon
+use WebP views of their sets, embedded for offline play. Card faces reuse the
+board’s rendered miniatures. Attacks use the same contact events as the rules
+engine.
 
 The Cowboy and Wizard districts frame three troop spaces, two face-down trap
 spaces, a Base, a deck and a graveyard per side, and one shared Location. The
@@ -31,7 +25,7 @@ Bone Fence's graveyard. Both extend the scenery beyond the original table
 footprint and share the same playable coordinates, inputs and combat timeline.
 Camp rematches and the Outrider replay use the recorded duel's location.
 From the title or a match, open **Card gallery** to rotate each of Showdown's
-29 card subjects. The gallery also opens directly at `?gallery=1` and shows
+30 card subjects. The gallery also opens directly at `?gallery=1` and shows
 the matching subject, scene, and visual cue from
 [Fable's art direction](../../../prototypes/showdown/ART-DIRECTION.md).
 
@@ -92,3 +86,9 @@ the inward slide. Dragons brace and move a shorter distance. The combat
 timeline still applies orb loss at contact and moves defeated cards to
 the graveyard. The ordinary match spell targets one troop. The gallery
 also stages an area replay.
+
+### Trail scenery
+
+Boot Hill uses the crossing in `crossing-district.js` and the other five Trail sets use the profiles in `battlefields.js` and the miniatures in `trail-districts.js`. All six are built from the game's Three.js geometry. The six `assets/scenes/trail-*.webp` illustrations in Camp are orthographic captures of those sets using the game's pixel renderer. The builder and Saloon use a capture of the existing Night Shift stage. These captures have no external art source.
+
+To check a stop without advancing the Trail, open the illustrated build with `?even-fight=1&battlefield=dragons-roost&seed=0`. Any of the six Trail IDs works.

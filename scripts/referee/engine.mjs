@@ -214,6 +214,7 @@ export function normalize(state) {
         acted: troop.attacked,
         cover: troop.cover,
         stunned: troop.stunned,
+        ...(troop.ward ? {ward: troop.ward} : {}),
         resting: troop.arrived === state.turn && !troop.ready,
       }),
       traps: Array.from({length: TRAP_SLOTS}, (_, i) => s.traps[i] ?? null),

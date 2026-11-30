@@ -1,10 +1,23 @@
 # Cowboys vs. Wizards: Showdown
 
-Press **Play** and take the Outrider’s turn. Shoot the Skeleton or ride past it to hit the Wizard Base. In **Camp**, build a 16-card deck, clear six Trail stops and win five hunts to earn the Lantern Wraith or Graveyard Dragon.
+[![Tests on main](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/ci.yml?query=branch%3Amain)
+[![GitHub Pages deployment](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/pages.yml?query=branch%3Amain)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Kiro Night Shift workflows](https://img.shields.io/badge/Kiro-Night%20Shift-7652a3)](docs/evidence/frontier-workflows.md)
+[![Billy balance audit: 100,000 duels](https://img.shields.io/badge/Billy%20audit-100%2C000%20duels-94631c)](docs/evidence/billy-seat-audit/README.md)
 
-**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · [Watch the 55-second trailer](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Scout the Graveyard Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play the Saloon character book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play)
+Start on the Boot Hill board. In the Outrider challenge, shoot the Skeleton or ride past it to hit the Wizard Base. In **Camp**, build a 16-card deck, clear six Trail stops and win five hunts to earn the Lantern Wraith or Graveyard Dragon.
 
-[![The illustrated battlefield at the fifth Graveyard Dragon hunt. The Cowboy Ranger and a trap face the Dragon and its escort between the Western town and the Wizard castle.](docs/media/frontier-dragon-hunt.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5)
+**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · [Illustrated menu](https://alejandro-publius.github.io/cowboys-vs-wizards/?menu=1) · [Watch the 55-second trailer](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Scout the Graveyard Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play the Saloon character book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play)
+
+[![Turn five of the Graveyard Dragon hunt on Dragon’s Roost. The Ranger faces the Dragon below the fossil ribs and watchtower.](docs/media/frontier-dragon-hunt.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5)
+
+<details>
+<summary>See all six Trail battlefields</summary>
+
+![Boot Hill’s storefronts, Raven Roost’s watermill, the Bone Fence crypt, Imp Hollow’s furnaces, the Hexed Mile’s arches, and the nest at Dragon’s Roost, captured during play.](docs/media/six-trail-battlefields.webp)
+
+</details>
 
 <a id="play-showdown"></a>
 
@@ -13,7 +26,7 @@ Press **Play** and take the Outrider’s turn. Shoot the Skeleton or ride past i
 | If you have… | Take this route |
 | --- | --- |
 | One minute | Open **Wanted** and tap the Graveyard Dragon poster to scout with the Ranger. Pick a target before revealing the recorded move, then play the turn yourself. Tap the Lantern Wraith poster to study its Ghostly ability. [Wanted board](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) |
-| Time for a campaign | Choose **Camp → Boot Hill**. The first win earns two Covered Wagons. Finish the Trail to hunt either boss. Five victories over the same boss earn its card. Open the captured portrait to watch its move, then choose **Build with** and replace one card in your 16. [Enter Camp from the title](https://alejandro-publius.github.io/cowboys-vs-wizards/) |
+| Time for a campaign | Choose **Camp → Boot Hill**. The first win earns two Covered Wagons. Finish the Trail to hunt either boss. Five victories over the same boss earn its card. Open the captured portrait to watch its move, then choose **Build with** and replace one card in your 16. [Enter Camp from the title](https://alejandro-publius.github.io/cowboys-vs-wizards/?menu=1) |
 | A second player | Open **Even Fight** for two players sharing one device and pass the screen between turns. At the Saloon’s back table, Boot Hill Poker deals a separate five-card game against the Wizard. [Two-player Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/?even-fight=two) · [Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) |
 
 <picture>

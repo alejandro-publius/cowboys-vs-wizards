@@ -10,14 +10,6 @@ import {buildPocketPoker} from "./build-pocket-poker.mjs";
 const root = new URL("../", import.meta.url);
 const file = (name) => new URL(name, root);
 const read = (name) => readFile(file(name), "utf8");
-const artwork = async (name) => {
-  try {
-    return "data:image/webp;base64," + await readFile(file(name), "base64");
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-    return "";
-  }
-};
 // --hosted stages the graybox fallback. --diorama --contest builds the illustrated contest entry.
 // Both are single-file builds of the same Showdown rules and Camp.
 const hosted = process.argv.includes("--hosted");
@@ -40,24 +32,34 @@ const atlas = diorama ? await readFile(file("assets/cards/showdown-diorama.webp"
   if (error.code === "ENOENT") return "";
   throw error;
 }) : "";
-const panorama = diorama ? await artwork("assets/scenes/showdown-storybook.webp") : "";
-const [titleFont, fontLicense] = diorama ? await Promise.all([
-  readFile(file("assets/fonts/barlow-condensed/BarlowCondensed-Black.woff2"), "base64"),
-  read("assets/fonts/barlow-condensed/OFL.txt"),
-]) : ["", ""];
-const frontier = diorama ? await Promise.all(Object.entries({
-  title: "showdown-title", camp: "showdown-camp", billy: "billy-poses", wizard: "actors/wizard-wizard",
-}).map(async ([view, scene]) => {
-  const image = await readFile(file(`assets/scenes/${scene}.webp`), "base64");
-  return `--frontier-${view}:url("data:image/webp;base64,${image}");`;
+const embeddedArtwork = diorama ? await Promise.all(Object.entries({
+  "frontier-atlas": "assets/scenes/frontier-atlas.webp",
+  "frontier-atlas-symbols": "assets/scenes/frontier-atlas-symbols.webp",
+  "frontier-title": "assets/menu/showdown-standoff.webp",
+  "frontier-boot-hill": "assets/scenes/trail-boot-hill.webp",
+  "frontier-raven-roost": "assets/scenes/trail-raven-roost.webp",
+  "frontier-bone-fence": "assets/scenes/trail-bone-fence.webp",
+  "frontier-imp-hollow": "assets/scenes/trail-imp-hollow.webp",
+  "frontier-hexed-mile": "assets/scenes/trail-hexed-mile.webp",
+  "frontier-dragons-roost": "assets/scenes/trail-dragons-roost.webp",
+  "frontier-saloon": "assets/scenes/night-shift-room.webp",
+  "ag-atlas": "assets/menu/attack-gallery/atlas.webp",
+  "ag-brand": "assets/menu/attack-gallery/brand.webp",
+  "ag-mesa": "assets/menu/attack-gallery/mesa.webp",
+  "ag-lantern": "assets/menu/attack-gallery/lantern.webp",
+  "ag-rune-feature": "assets/menu/attack-gallery/rune-feature.webp",
+}).map(async ([view, path]) => {
+  const image = await readFile(file(path), "base64");
+  return `--${view}:url("data:image/webp;base64,${image}");`;
 })) : [];
-if (panorama) frontier.push(`--frontier-panorama:url("${panorama}");`);
+const pixelFont = diorama ? await readFile(file("assets/fonts/mek-sans/MEKSans-Regular.woff2"), "base64") : "";
 const options = {absWorkingDir: fileURLToPath(root), bundle: true, write: false, platform: "browser", target: "es2022", minify: true,
+  loader: diorama ? {".mp3": "binary"} : {},
   // Escape the child document's markup inside Showdown's own inline script.
   banner: diorama ? {js: `globalThis.__CVW_POCKET_POKER__=${JSON.stringify(await buildPocketPoker()).replace(/</g, "\\u003c")};`} : {},
   define: {__CVW_GRAYBOX_BUILD__: JSON.stringify(label), __CVW_OUTRIDER__: JSON.stringify({cases: outrider.cases, camp: outrider.camp}),
     __CVW_OUTRIDER_LEDGER__: JSON.stringify(outrider.ledger), __CVW_DIORAMA__: JSON.stringify(diorama), __CVW_CONTEST__: JSON.stringify(contest),
-    __CVW_DIORAMA_ATLAS__: JSON.stringify(atlas), __CVW_HAS_PANORAMA__: JSON.stringify(Boolean(panorama))}};
+    __CVW_DIORAMA_ATLAS__: JSON.stringify(atlas)}};
 const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bundle] = await Promise.all([
   read("src/ui/graybox.html"),
   read("src/ui/graybox.css"),
@@ -69,12 +71,19 @@ const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bu
     read("src/ui/showdown-3d/board.css"),
     read("src/ui/showdown-3d/table.css"),
     read("src/ui/showdown-3d/character-book.css"),
+    read("src/ui/showdown-3d/attack-gallery.css"),
+    read("src/ui/showdown-3d/battle-style.css"),
     read("src/ui/showdown-3d/outpost.css"),
+    read("src/ui/showdown-3d/frontier-atlas.css"),
     read("src/ui/showdown-3d/saloon-tables.css"),
     read("src/ui/showdown-3d/saloon-play-tables.css"),
     read("src/ui/showdown-3d/saloon-room.css"),
-  ]).then(parts => [`:root{${frontier.join("")}}`, ...parts].join("\n")) : "",
-  diorama ? read("src/ui/showdown-3d/graphics/THREE-LICENSE") : "",
+  ]).then(parts => [
+    `:root{${embeddedArtwork.join("")}}`,
+    `@font-face{font-family:"MEK Sans";src:url("data:font/woff2;base64,${pixelFont}") format("woff2");font-display:swap}`,
+    ...parts,
+  ].join("\n")) : "",
+  diorama ? Promise.all([read("src/ui/showdown-3d/graphics/THREE-LICENSE"), read("assets/fonts/mek-sans/LICENSE")]).then(parts => parts.join("\n")) : "",
   (diorama ? buildSaloonTable : build)({...options, entryPoints: ["src/app.js"]}),
 ]);
 const script = bundle.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
@@ -92,8 +101,7 @@ const preview = diorama
 const pageTemplate = saloonBook ? template.replace("<body>", '<body data-entry-room="saloon">') : template;
 await writeFile(file(output), pageTemplate.replace("@@PAGE_PREVIEW@@", () => preview).replace("@@STYLE@@", () => `${style}\n${showdownStyle}\n${replayStyle}\n${boardStyle}`)
   .replace("Cowboys vs. Wizards | Graybox", diorama ? "Cowboys vs. Wizards" : "Cowboys vs. Wizards | Graybox")
-  .replace("@@TITLE_FONT@@", () => `data:font/woff2;base64,${titleFont}`)
   .replace("@@TITLE_NAME@@", diorama ? ' <span class="title-showdown">Showdown</span>' : "")
-  .replace("@@TITLE_STAGE@@", diorama ? '<div class="opening-stage" aria-hidden="true"><i class="opening-billy"></i><i class="opening-wizard"></i></div><details class="opening-more"><summary data-title-more aria-label="More" title="More">•••</summary></details>' : "")
-  .replace("@@SCRIPT@@", () => script + (boardLicense ? `\n/*\n${boardLicense}\n${fontLicense}\n*/` : "")));
+  .replace("@@TITLE_STAGE@@", diorama ? '<div class="opening-stage" aria-hidden="true"></div><details class="opening-more"><summary data-title-more aria-label="More" title="More">•••</summary></details>' : "")
+  .replace("@@SCRIPT@@", () => script + (boardLicense ? `\n/*\n${boardLicense}\n*/` : "")));
 console.log(`Built ${output} (${diorama ? "3D diorama" : "graybox"}, build ${label ?? "not identified"}); Outrider gate: ${outrider.note}`);

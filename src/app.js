@@ -7,6 +7,7 @@
 // esbuild inlines the dynamic imports, so the page stays one offline file.
 import {mountReplayRoom} from "../apps/replay-room/src/room.mjs";
 import replayLessons from "../apps/replay-room/src/lessons.json";
+import {TRAIL} from "./game/showdown/trail.js";
 import {parseDealSeed} from "./game/showdown/seed.js";
 import {EVEN_FIGHT_MODES, evenFightDuel, evenFightFromQuery} from "./match/showdown-even-fight.js";
 
@@ -215,7 +216,10 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     last = `#camp-even-fight-${id}`;
     node("camp-even-fight").open = true;
     showOnly(screen);
-    showdown.start(evenFightDuel(), seedFor(), EVEN_FIGHT_MODES[id]);
+    const duel = evenFightDuel();
+    const stop = TRAIL.find(stop => stop.id === query.get("battlefield"));
+    if (diorama && stop) duel.battlefield = stop.id;
+    showdown.start(duel, seedFor(), EVEN_FIGHT_MODES[id]);
   };
   campRoot.addEventListener("click", (event) => {
     const link = event.target.closest("a[data-even-fight]");
@@ -397,5 +401,8 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     } else if (directRoom) openRoom();
     else if (query.get("room") === "wanted" && evenFight === null) openWanted();
     else if (outpost && !directBook && query.get("saloon") === "play") openSaloon();
+    else if (diorama && [...query.keys()].every((key) => key === "release")) {
+      if (!startCampDuel("trail")) toCamp();
+    }
   }
   });

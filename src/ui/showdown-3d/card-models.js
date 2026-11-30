@@ -16,6 +16,7 @@ const shapes = {
   gem: new T.OctahedronGeometry(0.5),
   orb: new T.SphereGeometry(0.5, 10, 7),
   ring: new T.TorusGeometry(0.45, 0.05, 6, 26).rotateX(Math.PI / 2),
+  hex: new T.TorusGeometry(0.45, 0.07, 4, 6).rotateX(Math.PI / 2), // an open hexagon frame: one honeycomb cell
 };
 const materials = new Map();
 

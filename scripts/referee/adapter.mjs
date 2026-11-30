@@ -8,7 +8,7 @@
 //
 // Derivations the engine does not store directly (each is the schema's own definition):
 //   attack     effective attack, from attackOf (printed + gear + location).
-//   statuses   sorted subset of ["cover", "stunned"] from the engine's two flags.
+//   statuses   sorted active cover, stun and ward statuses.
 //   acted      the engine's `attacked` flag (set by an attack or cover, cleared at stand-up).
 //   rest       a free troop without Quickdraw (engine `ready` false) that has not stood up since it
 //              arrived. The schema clears rest at the owner's next stand-up (SCHEMA.md, "end"),
@@ -56,6 +56,7 @@ export function troopView(state, troop) {
   const statuses = [];
   if (troop.cover) statuses.push("cover");
   if (troop.stunned) statuses.push("stunned");
+  if (troop.ward) statuses.push("warded");
   return {
     id: troop.cardId,
     card: card.name,

@@ -64,8 +64,11 @@
 
 #showdown-camp.camp-diorama {
   background:
-    linear-gradient(#122135b3, #132031 365px),
-    var(--frontier-panorama, none) center top / 100% auto no-repeat;
+    linear-gradient(90deg, #15202ff5, #15202f85 68%, #15202f77),
+    linear-gradient(0deg, #15202f 8%, transparent 90%),
+    var(--camp-landscape, var(--frontier-boot-hill)) center 29% / cover no-repeat;
+  max-width: none;
+  min-height: 100svh;
 }
 
 #showdown-camp > header h1 {
@@ -168,161 +171,46 @@
   color: var(--frontier-muted);
 }
 
+/* A contact sheet of the actual Trail sets. The current stop carries the brass edge. */
 #camp-trail {
-  display: block;
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 1440 / 590;
-  background: var(--frontier-camp) center / 100% 100% no-repeat;
-  image-rendering: pixelated;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  align-items: stretch;
+  padding: 3px;
+  margin: 0;
+  list-style: none;
+  background: #3b3638;
+  border: 1px solid #8b7564;
+  box-shadow: 0 4px #121821;
 }
-
-#camp-trail::before,
-#camp-trail::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(to right, #48384bbb 0 12px, transparent 12px 19px);
-  clip-path: polygon(
-    11% 53%,
-    26% 37%,
-    42% 54%,
-    58% 34%,
-    74% 54%,
-    89% 40%,
-    89% 41.3%,
-    74% 55.3%,
-    58% 35.3%,
-    42% 55.3%,
-    26% 38.3%,
-    11% 54.3%
-  );
-  pointer-events: none;
-}
-
-#camp-trail::after {
-  background: #ffe7b692;
-  mask-image: linear-gradient(to right, black var(--reached, 11%), transparent var(--reached, 11%));
-}
-
-#camp-trail:has([data-trail="1"].open) {
-  --reached: 26%;
-}
-#camp-trail:has([data-trail="2"].open) {
-  --reached: 42%;
-}
-#camp-trail:has([data-trail="3"].open) {
-  --reached: 58%;
-}
-#camp-trail:has([data-trail="4"].open) {
-  --reached: 74%;
-}
-#camp-trail:has([data-trail="5"]:is(.open, .won)) {
-  --reached: 89%;
-}
-
-#camp-trail li {
-  position: absolute;
-  z-index: 1;
-  top: var(--trail-y);
-  left: var(--trail-x);
-  width: clamp(112px, 14%, 186px);
-  transform: translateX(-50%);
-}
-
-#camp-trail li:nth-child(1) {
-  --trail-x: 11%;
-  --trail-y: 53%;
-}
-#camp-trail li:nth-child(2) {
-  --trail-x: 26%;
-  --trail-y: 37%;
-}
-#camp-trail li:nth-child(3) {
-  --trail-x: 42%;
-  --trail-y: 54%;
-}
-#camp-trail li:nth-child(4) {
-  --trail-x: 58%;
-  --trail-y: 34%;
-}
-#camp-trail li:nth-child(5) {
-  --trail-x: 74%;
-  --trail-y: 54%;
-}
-#camp-trail li:nth-child(6) {
-  --trail-x: 89%;
-  --trail-y: 40%;
-}
-
+#camp-trail li { display: flex; min-width: 0; margin: 0; }
 #camp-trail .sd-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: start;
   position: relative;
   width: 100%;
-  min-height: 56px;
-  padding: 0.98rem 0.16rem 0.24rem;
-  background: none;
+  min-width: 0;
+  min-height: clamp(145px, 12.5vw, 225px);
+  padding: 12px 11px;
   border: 0;
-  border-radius: 1px;
-  color: #fff1d6;
-  text-align: center;
-  text-shadow:
-    0 1px 2px #131c2c,
-    1px 0 #1d2634,
-    -1px 0 #1d2634,
-    0 -1px #1d2634,
-    0 2px 7px #172333;
+  border-radius: 0;
+  text-align: left;
+  line-height: 1.15;
   opacity: 1;
+  color: #fff4dc;
+  text-shadow: 0 1px 2px #131820;
+  background: linear-gradient(0deg, #161823 0%, #171922e6 19%, transparent 63%),
+    var(--camp-landscape) center / cover;
+  image-rendering: pixelated;
 }
-
-#camp-trail .sd-tile::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 13px;
-  aspect-ratio: 1;
-  translate: -50% -25%;
-  rotate: 45deg;
-  border: 2px solid #dcc0a1;
-  background: #46394b;
-  box-shadow: 2px 2px #1d2634;
-}
-
-#camp-trail .sd-tile.won::before {
-  background: #987445;
-  border-color: #ffdfac;
-}
-
-#camp-trail .sd-tile.open::before {
-  width: 17px;
-  background: #fff0bd;
-  border-color: #704127;
-  box-shadow:
-    0 0 0 2px #f9d598,
-    2px 2px #1d2634;
-}
-
-#camp-trail .sd-tile strong {
-  font: 700 clamp(1rem, 1.45vw, 1.38rem) / 1.12 var(--frontier-display);
-}
-
-#camp-trail .sd-tile.open strong {
-  color: #ffe1a5;
-}
-
-#camp-trail .sd-tile .sd-note {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-#camp-trail .sd-tile.open:not(:disabled):is(:hover, :focus-visible) strong {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-
+#camp-trail strong { font: 700 clamp(1rem, 1.5vw, 1.45rem)/1.1 var(--frontier-display); }
+#camp-trail .sd-note { margin-top: 3px; color: #e7daca; font-size: .76rem; }
+#camp-trail .sd-tile.open { box-shadow: inset 0 0 0 3px #e9b775; }
+#camp-trail .sd-tile.open:focus-visible { outline-offset: 1px; z-index: 1; }
+#camp-trail .sd-tile.open:hover strong { text-decoration: underline; }
 #showdown-camp > .camp-stop-list {
   padding-block: 1.15rem;
   border-block-start: 1px solid #a292813d;
@@ -386,41 +274,14 @@
   #camp-start-trail {
     width: 100%;
   }
-  #camp-trail {
-    display: grid;
-    gap: 0;
-    aspect-ratio: auto;
-    padding: min(39vw, 190px) 0 0 1.54rem;
-    background-position: top center;
-    background-size: 100% auto;
-  }
-  #camp-trail::before {
-    inset: min(39vw, 190px) auto 22px 13px;
-    width: 2px;
-    background: #9d8268;
-    clip-path: none;
-  }
-  #camp-trail::after {
-    display: none;
-  }
-  #camp-trail li {
-    position: relative;
-    inset: auto;
-    transform: none;
-    width: auto;
-  }
-  #camp-trail .sd-tile {
-    padding: 0.62rem 0.48rem;
-    min-height: 56px;
-    text-align: left;
-    text-shadow: none;
-  }
-  #camp-trail .sd-tile::before {
-    left: -10px;
-    top: 1.08rem;
-    width: 10px;
-  }
-  #camp-trail .sd-tile.open::before {
-    width: 12px;
-  }
+  #camp-trail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #camp-trail .sd-tile { min-height: clamp(122px, 32vw, 180px); padding: 10px; }
+}
+
+/* Give the review pages a reading surface inside the same world as their duels. */
+body:has(#replay-room:not([hidden])) {
+  background: linear-gradient(#172037be, #151a28bb), var(--frontier-hexed-mile) center / cover fixed;
+}
+body:has(#wizard-lesson:not([hidden])) {
+  background: linear-gradient(#192031d9, #191d2ad9), var(--frontier-bone-fence) center / cover fixed;
 }

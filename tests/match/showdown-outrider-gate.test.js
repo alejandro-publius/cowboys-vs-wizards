@@ -150,7 +150,7 @@ test("the imported search cases are fresh and ship setup only", async (t) => {
   assert.deepEqual(["case-e", "case-a"].map((id) => decision.results[id].kind), ["fight-only", "ride-only"]);
   assert.doesNotMatch(JSON.stringify(built.ledger.positions), /winner|results|"turn":(1\d|2\d)/);
   assert.equal(built.ledger.nightWatch.engine.same, false, "the historical receipt predates the presentation callback in playTurn");
-  assert.deepEqual(built.ledger.nightWatch.engine.differ, ["src/game/frontier-kit/seeded-rng.js", "src/game/showdown/rules.js"]);
+  assert.deepEqual(built.ledger.nightWatch.engine.differ, ["src/game/card-specs.generated.js", "src/game/frontier-kit/seeded-rng.js", "src/game/showdown/cards.js", "src/game/showdown/rules.js"]);
   assert.equal(built.ledger.nightWatch.rulesBlobMatch, true);
   assert.deepEqual([built.ledger.research.holdout.correct, built.ledger.research.holdout.alwaysRide, built.ledger.research.holdout.flips], [3, 5, 7]);
   assert.doesNotMatch(JSON.stringify(built.cases), /winner|"arms"|"choices"|"target":"base"|ride-only|fight-only/);
@@ -167,7 +167,7 @@ test("Ledger section: neutral before the reveal, results only when fresh, links 
   assert.match(comparisonLines(built.ledger).join("\n"), /Position 1: ride to the Base, Wizards won on turn 10; fight the troop, Cowboys won on turn 23/);
   assert.match(researchLine(built.ledger), /right in 3 of 7 fresh reversals .* against 5 of 7 for always riding: unsupported\. No general rule is proven/);
   assert.match(researchLine(built.ledger), /depends on every later move/);
-  assert.match(nightWatchLine(built.ledger), /November 19, 2026, 11:46 PM PST .* whole ruleset, not this move\. Its engine differs from this build in src\/game\/frontier-kit\/seeded-rng\.js, src\/game\/showdown\/rules\.js/);
+  assert.match(nightWatchLine(built.ledger), /November 19, 2026, 11:46 PM PST .* whole ruleset, not this move\. Its engine differs from this build in src\/game\/card-specs\.generated\.js, src\/game\/frontier-kit\/seeded-rng\.js, src\/game\/showdown\/cards\.js, src\/game\/showdown\/rules\.js/);
   const stale = {...built.ledger, status: "stale", statusText: "withheld", positions: []};
   const staleHtml = outriderLedgerHtml(stale, built.cases);
   assert.doesNotMatch(staleHtml, /data-outrider|ledger-outrider-reveal|won/);
@@ -189,8 +189,9 @@ test("Night Watch engine identity without history: snapshot compares, mismatched
     const bare = engineIdentity(receipt.commit, dir, receipt.rulesBlob);
     assert.deepEqual([bare.checked, bare.from, bare.files, bare.same], [true, ENGINE_SNAPSHOT, 5, full.same]);
     assert.deepEqual(bare.notMeasured, full.notMeasured);
-    writeFileSync(path.join(dir, "src/game/showdown/cards.js"), `${readFileSync(path.join(dir, "src/game/showdown/cards.js"), "utf8")}\n// changed\n`);
-    assert.deepEqual(engineIdentity(receipt.commit, dir, receipt.rulesBlob).differ, [...bare.differ, "src/game/showdown/cards.js"].sort());
+    // The one engine file still equal to the receipt's: the reference page's re-export.
+    writeFileSync(path.join(dir, "prototypes/showdown/rules.js"), `${readFileSync(path.join(dir, "prototypes/showdown/rules.js"), "utf8")}\n// changed\n`);
+    assert.deepEqual(engineIdentity(receipt.commit, dir, receipt.rulesBlob).differ, [...bare.differ, "prototypes/showdown/rules.js"].sort());
     assert.match(engineIdentity(receipt.commit, dir, "0".repeat(40)).reason, /does not equal the receipt's rulesBlob/);
     assert.match(engineIdentity("f".repeat(40), dir, receipt.rulesBlob).reason, /not in this checkout and no engine snapshot names it/);
     rmSync(path.join(dir, ENGINE_SNAPSHOT));

@@ -1,6 +1,7 @@
 import {RIVALS} from "../../game/showdown/progress.js";
 import {cardArtwork} from "./table-ui.js";
 import {ledgerSectionHtml} from "./night-shift-saloon.js";
+import {mountFrontierAtlas} from "./frontier-atlas.js";
 import {mountSaloonRoom} from "./saloon-room.js";
 
 // Pure: where the staged Boot Hill Poker page sits for a page served at `base`. This build is
@@ -73,6 +74,11 @@ export function mountCampOutpost(root, book) {
   root.querySelector(".camp-rail-utility").insertAdjacentHTML("beforeend",
     '<button type="button" data-camp-destination="camp-collection-room">Camp ledger</button>');
 
+  const atlas = mountFrontierAtlas(root);
+  rooms.set("frontier-atlas", {room: atlas.room});
+  root.querySelector(".camp-rail-tools").insertAdjacentHTML("afterbegin",
+    '<button type="button" data-camp-destination="frontier-atlas">Frontier Atlas</button>');
+
   // The Night Shift saloon: same dialog, focus and back pattern as the other rooms.
   const saloonRoom = document.createElement("dialog");
   saloonRoom.className = "camp-outpost outpost-saloon outpost-wood";
@@ -121,7 +127,9 @@ export function mountCampOutpost(root, book) {
     if (room.open) return;
     close();
     control.focus({preventScroll: true});
+    if (room === atlas.room) atlas.sync();
     room.showModal();
+    if (room === atlas.room) atlas.center();
     current = room;
     if (room === saloonRoom) {
       saloon.opened();
@@ -137,6 +145,7 @@ export function mountCampOutpost(root, book) {
   }
 
   function dressNotices(trailComplete) {
+    if (atlas.room.open) atlas.sync();
     const list = byId("camp-rivals");
     list.closest(".outpost-room").querySelector(".outpost-trail-lock").hidden = trailComplete;
     for (const [index, button] of list.querySelectorAll("button.sd-tile").entries()) {

@@ -83,11 +83,12 @@ test("each side's first free troop spec can be summoned from hand", () => {
 const SHOWDOWN_ONLY = [
   "cowboy-bear-trap", "cowboy-six-shooter", "cowboy-sheriffs-office", "wizard-bone-wall", "wizard-raven-familiar",
   "wizard-headless-horseman", "wizard-jack-o-lantern", "wizard-hellfire", "wizard-hex", "wizard-bone-armor", "wizard-boneyard",
+  "wizard-golden-ward",
 ];
 
-test("Showdown has exactly 29 catalog cards: the lane cards in lane order, then the Showdown-only ones", () => {
-  assert.equal(allSpecs.length, 29);
-  assert.equal(SHOWDOWN_SPECS.length, 29);
+test("Showdown has exactly 30 catalog cards: the lane cards in lane order, then the Showdown-only ones", () => {
+  assert.equal(allSpecs.length, 30);
+  assert.equal(SHOWDOWN_SPECS.length, 30);
   assert.deepEqual(SHOWDOWN_SPECS.map((card) => card.type), [...CARD_SPECS.map((spec) => spec.type), ...SHOWDOWN_ONLY]);
   assert.deepEqual(Object.keys(TYPES), SHOWDOWN_SPECS.map((card) => card.type));
   assert.deepEqual(SHOWDOWN_SPECS.filter((card) => card.showdownOnly).map((card) => card.type), SHOWDOWN_ONLY);

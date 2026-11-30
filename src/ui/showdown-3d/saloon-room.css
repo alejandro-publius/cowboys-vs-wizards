@@ -72,7 +72,7 @@ dialog.outpost-saloon :is(.saloon-rail,.saloon-table-rail,.saloon-journal-index)
   min-block-size: 0;
   position: relative;
   isolation: isolate;
-  background: radial-gradient(ellipse at 52% 48%, #442d2299, #2a1b16dc 85%), var(--frontier-panorama) 8% 64% / cover;
+  background: radial-gradient(ellipse at 52% 48%, #442d2299, #2a1b16dc 85%), var(--frontier-saloon) center / cover;
 }
 .saloon-booth > [data-saloon-page] {
   position: absolute;

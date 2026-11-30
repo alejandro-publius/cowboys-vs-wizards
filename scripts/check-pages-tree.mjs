@@ -16,7 +16,7 @@
 //     import reachable from poker/index.html resolves inside poker/ and is served, and that import
 //     graph is exactly the six staged files; the root carries the saloon link
 // --browser, native headless Chrome with a fresh profile:
-//   - the 29-card index, both Wanted papers, a free scouting win, paid fifth captures and saved deck replacements
+//   - the 30-card index, both Wanted papers, a free scouting win, paid fifth captures and saved deck replacements
 //   - the title fits desktop, portrait and short landscape. Play lands a real Outrider attack from /
 //   - the title challenge and its deep link open the same playable Bone Fence board, with its
 //     "Choose the Outrider" instruction drawn on the first screen (not only screen-reader text)
@@ -333,9 +333,13 @@ async function browserChecks() {
       assert.equal(shot.report, shot.event, "the illustrated board reports the move that actually landed");
     };
 
+    await open("");
+    await wait(`document.querySelector('#showdown:not([hidden]) #sd-field[data-battlefield="boot-hill"] canvas.sd-world')?.width > 0`);
+    check("The bare illustrated entry starts a fresh career on the playable Boot Hill board");
+
     const checkOpeningAt = async (width, height) => {
       await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: width < 1000});
-      await open("");
+      await open("?menu=1");
       await waitForTitle();
       await evaluate("document.fonts.ready.then(() => true)");
       assert.deepEqual(await evaluate("[innerWidth, innerHeight]"), [width, height], "title viewport");
@@ -359,7 +363,7 @@ async function browserChecks() {
       await shotShown("Outrider struck the Wizards' Base for 1", "Try fighting instead");
       check(`${width} x ${height}: Play opens Bone Fence and the Outrider rides past the Skeleton to hit the Base`);
 
-      await open("");
+      await open("?menu=1");
       await waitForTitle();
       const more = "#title-screen summary[data-title-more]";
       const gallery = "#title-screen details .sd-open-gallery";
@@ -496,7 +500,7 @@ async function browserChecks() {
     const mainLandmarks = async () => (await axTree())
       .filter((node) => node.role?.value === "main")
       .map((node) => node.name?.value);
-    for (const rel of ["", "graybox/"]) {
+    for (const rel of ["?menu=1", "graybox/"]) {
       await send("Storage.clearDataForOrigin", {origin: new URL(site).origin, storageTypes: "all"});
       await open(rel);
       if (rel === "graybox/") assert.equal(await evaluate(`Boolean(document.getElementById('menu-challenge'))`), false);
@@ -512,7 +516,7 @@ async function browserChecks() {
     const reward = rewardSave.offer[0];
     const storedCareer = `localStorage.getItem(${JSON.stringify(SAVE_KEY)})`;
     await evaluate(`localStorage.setItem(${JSON.stringify(SAVE_KEY)}, ${JSON.stringify(JSON.stringify(rewardSave))})`);
-    await open("");
+    await open("?menu=1");
     await click("#menu-play");
     await click(`#camp-claim [data-choose="${reward}"]`);
     await wait(`!!document.querySelector('#camp-claim [data-build-reward]')`);
@@ -566,12 +570,12 @@ async function browserChecks() {
       const note = document.querySelector('.table-forecast-note');
       return {prompt: document.getElementById('sd-prompt').textContent, visible: painted.checkVisibility() ? painted.innerText : '',
         preview: document.getElementById('sd-preview-base').textContent,
-        note: note?.checkVisibility({opacityProperty: true, visibilityProperty: true}) ? note.innerText : ''};
+        note: note?.checkVisibility({opacityProperty: true, visibilityProperty: true}) ? [note.querySelector('strong').innerText, note.querySelector('.table-target-outcome').innerText] : []};
     })()`);
     assert.equal(threat.prompt, `No enemy troops: strike the Base. ${trapRisk} Or take ${coverRule}`, "the accessible prompt retains trap timing and the full cover rule");
     assert.equal(threat.visible, "Strike Base · trap before damage · or take cover", "the table draws both choices and the trap timing");
     assert.equal(threat.preview, "Without trap effects: Hit the Base for 3", "the Imp's printed damage is conditional while a trap is set");
-    assert.equal(threat.note, `Cowboy Base · ${threat.preview}`, "the single legal target's conditional forecast is shown before attacking");
+    assert.deepEqual(threat.note, ["Cowboy Base", threat.preview], "the single legal target's conditional forecast is shown before attacking");
     assert.doesNotMatch(Object.values(threat).join(" "), /Bear Trap|Hex/, "the forecast keeps the trap's identity private");
     assert.ok(axNamed(await axTree(), "button", /Cowboy Base/, (node) => enabled(node) && node.description?.value?.includes(trapRisk)), "the legal target carries the trap warning");
     await activateByKey('[data-base="cowboy"]');
@@ -723,7 +727,7 @@ async function browserChecks() {
     clean();
     check(`${BASE_PATH}showdown/: the Last Stand forecast matches both cards going to the graveyard`);
 
-    for (const rel of ["", "3d/"]) {
+    for (const rel of ["?menu=1", "3d/?menu=1"]) {
       await send("Storage.clearDataForOrigin", {origin: new URL(site).origin, storageTypes: "all"});
       await open(rel);
       await openCampFromTitle();
@@ -765,7 +769,7 @@ async function browserChecks() {
       const before = JSON.stringify(rewardSave);
       await evaluate(`localStorage.setItem(${JSON.stringify(SAVE_KEY)}, ${JSON.stringify(before)})`);
       await send("Emulation.setDeviceMetricsOverride", {width: 740, height: 375, deviceScaleFactor: 1, mobile: true});
-      await open("");
+      await open("?menu=1");
       await waitForTitle();
       await activateByKey("#menu-saloon");
       await waitForSaloonHome();
@@ -940,7 +944,7 @@ async function browserChecks() {
       await selectOutrider(activate);
       clean();
     };
-    await open("");
+    await open("?menu=1");
     await waitForTitle();
     assert.ok(axNamed(await axTree(), "button", /^Play Showdown$/, enabled), "the primary title button names the game");
     await activateByKey("#menu-challenge");
@@ -981,7 +985,7 @@ async function browserChecks() {
     check("Chrome exposes distinct Base and Skeleton attack previews as accessible descriptions");
     await activateByKey(".table-compare");
     const attackRows = ".table-forecast-dialog[open] .table-target-list button";
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('${attackRows}')].map(b => [b.querySelector('strong').innerText, b.querySelector('span').innerText])`),
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('${attackRows}')].map(b => [b.querySelector('strong').innerText, b.querySelector('.table-target-outcome').innerText])`),
       [["Wizard Base", aim.base], ["Skeleton", aim.skeleton]], "the target picker shows each legal attack with its own public forecast");
     await press("Escape", 27);
     assert.ok(await evaluate("!document.querySelector('.table-forecast-dialog').open && document.activeElement.matches('.table-compare')"),
@@ -1001,7 +1005,7 @@ async function browserChecks() {
     check("Tab and Enter open Ride or Fight?, play the Outrider's Base attack and return to Camp");
     check("Chrome exposes the challenge and targets, recorded Saloon dialog and results, and replay keyboard focus in its accessibility tree");
 
-    await open("");
+    await open("?menu=1");
     await waitForTitle();
     await activateByKey("#menu-challenge");
     await challengeOpens(activateByKey);

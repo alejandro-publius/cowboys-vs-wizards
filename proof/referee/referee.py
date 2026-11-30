@@ -84,6 +84,7 @@ CATALOG = (
     _card("Hex", "Wizard", "Trap", "Uncommon"),
     _card("Bone Armor", "Wizard", "Gear", "Uncommon"),
     _card("Boneyard", "Wizard", "Location", "Rare"),
+    _card("Golden Ward", "Wizard", "Spell", "Rare"),
 )
 
 CARDS = {c.name: c for c in CATALOG}
@@ -94,6 +95,7 @@ KNOWN_KEYWORDS = {"Guard", "Quickdraw", "Ride", "Scout", "Raise", "Sweep", "Last
 SPELL_EFFECTS = {
     "Deadeye": "damage-one",       # Remove 1 orb from an enemy troop.
     "Singularity": "damage-one",   # Remove 1 orb from an enemy troop.
+    "Golden Ward": "ward-allies",
     "Lasso": "stun",               # Stun an enemy troop.
     "Hellfire": "damage-all",      # Remove 1 orb from every enemy troop.
 }
@@ -360,10 +362,17 @@ class Duel:
         p["discard"].append(troop["id"])
         p["discard"].extend(troop["gear"])
 
+    @staticmethod
+    def _incoming(troop, amount):
+        """Spend this troop's ward on its first positive hit, before overflow is calculated."""
+        if amount > 0 and troop.pop("warded", False):
+            return amount - 1
+        return amount
+
     def _lose_orbs(self, st, side, slot, amount):
         """Remove orbs from a troop. Returns True if it was defeated. Never touches a Base."""
         troop = st["players"][side]["troops"][slot]
-        troop["orbs"] -= amount
+        troop["orbs"] -= self._incoming(troop, amount)
         if troop["orbs"] <= 0:
             self._defeat(st, side, slot)
             return True
@@ -466,9 +475,15 @@ class Duel:
         elif target is not None:
             raise Illegal("spell-takes-no-target")
 
+        if effect == "ward-allies" and not any(p["troops"]):
+            raise Illegal("no-friendly-troops")
         p["hand"].remove(cid)
         st["allowances"]["other"] = False
-        if effect == "damage-one":
+        if effect == "ward-allies":
+            for troop in p["troops"]:
+                if troop is not None:
+                    troop["warded"] = True
+        elif effect == "damage-one":
             self._lose_orbs(st, foe, t, 1)
         elif effect == "stun":
             foe_troops[t]["stunned"] = True
@@ -601,11 +616,12 @@ class Duel:
         tcard = self.card(target["id"])
 
         before = target["orbs"]
-        target["orbs"] -= atk
+        dealt = self._incoming(target, atk)
+        target["orbs"] -= dealt
         target_down = target["orbs"] <= 0
         attacker_down = False
         if target_down:
-            overflow = atk - before
+            overflow = dealt - before
             in_cover = target["cover"]
             self._defeat(st, foe, tslot)
             if overflow > 0 and not in_cover:
@@ -649,6 +665,7 @@ class Duel:
                 troop["acted"] = False
                 troop["rest"] = False
                 troop["cover"] = False
+                troop.pop("warded", None)
         st["allowances"] = fresh_allowances()
         self._draw(st, nxt)
 
@@ -685,6 +702,8 @@ class Duel:
                 statuses.append("cover")
             if t["stunned"]:
                 statuses.append("stunned")
+            if t.get("warded"):
+                statuses.append("warded")
             return {
                 "id": t["id"],
                 "card": c.name,

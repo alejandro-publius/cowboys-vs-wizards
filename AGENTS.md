@@ -6,6 +6,8 @@ Read imports one level at a time. Never dump the repo or reference collection.
 
 ## Game design R&D
 
+Choose Kiro resource tasks using the [project decision framework](docs/submission/resource-leverage-checklist.md#how-to-choose-the-next-kiro-task). Apply it to feature, balance, playtest and release work.
+
 Codex owns the current build, pull request reviews, integration and release
 verification. Mechanics decisions from Alex and Fable 5.2 live in docs/design/.
 Use their acceptance cases when changing gameplay. Kiro's implementation,
@@ -23,6 +25,8 @@ playable alternative with the current graybox using the same matchup where
 possible. Use human playtests to judge clarity and fun.
 
 ## Working constraints
+
+- Use keyboard input and browser accessibility trees for automated accessibility checks. Leave macOS VoiceOver and its settings under the user’s control.
 
 - Source new art and motion from the user’s Tripo exports or finished assets
   and animation clips in GitHub repos they supplied. Confirm reuse rights
