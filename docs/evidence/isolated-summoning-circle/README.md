@@ -17,6 +17,10 @@ Kiro CLI 3.7.1 V3 launched the original four-step saved workflow with Claude Opu
 The independently reproduced trial registered the two catalogs in a disposable snapshot and recorded every deal. Node on macOS and Linux produced the same two record hashes. [Native refusal and matched results](receipt.json).
 
 
+## Completed native run
+
+Kiro CLI 3.7.1 completed the saved workflow on `c34b1815f769a3d675b56867335d2b2637c46639` after the release checks passed. Run `wf_acdce0513862f208` used four separate Claude Opus 5.5 step sessions. The reviewer accepted the five-health request for measurement. The registration step confirmed four and five health in the two catalogs. The sampling step measured 200 matched deals per version, and both outcome hashes matched the independent replay. Bone Wall appeared in 163 games at four health and 169 at five. The CLI exited 0. The shipped spec and generated catalog matched HEAD after the run. [Step handoffs and replay evidence](receipt.json)
+
 ## Replay on this branch
 
 Run from a dedicated checkout with Git, Node and tar available.
@@ -30,4 +34,4 @@ node scripts/card-summoning-trial.mjs sample
 
 The runner archives committed HEAD, then uses the same engine and decks twice. The record hashes identify the deals. Later changes to the game can produce different results. Each invocation removes its temporary catalog when it finishes. The trial supports one field per proposal and reads both inputs as data.
 
-For the native handoff, start from a dedicated checkout with dependencies installed. Run `node scripts/contest-release-gate.mjs release` and require a passing, current stamp. In Kiro CLI V3 start the saved `card-summoning-circle` recipe with the same card and proposal. Retain its terminal step statuses and the independent review verdict to close A-051. The isolated, measured sample has been reproduced; that terminal native receipt remains pending.
+For the native handoff, start from a dedicated checkout with dependencies installed. Run `node scripts/contest-release-gate.mjs release` and require a passing, current stamp. In Kiro CLI V3 start the saved `card-summoning-circle` recipe with the same card and proposal. The four terminal handoffs are recorded under `revisedNative` in the receipt.
