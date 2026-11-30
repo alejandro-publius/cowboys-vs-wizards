@@ -1,188 +1,129 @@
 # Cowboys vs. Wizards: Showdown
 
-[![Tests on main](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/ci.yml?query=branch%3Amain)
-[![GitHub Pages deployment](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/pages.yml?query=branch%3Amain)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Kiro Night Shift workflows](https://img.shields.io/badge/Kiro-Night%20Shift-7652a3)](docs/evidence/frontier-workflows.md)
-[![Billy balance audit: 100,000 duels](https://img.shields.io/badge/Billy%20audit-100%2C000%20duels-94631c)](docs/evidence/billy-seat-audit/README.md)
+[![The illustrated Showdown title screen. A cowboy and a wizard face off under a pixel-art marquee.](docs/media/showdown-readme-title.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/)
 
-From the retro title, choose **Play → Campaign → Boot Hill** or pick any battlefield in **Even Fight**. Open **Attacks** from the title to watch a move or play its reel. In **Ride or Fight?**, shoot the Skeleton or ride past it to hit the Wizard Base. In **Camp**, build a 16-card deck, clear six Trail stops and win five hunts to earn the Lantern Wraith or Graveyard Dragon.
-
-**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · [Attacks gallery](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks) · [Watch the November 27 trailer](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Scout the Graveyard Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play the Saloon character book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play)
-
-[![Turn five of the Graveyard Dragon hunt on Dragon’s Roost. The Ranger faces the Dragon below the fossil ribs and watchtower.](docs/media/frontier-dragon-hunt.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5)
-
-<details>
-<summary>See all six Trail battlefields</summary>
-
-![Boot Hill’s storefronts, Raven Roost’s watermill, the Bone Fence crypt, Imp Hollow’s furnaces, the Hexed Mile’s arches, and the nest at Dragon’s Roost, captured during play.](docs/media/six-trail-battlefields.webp)
-
-</details>
+A haunted Western card duel you can play in your browser. Ride a six-stop Trail, build a 16-card deck, and bring the bosses you defeat back as playable cards.
 
 <a id="play-showdown"></a>
 
+**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · [Watch the gameplay trailer](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
+
+## Pick a fight
+
+| Start here | What you can play |
+| --- | --- |
+| [Ride or Fight?](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e) | Decide whether to fight the Skeleton or ride past it to hit the Wizard Base. Replay the turn to try the other choice. |
+| [Boot Hill campaign](https://alejandro-publius.github.io/cowboys-vs-wizards/?board=1) | Clear the Trail, earn cards, and build your deck in Camp. Your progress saves in the browser. |
+| [Even Fight](https://alejandro-publius.github.io/cowboys-vs-wizards/?even-fight=1) | Pick a battlefield and duel the Wizard, or [pass the screen](https://alejandro-publius.github.io/cowboys-vs-wizards/?even-fight=two) for local two-player. |
+| [Night Shift Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play) | Browse the character book, scout the Wanted board, or play [Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) at the back table. |
+
+[Rules and cards](prototypes/showdown/RULEBOOK.md) · [Lightweight version](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
+
+## Attacks
+
+The gallery shows each move’s target and effect. Try the Sheriff’s **Last Call**, the Wizard’s **Rune Cannon**, or **Singularity**, then use **Play Reel** to watch a sequence.
+
+<a href="https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/media/showdown-readme-attacks-mobile.webp">
+    <img src="docs/media/showdown-readme-attacks.webp" alt="The in-game Attacks gallery with Rune Cannon selected and its three rune gates shown in the inspector.">
+  </picture>
+</a>
+
+[Open the Attacks gallery](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
+
 ## From a Wanted poster to your deck
 
-| If you have… | Take this route |
-| --- | --- |
-| One minute | Open **Wanted** and tap the Graveyard Dragon poster to scout with the Ranger. Pick a target before revealing the recorded move, then play the turn yourself. Tap the Lantern Wraith poster to study its Ghostly ability. [Wanted board](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) |
-| Time for a campaign | Choose **Play → Campaign → Boot Hill**. The first win earns two Covered Wagons. Finish the Trail to hunt either boss. Five victories over the same boss earn its card. Open the captured portrait to watch its move, then choose **Build with** and replace one card in your 16. [Open the Trail directly](https://alejandro-publius.github.io/cowboys-vs-wizards/?board=1) |
-| A second player | Open **Even Fight** for two players sharing one device and pass the screen between turns. At the Saloon’s back table, Boot Hill Poker deals a separate five-card game against the Wizard. [Two-player Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/?even-fight=two) · [Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) |
+Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After you clear the Trail, win five hunts against the same boss to earn its card. Open the captured portrait, choose **Build with**, and swap a card into your deck.
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/media/frontier-dragon-capture-mobile.webp">
-  <img src="docs/media/frontier-dragon-capture.webp" alt="Three actual game screens. Scout the Graveyard Dragon, earn it on the fifth hunt, then save it in the deck builder.">
+  <img src="docs/media/frontier-dragon-capture.webp" alt="Scout the Graveyard Dragon from Wanted, win five hunts to earn the Captured Dragon, then add the card to your deck.">
 </picture>
 
-The full campaign saves in your browser. The Dragon practice positions replay recorded deals and leave your collection alone. You can also try the Outrider’s opening choice or use the lightweight board. [Ride or Fight?](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e) · [Lightweight Camp](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/) · [Rules and cards](prototypes/showdown/RULEBOOK.md)
+[Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5) · [Hunt and deck screenshots](docs/submission/devpost-gallery.md)
 
-| What you see | What it means for your next move |
-| --- | --- |
-| Five tally marks under a Wanted portrait | Each filled mark records a hunt you won against that boss. Scouting leaves the tally alone. |
-| **Captured** stamped across the portrait | Open the portrait to see the Cowboy card you earned. Choose **Build with** to put it in your deck. |
-| **Ghostly** on the Wraith | A spell that picks a target, such as Deadeye, can't choose it. Once your captured Wraith faces the Wizard, Hellfire can still take an orb from it. |
+<details>
+<summary>See the six Trail battlefields</summary>
 
-At the **Night Shift Saloon → Forge shelf**, cast Hellfire on a Sheriff standing across from your Skeleton. Choose what “every troop” should mean, see exactly whose orbs changed, then replay the same deal with the other wording. [Playtest and referee results](docs/evidence/player-card-forge/hellfire-witness.md)
+![Boot Hill, Raven Roost, Bone Fence, Imp Hollow, Hexed Mile, and Dragon’s Roost, captured during play.](docs/media/six-trail-battlefields.webp)
 
-To run a first-time playtest, build the local moderator with `node experiments/dragon-discovery/build.mjs`. It starts each person at the title, times their first Ranger target, and lets you record how they think the Dragon is earned. [Five-player protocol](experiments/dragon-discovery/PROTOCOL.md)
+</details>
 
 <a id="how-kiro-reviews-a-card-change"></a>
 
 ## Inside the Night Shift
 
-The Cautious Sheriff sets traps. The Reckless Wizard casts first. Each sends a playbook across the pixel arena to Kiro’s referee, which plays the same eight deals from both starting seats. The rows below show how a player’s card request became Dusty Pete, how Billy’s balance change was tested, and when a release review stops.
+Kiro’s Cautious Sheriff and Reckless Wizard each wrote a playbook. The referee played eight deals from both starting seats. The map follows that recorded arena match, the card forge that produced Dusty Pete, and the balance and release reviews.
 
 <picture>
-  <source media="(max-width: 940px)" srcset="docs/media/frontier-night-shift-mobile.svg">
-  <source media="(max-width: 1150px)" srcset="docs/media/frontier-night-shift.svg">
-  <img width="1024" src="docs/media/frontier-workflow-map.svg" alt="Two playbooks travel across an isometric frontier arena to Kiro’s referee. The Sheriff wins 13 of 16 games. Separate routes show card creation, balance proposals, the Outrider save hook, a seat-private Power, scheduled Night Watch, release review and the independent Python audit.">
+  <source media="(max-width: 640px)" srcset="docs/media/frontier-night-shift-mobile.svg">
+  <source media="(max-width: 940px)" srcset="docs/media/frontier-night-shift.svg">
+  <img src="docs/media/frontier-workflow-map.svg" alt="Kiro’s Night Shift workflow map. The Sheriff won 13 of 16 duels, and 54 of 54 choices in the featured replay were verified. The map also shows the card forge, balance review, save hook, Power, Night Watch, and Python audit.">
 </picture>
 
-[Full-size animated map](docs/media/frontier-workflow-map.svg) · [Expanded diagram](docs/media/frontier-night-shift.svg) · [Still map](https://raw.githubusercontent.com/alejandro-publius/cowboys-vs-wizards/main/docs/media/frontier-workflow-map.svg#still) · [Workflow evidence](docs/evidence/frontier-workflows.md) · [Native Kiro CLI capture](docs/evidence/kiro-night-shift-native.png)
+[Full-size animated map](docs/media/frontier-workflow-map.svg) · [Expanded diagram](docs/media/frontier-night-shift.svg) · [Workflow evidence](docs/evidence/frontier-workflows.md)
 
-[Judge walkthrough](docs/JUDGE-GUIDE.md) · [Current build and review status](docs/PROJECT-STATUS.md#current-build) · [Live build manifest](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json)
+At the Saloon, fire Billy’s **current two-damage shot** and watch Bone Wall fall. Fire **Kiro’s proposed one-damage shot** on the same deal and Bone Wall survives with one orb. Take over on turn nine and choose whether to attack the Headless Horseman or take cover.
+
+[![The in-game Billy table after taking cover. The replay reports a Cowboy win on turn 21.](docs/media/showdown-readme-billy.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review)
+
+[Play the recorded review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [See both outcomes and replay seeds](docs/evidence/billy-replay.md)
+
+### Built with Kiro
+
+1. **Write the rules.** The spec sets a 45–55% faction win band and limits how much the opening seat’s edge can increase. [Balance contract](.kiro/specs/night-shift-balance-contract/requirements.md)
+2. **Propose one change.** A Kiro CLI agent can edit one number in a scratch copy. A separate reviewer compares both versions on matching deals. In a separate open-choice run, the reviewer rejected all six proposals. [Native workflow](.kiro/workflows/night-shift-review.workflow.json) · [Six rejections](docs/evidence/billy-seat-audit/README.md#native-free-choice-workflow-six-proposals-six-rejections)
+3. **Test and replay it.** Across **100,000 bot duels** on 25,000 held-out seeds, Cowboy wins moved from **59.792% to 51.920%** with the proposed Billy cut. The opening seat still won 58.136%. Trail Billy still has 2 attack. [Audit protocol, recorded results, and reproduction commands](docs/evidence/billy-seat-audit/README.md)
+
+| Kiro feature | What it did in Showdown |
+| --- | --- |
+| **Hooks and steering** | A file-save hook rechecked ten Outrider positions after a rule edit. Scoped steering loaded for an engine read and stayed out of a UI read. [Hook receipts](docs/evidence/outrider-gate/hook-receipts.jsonl) · [Native steering check](docs/evidence/showdown-scoped-steering.md) |
+| **Power and MCP** | Kiro played Boot Hill with legal moves and one seat’s view. Changing the rules file marked a saved replay stale. [Installed Power runs](docs/evidence/showdown-installed-power.md) |
+| **Crew and release review** | A scheduled Crew job compared two revisions on the same 1,000 deals from both seats. A separate CLI release reviewer refused a mismatched commit before running tests. [Crew record](docs/evidence/night-shift/crew-scheduled-2026-11-20.json) · [Release review](docs/evidence/showdown-native-release-workflow/positive-report.md) |
+
+A separate Python referee agreed with the JavaScript engine at all **5,086 played positions** in 100 recorded duels. Its alternate-move audit classifies the disagreements, including the open empty-board Hellfire ruling. [Independent referee report](docs/evidence/claude-referee-legal-branches.md)
+
+[Native Kiro CLI record](docs/evidence/kiro-night-shift-native.png) · [Observed Kiro usage](docs/KIRO_USAGE.md)
 
 ## Local build
 
-Use Node.js 22.18 or later and run these commands from the repository root.
+Use Node.js 22.18 or later.
 
 ```sh
 npm ci
 npm run build -- --diorama --contest
 ```
 
-Open `dist/cowboys-vs-wizards-showdown-3d.html` in a browser to play the illustrated contest build offline. Use `?seed=N` for a reproducible deal. Use `?board=1` to open your next Trail duel directly. Fixed Boot Hill practice deals are available at `?practice=0` and `?practice=60`.
+Open `dist/cowboys-vs-wizards-showdown-3d.html` for the illustrated game offline. Add `?practice=0` for a fixed Boot Hill deal.
 
-| Build or check | Command | Output |
-| --- | --- | --- |
-| Lightweight board | `npm run build` | `dist/cowboys-vs-wizards-board-duel.html` |
-| Full Pages site, including Poker | `node scripts/stage-pages.mjs --commit "$(git rev-parse HEAD)"` | `dist/web/` |
-| Play the staged site locally | `python3 -m http.server 8000 --directory dist/web` | Open `http://localhost:8000/` |
-| Verify the staged build for Antigravity | `node scripts/check-pages-tree.mjs --browser` | Checks the Saloon book, battle hand faces and recorded review. To check direct entry, open `/?saloon=play`, then choose **Map** to return to Camp. |
-
-## How it is made
-
-Codex now maintains the build and the pull request queue. The repository also records the original design and implementation work.
-
-- **Fable (Claude Code)** designed mechanics, progression and engine contracts. Its briefs are in [docs/design](docs/design/README.md).
-- **Kiro** implemented the gameplay briefs and ran the recorded balance, rules and release checks. See [Built with Kiro](#built-with-kiro).
-- **Codex** integrates current changes, reviews the game against its rules and tests the published build in a browser.
-
-## Verify
-
-Use `npm test` for the repository suite. The Camp and keyboard checks below take the lightweight board built with `npm run build`. The Pages check takes the complete staged site.
-
-| What you need | Command |
+| Task | Command |
 | --- | --- |
-| Play opens the Camp; Boot Hill won with clicks; seat privacy; every retired lane address opens Showdown | `node scripts/browser-showdown-check.mjs dist/cowboys-vs-wizards-board-duel.html` |
-| Camp modes: rivals, Wanted, packs, deck builder and side deck, best of three, two players, save code, Start over | `node scripts/browser-showdown-modes-check.mjs dist/cowboys-vs-wizards-board-duel.html` |
-| Trail duels paid and kept after reload; lane keepsakes shown, not carried | `node scripts/browser-showdown-trail-check.mjs dist/cowboys-vs-wizards-board-duel.html` |
-| Keyboard-only and mouse play | `node scripts/browser-showdown-keyboard-check.mjs dist/cowboys-vs-wizards-board-duel.html` |
-| Combat cues | `node scripts/browser-showdown-cues-check.mjs dist/cowboys-vs-wizards-board-duel.html` |
-| Showdown rules | `node --test prototypes/showdown/rules.test.js prototypes/showdown/contract.test.js tests/game/showdown-presenter.test.js` |
-| Tests as run on every pull request | `npm test` |
-| The staged Pages site, as CI plays it in Chrome | `node scripts/stage-pages.mjs --commit <sha>`, then `node scripts/check-pages-tree.mjs --commit <sha> --browser`. On Linux, set `CHROME` to the Chrome executable. |
-| Which commit the live site is (after a Pages deploy) | `curl https://alejandro-publius.github.io/cowboys-vs-wizards/build.json`; CI compares it and the live `index.html` digest, also at `/3d/`, with the built release ([evidence](docs/evidence/kiro-build-identity.md)) |
+| Build the lightweight board | `npm run build` |
+| Stage the full Pages site | `node scripts/stage-pages.mjs --commit "$(git rev-parse HEAD)"` |
+| Serve the staged site at `http://localhost:8000/` | `python3 -m http.server 8000 --directory dist/web` |
+| Run the repository suite | `npm test` |
+| Check the staged site in Chrome | `node scripts/check-pages-tree.mjs --commit "$(git rev-parse HEAD)" --browser` |
 
-The saved **showdown-practice-replay** Workflow replays Boot Hill deals `?practice=0` and `?practice=60` in headless Chrome. Run `node scripts/verify-duel.mjs --browser` to test the staged Showdown site and its `/3d/` compatibility route. See the [Kiro write-up](docs/kiro-brag-sheet.md) for specs, hooks, tests, and replay evidence.
+[CI on main](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/ci.yml) · [Live build manifest](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json) · [Project status](docs/PROJECT-STATUS.md#current-build)
 
-## Architecture at a glance
+<a id="code-map"></a>
 
-The Showdown engine decides which moves are legal and what damage happens; the screen shows those decisions. This keeps every seeded deal reproducible.
+## Source and credits
 
-```mermaid
-flowchart LR
-    Player["Player: Camp, hand and attacks"] --> Screen["Showdown screen (src/ui)"]
-    Screen --> Session["Session and Camp (src/match)"]
-    CPU["Wizard CPU"] -->|chosen action| Engine
-    Session --> Engine["Seeded Showdown engine (src/game/showdown)"]
-    Engine -->|legal actions and events| Session
-    Session --> Screen
-```
+The seeded engine decides legal moves, damage, and rewards. The session manages the match, and the illustrated UI renders the engine’s events. Showdown and Boot Hill Poker share the seeded generator and paired balance audit through Frontier Kit.
 
-[Architecture and source ownership](docs/ARCHITECTURE.md) · [Current verified state and next priorities](docs/PROJECT-STATUS.md) · [Index of all documents](docs/README.md)
-
-## Built with Kiro
-
-Kiro proposed a one-point change to Billy’s attack. On one recorded deal, that single point decides whether Billy clears a Bone Wall. In 100,000 bot duels on held-out seeds, Cowboy wins moved from 59.792% to 51.920% under the proposal. Billy still has 2 attack in the published game. [Play the recorded review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Check the audit and seeds](docs/evidence/billy-seat-audit/README.md)
-
-The same Saloon includes the rules desk, the Dusty Pete trial and a replay of 54 decisions from the Cautious Sheriff and Reckless Wizard match. [Reproduce the Saloon findings](docs/evidence/night-shift-repair/README.md)
-
-A separate Python referee matched the game at all 5,086 played positions in 100 frozen duels. The audit also compared 274,273 possible moves. It classified all 6,775 differences, including 39 empty-board Hellfire cases whose design ruling is still open. [Referee results](docs/evidence/claude-referee-legal-branches.md)
-
-[Follow the judge evidence trail](docs/JUDGE-GUIDE.md) · [Kiro usage and receipts](docs/kiro-brag-sheet.md) · [Actual build log](docs/kiro-build-log.md) · [Active closeout queue](docs/kiro-closeout-queue.md) · [Research/source register](docs/kiro-source-register.md)
-
-### Night Shift balance run
-
-Kiro CLI with Claude Opus 5.5 proposed each one-number change. A separate simulator measured each candidate with level-2 bots, with each deal played from both starting seats. The loop stopped on attempt 3 when both factions fell in the 45–55% band on both seed ranges. Billy’s change is a proposal for review.
-
-| Attempt | Proposal | Cowboy wins, tuning | Cowboy wins, holdout | Gate |
-| --- | --- | ---: | ---: | --- |
-| 1 | Sheriff health 3 → 2 | 60.75% → 56.50% | 59.00% → 52.00% | Fail |
-| 2 | Skeleton health 3 → 4 | 60.75% → 57.00% | 59.00% → 53.25% | Fail |
-| 3 | Billy attack 2 → 1 | 60.75% → 50.25% | 59.00% → 51.00% | Pass |
-
-[Recorded run and seeds](docs/evidence/kiro-contest-run.md) · [Native workflow screenshot](docs/evidence/kiro-night-shift-native.png) · [Observed Kiro usage](docs/KIRO_USAGE.md)
-
-In a later native Kiro CLI workflow (`wf_3e26f2fcd93c25a1`) given no card choices, Kiro proposed six one-number edits, the reviewer rejected all six, and the six-attempt limit ended the loop with no live card changed. Attempt 4, Skeleton attack 1 → 2, met the 45–55% band on both seed sets (48.50% and 46.00% Cowboy wins), but the first player's tuning share rose from 58.75% to 60.00%, 1.25 points against the 1 allowed, so rule NSB-2 rejected it. Independently of those six, the fixed Billy attack 2 → 1 proposal from the original run passed on 25,000 fresh held-out seeds at 51.920% Cowboy wins (exit 0), against 59.792% for the current Billy (exit 2). [Six-attempt receipts, Billy audit and replay commands](docs/evidence/billy-seat-audit/README.md)
-
-For ongoing balance review, the separate [Night Watch Kiro Crew app](https://github.com/alejandro-publius/cowboys-vs-wizards-night-watch) compares committed game revisions on matching CPU seeds, records changes and drafts issue reports. It is an optional local development tool, **not** part of the shipped browser game. [Crew run evidence](docs/evidence/kiro-night-watch.md).
-
-## Card art library
-
-The [Showdown art direction catalog](prototypes/showdown/ART-DIRECTION.md) has prompts for all 29 cards, a shared style guide, 18 environment and prop briefs, and 13 model sheets. The [Sheriff](assets/cards/sheriff-card.webp) and [Dragon](assets/cards/dragon-card.webp) paintings are the style references.
-
-Regenerate it after editing the briefs in [`prototypes/showdown/art.js`](prototypes/showdown/art.js):
-
-```sh
-node prototypes/showdown/export-art.mjs
-```
-
-The [Showdown card spreadsheet](prototypes/showdown/cards.csv) uses the same visual direction. Regenerate it with `node prototypes/showdown/export-cards.mjs`.
-
-## Code map
-
-| Path | Owns |
+| Area | Source |
 | --- | --- |
-| `src/game/showdown/` | Showdown rules, cards, screen contract, progress and save codes |
-| `src/app.js` | Entry point: the Showdown title, Camp, deck builder and duel screens |
-| `src/ui/showdown-*.js`, `src/ui/showdown.css` | Showdown screen, Camp, builder and cues |
-| `src/match/showdown-*.js` | Showdown session, campaign and match flow |
-| `prototypes/showdown/` | Rulebook, reference page, card spreadsheet and the [art direction](prototypes/showdown/ART-DIRECTION.md) |
-| `.kiro/specs/duel-card-pipeline/cards/` | Card specs that the Showdown card table reads |
-| `assets/` | Optimized Tripo models, card illustrations and media (source assets, kept) |
-| `experiments/boot-hill-poker/`, `packages/frontier-kit/` | Poker rules and UI, and shared game tools |
-| `scripts/`, `tests/` | Build, replay, simulation and verification |
-| `.kiro/`, `docs/` | Workspace guidance, requirements, research and evidence |
+| Rules, cards, and progression | [Showdown engine](src/game/showdown/) · [Match and campaign](src/match/) |
+| Board, menu, Saloon, and Attacks | [Illustrated UI](src/ui/showdown-3d/) · [App entry](src/app.js) |
+| Shared tools and Poker | [Frontier Kit](packages/frontier-kit/README.md) · [Boot Hill Poker](experiments/boot-hill-poker/README.md) |
+| Specs, workflows, and evidence | [Kiro workspace](.kiro/) · [Documentation](docs/README.md) · [Repository guidance](AGENTS.md) |
 
-Legacy headless utilities still support archived rules experiments and reading old profile keepsakes. The playable lane build is in Git history at `ea183ee29dbd`.
+### Card art library
 
-Contributing with an AI agent? Start with [AGENTS.md](AGENTS.md), then use the [task-specific file router](docs/AGENT-ROUTER.md) rather than scanning the whole repository. Work on one owned area in a separate worktree and run its affected check. The engine decides outcomes. The screen renders the events and their before and after values.
+[Card art briefs](prototypes/showdown/ART-DIRECTION.md) · [Card spreadsheet](prototypes/showdown/cards.csv) · [Animation and source assets](docs/character-animation-plan.md)
 
-## Assets and attribution
+### Assets and attribution
 
-The models and clips in `assets/` are kept as source assets for the Showdown 3D layer. Dragon and Mounted Billy have articulated Blender attack clips. Skeleton has its fitted Tripo mesh. Sheriff has the approved sourced Mixamo idle. See the [animation plan](docs/character-animation-plan.md) before adding clips or replacing an export.
-
-The pinned Lucca Cerf references and their MIT license are in [docs/references/lucca-character-factory](docs/references/lucca-character-factory). The [build log](docs/kiro-build-log.md) attributes work by Kiro, Fable, Codex, Tripo and the user.
-
-[Historical closeout deployment](docs/evidence/kiro-closeout-deployment.md) · [Published build manifest](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json)
+[MEK Sans](assets/fonts/mek-sans/README.md) by Michael Alexander is released under CC0 and sets the pixel lettering in the title and Attacks gallery. The README captures of the title, Attacks, and Billy’s table come from staged build `b717ad7`. The Dragon walkthrough combines approved project artwork. The [build log](docs/kiro-build-log.md) records work by Alex, Fable, Kiro, Codex, and Tripo. [Title art provenance](assets/menu/README.md) · [License](LICENSE)
