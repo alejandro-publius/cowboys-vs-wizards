@@ -21,6 +21,8 @@
 
 Camp now labels each newly finished duel with the build that recorded it. A copied report can span releases. Legacy duels, including Alex’s two wins, keep their unknown build. [Camp export and migration check](../evidence/showdown-build-identity-k087.md).
 
+**Testing a card proposal (K-052).** Kiro’s four-step Card Summoning Circle reviewed a five-health Bone Wall and measured it in a temporary catalog. On 200 matched deals, 15 Cowboy wins flipped to Wizards and two went the other way. Both record hashes matched an independent replay. The shipped card has four health. [Native workflow and replay](../evidence/isolated-summoning-circle/README.md)
+
 **Independent review.** A separate Kiro session checked [the frozen candidate](https://github.com/alejandro-publius/cowboys-vs-wizards/commit/60d2c95ce2a55e8629deca8ae8ca98d5134d62e6). All 584 tests passed. Both engine fixtures reproduced byte-for-byte. In Chrome, Back can restore the previous Camp on a hosted page or reopen the title after a reload. The integration checks exercise both ways of entering the game, along with the Camp Ledger and reward focus. [Frozen review](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/162) · [Combined release checks](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/163).
 
 **Play Showdown from the [public game](https://alejandro-publius.github.io/cowboys-vs-wizards/).** The [deployed build manifest](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json) identifies the current release.

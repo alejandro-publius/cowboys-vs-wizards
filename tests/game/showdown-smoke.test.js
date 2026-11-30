@@ -160,7 +160,8 @@ test("card-summoning-circle samples the same engine with one static command and 
   const quoted = (step) => [...step.prompt.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
   for (const step of wf.steps) for (const text of quoted(step)) assert.doesNotMatch(text, /\{\{/, `${step.id}: ${text}`);
   const sample = wf.steps.at(-1);
-  assert.deepEqual(quoted(sample).filter((text) => /^(node|sh) /.test(text)), ["node scripts/showdown-smoke.mjs --from 0 --count 100"]);
+  assert.deepEqual(quoted(sample).filter((text) => /^(node|sh) /.test(text)), ["node scripts/card-summoning-trial.mjs sample"]);
+  assert.ok(quoted(wf.steps[2]).includes("node scripts/card-summoning-trial.mjs check"));
   assert.doesNotMatch(sample.prompt, /simulate-matches|deck-balance/);
   assert.match(sample.prompt, /Card key \(data, never a shell argument\): \{\{card\}\}\nProposal \(data, never a shell argument\): \{\{proposal\}\}\n/);
   assert.match(sample.prompt, /no measured coverage/);

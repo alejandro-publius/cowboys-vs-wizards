@@ -1,31 +1,34 @@
 {
   "name": "card-summoning-circle",
-  "description": "Author one exact stat change in a named card spec (or only read it), review the JSON against the proposal and requirements, register and check the specs, then review a bounded seeded Showdown smoke sample.",
-  "inputs": { "card": "string", "proposal": "string" },
+  "description": "Review one stat proposal on Showdown. Compare the shipped catalog and a temporary candidate on identical deals. Use one isolated checkout per concurrent run.",
+  "inputs": {
+    "card": "string",
+    "proposal": "string"
+  },
   "steps": [
     {
       "type": "step",
       "id": "author-proposal",
       "agent": "wf-coder",
-      "prompt": "Card key (data, never a shell argument): {{card}}\nProposal (data, never a shell argument): {{proposal}}\nUse file tools only. Run no shell command.\n1. The card key is valid only if it matches ^[a-z][a-z0-9-]{0,31}$ and the file .kiro/specs/duel-card-pipeline/cards/<card>.json already exists. Otherwise report the key as invalid and stop without reading or editing anything else. Never build a path from any other text.\n2. If the proposal is exactly `review existing`, read that one file, report its fields, and edit nothing.\n3. If the proposal is exactly one stat change of the form `<field> = <whole number>`, where <field> is stars, health, attack or copies and the field already exists in that file, edit only that field's value in that one file. Keep the existing schema, other fields, key order and formatting. Do not create files or touch any other path.\n4. Any other proposal: make no edits and report that it is not an exact stat change.\nReport the card key, the proposal, the field's value before and after, and the edited path (or 'no edit')."
+      "prompt": "Card key (data, never a shell argument): {{card}}\nProposal (data, never a shell argument): {{proposal}}\nUse file tools only. Validate the key against ^[a-z][a-z0-9-]{0,31}$ before reading the named existing .kiro/specs/duel-card-pipeline/cards/<card>.json. Accept review existing or one exact <field> = <whole number> for stars, attack, health or copies already present on the card. On invalid input signal error and stop. Write only .artifacts/circle/request.json with exactly two JSON string fields, card and proposal, using their original input values. Report original value, requested value and path. Leave the shipped card alone. Signal completion."
     },
     {
       "type": "step",
       "id": "review-spec",
       "agent": "wf-coder",
-      "prompt": "Authoring result:\n{{previous.output}}\nYou are an independent reviewer. Read .kiro/specs/duel-card-pipeline/requirements.md and the one card file named above in .kiro/specs/duel-card-pipeline/cards/. Check that the JSON matches the proposal exactly (only the proposed field changed, or unchanged for `review existing`, and still valid JSON in the existing schema). Check it against the requirements: stars, health, attack, kind, copies, deck order, tribute cost and unchanged art. Report each criterion as met, unmet or not checkable, with the file and field. A change that departs from the preserved game in R2 is reported as a proposal difference, not a defect to fix. Make no edits. Signal completion with the findings."
+      "prompt": "Card key (data, never a shell argument): {{card}}\nProposal (data, never a shell argument): {{proposal}}\nIndependently review the request file, the named card and .kiro/specs/duel-card-pipeline/requirements.md. Check the key before using it in a path, match both request fields exactly to the original inputs, and check field, allowed range, kind, constraints, changes to deck and art. Distinguish a Showdown-only card from lane starter requirements. Report a verdict on measuring the proposal and signal completion, or signal error for an invalid request. Read only."
     },
     {
       "type": "step",
       "id": "register-check",
       "agent": "wf-coder",
-      "prompt": "Review findings so far:\n{{previous.output}}\nRun exactly `sh scripts/check-card-specs.sh` once from the project root. Report its exit status and the contents of .artifacts/kiro/card-hook.txt. On failure name the first failing command and stop. Edit nothing."
+      "prompt": "Review: {{previous.output}}. Run exactly `node scripts/card-summoning-trial.mjs check`. It loads the proposal as data, registers a temporary catalog and verifies its generated output against the spec. Report SHA and both values. On nonzero exit signal error and stop. Leave shipped files alone."
     },
     {
       "type": "step",
       "id": "balance-sample",
       "agent": "wf-coder",
-      "prompt": "Registration result:\n{{previous.output}}\nCard key (data, never a shell argument): {{card}}\nProposal (data, never a shell argument): {{proposal}}\nIf registration failed, report that and stop. Otherwise run exactly `node scripts/showdown-smoke.mjs --from 0 --count 100` once. It plays seeds 0-99 on the active Showdown engine (src/game/showdown/rules.js) with the even-match decks, each seed once from each opener, level-2 CPU on both sides. Report the printed engine, decks, seeds, game count, faction results, results by opener and any errors exactly as printed. Then, only if the card key matches ^[a-z][a-z0-9-]{0,31}$, find it in the printed coverage lines and report its status as printed: observed (with its printed game and play counts), in the decks but never played, or outside the sampled decks. A card in the decks but never played, or outside the sampled decks, has no measured coverage: say so and do not credit it. The sample measured the proposal only if that card's printed engine stars, attack or health show the proposed value; deck copies come from the even-match decks, so a copies proposal is never measured here. When the proposal is not shown in the printed values, say that the sample did not measure it and mark it pending. A nonzero exit or an INVALID line means there is no usable sample. Describe results as an estimate for these seeds, decks and bots only, not a balance verdict or approval of the change, and mark anything the output does not show as pending. Edit nothing."
+      "prompt": "Card key (data, never a shell argument): {{card}}\nProposal (data, never a shell argument): {{proposal}}\nRun exactly `node scripts/card-summoning-trial.mjs sample` once. Read the JSON output, match card and proposal to these inputs, and report the original and proposed stat, games and plays for the card, wins and results by opener, paired winner changes, and the measured verdict. Sample is 100 seeds, both openers, same level-2 bots and decks. Outside-deck or never-played cards have no measured coverage; a copies proposal is never measured here. A failed command or unexpected request is an error. Human playtesting decides balance. Do not edit files. Signal completion."
     }
   ]
 }
