@@ -56,7 +56,7 @@ The current 1:20 review cut follows Billy’s shot and the turn-nine choice. It 
 
 ## Project
 
-The illustrated title opens the Night Shift Saloon, Ride or Fight?, Camp and the card gallery. In the Saloon, the performers replay Kiro’s recorded shift while the rules engine runs the player’s choices in the browser. On turn nine, attacking the Headless Horseman costs the Cowboys the duel. Taking cover from the same position wins it. The developers can also witness an active Kiro shift on their own computer. [Play the Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Local live feed](../evidence/kiro-saloon-live-witness.md)
+The retro title opens Campaign and Even Fight through Play. It also links to Attacks, Camp, and the Night Shift Saloon. In the Saloon, the performers replay Kiro’s recorded shift while the rules engine runs the player’s choices in the browser. On turn nine, attacking the Headless Horseman costs the Cowboys the duel. Taking cover from the same position wins it. The developers can also witness an active Kiro shift on their own computer. [Play the Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Local live feed](../evidence/kiro-saloon-live-witness.md)
 
 Camp holds the Trail, rivals, two Wanted bounties, packs, the 16-card deck builder and local two-player games. Wins, rewards and decks share a browser save. Ride or Fight? lets a player try a second tactical decision with the Outrider. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Lightweight Camp](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
 

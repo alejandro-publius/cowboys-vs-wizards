@@ -1,11 +1,11 @@
 :root:has(.sd-attack-gallery[open]) { overflow: hidden; }
 
 .sd-attack-gallery {
-  --ag-font: "MEK Sans", "Barlow Condensed", "Arial Narrow", sans-serif;
-  --ag-cream: #f9edcf;
-  --ag-gold: #ffd17d;
-  --ag-copper: #b47b43;
-  --ag-ink: #170e19;
+  --ag-font: var(--showdown-pixel);
+  --ag-cream: var(--showdown-cream);
+  --ag-gold: var(--showdown-gold);
+  --ag-copper: var(--showdown-copper);
+  --ag-ink: var(--showdown-ink);
   position: fixed;
   inset: 0;
   width: 100%;

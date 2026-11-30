@@ -66,6 +66,7 @@ const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bu
   read("src/ui/showdown.css"),
   read("apps/replay-room/src/room.css"),
   diorama ? Promise.all([
+    read("src/ui/showdown-3d/showdown-theme.css"),
     read("src/ui/showdown-3d/frontier.css"),
     read("src/ui/showdown-3d/title-opening.css"),
     read("src/ui/showdown-3d/board.css"),
@@ -73,6 +74,7 @@ const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bu
     read("src/ui/showdown-3d/character-book.css"),
     read("src/ui/showdown-3d/attack-gallery.css"),
     read("src/ui/showdown-3d/battle-style.css"),
+    read("src/ui/showdown-3d/play-flow.css"),
     read("src/ui/showdown-3d/outpost.css"),
     read("src/ui/showdown-3d/frontier-atlas.css"),
     read("src/ui/showdown-3d/saloon-tables.css"),
@@ -98,10 +100,18 @@ await writeFile(file(`.artifacts/outrider-ledger/${output.replace(/[/.]/g, "_")}
 const preview = diorama
   ? pagePreview("", "Cowboys vs. Wizards: Showdown", "Ride the six-stop Trail in a haunted Western card game. Scout the Graveyard Dragon, hunt it and bring its card back to your deck.")
   : pagePreview("graybox/", "Showdown | Lightweight board", "Play the lightweight Cowboys vs. Wizards board. Take on the Trail, build your deck, and hunt the Lantern Wraith and the Graveyard Dragon.");
-const pageTemplate = saloonBook ? template.replace("<body>", '<body data-entry-room="saloon">') : template;
+const titleStage = `<div class="opening-stage" aria-hidden="true">
+  <div class="opening-atmosphere">
+    <i class="opening-window"></i><i class="opening-window"></i><i class="opening-window"></i>
+    <i class="opening-dust"></i><i class="opening-dust"></i>
+    <i class="opening-star"></i><i class="opening-star"></i>
+  </div>
+</div><details class="opening-more"><summary data-title-more aria-label="More" title="More">•••</summary></details>`;
+const body = contest ? `<body data-showdown-retro${saloonBook ? ' data-entry-room="saloon"' : ""}>` : "<body>";
+const pageTemplate = template.replace("<body>", body);
 await writeFile(file(output), pageTemplate.replace("@@PAGE_PREVIEW@@", () => preview).replace("@@STYLE@@", () => `${style}\n${showdownStyle}\n${replayStyle}\n${boardStyle}`)
   .replace("Cowboys vs. Wizards | Graybox", diorama ? "Cowboys vs. Wizards" : "Cowboys vs. Wizards | Graybox")
   .replace("@@TITLE_NAME@@", diorama ? ' <span class="title-showdown">Showdown</span>' : "")
-  .replace("@@TITLE_STAGE@@", diorama ? '<div class="opening-stage" aria-hidden="true"></div><details class="opening-more"><summary data-title-more aria-label="More" title="More">•••</summary></details>' : "")
+  .replace("@@TITLE_STAGE@@", diorama ? titleStage : "")
   .replace("@@SCRIPT@@", () => script + (boardLicense ? `\n/*\n${boardLicense}\n*/` : "")));
 console.log(`Built ${output} (${diorama ? "3D diorama" : "graybox"}, build ${label ?? "not identified"}); Outrider gate: ${outrider.note}`);

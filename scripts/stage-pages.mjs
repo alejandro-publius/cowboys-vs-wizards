@@ -1,6 +1,6 @@
 // Stages the whole GitHub Pages tree in dist/web/, the same way locally and in .github/workflows/pages.yml.
 // Usage: node scripts/stage-pages.mjs [--commit <40 hex>]
-//   /            illustrated Showdown with the verified Ride or Fight? challenge and Camp
+//   /            retro illustrated Showdown title with Campaign, Even Fight, Attacks, and Camp
 //   /graybox/    the same game with the lightweight board and direct Camp entry
 //   /showdown/   the full Showdown reference page, from prototypes/showdown/build.mjs
 //   /3d/         the same illustrated build as /, including direct query links

@@ -17,8 +17,8 @@
 //     graph is exactly the six staged files; the root carries the saloon link
 // --browser, native headless Chrome with a fresh profile:
 //   - the 30-card index, both Wanted papers, a free scouting win, paid fifth captures and saved deck replacements
-//   - the title fits desktop, portrait and short landscape. Play lands a real Outrider attack from /
-//   - the title challenge and its deep link open the same playable Bone Fence board, with its
+//   - the title fits desktop, portrait and short landscape. Play opens Campaign and Boot Hill
+//   - the Outrider replay routes open the same playable Bone Fence board, with its
 //     "Choose the Outrider" instruction drawn on the first screen (not only screen-reader text)
 //   - at 375 x 740 a pointer reaches Ride, Continue to Boot Hill and Boot Hill on the first screen,
 //     and Boot Hill's own lesson goes back to screen-reader text
@@ -105,7 +105,7 @@ try {
   assert.equal((await get("graybox", "manual")).location, `${BASE_PATH}graybox/`, "/graybox redirects to /graybox/");
   const rootText = rootHtml.bytes.toString("utf8");
   assert.match(rootText, /WebGLRenderer/, "root embeds Showdown's diorama");
-  assert.match(rootText, /menu-challenge/, "root offers the contest challenge");
+  assert.match(rootText, /data-showdown-retro/, "root embeds the retro title and Play flow");
   const graybox = await get("graybox/");
   assert.equal(graybox.status, 200);
   const grayboxText = graybox.bytes.toString("utf8");
@@ -333,21 +333,24 @@ async function browserChecks() {
       assert.equal(shot.report, shot.event, "the illustrated board reports the move that actually landed");
     };
 
-    await open("");
-    await wait(`document.querySelector('#showdown:not([hidden]) #sd-field[data-battlefield="boot-hill"] canvas.sd-world')?.width > 0`);
-    check("The bare illustrated entry starts a fresh career on the playable Boot Hill board");
+    const waitForBootHill = () => wait(`document.querySelector('#showdown:not([hidden]) #sd-field[data-battlefield="boot-hill"] canvas.sd-world')?.width > 0`);
+    await open("?board=1");
+    await waitForBootHill();
+    check("The direct board route opens a fresh Trail at Boot Hill");
 
     const checkOpeningAt = async (width, height) => {
       await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: width < 1000});
-      await open("?menu=1");
+      await open("");
       await waitForTitle();
       await evaluate("document.fonts.ready.then(() => true)");
       assert.deepEqual(await evaluate("[innerWidth, innerHeight]"), [width, height], "title viewport");
       await evaluate(`(${checkTitleArt})()`);
-      for (const [id, label] of [["menu-challenge", "Play"], ["menu-saloon", "Saloon"], ["menu-play", "Camp"]]) {
-        const selector = "#title-screen #" + id;
-        assert.equal(await evaluate(`document.querySelector('${selector}').innerText.trim().toLowerCase()`), label.toLowerCase());
-        assert.ok(await visibleWithoutScroll(selector), `${width} x ${height}: ${label} receives the first-screen hit`);
+      for (const [selector, label] of [
+        ["#menu-challenge", "Play"], ["#menu-saloon", "Saloon"], ["#menu-play", "Camp"], ["nav .sd-open-attacks", "Attacks"],
+      ]) {
+        const control = "#title-screen " + selector;
+        assert.equal(await evaluate(`document.querySelector('${control}').innerText.trim().toLowerCase()`), label.toLowerCase());
+        assert.ok(await visibleWithoutScroll(control), `${width} x ${height}: ${label} receives the first-screen hit`);
       }
     };
     await checkOpeningAt(320, 568);
@@ -357,14 +360,27 @@ async function browserChecks() {
     for (const [width, height] of [[375, 667], [740, 375], [1440, 900]]) {
       await checkOpeningAt(width, height);
       await pressSeen("#menu-challenge");
+      await wait(`document.querySelector('#frontier-play[open] [data-mode="campaign"]')?.checkVisibility({opacityProperty:true})`);
+      await pressSeen('#frontier-play [data-mode="campaign"]');
+      await wait(`document.querySelector('#frontier-play [data-stage="boot-hill"]')?.checkVisibility({opacityProperty:true})`);
+      await pressSeen('#frontier-play [data-stage="boot-hill"]');
+      await waitForBootHill();
+      check(`${width} x ${height}: title, Campaign, and Boot Hill are playable from the first screen`);
+
+      await open("?outrider=case-e");
       await waitForChallenge();
       await selectOutrider(pressSeen);
       await pressSeen('[data-base="wizard"]');
       await shotShown("Outrider struck the Wizards' Base for 1", "Try fighting instead");
-      check(`${width} x ${height}: Play opens Bone Fence and the Outrider rides past the Skeleton to hit the Base`);
+      check(`${width} x ${height}: the Outrider challenge opens Bone Fence and Ride hits the Base`);
 
       await open("?menu=1");
       await waitForTitle();
+      const attacks = "#title-screen nav .sd-open-attacks";
+      await pressSeen(attacks);
+      await wait("document.querySelector('.sd-attack-gallery')?.open");
+      await press("Escape", 27);
+      await wait(`!document.querySelector('.sd-attack-gallery').open && document.activeElement.matches('${attacks}')`);
       const more = "#title-screen summary[data-title-more]";
       const gallery = "#title-screen details .sd-open-gallery";
       assert.ok(await evaluate(`document.querySelector('${more}')?.closest('details:not([open])')?.contains(document.querySelector('${gallery}'))`),
@@ -948,6 +964,12 @@ async function browserChecks() {
     await waitForTitle();
     assert.ok(axNamed(await axTree(), "button", /^Play Showdown$/, enabled), "the primary title button names the game");
     await activateByKey("#menu-challenge");
+    await wait("document.querySelector('#frontier-play')?.open");
+    await activateByKey('#frontier-play [data-mode="campaign"]');
+    await wait(`document.querySelector('#frontier-play [data-stage="boot-hill"]')?.checkVisibility()`);
+    await activateByKey('#frontier-play [data-stage="boot-hill"]');
+    await waitForBootHill();
+    await open("?outrider=case-e");
     await challengeOpens(activateByKey);
     const openingPosition = () => evaluate(`({
       board: [...document.querySelectorAll('#sd-board button')].map((button) => button.textContent),
@@ -1002,12 +1024,10 @@ async function browserChecks() {
     check("Ride and Fight from the same opening deal show their own combat result and offer the other move");
     await activateByKey("#sd-home");
     await wait(shown("showdown-camp"));
-    check("Tab and Enter open Ride or Fight?, play the Outrider's Base attack and return to Camp");
+    check("Keyboard opens the title Play flow, then the Outrider replay supports attack and return to Camp");
     check("Chrome exposes the challenge and targets, recorded Saloon dialog and results, and replay keyboard focus in its accessibility tree");
 
-    await open("?menu=1");
-    await waitForTitle();
-    await activateByKey("#menu-challenge");
+    await open("?outrider=case-e");
     await challengeOpens(activateByKey);
     assert.equal(await evaluate(`document.getElementById('sd-boot-hill')?.hidden`), true, "Continue to Boot Hill starts hidden");
     await activateByKey('[data-base="wizard"]');
@@ -1030,12 +1050,10 @@ async function browserChecks() {
     await wait(`document.getElementById('sd-log').textContent.includes('Outrider attacked')`);
     check("the /3d/ deep link opens the second case and accepts an attack on a troop");
 
-    // A phone-width first visit by pointer: title challenge, Ride, then Boot Hill, each control on the first screen.
+    // A phone-width challenge replay by pointer: Ride, then Boot Hill, each control on the first screen.
     await send("Emulation.setDeviceMetricsOverride", {width: 375, height: 740, deviceScaleFactor: 1, mobile: true});
     await send("Storage.clearDataForOrigin", {origin: new URL(site).origin, storageTypes: "all"});
-    await open("?seed=0"); // This layout check needs a playable Boot Hill card on turn one.
-    await waitForTitle();
-    await pressSeen("#menu-challenge");
+    await open("?outrider=case-e&seed=0"); // Use a playable Boot Hill card on turn one.
     await challengeOpens(click);
     await click('[data-base="wizard"]');
     await wait(`/Outrider struck the Wizards' Base for 1/.test(document.getElementById('sd-log').textContent) && !document.getElementById('sd-boot-hill').hidden`);
@@ -1057,9 +1075,7 @@ async function browserChecks() {
     await send("Emulation.setDeviceMetricsOverride", {width: 740, height: 375, deviceScaleFactor: 1, mobile: true});
     const shortChallenge = async (activate) => {
       await send("Storage.clearDataForOrigin", {origin: new URL(site).origin, storageTypes: "all"});
-      await open("?seed=0");
-      await waitForTitle();
-      await activate("#menu-challenge");
+      await open("?outrider=case-e&seed=0");
       await waitForChallenge();
       const end = await evaluate(`document.getElementById('sd-end').getBoundingClientRect().top + scrollY`);
       await selectOutrider(activate);

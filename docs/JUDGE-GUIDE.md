@@ -6,7 +6,7 @@
 
 1. From the Night Shift Saloon, open **Wanted**. The posters name two bosses. Choose **Scout the Graveyard Dragon**. This works on a fresh save. [Open the Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Direct Wanted board](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
 2. Pick whom the Ranger should shoot. Reveal the recorded outcomes, switch to the second deal, or take the turn yourself. **Back to Wanted** returns you to the poster. Scouting leaves your career untouched.
-3. To earn the card, start at **Camp → Boot Hill** and clear the six-stop Trail. Win five real hunts against one boss. On the fifth victory, **Build with Captured Dragon** or **Build with Captured Wraith** opens that card in the deck builder. Choose what to replace before saving your 16. [Campaign and capture images](../README.md#from-a-wanted-poster-to-your-deck)
+3. To earn the card, start at **Play → Campaign → Boot Hill** and clear the six-stop Trail. Win five real hunts against one boss. On the fifth victory, **Build with Captured Dragon** or **Build with Captured Wraith** opens that card in the deck builder. Choose what to replace before saving your 16. [Campaign and capture images](../README.md#from-a-wanted-poster-to-your-deck)
 
 The capture images come from a staged browser game. A legal post-Trail save supplied the starting collection. The fifth Dragon fight was won through the board controls and the 16-card deck was saved and reopened. For the full browser check, the runner plays all five hunts and checks the save after each one. [Browser acceptance script](../scripts/browser-showdown-bounty-journey.mjs)
 
