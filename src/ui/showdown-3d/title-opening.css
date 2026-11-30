@@ -32,11 +32,86 @@
 }
 
 .opening-stage {
+  position: relative;
+  overflow: clip;
   grid-row: 1;
   width: 100%;
   /* Compact menus show the painting down to the top edge of its painted controls. */
   aspect-ratio: 1672 / 710;
   background: var(--frontier-title) center top / 100% auto no-repeat;
+}
+
+/* Match the dimensions of the uncut painting, even when the menu crops its lower edge. */
+.opening-atmosphere {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1672 / 941;
+  pointer-events: none;
+}
+
+.opening-atmosphere i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: block;
+}
+
+.opening-window {
+  width: 3.7%;
+  height: 6.3%;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse, #ffd381ad, #de8c3e45 27%, transparent 69%);
+  animation: opening-flicker 5.7s linear infinite;
+}
+
+.opening-window:nth-child(1) { --x: 31%; --y: 73%; animation-delay: -1s; }
+.opening-window:nth-child(2) { --x: 61%; --y: 69%; animation-delay: -3.4s; }
+.opening-window:nth-child(3) { --x: 36%; --y: 70%; animation-delay: -4.8s; }
+
+.opening-dust {
+  --dust-size: clamp(1px, .22vw, 3px);
+  width: var(--dust-size);
+  height: var(--dust-size);
+  background: #ffd8a0;
+  box-shadow: 12px 13px #fdc471, -25px 8px #ed9256, 37px 20px #e3bd8c;
+  opacity: 0;
+  animation: opening-drift 6.1s linear infinite;
+}
+
+.opening-dust:nth-child(4) { --x: 39%; --y: 69%; animation-delay: -1.9s; }
+.opening-dust:nth-child(5) { --x: 54%; --y: 67%; animation-delay: -4.2s; }
+
+.opening-star {
+  width: clamp(1px, .18vw, 2px);
+  aspect-ratio: 1;
+  background: #d2eff5;
+  box-shadow: 0 0 6px 1px #add4e28c;
+  animation: opening-twinkle 7s ease-in-out infinite;
+}
+
+.opening-star:nth-child(6) { --x: 81%; --y: 9%; animation-delay: -1s; }
+.opening-star:nth-child(7) { --x: 83%; --y: 16%; animation-delay: -4.5s; }
+
+@keyframes opening-flicker {
+  0%, 100% { opacity: .20; }
+  17%, 52%, 82% { opacity: .42; }
+  27%, 68% { opacity: .26; }
+}
+
+@keyframes opening-drift {
+  0% { opacity: 0; transform: translate(0, 12px); }
+  24%, 59% { opacity: .48; }
+  100% { opacity: 0; transform: translate(36px, -27px); }
+}
+
+@keyframes opening-twinkle {
+  0%, 100% { opacity: .1; }
+  47% { opacity: .7; }
+  66% { opacity: .41; }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .opening-atmosphere { display: none; }
 }
 
 .title-scene nav {
@@ -130,47 +205,110 @@
   #title-screen nav .title-play { min-width: clamp(90px, 19vw, 154px); min-height: 44px; }
 }
 
-@media (min-width: 1050px) and (min-height: 620px) and (forced-colors: none) {
-  #title-screen:has(#menu-saloon) { padding: 0; }
-  .title-scene:has(#menu-saloon) {
-    width: min(100%, calc(100svh * 1672 / 941));
-    gap: 0;
-  }
-  .title-scene:has(#menu-saloon) .opening-stage { aspect-ratio: 1672 / 941; }
-  .title-scene:has(#menu-saloon) nav {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    display: block;
-    grid-row: auto;
-    pointer-events: none;
-  }
-  #title-screen nav:has(#menu-saloon) button {
-    position: absolute;
-    top: 92.2%;
-    width: 10%;
-    height: 6%;
-    padding: 0;
-    transform: translate(-50%, -50%);
-    color: transparent;
-    background: transparent;
-    border: 0;
-    text-shadow: none;
-    box-shadow: none;
-    pointer-events: auto;
-  }
-  #title-screen nav:has(#menu-saloon) .title-play {
-    left: 49.7%;
-    top: 82.2%;
-    width: 24.4%;
-    height: 11.8%;
-  }
-  #title-screen nav #menu-saloon { left: 44.2%; }
-  #title-screen nav #menu-play:not(.title-play) { left: 56.2%; }
-  #title-screen nav:has(#menu-saloon) button:hover { background: #ffe1a122; }
-}
-
 @media (forced-colors: active) {
   #title-screen nav button,
   #title-screen .opening-more summary { border: 1px solid ButtonText; }
+}
+
+/* The title-led build uses the gallery wordmark and real controls around a crop of the standoff. */
+body[data-showdown-retro] #title-screen:has(#menu-saloon) {
+  padding: clamp(7px, 1.9vmin, 17px);
+  background: repeating-linear-gradient(0deg, #271820 0 1px, #170f17 1px 5px);
+}
+body[data-showdown-retro] .title-scene:has(#menu-saloon) {
+  --opening-paint-top: -20.1cqw;
+  width: min(100%, 1290px, calc((100svh - 150px) * 1672 / 369));
+  container-type: inline-size;
+  gap: 0;
+  border: 1px solid var(--showdown-copper);
+  background: var(--showdown-ink);
+  box-shadow: var(--showdown-trim), 0 12px 32px #100b14;
+}
+body[data-showdown-retro] #title-screen h1 {
+  position: relative;
+  z-index: 1;
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  width: 100%;
+  height: clamp(66px, 10vw, 125px);
+  margin: 0;
+  border-bottom: 2px solid var(--showdown-copper);
+  overflow: hidden;
+  clip-path: none;
+  color: var(--showdown-gold);
+  background: var(--showdown-corners), linear-gradient(90deg, #1b111bd9, #1b111bba 75%, #1b111b50), var(--ag-mesa) right center / auto 100%, var(--showdown-panel);
+  background-repeat: no-repeat;
+  font: 400 clamp(12px, 2.3vw, 18px)/1 var(--showdown-pixel);
+  text-transform: uppercase;
+}
+body[data-showdown-retro] .title-showdown {
+  width: min(62%, 430px);
+  height: clamp(30px, 6vw, 70px);
+  overflow: hidden;
+  background: var(--ag-brand) center / contain no-repeat;
+  mix-blend-mode: lighten;
+  color: transparent;
+  font-size: 0;
+}
+body[data-showdown-retro] .title-scene:has(#menu-saloon) .opening-stage {
+  grid-row: 2;
+  aspect-ratio: 1672 / 369;
+  background-position: center var(--opening-paint-top);
+}
+body[data-showdown-retro] .opening-atmosphere { top: var(--opening-paint-top); }
+body[data-showdown-retro] .title-scene:has(#menu-saloon) nav {
+  position: static;
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+  grid-row: 3;
+  grid-template-columns: minmax(112px, 2fr) repeat(3, minmax(65px, 1fr));
+  justify-items: stretch;
+  gap: 7px;
+  margin: 0;
+  padding: clamp(7px, 1.4vw, 15px);
+  border-top: 2px solid var(--showdown-copper);
+  background: var(--showdown-panel);
+  pointer-events: auto;
+}
+body[data-showdown-retro] #title-screen nav:has(#menu-saloon) button {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 3px;
+  transform: none;
+  border: 1px solid var(--showdown-copper);
+  border-radius: 0;
+  color: var(--showdown-cream);
+  background: var(--showdown-metal);
+  box-shadow: var(--showdown-trim);
+  font: 400 clamp(13px, 2.6vw, 22px)/1 var(--showdown-pixel);
+  text-transform: uppercase;
+  text-shadow: 0 2px #150d16;
+}
+body[data-showdown-retro] #title-screen nav:has(#menu-saloon) .title-play {
+  grid-column: auto;
+  min-height: 48px;
+  border-color: var(--showdown-gold);
+  color: #241218;
+  background: var(--showdown-brass);
+  text-shadow: none;
+}
+body[data-showdown-retro] #title-screen nav:has(#menu-saloon) button:is(:hover, :focus-visible) {
+  border-color: var(--showdown-gold);
+  filter: brightness(1.18);
+  text-decoration: none;
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  body[data-showdown-retro] .title-scene:has(#menu-saloon) nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body[data-showdown-retro] #title-screen nav:has(#menu-saloon) .title-play { grid-column: 1 / -1; }
+}
+@media (forced-colors: active) {
+  body[data-showdown-retro] .title-showdown { color: CanvasText; font-size: 22px; }
 }

@@ -555,3 +555,7 @@ dialog.character-book::backdrop {
     grid-template-rows: repeat(2, minmax(0, 1fr));
   }
 }
+
+body[data-showdown-retro] .character-book :is(.book-index h2, .book-entry h3, .book-watch, .book-practice) {
+  font-family: var(--showdown-pixel);
+}

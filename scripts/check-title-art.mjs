@@ -19,9 +19,8 @@ export async function checkTitleArt() {
   if (image.naturalWidth !== 1672 || image.naturalHeight !== 941) {
     throw new Error("Unexpected Showdown title artwork");
   }
-  const full = title.querySelector("#menu-saloon") &&
-    matchMedia("(min-width: 1050px) and (min-height: 620px) and (forced-colors: none)").matches;
-  if (Math.abs(frame.height - frame.width * (full ? 941 : 710) / 1672) > 1) {
+  const crop = document.body.hasAttribute("data-showdown-retro") ? 369 : 710;
+  if (Math.abs(frame.height - frame.width * crop / 1672) > 1) {
     throw new Error("The Showdown illustration must keep its proportions");
   }
   if (art.getAttribute("aria-hidden") !== "true" || !/Cowboys vs. Wizards\s+Showdown/.test(title.querySelector("h1").textContent)) {

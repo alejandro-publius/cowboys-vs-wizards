@@ -44,7 +44,7 @@ possible. Use human playtests to judge clarity and fun.
   reference page is prototypes/showdown/ (/showdown/). Start Showdown work
   from docs/AGENT-ROUTER.md.
 - Showdown routes, as this checkout stages them (introduced by PR 186): the
-  site root / starts the illustrated Showdown (src/ui/showdown-3d) with the
+  site root / starts the retro illustrated Showdown (src/ui/showdown-3d) with the Play picker,
   Night Shift Saloon, Ride or Fight? challenge and Camp; /3d/ is a byte-identical
   compatibility copy of that build; /graybox/ stages the same game in the
   lightweight graybox (src/app.js) with direct Camp entry.

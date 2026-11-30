@@ -285,3 +285,41 @@ body:has(#replay-room:not([hidden])) {
 body:has(#wizard-lesson:not([hidden])) {
   background: linear-gradient(#192031d9, #191d2ad9), var(--frontier-bone-fence) center / cover fixed;
 }
+
+/* Match Camp's navigation to the title and picker while keeping its landscape and paper rooms. */
+#showdown-camp.camp-diorama > header,
+#showdown-camp.camp-diorama .camp-trail-rail {
+  border-block: 1px solid var(--showdown-copper);
+}
+#showdown-camp.camp-diorama > header h1,
+#showdown-camp.camp-diorama .camp-trail-rail h3 {
+  font-family: var(--showdown-pixel);
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+#showdown-camp.camp-diorama #camp-home,
+#showdown-camp.camp-diorama .camp-trail-rail nav button {
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border: 1px solid var(--showdown-copper);
+  border-radius: 0;
+  background: var(--showdown-metal);
+  box-shadow: var(--showdown-trim);
+  color: var(--showdown-cream);
+  font: 400 clamp(13px, 1.6vw, 17px)/1.15 var(--showdown-pixel);
+  text-decoration: none;
+}
+#showdown-camp.camp-diorama #camp-home { min-height: 44px; }
+#showdown-camp.camp-diorama #camp-start-trail {
+  border: 1px solid var(--showdown-gold);
+  border-radius: 0;
+  background: var(--showdown-brass);
+  color: #2b191c;
+  font-family: var(--showdown-pixel);
+}
+
+body[data-showdown-retro] #showdown-builder #builder-title,
+body[data-showdown-retro] #showdown-builder #builder-inspect-title {
+  font-family: var(--showdown-pixel);
+  text-transform: uppercase;
+}

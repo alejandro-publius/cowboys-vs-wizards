@@ -4,7 +4,7 @@
 
 For the commit and HTML checksum currently served to players, open the [live deployment manifest](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json). The [Pages workflow](../.github/workflows/pages.yml) verifies them after deployment.
 
-On the title screen, **Play** opens the Outrider’s turn against a Skeleton and the Wizard Base. **Camp** opens the campaign. **Saloon** opens the playable character book, where each card has the same face it shows in your hand. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Open the book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play)
+On the retro title screen, **Play** opens Campaign and Even Fight, followed by the battlefield picker. **Attacks** opens the replay gallery, **Camp** opens progression, and **Saloon** opens the playable character book. Open **Ride or Fight?** under More to try the recorded Outrider turn. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Open the book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play)
 
 Choose **Wanted** in the Saloon to scout the Graveyard Dragon or read the Lantern Wraith’s entry. Each poster tracks five campaign wins. The fifth awards the Cowboy version of that boss, whose field-guide page opens its move replay and the 16-card deck builder. [Campaign screenshots](../README.md#from-a-wanted-poster-to-your-deck) · [Browser check](../scripts/browser-showdown-bounty-journey.mjs)
 

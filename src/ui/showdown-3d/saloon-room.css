@@ -168,3 +168,13 @@ dialog.outpost-saloon .saloon-table-rail :is(button,a) {
   #showdown-camp .outpost-saloon .character-book .book-index h2 { font-size: 1.35rem; }
   .character-book .book-moves button { font-size: .78rem; }
 }
+
+#showdown-camp .outpost-saloon > .saloon-rail {
+  background: var(--showdown-panel);
+  border-color: var(--showdown-copper);
+}
+#showdown-camp .outpost-saloon > .saloon-rail h2,
+#showdown-camp .outpost-saloon .saloon-rail button {
+  font-family: var(--showdown-pixel);
+  font-weight: 400;
+}

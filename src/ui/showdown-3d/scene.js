@@ -24,6 +24,7 @@ import { mountCharacterBook } from "./character-book.js";
 import { mountGallery as mountCardGallery } from "./gallery.js";
 export { bookPractice } from "../../match/showdown-book-practice.js";
 export { mountCampOutpost } from "./camp-outpost.js";
+export { mountPlayFlow } from "./play-flow.js";
 export { paintCardFaces, cardArtwork } from "./table-ui.js";
 import { COLORS, SIDES, zone } from "./layout.js";
 
@@ -653,14 +654,16 @@ export function mountGallery(title, duel, ownedBySide) {
   more.open = new URLSearchParams(location.search).get("book") === "1";
   const shelf = title.querySelector(".book-shelf");
   more.append(shelf);
-  for (const anchor of [shelf, duel.querySelector("header")]) {
+  const titleAttacks = document.body.hasAttribute("data-showdown-retro") ? title.querySelector("nav") : shelf;
+  for (const anchor of [titleAttacks, duel.querySelector("header")]) {
     const attacks = document.createElement("button");
     attacks.type = "button";
     attacks.className = "sd-open-attacks";
     attacks.textContent = "Attacks";
     attacks.setAttribute("aria-haspopup", "dialog");
     attacks.onclick = () => openReplay.attacks(attacks);
-    anchor.prepend(attacks);
+    if (anchor === titleAttacks && titleAttacks !== shelf) anchor.append(attacks);
+    else anchor.prepend(attacks);
   }
   return openBook;
 }

@@ -1,10 +1,11 @@
 # Showdown in 3D
 
 Build the illustrated release with `npm ci` and `npm run build -- --diorama --contest`.
-Open `dist/cowboys-vs-wizards-showdown-3d.html` to start a Trail duel. The bare
-entry opens the board, `?menu=1` opens the illustrated title, and `?seed=0`
-opens the title with a reproducible deal. Recorded positions such as
-`?turn=dragon-c5` retain their own entry points.
+Open `dist/cowboys-vs-wizards-showdown-3d.html` for the retro title. **Play**
+opens Campaign and Even Fight, followed by the battlefield picker. **Attacks**
+opens the replay gallery. Use `?board=1` to open the available Trail duel directly
+and add `&seed=0` for a reproducible deal. Recorded positions such as
+`?turn=dragon-c5` and `?outrider=case-e` retain their own entry points.
 
 The pixel-rendered terrain fills the battlefield viewport. The Camp and Saloon
 use WebP views of their sets, embedded for offline play. Card faces reuse the
