@@ -1,0 +1,516 @@
+{
+  "commit": "07e2b791a08b29e72bd07a840b1759ecf4897d81",
+  "seeds": [
+    70000,
+    70499
+  ],
+  "seats": [
+    "cowboy",
+    "wizard"
+  ],
+  "attack": {
+    "baseline": 2,
+    "candidate": 1
+  },
+  "arms": {
+    "control": {
+      "baselineCowboyWins": 613,
+      "candidateResults": {
+        "cowboy": 539,
+        "wizard": 461,
+        "draw": 0
+      },
+      "cowboyGains": 37,
+      "cowboyLosses": 111,
+      "candidateByStartingSide": {
+        "cowboy": {
+          "cowboy": 308,
+          "wizard": 192,
+          "draw": 0
+        },
+        "wizard": {
+          "cowboy": 231,
+          "wizard": 269,
+          "draw": 0
+        }
+      },
+      "candidateOutcomesSha256": "40af219be9772fd1988f24fec76957a2769fe4e90721850afe8d1c4df55ef420"
+    },
+    "cowboy-captured-dragon": {
+      "baselineCowboyWins": 617,
+      "candidateResults": {
+        "cowboy": 579,
+        "wizard": 421,
+        "draw": 0
+      },
+      "cowboyGains": 18,
+      "cowboyLosses": 56,
+      "candidateByStartingSide": {
+        "cowboy": {
+          "cowboy": 323,
+          "wizard": 177,
+          "draw": 0
+        },
+        "wizard": {
+          "cowboy": 256,
+          "wizard": 244,
+          "draw": 0
+        }
+      },
+      "candidateOutcomesSha256": "2343602b52857b8e6f66c303f8306a645507e37aa16f1c27697928cde88e0aca"
+    },
+    "cowboy-captured-wraith": {
+      "baselineCowboyWins": 556,
+      "candidateResults": {
+        "cowboy": 506,
+        "wizard": 494,
+        "draw": 0
+      },
+      "cowboyGains": 32,
+      "cowboyLosses": 82,
+      "candidateByStartingSide": {
+        "cowboy": {
+          "cowboy": 293,
+          "wizard": 207,
+          "draw": 0
+        },
+        "wizard": {
+          "cowboy": 213,
+          "wizard": 287,
+          "draw": 0
+        }
+      },
+      "candidateOutcomesSha256": "3db7972df8553904737d4747743a8322f866003bc7ef70020dfce7c03c7eacdb"
+    },
+    "cowboy-gatling-crew": {
+      "baselineCowboyWins": 642,
+      "candidateResults": {
+        "cowboy": 606,
+        "wizard": 394,
+        "draw": 0
+      },
+      "cowboyGains": 27,
+      "cowboyLosses": 63,
+      "candidateByStartingSide": {
+        "cowboy": {
+          "cowboy": 332,
+          "wizard": 168,
+          "draw": 0
+        },
+        "wizard": {
+          "cowboy": 274,
+          "wizard": 226,
+          "draw": 0
+        }
+      },
+      "candidateOutcomesSha256": "b705a5ab6a8d16f1c1db0ea7ff8cdacecb08800d7580a5002c8447ce41c10374"
+    },
+    "cowboy-sheriffs-office": {
+      "baselineCowboyWins": 686,
+      "candidateResults": {
+        "cowboy": 649,
+        "wizard": 351,
+        "draw": 0
+      },
+      "cowboyGains": 22,
+      "cowboyLosses": 59,
+      "candidateByStartingSide": {
+        "cowboy": {
+          "cowboy": 340,
+          "wizard": 160,
+          "draw": 0
+        },
+        "wizard": {
+          "cowboy": 309,
+          "wizard": 191,
+          "draw": 0
+        }
+      },
+      "candidateOutcomesSha256": "9719d8b7f175213c89d218287cc3df794840d6067df84f09562e5fd14a7b333d"
+    },
+    "cowboy-six-shooter": {
+      "baselineCowboyWins": 654,
+      "candidateResults": {
+        "cowboy": 596,
+        "wizard": 404,
+        "draw": 0
+      },
+      "cowboyGains": 21,
+      "cowboyLosses": 79,
+      "candidateByStartingSide": {
+        "cowboy": {
+          "cowboy": 316,
+          "wizard": 184,
+          "draw": 0
+        },
+        "wizard": {
+          "cowboy": 280,
+          "wizard": 220,
+          "draw": 0
+        }
+      },
+      "candidateOutcomesSha256": "9a139c1b7320be5b53cf9096899d76bd67e32528e120cb497d3ac6e1147047ed"
+    },
+    "wizard-bone-armor": {
+      "baselineCowboyWins": 526,
+      "candidateResults": {
+        "cowboy": 450,
+        "wizard": 550,
+        "draw": 0
+      },
+      "cowboyGains": 24,
+      "cowboyLosses": 100,
+      "candidateByStartingSide": {
+        "cowboy": {
+          "cowboy": 260,
+          "wizard": 240,
+          "draw": 0
+        },
+        "wizard": {
+          "cowboy": 190,
+          "wizard": 310,
+          "draw": 0
+        }
+      },
+      "candidateOutcomesSha256": "535e00631ed38b984cf40818c7f24dcd3e1f7fa6784323b296f7db41699f9876"
+    },
+    "wizard-boneyard": {
+      "baselineCowboyWins": 478,
+      "candidateResults": {
+        "cowboy": 400,
+        "wizard": 600,
+        "draw": 0
+      },
+      "cowboyGains": 22,
+      "cowboyLosses": 100,
+      "candidateByStartingSide": {
+        "cowboy": {
+          "cowboy": 224,
+          "wizard": 276,
+          "draw": 0
+        },
+        "wizard": {
+          "cowboy": 176,
+          "wizard": 324,
+          "draw": 0
+        }
+      },
+      "candidateOutcomesSha256": "237ea2daf8cbe64956fecaf4f8da836ed74b674fa2b8a8754ae57136daa1287f"
+    },
+    "wizard-lantern-wraith": {
+      "baselineCowboyWins": 574,
+      "candidateResults": {
+        "cowboy": 508,
+        "wizard": 492,
+        "draw": 0
+      },
+      "cowboyGains": 21,
+      "cowboyLosses": 87,
+      "candidateByStartingSide": {
+        "cowboy": {
+          "cowboy": 300,
+          "wizard": 200,
+          "draw": 0
+        },
+        "wizard": {
+          "cowboy": 208,
+          "wizard": 292,
+          "draw": 0
+        }
+      },
+      "candidateOutcomesSha256": "313de3fdeb36dc2ee9dcba90ce6704ddc177a49cb5eb0fb53e662dcf0fff083d"
+    }
+  },
+  "cards": {
+    "cowboy-sheriff": {
+      "baseline": {
+        "games": 993,
+        "wins": 611
+      },
+      "candidate": {
+        "wins": 536,
+        "games": 990
+      }
+    },
+    "cowboy-outrider": {
+      "baseline": {
+        "games": 929,
+        "wins": 580
+      },
+      "candidate": {
+        "wins": 508,
+        "games": 930
+      }
+    },
+    "cowboy-covered-wagon": {
+      "baseline": {
+        "games": 891,
+        "wins": 580
+      },
+      "candidate": {
+        "wins": 513,
+        "games": 889
+      }
+    },
+    "cowboy-billy": {
+      "baseline": {
+        "games": 915,
+        "wins": 561
+      },
+      "candidate": {
+        "wins": 487,
+        "games": 915
+      }
+    },
+    "cowboy-ranger": {
+      "baseline": {
+        "games": 665,
+        "wins": 419
+      },
+      "candidate": {
+        "wins": 399,
+        "games": 679
+      }
+    },
+    "cowboy-dynamiter": {
+      "baseline": {
+        "games": 688,
+        "wins": 392
+      },
+      "candidate": {
+        "wins": 351,
+        "games": 698
+      }
+    },
+    "cowboy-mounted-billy": {
+      "baseline": {
+        "games": 688,
+        "wins": 425
+      },
+      "candidate": {
+        "wins": 415,
+        "games": 718
+      }
+    },
+    "cowboy-deadeye": {
+      "baseline": {
+        "games": 705,
+        "wins": 471
+      },
+      "candidate": {
+        "wins": 418,
+        "games": 703
+      }
+    },
+    "cowboy-lasso": {
+      "baseline": {
+        "games": 690,
+        "wins": 451
+      },
+      "candidate": {
+        "wins": 400,
+        "games": 698
+      }
+    },
+    "cowboy-bear-trap": {
+      "baseline": {
+        "games": 701,
+        "wins": 481
+      },
+      "candidate": {
+        "wins": 434,
+        "games": 703
+      }
+    },
+    "wizard-skeleton": {
+      "baseline": {
+        "games": 993,
+        "wins": 383
+      },
+      "candidate": {
+        "wins": 457,
+        "games": 994
+      }
+    },
+    "wizard-jack-o-lantern": {
+      "baseline": {
+        "games": 710,
+        "wins": 255
+      },
+      "candidate": {
+        "wins": 312,
+        "games": 719
+      }
+    },
+    "wizard-raven-familiar": {
+      "baseline": {
+        "games": 697,
+        "wins": 250
+      },
+      "candidate": {
+        "wins": 292,
+        "games": 697
+      }
+    },
+    "wizard-imp": {
+      "baseline": {
+        "games": 756,
+        "wins": 306
+      },
+      "candidate": {
+        "wins": 362,
+        "games": 765
+      }
+    },
+    "wizard-bone-wall": {
+      "baseline": {
+        "games": 902,
+        "wins": 345
+      },
+      "candidate": {
+        "wins": 418,
+        "games": 909
+      }
+    },
+    "wizard-wizard": {
+      "baseline": {
+        "games": 915,
+        "wins": 357
+      },
+      "candidate": {
+        "wins": 428,
+        "games": 920
+      }
+    },
+    "wizard-headless-horseman": {
+      "baseline": {
+        "games": 729,
+        "wins": 263
+      },
+      "candidate": {
+        "wins": 320,
+        "games": 742
+      }
+    },
+    "wizard-dragon": {
+      "baseline": {
+        "games": 696,
+        "wins": 279
+      },
+      "candidate": {
+        "wins": 338,
+        "games": 719
+      }
+    },
+    "wizard-singularity": {
+      "baseline": {
+        "games": 692,
+        "wins": 280
+      },
+      "candidate": {
+        "wins": 336,
+        "games": 700
+      }
+    },
+    "wizard-hellfire": {
+      "baseline": {
+        "games": 699,
+        "wins": 284
+      },
+      "candidate": {
+        "wins": 345,
+        "games": 710
+      }
+    },
+    "wizard-hex": {
+      "baseline": {
+        "games": 647,
+        "wins": 260
+      },
+      "candidate": {
+        "wins": 309,
+        "games": 663
+      }
+    },
+    "cowboy-captured-dragon": {
+      "baseline": {
+        "games": 708,
+        "wins": 440
+      },
+      "candidate": {
+        "wins": 426,
+        "games": 720
+      }
+    },
+    "cowboy-captured-wraith": {
+      "baseline": {
+        "games": 708,
+        "wins": 379
+      },
+      "candidate": {
+        "wins": 353,
+        "games": 720
+      }
+    },
+    "cowboy-gatling-crew": {
+      "baseline": {
+        "games": 708,
+        "wins": 465
+      },
+      "candidate": {
+        "wins": 453,
+        "games": 720
+      }
+    },
+    "cowboy-sheriffs-office": {
+      "baseline": {
+        "games": 708,
+        "wins": 509
+      },
+      "candidate": {
+        "wins": 496,
+        "games": 720
+      }
+    },
+    "cowboy-six-shooter": {
+      "baseline": {
+        "games": 708,
+        "wins": 477
+      },
+      "candidate": {
+        "wins": 443,
+        "games": 720
+      }
+    },
+    "wizard-bone-armor": {
+      "baseline": {
+        "games": 669,
+        "wins": 323
+      },
+      "candidate": {
+        "wins": 381,
+        "games": 687
+      }
+    },
+    "wizard-boneyard": {
+      "baseline": {
+        "games": 669,
+        "wins": 371
+      },
+      "candidate": {
+        "wins": 431,
+        "games": 687
+      }
+    },
+    "wizard-lantern-wraith": {
+      "baseline": {
+        "games": 669,
+        "wins": 275
+      },
+      "candidate": {
+        "wins": 323,
+        "games": 687
+      }
+    }
+  }
+}

@@ -40,7 +40,7 @@ test("the deadline, credit and category clauses are quoted exactly from rules-ch
     "allow 48 business hours",
     "redeemed by December 4",
     "Category and bonus categories identified",
-    "Costume Contest",
+    "Skeleton Crew",
   ]) {
     assert.ok(flat(goal).includes(clause), `goal.md lacks: ${clause}`);
     assert.ok(rules.includes(clause), `rules-check.md lacks: ${clause}`);
