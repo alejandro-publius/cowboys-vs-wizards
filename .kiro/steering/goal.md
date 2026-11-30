@@ -8,6 +8,8 @@ Written by Claude in Claude Code on 2026-11-22 as Step 1 of the user's
 December 4 plan. Targets come from the user and the rules quoted in
 `docs/submission/rules-check.md`. Only the user changes a target.
 
+Apply Felix Rieseberg’s altitude, depth, range and speed questions before spending Kiro credits. Record the decision, independent check and result with the task. [Task selection](../../docs/submission/resource-leverage-checklist.md#how-to-choose-the-next-kiro-task)
+
 ## Scorecard
 
 Each line passes or fails at a commit, judged from its "Scored on" source.

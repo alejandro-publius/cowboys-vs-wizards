@@ -7,6 +7,7 @@
 // esbuild inlines the dynamic imports, so the page stays one offline file.
 import {mountReplayRoom} from "../apps/replay-room/src/room.mjs";
 import replayLessons from "../apps/replay-room/src/lessons.json";
+import {TRAIL} from "./game/showdown/trail.js";
 import {parseDealSeed} from "./game/showdown/seed.js";
 import {EVEN_FIGHT_MODES, evenFightDuel, evenFightFromQuery} from "./match/showdown-even-fight.js";
 
@@ -55,8 +56,9 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   // One line per finished solo game for the Camp's playtest report, under the prototype's key.
   const playtest = createPlaytestLog(storage);
   const room = node("replay-room");
-  let outpost;
+  let outpost, activeTrail;
   const showOnly = (shown) => {
+    activeTrail = null;
     if (shown !== campRoot) outpost?.close();
     if (shown !== screen) delete screen.dataset.contestChallenge;
     for (const el of [title, screen, campRoot, builderRoot, lessonRoot, room]) el.hidden = el !== shown;
@@ -131,6 +133,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     last = players === 2 ? `[data-two="${best}"]` : best > 1 ? `[data-match="${id}"]` : `[data-duel="${id}"]`;
     showOnly(screen);
     showdown.start(duel, seedFor(), {players, best});
+    if (duel.kind === "trail") activeTrail = duel.battlefield;
     return true;
   };
   const showdown = mountShowdown(screen, {onHome: home, campaign, writeCamp, playtest, nextSeed: seedFor, mountBoard: diorama?.mountDiorama,
@@ -211,11 +214,14 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   node("camp-experiment").insertAdjacentHTML("beforeend", `<details id="camp-even-fight"><summary>Even Fight preview</summary>
     <p class="sd-note">Play with fixed decks, cover that blocks spells and two extra Base orbs for the second player. Your Camp progress and cards stay as you left them.</p>
     <div class="sd-row">${Object.entries(EVEN_FIGHT_MODES).map(([id, mode]) => `<a id="camp-even-fight-${id}" data-even-fight="${id}" href="?even-fight=${id}">${mode.label}</a>`).join(" ")}</div></details>`);
-  const openEvenFight = (id) => {
+  const openEvenFight = (id, battlefield = query.get("battlefield")) => {
     last = `#camp-even-fight-${id}`;
     node("camp-even-fight").open = true;
     showOnly(screen);
-    showdown.start(evenFightDuel(), seedFor(), EVEN_FIGHT_MODES[id]);
+    const duel = evenFightDuel();
+    const stop = TRAIL.find(stop => stop.id === battlefield);
+    if (diorama && stop) duel.battlefield = stop.id;
+    showdown.start(duel, seedFor(), EVEN_FIGHT_MODES[id]);
   };
   campRoot.addEventListener("click", (event) => {
     const link = event.target.closest("a[data-even-fight]");
@@ -282,14 +288,21 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     return true;
   };
   campRoot.addEventListener("click", (event) => { const b = event.target.closest("button[data-outrider]"); if (b) openOutrider(b.dataset.outrider, b); });
-  if (contest && VERIFIED.some((entry) => entry.id === "case-e")) {
-    const challenge = document.createElement("button");
-    challenge.id = "menu-challenge";
-    challenge.type = "button";
-    challenge.textContent = "Play";
-    challenge.addEventListener("click", () => openOutrider("case-e"));
-    play.before(challenge);
+  if (contest) {
+    const start = document.createElement("button");
+    start.id = "menu-challenge";
+    start.type = "button";
+    start.textContent = "Play";
+    play.before(start);
     play.textContent = "Camp";
+    if (VERIFIED.some((entry) => entry.id === "case-e")) {
+      const challenge = document.createElement("button");
+      challenge.type = "button";
+      challenge.id = "menu-outrider";
+      challenge.textContent = "Ride or Fight?";
+      challenge.addEventListener("click", () => openOutrider("case-e"));
+      title.querySelector(".book-shelf").append(challenge);
+    }
   }
   // K-096: Boot Hill practice, collapsed at the end of the Camp. Each deal is a native link (?practice=<seed>) that can
   // be copied or opened in a new tab; a plain click or Enter opens the same duel here through openPractice.
@@ -368,6 +381,26 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     primary.classList.add("title-play");
     primary.setAttribute("aria-label", "Play Showdown");
   }
+  const focusFlowDuel = () => {
+    (screen.querySelector("#sd-curtain:not([hidden]) button, #sd-hand button:not(:disabled), #sd-end:not([hidden]):not(:disabled)"))?.focus({preventScroll: true});
+  };
+  diorama?.mountPlayFlow(screen, {
+    titleLaunch: contest ? node("menu-challenge") : null,
+    getTrail: () => {
+      const {wins, offer} = campaign.progress();
+      return {wins, offer, duel: campaign.trailDuel()};
+    },
+    onCampaign: (field, keyboard) => {
+      if (activeTrail === field && !node("sd-end").hidden) return;
+      if (campaign.trailDuel()?.battlefield !== field || !startCampDuel("trail")) toCamp();
+      else if (keyboard) focusFlowDuel();
+    },
+    onEvenFight: (id, field, keyboard) => {
+      openEvenFight(id, field);
+      if (keyboard) focusFlowDuel();
+    },
+    onCamp: toCamp,
+  });
   const openBillyReplay = () => {
     outpost?.open("camp-collection-room");
     const ledger = node("camp-ledger");
@@ -397,5 +430,9 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     } else if (directRoom) openRoom();
     else if (query.get("room") === "wanted" && evenFight === null) openWanted();
     else if (outpost && !directBook && query.get("saloon") === "play") openSaloon();
+    else if (diorama && (query.get("board") === "1" ||
+        (!contest && [...query.keys()].every((key) => key === "release")))) {
+      if (!startCampDuel("trail")) toCamp();
+    }
   }
   });

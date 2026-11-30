@@ -1,6 +1,6 @@
 import * as T from "three";
 
-export function tableCamera(canvas, camera, changed, initialZoom = 1, initialFocus = [0, 0.62, 1.3]) {
+export function tableCamera(canvas, camera, changed, initialZoom = 1, initialFocus = [0, 0.62, 1.3], portraitBoard = false) {
   const turn = new T.Vector3();
   const focus = new T.Vector3(...initialFocus);
   const ray = new T.Raycaster();
@@ -13,9 +13,10 @@ export function tableCamera(canvas, camera, changed, initialZoom = 1, initialFoc
   let w = 0,
     h = 0;
   const scale = (value, low, high) => T.MathUtils.clamp(value, low, high);
+  const isPortrait = () => portraitBoard && h > w * 1.12;
   function fit() {
     const aspect = w / h;
-    const spread = Math.max(8.55, 19.02 / aspect) / zoom;
+    const spread = (isPortrait() ? Math.max(15.5, 8.55 / aspect) : Math.max(8.55, 19.02 / aspect)) / zoom;
     Object.assign(camera, { left: -spread * aspect, right: spread * aspect, top: spread, bottom: -spread });
     const radius = 51 * Math.cos(pitch);
     turn.set(radius * Math.sin(azimuth), 51 * Math.sin(pitch), radius * Math.cos(azimuth));
@@ -114,8 +115,9 @@ export function tableCamera(canvas, camera, changed, initialZoom = 1, initialFoc
   canvas.addEventListener("pointercancel", end);
   function reset() {
     focus.set(...initialFocus);
-    azimuth = 0.34;
-    pitch = 0.61;
+    // Look from the Cowboy end on a tall screen so the troop rows fill its long axis.
+    azimuth = isPortrait() ? -1.42 : 0.34;
+    pitch = isPortrait() ? 0.79 : 0.61;
     zoom = initialZoom;
     refresh();
   }
@@ -133,9 +135,11 @@ export function tableCamera(canvas, camera, changed, initialZoom = 1, initialFoc
       refresh();
     },
     resize(width, height) {
+      const portrait = isPortrait();
       w = width;
       h = height;
-      fit();
+      if (isPortrait() !== portrait) reset();
+      else fit();
     },
     key(event) {
       if (event.ctrlKey || event.metaKey || event.altKey) return;

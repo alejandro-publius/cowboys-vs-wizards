@@ -1,0 +1,11 @@
+{
+  "orderId": "912d4bf5-1776-4698-8233-0ff8d1ab376f",
+  "session": "sess_4ee84fef-7e85-4baf-aa5f-890fc9c719c7",
+  "child": "4adcc188-e92e-455e-af1d-9a4276109938",
+  "agent": "showdown-evidence-reviewer",
+  "commit": "07e2b791a08b29e72bd07a840b1759ecf4897d81",
+  "arm": "baseline",
+  "exit": 2,
+  "output": "Billy balance gate, baseline arm (Billy attack 2): observation on recorded games; nothing deployed.\nEvidence re-derived: 100000 duels match result.json (protocol SHA-256 195057485d248f0c0fa7a113f263e19d8d34fc446f8712042c01f536f6b369b3, CSV SHA-256 947167821e4480482145a9d30fc6237a4dbe92c795e0a936572a56786b8b706f).\nNSB-1 RED: Cowboy 59.792%, Wizard 40.208%; allowed 45% to 55% inclusive\nNSB-2 PASS: first-seat distance from 50% 9.412 pp (baseline 9.412 pp); allowed at most 10.412 pp (+1)\nOverall RED. Do not forward this candidate.\n",
+  "diagnostic": "billy-balance-gate: RED for the baseline arm (observation; nothing deployed): NSB-1: Cowboy share 59.79% is outside 45-55%; NSB-1: Wizard share 40.21% is outside 45-55%\n"
+}

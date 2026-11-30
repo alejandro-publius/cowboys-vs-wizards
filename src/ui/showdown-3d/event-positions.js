@@ -4,7 +4,7 @@ import { attackOf, opponent, TRAP_SLOTS } from "../../game/showdown/rules.js";
 import { cardOf, has, typeOf } from "../../game/showdown/cards.js";
 import { SPELL_STUDIES } from "./spell-studies.js";
 
-const wizardCasts = [undefined, ...Object.keys(SPELL_STUDIES)];
+const wizardCasts = Object.keys(SPELL_STUDIES);
 const zone = (side, at, slot) => ({ side, at, slot });
 const source = (side, at) => zone(side, at);
 export const LAST_CALL_TIMING = Object.freeze({
@@ -27,6 +27,8 @@ const timings = {
   deadeye: [1310, 880],
   shell: [630, 380],
   hellfire: [1430, 870],
+  ward: [1300, 1240],
+  wardfade: [560, 120],
   vortex: [1790, 1150],
   "area-vortex": [2370, 1625],
   summon: [480, 215],
@@ -45,6 +47,7 @@ const timings = {
 };
 
 const attackTimings = {
+  "wizard-bone-armor": [3150, 780],
   "cowboy-sheriff": [1030, 474],
   "cowboy-billy": [1190, 735],
   "cowboy-mounted-billy": [1100, 640],
@@ -71,12 +74,26 @@ function attackKind(id, to, standing) {
   return "blade";
 }
 
+export function attackAnimation(event, to, standing, turn, { match, spellStudy, lastCall } = {}) {
+  const exposed = !to.at && !event.covered;
+  const type = typeOf(event.cardId);
+  const round = Math.floor((turn - 1) / 2);
+  // The opening uses Rune Cannon. Later casts depend on public turn and target slot.
+  const cast = spellStudy ?? (match && exposed && round > 0
+    ? wizardCasts[(round - 1 + to.slot * 7) % wizardCasts.length]
+    : undefined);
+  if (exposed && type === "wizard-wizard" && Object.hasOwn(SPELL_STUDIES, cast)) {
+    return { kind: "spell-study", spellStudy: cast };
+  }
+  if (exposed && (match || lastCall) && type === "cowboy-sheriff" && typeOf(event.target) === "wizard-wizard") {
+    return { kind: "last-call" };
+  }
+  return { kind: attackKind(event.cardId, to, standing) };
+}
+
 export function presentationBeats(trace, { match = false } = {}) {
   const beats = [];
   for (const { before, after, events, spellStudy, lastCall } of trace) {
-    // Use the public turn to pick a cast so a replay shows the same move.
-    const round = Math.floor((before.turn - 1) / 2);
-    const cast = spellStudy ?? (match ? wizardCasts[round % wizardCasts.length] : undefined);
     const table = structuredClone(before);
     const fallen = new Map();
     const departures = [];
@@ -121,6 +138,24 @@ export function presentationBeats(trace, { match = false } = {}) {
       const hit = structuredClone(table);
       beats.push({ kind, from, targets, receiver, duration, contact, pre, hit, fromTroop, ...details });
       for (const target of targets) if (get(target)?.health === 0) clear(target);
+    };
+    // A ward breaks on the blow just shown (the rules log the break right after its cause): that beat flashes
+    // the dome at contact and every later snapshot of this action loses the ward.
+    const first = beats.length;
+    const breakWard = (e) => {
+      const at = find(e.side, e.cardId);
+      const struck = beats.findLastIndex((b, k) => k >= first && b.targets.some((m) => !m.at && m.side === at.side && m.slot === at.slot));
+      if (struck < 0) return;
+      const beat = beats[struck];
+      (beat.wardbreaks ??= []).push(at);
+      beat.duration = Math.max(beat.duration, beat.contact + 520);
+      const unward = (snapshot) => delete snapshot?.sides[at.side].board[at.slot]?.ward;
+      unward(beat.hit);
+      for (const later of beats.slice(struck + 1)) {
+        unward(later.pre);
+        unward(later.hit);
+      }
+      unward(table);
     };
     let primary = null;
     for (let i = 0; i < events.length; i++) {
@@ -230,10 +265,15 @@ export function presentationBeats(trace, { match = false } = {}) {
           const kind = e.areaVortex ? "area-vortex" :
             { "cowboy-deadeye": "deadeye", "wizard-singularity": "vortex" }[spell] ??
             { tie: "lasso", hellfire: "hellfire" }[cardOf(e.cardId).effect] ?? "shell";
-          const hits = [e];
-          while ((kind === "hellfire" || kind === "area-vortex") &&
-            events[i + 1]?.type === "spell" && events[i + 1].cardId === e.cardId)
-            hits.push(events[++i]);
+          const hits = [e], broke = [];
+          while (kind === "hellfire" || kind === "area-vortex") {
+            let k = i + 1;
+            while (events[k]?.type === "wardbreak") k++; // a ward stopped an earlier column of this cast
+            if (events[k]?.type !== "spell" || events[k].cardId !== e.cardId) break;
+            broke.push(...events.slice(i + 1, k));
+            hits.push(events[k]);
+            i = k;
+          }
           const targets = hits.map((h) => foe(h.target));
           add("play", source(s, "hand"), [source(s, "row")], e);
           const casterType = { vortex: "wizard-wizard", lasso: "cowboy-sheriff", deadeye: "cowboy-ranger" }[kind];
@@ -245,7 +285,35 @@ export function presentationBeats(trace, { match = false } = {}) {
               if (t && h.stunned) t.stunned = true;
             });
           });
+          broke.forEach(breakWard);
           departures.push({ from: source(s, "row"), side: s, cardId: e.cardId });
+          break;
+        }
+        case "ward": {
+          // Golden Ward: one shared beat raises a dome on every troop this cast warded.
+          const hits = [e];
+          while (events[i + 1]?.type === "ward" && events[i + 1].cardId === e.cardId) hits.push(events[++i]);
+          const targets = hits.map((h) => own(h.target));
+          add("play", source(s, "hand"), [source(s, "row")], e);
+          add("ward", source(s, "row"), targets, e, () => {
+            for (const at of targets) {
+              const t = get(at);
+              if (t) t.ward = 1;
+            }
+          });
+          departures.push({ from: source(s, "row"), side: s, cardId: e.cardId });
+          break;
+        }
+        case "wardbreak":
+          breakWard(e);
+          break;
+        case "wardfade": {
+          const hits = [e];
+          while (events[i + 1]?.type === "wardfade") hits.push(events[++i]);
+          const targets = hits.map((h) => own(h.cardId));
+          add("wardfade", targets[0], targets, e, () => {
+            for (const at of targets) delete get(at)?.ward;
+          });
           break;
         }
         case "attack": {
@@ -253,16 +321,12 @@ export function presentationBeats(trace, { match = false } = {}) {
           const from = own(e.cardId);
           const to = e.target === "base" ? enemyBase : foe(e.target);
           primary = to.slot;
-          const footing = table.sides[other].board.some(Boolean);
-          const exposed = !to.at && !e.covered;
-          const study = exposed && typeOf(e.cardId) === "wizard-wizard" && Object.hasOwn(SPELL_STUDIES, cast);
-          const ricochet = exposed && (match || lastCall) && typeOf(e.cardId) === "cowboy-sheriff" &&
-            typeOf(e.target) === "wizard-wizard";
-          const kind = ricochet ? "last-call" : study ? "spell-study" : attackKind(e.cardId, to, footing);
+          const standing = table.sides[other].board.some(Boolean);
+          const { kind, spellStudy: study } = attackAnimation(e, to, standing, before.turn, { match, spellStudy, lastCall });
           const damage = to.at === "base" ? e.baseDamage : Math.max(0, (get(to)?.health ?? 0) - e.targetLeft);
           const shooter = get(from);
           const blocked = shooter && e.covered ? Math.max(0, attackOf(before, shooter) - damage) : 0;
-          add(kind, from, [to], { ...e, damage, blocked, ...(study ? { spellStudy: cast } : {}) }, () => {
+          add(kind, from, [to], { ...e, damage, blocked, ...(study ? { spellStudy: study } : {}) }, () => {
             if (e.target === "base")
               table.sides[other].base = Math.max(0, table.sides[other].base - e.baseDamage);
             else hurt(to, e.targetLeft);

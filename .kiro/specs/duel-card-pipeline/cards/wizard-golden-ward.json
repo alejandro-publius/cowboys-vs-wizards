@@ -1,0 +1,1 @@
+{ "type": "wizard-golden-ward", "side": "wizard", "order": 15, "name": "Golden Ward", "kind": "spell", "showdownOnly": true, "showdown": { "rarity": "rare", "effect": "ward" } }

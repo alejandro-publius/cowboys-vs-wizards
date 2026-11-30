@@ -56,26 +56,23 @@ async function record(page, key, selector, expected) {
 
 export async function prepareScene(id, {page, baseUrl}) {
   receipts.set(page, {});
-  const route = {opening: '?seed=0', outrider: '?seed=0', book: '?saloon=play', forge: '?saloon=play',
+  const route = {opening: '?seed=0', outrider: '?outrider=case-e&seed=0', book: '?saloon=play', forge: '?saloon=play',
     poker: 'poker/?seed=17', journal: '?saloon=play', refusal: '?saloon=play', audit: '?saloon=review'}[id];
   if (!route) throw Error(`Unknown trailer scene: ${id}`);
   const response = await page.goto(new URL(route, baseUrl).href, {waitUntil: 'load'});
   if (!response?.ok()) throw Error(`Game did not load: ${route}`);
-  if (id === 'opening' || id === 'outrider') {
+  if (id === 'opening') {
     await page.locator(play).waitFor();
-    if (id === 'opening') {
-      await page.evaluate(async () => {
-        for (const [selector, pseudo] of [['.opening-stage', '::before'], ['.opening-billy'], ['.opening-wizard']]) {
-          const image = new Image();
-          image.src = getComputedStyle(document.querySelector(selector), pseudo).backgroundImage.slice(5, -2);
-          await image.decode();
-        }
-      });
-    } else {
-      await activate(page, play);
-      await page.locator(own).waitFor();
-      await record(page, 'attacker', own + ' strong', /Outrider/);
-    }
+    await page.evaluate(async () => {
+      const image = new Image();
+      image.src = getComputedStyle(document.querySelector('.opening-stage')).backgroundImage.slice(5, -2);
+      await image.decode();
+    });
+    return;
+  }
+  if (id === 'outrider') {
+    await page.locator(own).waitFor();
+    await record(page, 'attacker', own + ' strong', /Outrider/);
     return;
   }
   if (id === 'poker') {
@@ -108,8 +105,8 @@ export async function prepareScene(id, {page, baseUrl}) {
 export async function actScene(id, frame, {page}) {
   if (id === 'opening') {
     if (frame === 0 || frame === 75) {
-      const pose = await page.evaluate(() => getComputedStyle(document.querySelector('.opening-billy')).backgroundPosition);
-      receipts.get(page)[frame === 0 ? 'holstered' : 'drawn'] = pose;
+      const light = await page.evaluate(() => getComputedStyle(document.querySelector('.opening-window')).opacity);
+      receipts.get(page)[frame === 0 ? 'firstLight' : 'secondLight'] = light;
     }
     if (frame === 133) {
       const {x, y} = await page.evaluate(selector => {
@@ -157,10 +154,10 @@ export async function actScene(id, frame, {page}) {
 
 export async function verifyScene(id, {page}) {
   if (id === 'opening') {
-    const {holstered, drawn} = receipts.get(page);
-    assert.notEqual(holstered, drawn, `Billy should draw on the title screen (${drawn})`);
+    const {firstLight, secondLight} = receipts.get(page);
+    assert.notEqual(firstLight, secondLight, "the title lights flicker while the wordmark stays still");
     await activate(page, play);
-    await record(page, 'play', own + ' strong', /Outrider/);
+    await record(page, 'play', '#frontier-play[open] [data-mode="campaign"]', /Campaign/);
   } else if (id === 'outrider') {
     await record(page, 'ride', '#sd-feedback', /Outrider struck the Wizards' Base for 1/i);
   } else if (id === 'book') {

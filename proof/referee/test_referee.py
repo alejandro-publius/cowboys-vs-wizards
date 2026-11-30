@@ -323,6 +323,33 @@ class Fighting(Base):
 
 
 class TrapsSpellsGear(Base):
+    def test_golden_ward_covers_only_current_allies_then_expires_individually(self):
+        cowboy = ["deadeye-1"] + ids("sheriff", 8)
+        wizard = ["skeleton-1", "skeleton-2", "golden-ward-1", "imp-1"] + ids("skeleton", 5, 3)
+        r = self.play(duel(8501, "wizard", cowboy, wizard, [
+            spell("golden-ward-1"), summon("skeleton-1"), END, END, summon("skeleton-2"),
+            spell("golden-ward-1", 0), spell("golden-ward-1"), END, spell("deadeye-1", 0), END,
+        ]))
+        self.expect(r, [False, True, True, True, True, False, True, True, True, True])
+        for i, wards in ((6, [True, True]), (8, [False, True]), (9, [False, False])):
+            troops = self.st(r, i)["players"]["wizard"]["troops"][:2]
+            self.assertEqual(["warded" in t["statuses"] for t in troops], wards)
+            self.assertEqual([t["orbs"] for t in troops], [3, 3])
+
+    def test_golden_ward_changes_overflow_and_does_not_attach_to_later_summons(self):
+        cowboy = ["dynamiter-1", "six-shooter-1"] + ids("sheriff", 7)
+        wizard = ["skeleton-1", "imp-1", "golden-ward-1"] + ids("skeleton", 6, 2)
+        r = self.play(duel(8502, "cowboy", cowboy, wizard, [
+            summon("dynamiter-1"), gear("six-shooter-1", 0), END, summon("skeleton-1"),
+            END, END, spell("golden-ward-1"), summon("imp-1"), END, attack(0, 0),
+        ]))
+        self.expect(r, [True] * 10)
+        troops = self.st(r, 7)["players"]["wizard"]["troops"]
+        self.assertEqual([t["statuses"] for t in troops[:2]], [["warded"], []])
+        final = self.st(r, 9)["players"]["wizard"]
+        self.assertIsNone(final["troops"][0])
+        self.assertEqual(final["base"], 5)
+
     def test_bear_trap_and_hex(self):
         cow = ["bear-trap-1"] + ids("sheriff", 7)
         wiz = ["imp-1", "hex-1"] + ids("skeleton", 6)

@@ -52,4 +52,5 @@ export const SHOWDOWN_SPECS = [
   {"type":"wizard-hex","side":"wizard","name":"Hex","kind":"trap","showdownOnly":true,"rarity":"uncommon","effect":"hex"},
   {"type":"wizard-bone-armor","side":"wizard","name":"Bone Armor","kind":"gear","showdownOnly":true,"rarity":"uncommon","effect":"bonearmor"},
   {"type":"wizard-boneyard","side":"wizard","name":"Boneyard","kind":"location","showdownOnly":true,"rarity":"rare","effect":"boneyard"},
+  {"type":"wizard-golden-ward","side":"wizard","name":"Golden Ward","kind":"spell","showdownOnly":true,"rarity":"rare","effect":"ward"},
 ];

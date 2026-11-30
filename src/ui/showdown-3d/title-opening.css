@@ -1,225 +1,193 @@
-/* The original title board, Billy's right-hand aiming frame and the Wizard roster cutout. */
-@font-face {
-  font-family: "Barlow Condensed";
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-  src: url("@@TITLE_FONT@@") format("woff2");
-}
 #title-screen {
-  --rim: #856343;
-  --paper: #ffe4b3;
-  --stage-ink: #132133;
-  max-width: none;
-  min-height: 100svh;
+  --paper: #ffe6b2;
+  --brass: #cf9253;
+  --menu-pad: clamp(8px, 2vmin, 22px);
   display: grid;
   place-items: center;
-  padding: clamp(8px, 2.2vmin, 24px);
-  background: #100f17;
+  max-width: none;
+  min-height: 100svh;
+  padding: var(--menu-pad);
+  background:
+    radial-gradient(ellipse at 10% 62%, #592e2866, transparent 50%),
+    radial-gradient(ellipse at 90% 53%, #174a5566, transparent 50%),
+    #101725;
 }
+
 .title-scene {
-  isolation: isolate;
   position: relative;
-  overflow: clip;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
   justify-items: center;
-  gap: 0;
-  width: min(100%, 1380px);
-  height: min(880px, calc(100svh - 2 * clamp(8px, 2.2vmin, 24px)));
-  min-height: 310px;
-  border: 1px solid var(--rim);
-  box-shadow: inset 0 0 0 4px #171a22, inset 0 0 0 5px #785d494d;
-  background:
-    radial-gradient(ellipse 72% 69% at 50% 0%, #514034, #29242f 55%, transparent),
-    var(--stage-ink);
+  gap: 8px;
+  width: min(100%, 1480px, calc((100svh - 144px) * 1672 / 710));
 }
-.title-scene::before {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  pointer-events: none;
-  background:
-    linear-gradient(135deg, var(--rim) 6px, transparent 7px) left top,
-    linear-gradient(225deg, var(--rim) 6px, transparent 7px) right top,
-    linear-gradient(45deg, var(--rim) 6px, transparent 7px) left bottom,
-    linear-gradient(315deg, var(--rim) 6px, transparent 7px) right bottom;
-  background-size: 12px 12px;
-  background-repeat: no-repeat;
-}
+
 #title-screen h1 {
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  align-self: start;
-  padding-top: clamp(26px, 8svh, 88px);
-  line-height: 1;
-  text-align: center;
-  text-transform: uppercase;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.title-matchup {
-  display: flex;
-  align-items: center;
-  gap: .5em;
-  font: 900 clamp(16px, min(3.8vw, 3.8svh), 32px)/1.1 Rockwell, Georgia, serif;
-  letter-spacing: .05em;
-  text-shadow: 1px 2px #15121b;
-}
-.title-matchup::before, .title-matchup::after {
-  content: "";
-  width: clamp(12px, 3vw, 45px);
-  height: 4px;
-  border-block: 1px solid var(--rim);
-}
-.title-cowboys { color: #f3c081; }
-.title-wizards { color: #d7bee9; }
-.title-versus { color: #c4a48a; font-size: .57em; font-style: italic; }
-.title-showdown {
-  margin: .045em 0 0;
-  transform: skewX(-3deg);
-  color: var(--paper);
-  font: 900 clamp(50px, min(12vw, 13.5svh), 126px)/.98 "Barlow Condensed", Impact, Haettenschweiler, "Arial Narrow", sans-serif;
-  letter-spacing: .017em;
-  text-shadow: 0 1px #edc284, 0 3px #a56942, 0 5px #754530, 0 7px #33212a, 0 9px 10px #100b15aa;
-}
+
 .opening-stage {
-  --table-width: 100%;
+  position: relative;
+  overflow: clip;
+  grid-row: 1;
+  width: 100%;
+  /* Compact menus show the painting down to the top edge of its painted controls. */
+  aspect-ratio: 1672 / 710;
+  background: var(--frontier-title) center top / 100% auto no-repeat;
+}
+
+/* Match the dimensions of the uncut painting, even when the menu crops its lower edge. */
+.opening-atmosphere {
   position: absolute;
-  bottom: 2%;
-  left: 50%;
-  transform: translateX(-50%);
+  inset: 0 0 auto;
+  aspect-ratio: 1672 / 941;
   pointer-events: none;
-  width: min(100%, 159svh, 1240px);
-  aspect-ratio: 1440 / 565;
 }
-.opening-stage::before {
-  content: "";
+
+.opening-atmosphere i {
   position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: var(--table-width);
-  transform: translateX(-50%);
-  aspect-ratio: 1440 / 475;
-  background: var(--frontier-title) center bottom / 100% auto no-repeat;
-  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 90%, transparent);
+  left: var(--x);
+  top: var(--y);
+  display: block;
 }
-.opening-stage i {
-  position: absolute;
-  bottom: 21%;
-  height: min(43svh, 29vw, 356px);
-  background-repeat: no-repeat;
-  filter: drop-shadow(1px 3px 1px #211622b0);
+
+.opening-window {
+  width: 3.7%;
+  height: 6.3%;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse, #ffd381ad, #de8c3e45 27%, transparent 69%);
+  animation: opening-flicker 5.7s linear infinite;
 }
-.opening-billy {
-  left: 23%;
-  transform: translateX(-52%);
-  aspect-ratio: 584 / 466;
-  background-image: var(--frontier-billy);
-  background-size: 200% 100%;
-  background-position: right;
+
+.opening-window:nth-child(1) { --x: 31%; --y: 73%; animation-delay: -1s; }
+.opening-window:nth-child(2) { --x: 61%; --y: 69%; animation-delay: -3.4s; }
+.opening-window:nth-child(3) { --x: 36%; --y: 70%; animation-delay: -4.8s; }
+
+.opening-dust {
+  --dust-size: clamp(1px, .22vw, 3px);
+  width: var(--dust-size);
+  height: var(--dust-size);
+  background: #ffd8a0;
+  box-shadow: 12px 13px #fdc471, -25px 8px #ed9256, 37px 20px #e3bd8c;
+  opacity: 0;
+  animation: opening-drift 6.1s linear infinite;
 }
-/* Billy's sheet places the holstered pose to the left of the aiming pose. */
-@media (prefers-reduced-motion: no-preference) {
-  .opening-billy { animation: opening-draw 580ms step-end; }
-  @keyframes opening-draw {
-    from { background-position: left center; }
-    to { background-position: right center; }
-  }
+
+.opening-dust:nth-child(4) { --x: 39%; --y: 69%; animation-delay: -1.9s; }
+.opening-dust:nth-child(5) { --x: 54%; --y: 67%; animation-delay: -4.2s; }
+
+.opening-star {
+  width: clamp(1px, .18vw, 2px);
+  aspect-ratio: 1;
+  background: #d2eff5;
+  box-shadow: 0 0 6px 1px #add4e28c;
+  animation: opening-twinkle 7s ease-in-out infinite;
 }
-.opening-wizard {
-  right: 24%;
-  transform: translateX(50%) scaleX(-1);
-  aspect-ratio: 301 / 424;
-  background-image: var(--frontier-wizard);
-  background-size: contain;
+
+.opening-star:nth-child(6) { --x: 81%; --y: 9%; animation-delay: -1s; }
+.opening-star:nth-child(7) { --x: 83%; --y: 16%; animation-delay: -4.5s; }
+
+@keyframes opening-flicker {
+  0%, 100% { opacity: .20; }
+  17%, 52%, 82% { opacity: .42; }
+  27%, 68% { opacity: .26; }
 }
+
+@keyframes opening-drift {
+  0% { opacity: 0; transform: translate(0, 12px); }
+  24%, 59% { opacity: .48; }
+  100% { opacity: 0; transform: translate(36px, -27px); }
+}
+
+@keyframes opening-twinkle {
+  0%, 100% { opacity: .1; }
+  47% { opacity: .7; }
+  66% { opacity: .41; }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .opening-atmosphere { display: none; }
+}
+
 .title-scene nav {
-  z-index: 1;
+  grid-row: 2;
   display: grid;
   grid-template-columns: repeat(2, auto);
-  justify-content: center;
   justify-items: center;
-  align-content: start;
-  gap: 6px 0;
-  margin-top: clamp(18px, 3.3svh, 32px);
+  align-items: center;
+  gap: 4px 10px;
 }
-.title-scene nav button {
-  color: #e3cfb3;
-  min-width: 72px;
+
+#title-screen nav button {
+  min-width: 64px;
+  padding: 4px 12px;
+  color: var(--paper);
   border: 0;
-  border-radius: 0;
   background: transparent;
-  font: 700 16px/1.1 Rockwell, Georgia, serif;
+  font: 700 16px/1.1 var(--frontier-display);
+  text-shadow: 0 2px #10111b;
 }
-.title-scene nav .title-play {
-  position: relative;
+
+#title-screen nav .title-play {
   order: -1;
   grid-column: 1 / -1;
-  min-width: clamp(154px, 18vw, 232px);
-  min-height: clamp(46px, 6.5svh, 64px);
-  padding: .2em 1.3em;
-  color: #382319;
-  border: 2px solid #301f19;
-  border-radius: 4px;
-  outline: 1px solid #a3764f;
-  outline-offset: 1px;
-  background:
-    radial-gradient(circle at 10px 50%, #8c5d37 1.5px, transparent 2px),
-    radial-gradient(circle at calc(100% - 10px) 50%, #8c5d37 1.5px, transparent 2px),
-    linear-gradient(#f9d99c, #e1ae6d);
-  box-shadow: inset 0 0 0 2px #f7d097, inset 0 0 0 3px #9b6e47, 0 4px #64452e, 0 6px 0 1px #131521;
-  font: 900 clamp(24px, 3.7svh, 34px)/1 Rockwell, Georgia, serif;
+  min-width: clamp(132px, 23vw, 240px);
+  min-height: 48px;
+  color: #352115;
+  border: 2px solid #3e271b;
+  border-radius: 28px;
+  background: linear-gradient(#f9d893, #dba65d);
+  box-shadow: inset 0 0 0 2px #f4ca7c, 0 3px #452e24;
+  font-size: clamp(20px, 3.2vw, 28px);
   text-transform: uppercase;
-  letter-spacing: .055em;
+  text-shadow: none;
 }
-.title-scene nav button:not(.title-play) {
-  justify-self: stretch;
-  background: linear-gradient(#3b3231, #282730);
-  border-block: 1px solid #675543;
-}
-.title-scene nav button:not(.title-play) + button { border-left: 1px solid #675543; }
-.title-scene nav button:nth-child(2):last-child { grid-column: 1 / -1; }
-.title-scene nav button:hover { color: #fff4dc; text-decoration: underline; text-underline-offset: .2em; }
-.title-scene nav .title-play:hover { color: #402618; filter: brightness(1.08); }
-.title-scene nav button:active { translate: 0 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .title-scene nav button:active { translate: none; }
-}
-#title-screen nav button:focus-visible, #title-screen summary:focus-visible {
+
+#title-screen nav button:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+#title-screen nav button:focus-visible,
+#title-screen summary:focus-visible {
   outline: 3px solid #fff1c6;
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
+
 .opening-more {
   position: absolute;
   z-index: 2;
-  top: 9px;
-  right: 11px;
+  top: 5px;
+  right: 5px;
 }
+
 #title-screen .opening-more summary {
   display: grid;
   place-content: center;
-  margin-left: auto;
   width: 44px;
+  height: 44px;
+  margin-left: auto;
   padding: 0;
-  color: #d4b99b;
-  font: 700 17px/1 system-ui, sans-serif;
-  letter-spacing: .1em;
+  color: #fff0d5;
+  border: 1px solid #bf956080;
+  background: #141a2ac4;
+  font: 700 1rem/1 system-ui, sans-serif;
   list-style: none;
 }
+
 .opening-more summary::-webkit-details-marker { display: none; }
 .opening-more .book-shelf {
   display: grid;
   justify-content: stretch;
-  gap: 0;
   min-width: 155px;
-  padding: 5px;
-  border: 1px solid var(--rim);
+  padding: 4px;
+  border: 1px solid var(--brass);
   background: #211e27;
   box-shadow: 0 4px 12px #0d0c12ad;
 }
 #title-screen .book-shelf button {
-  justify-content: start;
   justify-self: stretch;
   margin: 0;
   padding: .6rem;
@@ -231,32 +199,116 @@
 }
 #title-screen .book-shelf button:hover { background: #39313a; }
 
-@media (max-width: 600px) and (orientation: portrait) {
-  .title-scene { align-content: center; }
-  #title-screen h1 { padding-top: 0; }
-  .title-showdown { font-size: clamp(36px, 14vw, 80px); }
-  .opening-stage {
-    --table-width: 148%;
-    position: relative;
-    width: 100%;
-    bottom: auto;
-    left: auto;
-    transform: none;
-    margin-top: clamp(9px, 2svh, 18px);
-    aspect-ratio: 1.35;
-  }
-  .opening-stage i { bottom: 19%; height: min(47vw, 33svh); }
-  .opening-billy { left: 26%; }
-  .opening-wizard { right: 21%; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .title-scene { width: min(100%, calc((100svh - 84px) * 1672 / 710)); }
+  .title-scene nav { display: flex; gap: 4px; }
+  #title-screen nav .title-play { min-width: clamp(90px, 19vw, 154px); min-height: 44px; }
 }
-@media (max-height: 480px) and (orientation: landscape) {
-  .title-scene { min-height: 0; }
-  #title-screen h1 { padding-top: 9px; }
-  .title-matchup { font-size: 14px; }
-  .title-showdown { font-size: min(12svh, 62px); }
-  .title-scene nav { margin-top: 13px; gap: 1px 0; }
-  .opening-stage { bottom: 0; width: min(100%, 174svh); }
-  .opening-stage i { height: 41svh; bottom: 15%; }
-  .opening-billy { left: 25%; }
-  .opening-wizard { right: 24%; }
+
+@media (forced-colors: active) {
+  #title-screen nav button,
+  #title-screen .opening-more summary { border: 1px solid ButtonText; }
+}
+
+/* The title-led build uses the gallery wordmark and real controls around a crop of the standoff. */
+body[data-showdown-retro] #title-screen:has(#menu-saloon) {
+  padding: clamp(7px, 1.9vmin, 17px);
+  background: repeating-linear-gradient(0deg, #271820 0 1px, #170f17 1px 5px);
+}
+body[data-showdown-retro] .title-scene:has(#menu-saloon) {
+  --opening-paint-top: -20.1cqw;
+  width: min(100%, 1290px, calc((100svh - 150px) * 1672 / 369));
+  container-type: inline-size;
+  gap: 0;
+  border: 1px solid var(--showdown-copper);
+  background: var(--showdown-ink);
+  box-shadow: var(--showdown-trim), 0 12px 32px #100b14;
+}
+body[data-showdown-retro] #title-screen h1 {
+  position: relative;
+  z-index: 1;
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  width: 100%;
+  height: clamp(66px, 10vw, 125px);
+  margin: 0;
+  border-bottom: 2px solid var(--showdown-copper);
+  overflow: hidden;
+  clip-path: none;
+  color: var(--showdown-gold);
+  background: var(--showdown-corners), linear-gradient(90deg, #1b111bd9, #1b111bba 75%, #1b111b50), var(--ag-mesa) right center / auto 100%, var(--showdown-panel);
+  background-repeat: no-repeat;
+  font: 400 clamp(12px, 2.3vw, 18px)/1 var(--showdown-pixel);
+  text-transform: uppercase;
+}
+body[data-showdown-retro] .title-showdown {
+  width: min(62%, 430px);
+  height: clamp(30px, 6vw, 70px);
+  overflow: hidden;
+  background: var(--ag-brand) center / contain no-repeat;
+  mix-blend-mode: lighten;
+  color: transparent;
+  font-size: 0;
+}
+body[data-showdown-retro] .title-scene:has(#menu-saloon) .opening-stage {
+  grid-row: 2;
+  aspect-ratio: 1672 / 369;
+  background-position: center var(--opening-paint-top);
+}
+body[data-showdown-retro] .opening-atmosphere { top: var(--opening-paint-top); }
+body[data-showdown-retro] .title-scene:has(#menu-saloon) nav {
+  position: static;
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+  grid-row: 3;
+  grid-template-columns: minmax(112px, 2fr) repeat(3, minmax(65px, 1fr));
+  justify-items: stretch;
+  gap: 7px;
+  margin: 0;
+  padding: clamp(7px, 1.4vw, 15px);
+  border-top: 2px solid var(--showdown-copper);
+  background: var(--showdown-panel);
+  pointer-events: auto;
+}
+body[data-showdown-retro] #title-screen nav:has(#menu-saloon) button {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 3px;
+  transform: none;
+  border: 1px solid var(--showdown-copper);
+  border-radius: 0;
+  color: var(--showdown-cream);
+  background: var(--showdown-metal);
+  box-shadow: var(--showdown-trim);
+  font: 400 clamp(13px, 2.6vw, 22px)/1 var(--showdown-pixel);
+  text-transform: uppercase;
+  text-shadow: 0 2px #150d16;
+}
+body[data-showdown-retro] #title-screen nav:has(#menu-saloon) .title-play {
+  grid-column: auto;
+  min-height: 48px;
+  border-color: var(--showdown-gold);
+  color: #241218;
+  background: var(--showdown-brass);
+  text-shadow: none;
+}
+body[data-showdown-retro] #title-screen nav:has(#menu-saloon) button:is(:hover, :focus-visible) {
+  border-color: var(--showdown-gold);
+  filter: brightness(1.18);
+  text-decoration: none;
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  body[data-showdown-retro] .title-scene:has(#menu-saloon) nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body[data-showdown-retro] #title-screen nav:has(#menu-saloon) .title-play { grid-column: 1 / -1; }
+}
+@media (forced-colors: active) {
+  body[data-showdown-retro] .title-showdown { color: CanvasText; font-size: 22px; }
 }

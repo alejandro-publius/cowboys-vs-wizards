@@ -58,6 +58,9 @@ test("hand-built events of each type read with card and side names", () => {
     attack: {side: "cowboy", cardId: firstTroop("cowboy"), target: "base", covered: false, hitBack: 0, baseDamage: 2, targetLeft: null, attackerLeft: 3},
     laststand: {side: "wizard", cardId: firstTroop("wizard"), target: firstTroop("cowboy"), left: 0},
     sweep: {side: "cowboy", cardId: firstTroop("cowboy"), count: 2},
+    ward: {side: "wizard", cardId: "wizard-golden-ward-1", target: firstTroop("wizard")},
+    wardbreak: {side: "wizard", cardId: firstTroop("wizard")},
+    wardfade: {side: "wizard", cardId: firstTroop("wizard")},
   };
   assert.deepEqual(Object.keys(samples).sort(), Object.keys(EVENTS).sort());
   for (const [type, fields] of Object.entries(samples)) {

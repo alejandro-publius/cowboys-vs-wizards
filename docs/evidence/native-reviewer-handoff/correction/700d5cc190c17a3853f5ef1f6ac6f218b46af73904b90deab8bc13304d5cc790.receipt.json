@@ -1,0 +1,11 @@
+{
+  "orderId": "dde868bb-99d1-4e33-9c50-0936020c5373",
+  "session": "sess_b016c736-c5fe-41a1-9ed4-95fb503258e5",
+  "child": "c1ab3dcf-61f9-44f1-9b88-ccf75ad8f554",
+  "agent": "showdown-evidence-reviewer",
+  "commit": "07e2b791a08b29e72bd07a840b1759ecf4897d81",
+  "arm": "candidate",
+  "exit": 0,
+  "output": "Billy balance gate, candidate arm (Billy attack 1): observation on recorded games; nothing deployed.\nEvidence re-derived: 100000 duels match result.json (protocol SHA-256 195057485d248f0c0fa7a113f263e19d8d34fc446f8712042c01f536f6b369b3, CSV SHA-256 947167821e4480482145a9d30fc6237a4dbe92c795e0a936572a56786b8b706f).\nNSB-1 PASS: Cowboy 51.92%, Wizard 48.08%; allowed 45% to 55% inclusive\nNSB-2 PASS: first-seat distance from 50% 8.136 pp (baseline 9.412 pp); allowed at most 10.412 pp (+1)\nOverall PASS. Measured match shares meet NSB-1 and NSB-2. Ready for Fable/Alex review only; not applied to any card or release.\n",
+  "diagnostic": ""
+}

@@ -31,7 +31,8 @@ const mime = {
 // Select generated, route-specific content so static shells and loading screens cannot pass.
 const ROUTES = [
   {id: "title-3d", rel: "", marker: "#title-screen #menu-challenge", buttonName: "Play Showdown"},
-  {id: "title-play", rel: "", enter: "#title-screen #menu-challenge", marker: "#showdown[data-contest-challenge] [data-own]", polite: true},
+  {id: "title-play", rel: "", enter: "#title-screen #menu-challenge", marker: "#frontier-play[open] [data-mode=campaign]"},
+  {id: "outrider", rel: "?outrider=case-e", marker: "#showdown[data-contest-challenge] [data-own]", polite: true},
   {id: "saloon-review", rel: "?saloon=review", enter: '#room-for-night-shift-saloon[open] [data-saloon-show="table"]',
     marker: '[data-saloon-page="table"] [data-shot=baseline]', modal: true, polite: true, feedback: ".saloon-shot-result"},
   {id: "outrider-challenge", rel: "?outrider=case-e", marker: "#showdown[data-contest-challenge] [data-own]", polite: true},
@@ -310,7 +311,7 @@ try {
     if (route.polite && !polite) routeIssues.push("no exposed polite live region");
     const feedback = route.feedback ? await checkFeedback(route) : undefined;
     if (feedback === false) routeIssues.push("keyboard action produced no exposed polite feedback");
-    if (route.id === "title-play") await checkDuelNavigation();
+    if (route.id === "outrider") await checkDuelNavigation();
     if (route.id === "even-fight") await checkEvenFight();
     if (pageErrors.length) routeIssues.push(`console/page errors: ${pageErrors.join("; ")}`);
     if (badResponses.length) routeIssues.push(`HTTP >=400: ${JSON.stringify(badResponses)}`);

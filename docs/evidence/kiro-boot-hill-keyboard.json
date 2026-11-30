@@ -1,0 +1,101 @@
+{
+  "date": "2026-11-29",
+  "nativeKiro": {
+    "cli": "3.7.1",
+    "modelRequested": "claude-opus-5.5",
+    "sessionId": "a630ea9e-1778-4253-bbd8-dc6f8b2d04d6",
+    "work": "Kiro authored the spec, edited the duel controls and wrote the browser regression."
+  },
+  "baseline": {
+    "commit": "d06c1d1",
+    "passedBeforeFirstFailure": 2,
+    "failedAssertion": "AssertionError [ERR_ASSERTION]: a play leaves the turn status alone"
+  },
+  "illustratedCampRoute": {
+    "route": "title Camp > Play Boot Hill (?seed=0)",
+    "checks": [
+      {
+        "name": "Title Camp and the Camp's Play Boot Hill open the illustrated duel by keyboard, focus on a hand card with its rules, both live regions exposed",
+        "passed": true,
+        "detail": {
+          "focus": "card cowboy-sheriff-3",
+          "ax": {
+            "role": "button",
+            "name": "Play Sheriff",
+            "description": "Sheriff ● Troop · Lawman · Basic 1 attack · 3 orbs Cost: none. Rests the turn it arrives."
+          },
+          "feedback": {
+            "ignored": false,
+            "role": "paragraph",
+            "name": "",
+            "description": "",
+            "live": "polite"
+          },
+          "status": {
+            "ignored": false,
+            "role": "status",
+            "name": "",
+            "description": "",
+            "live": "polite"
+          }
+        }
+      },
+      {
+        "name": "Hand rules lists every hand card's rules by keyboard; Escape closes it and returns focus to its summary",
+        "passed": true,
+        "detail": {
+          "hand": [
+            "Billy",
+            "Sheriff",
+            "Billy",
+            "Sheriff"
+          ]
+        }
+      },
+      {
+        "name": "Boot Hill is won by keyboard: picks, Escape and Cancel stay silent and restore focus; each play, attack and Wizard turn is written once; the winner is in the status",
+        "passed": true,
+        "detail": {
+          "turns": 8,
+          "plays": 11,
+          "attacks": 15,
+          "escaped": 1,
+          "cancelled": 1,
+          "verdict": "You win: the Wizard Base fell.",
+          "focus": "BUTTON",
+          "ax": {
+            "role": "button",
+            "name": "Covered Wagon ● Troop · Rig · Common 1 attack · 4 orbs Guard Cost: none. Rests the turn it arrives. You own 2.",
+            "description": "Covered Wagon ● Troop · Rig · Common 1 attack · 4 orbs Guard Cost: none. Rests the turn it arrives. You own 2."
+          },
+          "liveWrites": 44,
+          "keys": 121
+        }
+      },
+      {
+        "name": "The keyboard win is saved: the Camp's next stop is no longer Boot Hill",
+        "passed": true,
+        "detail": {
+          "stop": "Raven Roost"
+        }
+      },
+      {
+        "name": "A pointer still plays a hand card and an attack on the same route",
+        "passed": true,
+        "detail": {
+          "card": "cowboy-sheriff-3",
+          "slot": "0"
+        }
+      },
+      {
+        "name": "No page exceptions or console errors",
+        "passed": true
+      }
+    ],
+    "errors": []
+  },
+  "existingFirstMatchRegression": {
+    "passed": 8,
+    "errors": []
+  }
+}

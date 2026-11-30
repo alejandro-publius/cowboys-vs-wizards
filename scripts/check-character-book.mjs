@@ -117,7 +117,7 @@ async function checkPracticeFace({click, evaluate, wait}, id) {
 
 // Play the staged book through its pages and launchers, including a troop a new player does not own.
 export async function checkCharacterBook({open, click, press, evaluate, wait}) {
-  await open("");
+  await open("?menu=1");
   await wait("document.querySelector('#title-screen details:not([open]) > summary[data-title-more]')?.checkVisibility()");
   await click("#title-screen summary[data-title-more]");
   await click("#title-screen details[open] .book-launch");

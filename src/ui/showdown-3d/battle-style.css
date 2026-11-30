@@ -1,0 +1,268 @@
+#showdown.sd-diorama {
+  --duel-gold: var(--showdown-gold);
+  --duel-copper: var(--showdown-copper);
+  --duel-plum: var(--showdown-tile);
+  --duel-ink: var(--showdown-ink);
+  --duel-type: var(--showdown-pixel);
+  --duel-attack-width: clamp(76px, calc(100vw - 240px), 92px);
+}
+
+/* The stepped corners frame the projected board without masking its controls. */
+#showdown.sd-diorama #sd-field::after {
+  --corner: linear-gradient(var(--duel-gold), var(--duel-gold));
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: 3;
+  border: 1px solid #b07952be;
+  box-shadow: 0 0 0 2px #1c131be8, inset 0 0 0 2px #26151c76;
+  background:
+    var(--corner) left top / 17px 3px, var(--corner) left top / 3px 17px,
+    var(--corner) right top / 17px 3px, var(--corner) right top / 3px 17px,
+    var(--corner) left bottom / 17px 3px, var(--corner) left bottom / 3px 17px,
+    var(--corner) right bottom / 17px 3px, var(--corner) right bottom / 3px 17px,
+    var(--corner) left 5px top 5px / 4px 4px, var(--corner) right 5px top 5px / 4px 4px,
+    var(--corner) left 5px bottom 5px / 4px 4px, var(--corner) right 5px bottom 5px / 4px 4px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+#showdown.sd-diorama :is(header > .book-launch, header > .sd-open-gallery, header > .sd-open-attacks, #sd-home, #sd-restart:not([data-replay-choice]), .table-hand-rules > summary),
+#showdown.sd-diorama > header .sd-combat-sound,
+#showdown.sd-diorama #sd-zone-rails[data-board-zones] :is(summary, button),
+#showdown.sd-diorama #sd-actions #sd-end {
+  border: 1px solid var(--duel-copper);
+  border-radius: 0;
+  background: var(--showdown-metal);
+  box-shadow: var(--showdown-trim);
+  color: var(--showdown-cream);
+}
+
+#showdown.sd-diorama > header :is(.sd-open-attacks, .sd-combat-sound) {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 5px;
+  font: 400 clamp(15px, 1.3vw, 18px) / 1 var(--duel-type);
+}
+
+#showdown.sd-diorama > header .sd-open-attacks { width: var(--duel-attack-width); }
+#showdown.sd-diorama > header .sd-combat-sound[aria-pressed="true"] {
+  color: #241218;
+  background: var(--showdown-paper);
+  box-shadow: inset 0 0 0 2px #f9dfac88, 0 2px #211320b3;
+}
+
+#showdown.sd-diorama #sd-zone-rails[data-board-zones] [data-graveyard="wizard"] {
+  color: #ead5ff;
+}
+
+#showdown.sd-diorama #sd-actions #sd-end {
+  font: 400 clamp(15px, 1.6vw, 19px) / 1 var(--duel-type);
+  text-transform: uppercase;
+  padding: 4px 9px;
+}
+
+#showdown.sd-diorama :is(header > button, #sd-restart:not([data-replay-choice]), .table-hand-rules > summary, #sd-actions #sd-end, #sd-zone-rails[data-board-zones] :is(summary, button)):is(:hover, :focus-visible) {
+  border-color: var(--duel-gold);
+  background: linear-gradient(#573a3e, var(--duel-plum));
+  color: #fff0c8;
+}
+
+#showdown.sd-diorama #sd-actions #sd-end:disabled {
+  opacity: .58;
+}
+
+#showdown.sd-diorama .table-turn {
+  padding: 4px 9px;
+  border: 1px solid #b07a50;
+  box-shadow: inset 0 0 0 2px #f9dfac88, 0 2px 0 #211320b3;
+  background: var(--showdown-paper);
+  color: #2f1f27;
+  font: 400 clamp(15px, 1.3vw, 20px) / 1.1 var(--duel-type);
+  text-shadow: none;
+  text-transform: uppercase;
+}
+
+#showdown.sd-diorama .table-series {
+  color: #ffe6b9;
+  font-family: var(--duel-type);
+}
+
+#showdown.sd-diorama #sd-field .sd-world-labels > span[data-piece-label="1"]:not(:empty) {
+  padding: 2px 5px;
+  border: 1px solid #996843;
+  border-radius: 1px;
+  background: #201621ed;
+  font: 400 clamp(13px, 1.2vw, 17px) / 1 var(--duel-type);
+}
+
+#showdown.sd-diorama #sd-field .sd-world-labels > span[data-rune-label="1"]:not(:empty) {
+  border-color: #9b6ab2;
+  background: #2a1d38ed;
+}
+
+#showdown.sd-diorama #sd-hand .sd-card.table-card-painted {
+  border-radius: 3px;
+}
+
+#showdown.sd-diorama #sd-board button[data-enemy]:enabled::after {
+  --mark: linear-gradient(var(--duel-gold), var(--duel-gold));
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    var(--mark) left top / 8px 2px, var(--mark) left top / 2px 8px,
+    var(--mark) right top / 8px 2px, var(--mark) right top / 2px 8px,
+    var(--mark) left bottom / 8px 2px, var(--mark) left bottom / 2px 8px,
+    var(--mark) right bottom / 8px 2px, var(--mark) right bottom / 2px 8px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 0 var(--duel-ink));
+  pointer-events: none;
+}
+
+.table-forecast-note:not([hidden]), .table-compare:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  border: 1px solid var(--duel-copper);
+  border-radius: 2px;
+  background: var(--duel-ink);
+  text-shadow: none;
+}
+
+.table-forecast-note:not([hidden]) {
+  padding: 4px 8px;
+  text-align: left;
+  color: #ffeecc;
+}
+
+.table-compare:not([hidden]) {
+  justify-content: center;
+  width: fit-content;
+  min-height: 44px;
+  margin-inline: auto;
+  padding: 4px 9px;
+  color: #ffe4b9;
+  font: 400 15px/1.05 var(--duel-type);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.table-compare:is(:hover, :focus-visible) {
+  border-color: var(--duel-gold);
+  background: var(--duel-plum);
+}
+
+.table-pick .ag-sprite {
+  flex: 0 0 clamp(37px, 4vw, 55px);
+  mix-blend-mode: lighten;
+}
+
+.table-pick:has(.table-forecast-note:not([hidden])) .table-compare .ag-sprite { display: none; }
+
+.table-target-copy {
+  min-width: 0;
+  text-wrap: pretty;
+  font: 500 13px/1.3 system-ui, sans-serif;
+}
+
+.table-target-copy > strong {
+  font: 400 clamp(15px, 1.6vw, 20px)/1 var(--duel-type);
+}
+
+.table-target-copy > span:last-child { display: block; }
+
+.table-target-copy .table-target-move {
+  display: inline-block;
+  margin-inline-start: 7px;
+  color: #ffd69f;
+  font: 400 13px/1 var(--duel-type);
+  text-transform: uppercase;
+}
+
+.table-forecast-dialog {
+  border: 1px solid var(--duel-gold);
+  box-shadow: inset 0 0 0 3px var(--duel-ink), inset 0 0 0 4px var(--duel-copper);
+  background: var(--duel-plum);
+}
+
+.table-forecast-dialog h2 {
+  color: #ffeac1;
+  font: 400 clamp(20px, 2.3vw, 28px)/1.05 var(--duel-type);
+  text-transform: uppercase;
+}
+
+.table-target-list button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-block-end: 5px;
+  border: 1px solid #c2995d;
+  border-radius: 2px;
+  background: #ecd0a0;
+  color: #2c1c25;
+}
+
+.table-target-list button:is(:hover, :focus-visible) { background: #ffe5b4; }
+.table-target-list button:focus-visible { outline: 2px solid #fff0ce; outline-offset: 1px; }
+.table-target-list strong { display: inline; color: inherit; }
+.table-target-list .table-target-move { color: #723e4b; }
+.table-target-list .ag-sprite { flex: 0 0 clamp(46px, 9vw, 66px); background-color: var(--duel-ink); }
+.table-forecast-dialog .table-back { min-height: 44px; }
+
+.sd-move-badge:not(:empty) {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  position: absolute;
+  z-index: 4;
+  top: 77px;
+  right: 23px;
+  max-width: min(40%, 215px);
+  min-height: 40px;
+  padding: 2px 9px 2px 4px;
+  pointer-events: none;
+  background: var(--duel-ink);
+  box-shadow: inset 0 0 0 2px var(--duel-plum), 0 2px 0 #160e16b3;
+  border: 1px solid var(--duel-copper);
+  color: #ffedc9;
+  font: 400 clamp(14px, 1.4vw, 19px) / 1 var(--duel-type);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.sd-move-badge .ag-sprite {
+  flex: 0 0 clamp(45px, 5vw, 72px);
+  mix-blend-mode: lighten;
+}
+
+@media (min-width: 800px) {
+  /* Place the zone inspector after the measured toolbar, including optional controls. */
+  #showdown.sd-diorama #sd-zone-rails[data-board-zones] {
+    left: calc(var(--duel-header-right, 280px) + 3px);
+  }
+}
+
+@media (max-width: 799px) {
+  #showdown.sd-diorama .table-turn {
+    top: 15px;
+    right: 10px;
+  }
+
+  .sd-move-badge:not(:empty) {
+    top: 86px;
+    right: 8px;
+    max-width: min(45%, 180px);
+  }
+}
+
+@media (max-width: 480px) {
+  #showdown.sd-diorama .table-turn-venue {
+    display: none;
+  }
+
+  .sd-move-badge:not(:empty) {
+    top: 105px;
+  }
+}

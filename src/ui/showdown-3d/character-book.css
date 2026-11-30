@@ -473,7 +473,7 @@ dialog.character-book::backdrop {
   height: 100%;
   grid-template-rows: minmax(0, 1fr) auto auto;
 }
-.sd-gallery.book-replay :is(.sd-gallery-menu, .sd-gallery-info, .sd-gallery-nav, .sd-gallery-reel,
+.sd-gallery.book-replay :is(.sd-gallery-menu, .sd-gallery-info, .sd-gallery-nav, .sd-gallery-reel, .sd-gallery-new-reel,
   .sd-gallery-model, .sd-gallery-angle, .sd-gallery-still, .sd-gallery-rule,
   .sd-gallery-subject, .sd-gallery-story, .sd-gallery-cue) { display: none; }
 .sd-gallery.book-replay .sd-gallery-head {
@@ -554,4 +554,8 @@ dialog.character-book::backdrop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
   }
+}
+
+body[data-showdown-retro] .character-book :is(.book-index h2, .book-entry h3, .book-watch, .book-practice) {
+  font-family: var(--showdown-pixel);
 }

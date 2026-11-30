@@ -1,0 +1,158 @@
+#showdown > header .frontier-play-launch {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 7px;
+  border: 1px solid var(--showdown-copper);
+  border-radius: 0;
+  background: var(--showdown-metal);
+  box-shadow: var(--showdown-trim);
+  color: var(--showdown-cream);
+  font: 400 16px / 1 var(--showdown-pixel);
+  text-transform: uppercase;
+}
+#showdown[data-contest-challenge] .frontier-play-launch,
+#showdown:has(#sd-curtain:not([hidden])) .frontier-play-launch { display: none; }
+.frontier-play {
+  --ticket-rule: #755137;
+  box-sizing: border-box;
+  width: min(730px, calc(100vw - 24px));
+  max-height: calc(100dvh - 20px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--showdown-gold);
+  border-radius: 0;
+  background: repeating-linear-gradient(0deg, #291720 0 1px, #170f17 1px 5px, #1d1019 5px 7px);
+  box-shadow: var(--showdown-trim), 0 10px 44px #0c0c13b8;
+  color: var(--showdown-cream);
+  font-family: var(--showdown-pixel);
+}
+.frontier-play::backdrop { background: #10141d9c; }
+.frontier-play[data-title-flow]::backdrop { background: #10141db8; }
+.frontier-play[open] { animation: play-flow-in 160ms ease-out both; }
+.play-flow-header {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 58px;
+  padding-inline: 56px;
+  place-items: center;
+  border-bottom: 2px solid var(--showdown-copper);
+  background: linear-gradient(90deg, #1a111be8, #1a111bad 64%, #1a111b55), var(--ag-mesa) center 40% / cover, var(--showdown-panel);
+}
+.play-flow-header h2 { margin: 0; font: inherit; font-size: clamp(22px, 4vw, 32px); text-transform: uppercase; color: var(--showdown-gold); text-shadow: 0 2px #160d17; }
+.frontier-play button {
+  font: inherit;
+  color: inherit;
+}
+.frontier-play button:focus-visible, .frontier-play select:focus-visible {
+  outline: 2px solid #ffdda2;
+  outline-offset: 2px;
+}
+.play-flow-header button, .play-flow-pager button, .play-flow-camp {
+  min-width: 44px;
+  min-height: 40px;
+  border: 1px solid var(--ticket-rule);
+  z-index: 1;
+  border-radius: 0;
+  background: var(--showdown-metal);
+  box-shadow: var(--showdown-trim);
+}
+.play-flow-header button { position: absolute; top: 8px; left: 10px; font: 600 23px / 1 system-ui, sans-serif; }
+.play-flow-body { padding: clamp(10px, 2.4vw, 18px); }
+.play-flow-modes, .play-flow-stages { display: grid; gap: clamp(6px, 1.4vw, 14px); }
+.play-flow-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.play-flow-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.play-flow-modes, .play-flow-stages { animation: play-flow-in 155ms ease-out both; }
+.play-flow-modes button {
+  position: relative;
+  min-width: 0;
+  min-height: 112px;
+  padding: 12px 10px 14px;
+  border: 1px solid var(--showdown-copper);
+  border-radius: 0;
+  background: linear-gradient(95deg, #1b111df5 8%, #281924d1 72%, #221824bd), var(--frontier-boot-hill) center 49% / cover;
+}
+.play-flow-modes button + button {
+  --frame-accent: var(--showdown-violet);
+  border-color: #866193;
+  background: linear-gradient(95deg, #24152df5 8%, #271b32cf 72%, #22182fbf), var(--frontier-bone-fence) center 46% / cover;
+}
+.play-flow-modes .ag-sprite { width: clamp(44px, 9vw, 102px); margin: 0 auto; mix-blend-mode: lighten; }
+.play-flow-modes strong { display: block; font-size: clamp(17px, 3.3vw, 26px); font-weight: 400; text-transform: uppercase; }
+.play-flow-modes button:is(:hover, :focus-visible) { border-color: var(--showdown-gold); --frame-accent: var(--showdown-gold); }
+.play-flow-modes span { display: block; margin-top: 5px; color: #ded1bb; font: 500 13px / 1.35 system-ui, sans-serif; }
+.play-flow-rules { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; }
+.play-flow-rules select {
+  min-height: 36px;
+  padding: 3px 8px;
+  border: 1px solid var(--ticket-rule);
+  border-radius: 0;
+  background: var(--showdown-tile);
+  color: var(--showdown-cream);
+  font-family: inherit;
+}
+.frontier-play .play-flow-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ticket-rule);
+  border-radius: 0;
+  background: var(--showdown-tile);
+  text-align: center;
+}
+.play-flow-picture {
+  display: block;
+  width: 100%;
+  height: clamp(83px, 24vh, 210px);
+  background: #253535 var(--stage-art) center / cover no-repeat;
+  image-rendering: pixelated;
+}
+.play-flow-ticket {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  width: 100%;
+  min-height: 61px;
+  padding: 5px 3px;
+  border-top: 1px solid var(--ticket-rule);
+  background: var(--showdown-metal);
+}
+.play-flow-ticket strong { font-size: clamp(14px, 2.65vw, 21px); font-weight: 400; line-height: 1.03; text-transform: uppercase; }
+.play-flow-ticket small { margin-top: 4px; color: #c4b8a9; font: 600 11px / 1.15 system-ui, sans-serif; }
+.play-flow-stage[data-state="current"], .play-flow-stage:not(:disabled):hover {
+  --frame-accent: var(--showdown-gold);
+  border-color: var(--showdown-gold);
+}
+.play-flow-stage:not(:disabled) small { color: var(--showdown-gold); }
+.play-flow-stage:disabled { --frame-accent: #694b59; }
+.play-flow-stage:disabled .play-flow-picture { filter: grayscale(.66) brightness(.64); }
+.play-flow-stage[data-state="cleared"] .play-flow-picture { filter: saturate(.7) brightness(.88); }
+.play-flow-pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 12px; }
+.play-flow-pager button { font: 600 18px / 1 system-ui, sans-serif; }
+.play-flow-pager button:disabled { opacity: .40; }
+.play-flow-camp { display: block; margin: 10px auto 0; padding: 5px 12px; }
+@keyframes play-flow-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (orientation: portrait) and (max-width: 460px) {
+  #showdown.sd-diorama:not([data-contest-challenge]) > header:has(.frontier-play-launch) {
+    max-width: calc(100vw - 88px);
+  }
+}
+@media (max-width: 460px) {
+  .frontier-play .play-flow-picture { height: clamp(78px, 20vh, 136px); }
+  .play-flow-header { min-height: 54px; }
+}
+@media (max-height: 430px) {
+  .play-flow-header { min-height: 50px; }
+  .play-flow-header button { top: 4px; }
+  .play-flow-ticket { min-height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frontier-play[open], .play-flow-modes, .play-flow-stages { animation: none; }
+}

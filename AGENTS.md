@@ -6,6 +6,8 @@ Read imports one level at a time. Never dump the repo or reference collection.
 
 ## Game design R&D
 
+Choose Kiro resource tasks using the [project decision framework](docs/submission/resource-leverage-checklist.md#how-to-choose-the-next-kiro-task). Apply it to feature, balance, playtest and release work.
+
 Codex owns the current build, pull request reviews, integration and release
 verification. Mechanics decisions from Alex and Fable 5.2 live in docs/design/.
 Use their acceptance cases when changing gameplay. Kiro's implementation,
@@ -24,6 +26,8 @@ possible. Use human playtests to judge clarity and fun.
 
 ## Working constraints
 
+- Use keyboard input and browser accessibility trees for automated accessibility checks. Leave macOS VoiceOver and its settings under the user’s control.
+
 - Source new art and motion from the user’s Tripo exports or finished assets
   and animation clips in GitHub repos they supplied. Confirm reuse rights
   and record the source. Plan any new design, asset or animation with the
@@ -40,7 +44,7 @@ possible. Use human playtests to judge clarity and fun.
   reference page is prototypes/showdown/ (/showdown/). Start Showdown work
   from docs/AGENT-ROUTER.md.
 - Showdown routes, as this checkout stages them (introduced by PR 186): the
-  site root / starts the illustrated Showdown (src/ui/showdown-3d) with the
+  site root / starts the retro illustrated Showdown (src/ui/showdown-3d) with the Play picker,
   Night Shift Saloon, Ride or Fight? challenge and Camp; /3d/ is a byte-identical
   compatibility copy of that build; /graybox/ stages the same game in the
   lightweight graybox (src/app.js) with direct Camp entry.

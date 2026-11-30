@@ -44,12 +44,12 @@ body:has(.camp-outpost[open], .builder-inspect[open]) {
   padding: clamp(1rem, 4vw, 2.25rem);
   background:
     linear-gradient(#201a1dec 0%, #231a20b8 75%, #29201fc9),
-    var(--frontier-panorama) left 84% / 145% auto no-repeat;
+    var(--frontier-raven-roost) center / cover no-repeat;
 }
 .outpost-stone .outpost-room {
   background:
     linear-gradient(#14243a55, #14243a6e),
-    var(--frontier-panorama) right bottom / 167% auto no-repeat,
+    var(--frontier-hexed-mile) center / cover no-repeat,
     #2b3852;
 }
 .outpost-trail-lock {
@@ -337,7 +337,7 @@ body:has(.camp-outpost[open], .builder-inspect[open]) {
   padding: clamp(1rem, 3.5vw, 3rem) clamp(0.7rem, 5vw, 5rem) 0;
   background:
     linear-gradient(#1b1723ad, #261d2480 280px, #23191f 850px),
-    var(--frontier-panorama) left top / max(125%, 930px) auto no-repeat,
+    var(--frontier-saloon) center top / cover no-repeat,
     #23191f;
 }
 .builder-diorama h1 {

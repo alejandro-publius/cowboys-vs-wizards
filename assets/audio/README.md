@@ -1,0 +1,27 @@
+# Showdown combat audio
+
+The stereo cues come from the project's Last Call and Rune Cannon audio review
+exports. Each cue begins at the first animation beat, 550 ms after the start of
+the review video. The cut ends with that beat, before the opponent's reply.
+
+| Cue | Source export | Time range |
+| --- | --- | --- |
+| `last-call.mp3` | `Last_Call_Audio_Review.mp4` | 0.550–2.740 s |
+| `rune-cannon.mp3` | `Rune_Cannon_Audio_Review.mp4` | 0.550–3.040 s |
+
+Source export SHA-256 values:
+
+- Last Call `161677737db4ef2137fd2bbf39747ec2374d742074ceb32e7d22a4c582009d40`
+- Rune Cannon `fbbefd400342aeed85a1df48a45095b148b24a2ec856891fcca1016091b8c5cc`
+
+To reproduce the cues, run this from the checkout with the review exports one
+directory above it. The two fades smooth the cuts.
+
+```sh
+ffmpeg -i ../Last_Call_Audio_Review.mp4 -map 0:a:0 -vn -map_metadata -1 \
+  -af 'atrim=start=0.55:end=2.74,asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st=2.15:d=0.04' \
+  -c:a libmp3lame -q:a 3 assets/audio/last-call.mp3
+ffmpeg -i ../Rune_Cannon_Audio_Review.mp4 -map 0:a:0 -vn -map_metadata -1 \
+  -af 'atrim=start=0.55:end=3.04,asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st=2.45:d=0.04' \
+  -c:a libmp3lame -q:a 3 assets/audio/rune-cannon.mp3
+```

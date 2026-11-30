@@ -321,6 +321,48 @@ export const ART = {
       b.piece("orb", C.bone, 0.2 * Math.cos(a), 1.46, 0.14 * Math.sin(a), 0.08, 0.08, 0.08);
     }
   },
+  "wizard-golden-ward": function (b) {
+    base(b, C.night, 2.2, 2.0);
+    [
+      [-0.55, 0.45, 0.2],
+      [0.5, 0.5, -0.3],
+      [0.05, -0.55, 0.5],
+    ].forEach(([x, z, r]) => b.box(C.stone, x, 0.09, z, 0.34, 0.03, 0.28, 0, r, 0)); // cracked flagstones
+    stone(b, -0.86, -0.5, -0.2, 0.7);
+    stone(b, 0.84, -0.48, 0.25, 0.7);
+    glow(b, "ring", C.gold, 0, 0.11, 0, 2.15, 0.5, 2.15); // the thin floor ring the shell rises from
+    // A Skeleton inside, seen from behind.
+    for (const s of [1, -1]) {
+      b.box(C.bone, s * 0.09, 0.3, 0, 0.08, 0.4, 0.08);
+      b.box(C.bone, s * 0.23, 0.68, 0, 0.06, 0.34, 0.06, 0, 0, s * 0.15);
+    }
+    b.box(C.bone, 0, 0.53, 0, 0.3, 0.08, 0.14);
+    b.box(C.bone, 0, 0.71, -0.03, 0.06, 0.32, 0.06);
+    for (let i = 0; i < 3; i++) b.piece("ring", C.bone, 0, 0.64 + i * 0.08, 0, 0.42 - i * 0.05, 0.09, 0.26);
+    b.piece("orb", C.bone, 0, 1.0, 0, 0.23, 0.23, 0.23);
+    // The dome: a few large open hexagon cells, so the troop stays visible. Cells toward the viewer's right flare
+    // where a blow landed. It is taller than wide, and each cell faces along the shell's normal.
+    const [across, tall] = [0.92, 1.25];
+    const cell = (theta, phi, scale, struck) => {
+      const x = across * Math.cos(phi) * Math.cos(theta),
+        y = 0.1 + tall * Math.sin(phi),
+        z = across * Math.cos(phi) * Math.sin(theta);
+      const lean = Math.atan2(Math.sin(phi) / tall, Math.cos(phi) / across) - P / 2;
+      glow(b, "hex", struck ? 0xfff3c4 : C.gold, x, y, z, scale, scale, scale, 0, -theta, lean);
+      if (struck) glow(b, "cone", 0xfff3c4, x, y, z, scale * 0.7, 0.02, scale * 0.7, 0, -theta, lean);
+    };
+    [
+      [14, 9],
+      [40, 7],
+      [64, 5],
+    ].forEach(([degrees, count], row) => {
+      for (let i = 0; i < count; i++) {
+        const theta = ((i + (row % 2) * 0.5) / count) * 2 * P;
+        cell(theta, (degrees * P) / 180, 0.6, row < 2 && Math.cos(theta - 0.6) > 0.8);
+      }
+    });
+    cell(0, P / 2, 0.45, false);
+  },
   "cowboy-sheriffs-office": function (b) {
     b.box(C.dirt, 0, 0.04, 0.1, 2.4, 0.08, 2.0);
     b.box(C.plank, 0, 0.68, -0.25, 1.6, 1.2, 0.9);
