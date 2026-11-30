@@ -238,9 +238,9 @@
 }
 
 @media (min-width: 800px) {
-  /* Align the rail after Attacks, sound, book, gallery and the return button. */
+  /* Place the zone inspector after the measured toolbar, including optional controls. */
   #showdown.sd-diorama #sd-zone-rails[data-board-zones] {
-    left: calc(12px + var(--duel-attack-width) + 4 * 44px + 5 * 3px);
+    left: calc(var(--duel-header-right, 280px) + 3px);
   }
 }
 
