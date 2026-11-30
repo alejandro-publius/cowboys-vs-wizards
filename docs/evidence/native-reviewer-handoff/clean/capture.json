@@ -1,0 +1,8 @@
+{
+  "cli": "3.7.1",
+  "harness": "V3",
+  "codeRevision": "4426b22",
+  "sourceStreamSha256": "7b7198e69ac8bbf8bddce99d3362930cc80d82a1a8fe73aee7f07d841b803660",
+  "workerReceiptSha256": "6d5547729bd73987fc41516b6611d6aed4dc1adbce1f225eb3f5adec406b001b",
+  "fields": "Selected native shell completion and child return. Prompts, reasoning and unrelated CLI activity are omitted."
+}
