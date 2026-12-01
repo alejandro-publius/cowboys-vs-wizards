@@ -97,7 +97,7 @@ const server = createServer(async (request, response) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const site = `http://127.0.0.1:${server.address().port}${BASE_PATH}`;
 report.site = site;
-const get = async (rel, redirect = "follow") => { const r = await fetch(site + rel, {redirect}); return {status: r.status, location: r.headers.get("location"), bytes: Buffer.from(await r.arrayBuffer())}; };
+const get = async (rel, redirect = "follow") => { const r = await fetch(site + rel, {redirect, signal: AbortSignal.timeout(20000)}); return {status: r.status, location: r.headers.get("location"), bytes: Buffer.from(await r.arrayBuffer())}; };
 let failed = null;
 
 try {
@@ -111,7 +111,10 @@ try {
   failed = error;
   report.failure = error.stack ?? String(error);
 } finally {
-  server.close();
+  await new Promise((done) => {
+    server.close(done);
+    server.closeAllConnections();
+  });
 }
 await mkdir(outDir, {recursive: true});
 await writeFile(path.join(outDir, "pages-tree.json"), JSON.stringify(report, null, 2) + "\n");
@@ -219,14 +222,14 @@ async function browserChecks() {
   const profile = await mkdtemp("/tmp/kiro-pages-chrome-");
   const child = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
     "--no-default-browser-check", "--mute-audio", "--hide-scrollbars", "--window-size=1440,900", "about:blank"], {stdio: ["ignore", "ignore", "pipe"]});
-  let stderr = "";
+  let stderr = "", cdp;
   try {
     const ws = await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error(`no DevTools URL from Chrome in 30 s:\n${stderr}`)), 30000);
       child.stderr.on("data", (chunk) => { stderr += chunk; const m = stderr.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(timer); resolve(m[1]); } });
       child.once("exit", (code) => { clearTimeout(timer); reject(new Error(`Chrome exited with ${code}`)); });
     });
-    const cdp = await connect(ws);
+    cdp = await connect(ws);
     const {targetId} = await cdp.send("Target.createTarget", {url: "about:blank"});
     const {sessionId} = await cdp.send("Target.attachToTarget", {targetId, flatten: true});
     const send = (method, params) => cdp.send(method, params, sessionId);
@@ -310,7 +313,7 @@ async function browserChecks() {
     const replay = await checkReplayInspector({open, evaluate, wait, send, press, tabTo, activateByKey, axTree, requests});
     clean();
     check("Replay Inspector matches the Billy CLI on every move, the first divergence and both endings", replay);
-    if (replayOnly) { cdp.close(); return; }
+    if (replayOnly) { return; }
 
     if (arc) {
       const world = `document.querySelector('#showdown:not([hidden]) #sd-field[data-battlefield="${arc}"] canvas.sd-world')?.width > 0`;
@@ -1186,8 +1189,8 @@ async function browserChecks() {
     clean();
     await send("Emulation.setDeviceMetricsOverride", {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
     check(`740 x 375 keyboard: after the Fight, Tab reaches Continue to Boot Hill on screen (y ${keyed.top}-${keyed.bottom}, scroll ${keyed.scrollY}); Boot Hill keeps its control row and Enter plays the focused card`);
-    cdp.close();
   } finally {
+    cdp?.close();
     if (child.exitCode === null) {
       const exited = new Promise((resolve) => child.once("exit", resolve));
       child.kill("SIGTERM");
@@ -1202,24 +1205,43 @@ function connect(url) {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url);
     const waiting = new Map(), listeners = new Set();
-    let next = 0;
+    let next = 0, closed;
+    const opening = setTimeout(() => disconnect(new Error("Chrome DevTools did not connect in 20 s")), 20000);
+    function disconnect(error) {
+      if (closed) return;
+      closed = error;
+      clearTimeout(opening);
+      reject(error);
+      for (const entry of waiting.values()) entry.reject(error);
+      waiting.clear();
+      ws.close();
+    }
     ws.addEventListener("message", ({data}) => {
       const message = JSON.parse(data);
       if (message.id === undefined) { for (const listener of listeners) listener(message); return; }
       const entry = waiting.get(message.id);
-      waiting.delete(message.id);
       if (message.error) entry?.reject(new Error(`${entry.method}: ${message.error.message}`));
       else entry?.resolve(message.result);
     });
-    ws.addEventListener("error", () => reject(new Error(`WebSocket error on ${url}`)));
-    ws.addEventListener("open", () => resolve({
-      send(method, params = {}, sessionId) {
-        const id = ++next;
-        ws.send(JSON.stringify({id, method, params, ...(sessionId ? {sessionId} : {})}));
-        return new Promise((ok, fail) => waiting.set(id, {resolve: ok, reject: fail, method}));
-      },
-      on: (listener) => listeners.add(listener),
-      close: () => ws.close(),
-    }));
+    ws.addEventListener("error", () => disconnect(new Error("Chrome DevTools WebSocket failed")));
+    ws.addEventListener("close", () => disconnect(new Error("Chrome DevTools disconnected")));
+    ws.addEventListener("open", () => {
+      if (closed) return;
+      clearTimeout(opening);
+      resolve({
+        async send(method, params = {}, sessionId) {
+          if (closed) throw closed;
+          const id = ++next;
+          const response = new Promise((ok, fail) => {
+            waiting.set(id, {resolve: ok, reject: fail, method});
+            ws.send(JSON.stringify({id, method, params, ...(sessionId ? {sessionId} : {})}));
+          });
+          const timer = setTimeout(() => waiting.get(id)?.reject(new Error(`Chrome timed out: ${method}`)), 20000);
+          try { return await response; } finally { clearTimeout(timer); waiting.delete(id); }
+        },
+        on: (listener) => listeners.add(listener),
+        close: () => disconnect(new Error("Chrome DevTools connection closed by the Pages check")),
+      });
+    });
   });
 }
