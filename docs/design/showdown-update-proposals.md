@@ -64,3 +64,33 @@ The queue carries forward affected cards, silhouette comparisons, replay checks 
 [Rail Yard proposal](../../tasks/showdown-updates/rail-yard.json) and [developer report](../evidence/showdown-rail-yard-proposal.md). It shows how extra prevention could stall a Guard matchup, how a spell might clear the charge for a troop, and how a slower game could affect traps. The draft stays in the proposal folder while the team decides which rule and visual checks to try.
 
 Kiro CLI 3.8.0 on Opus 5.5 drafted the region, outlaw, card and attack concepts. The two drafting calls used 0.719 credits in total. Codex checked the proposal against the current cover, trap and counterattack rules and edited the worked example. The final Kiro draft came from session `sess_7bf86200-1825-4930-b62f-5d74177ef3d7`.
+
+### Verify pending and stale Rail Yard decisions
+
+At `cf56e93`, Rail Yard’s `snapshotSha256` starts with `a8b1fcfcc544`. Save its `digest` output as `rail-yard.decision.json` in an empty temporary directory. Add `"reviewer": "fixture-only"` and `"decision": "pending"`. Check the tracked draft with `check-approval` using that file, and give the queue its directory with `--decisions`. Repeat both checks after each edit to the fixture.
+
+| Temporary decision record | Queue state | Reason for rejection |
+| --- | --- | --- |
+| Current digest, pending | `awaiting decision` | Decision is pending |
+| Replace only `approvalDigest` with a string of 64 zeros | `stale` | Decision is pending and `approvalDigest` mismatches |
+| Set `decision` to `"approved"` on the same stale fixture | `stale` | `approvalDigest mismatch.` |
+
+The queue exited 0 in all three cases. Each approval check exited 2 with `approved: false` and `deployPermission: false`.
+
+## Test a Wanted reward and its counterplay
+
+Kiro proposed comparing Mounted Billy's two legal attacks against the draft Toll Conjurer. Codex ran the following fixed position against the Showdown rules at `8f5449a`. The hunt-four fixture opened with six orbs on the Wizard boss. Both sides ended their first turn. Each branch started from the same seeded opening and used actions from the engine's legal list.
+
+| Seed 1, turn 3 | Wizard Base | Toll Conjurer | Mounted Billy |
+| --- | ---: | ---: | ---: |
+| Before the attack | 4 | 6 | 5 |
+| Ride past the boss | 3 | 6 | 5 |
+| Fight the boss | 4 | 3 | 3 |
+| Ride after the Wizard set Hex | 4 | 6 | 5 |
+| Fight after the boss took cover | 4 | 3 | 5 |
+
+Hex cancels the ride. Cover lets the boss take the hit without counterattacking. These exceptions belong in the proposed lesson before a player tries it. The fixed position demonstrates the trade-off. A first-time player still needs to test whether the lesson teaches it. [Combat rules](../../src/game/showdown/rules.js)
+
+The draft pays a Dynamiter after hunt five. In an isolated copy of the progression module with only the draft added to its roster, a player who owned two Dynamiters collected a third and kept all six Trail wins on reload. A player who owned three collected a fourth and reloaded into a new save with zero wins. As a control, the shipped Lantern Wraith capture survived the same round trip with all six wins. Keep the Toll Conjurer draft out of the roster pending a reward decision. [Reward and reload code](../../src/game/showdown/progress.js)
+
+The normal Kiro bounty verifier now includes `rewardCompatibility` on valid draft packages. It reports the card's rarity, copy limit, existing ways to earn it, and applicable save risks. The Toll Conjurer had at least one Cowboy win on each of five hunts with seeds 0–3. That same report flagged the three-copy limit and the rulebook's Legendary capture requirement. The checker also identifies a proposed reward already paid by a shipped bounty. [Verifier](../../scripts/verify-showdown-bounty-draft.mjs) · [Regression cases](../../tests/game/showdown-bounty-draft.test.js)

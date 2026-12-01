@@ -1,0 +1,80 @@
+{
+  "checkedOn": "2026-12-01",
+  "candidateCommit": "f7d60e2f8ec753858887e18db2c5d5295fb98283",
+  "isolation": "Each Kiro CLI session installed orb-duel-review in a separate KIRO_HOME and bound it to the same disposable checkout. For the matching case, the allowed mcp-boot-hill path in that checkout contained a byte-for-byte copy of boot-hill-732bf6a.json. The historical receipt and all game engine files remained as committed.",
+  "cases": [
+    {
+      "sessionId": "sess_e427a409-c992-4d42-ad22-5f77ef9f1d30",
+      "model": "claude-opus-5.5",
+      "tool": "@orb-duel-review/review/inspect_showdown_receipt",
+      "input": {
+        "receipt": "mcp-boot-hill"
+      },
+      "sourceReceipt": "docs/evidence/showdown-installed-power/boot-hill-732bf6a.json",
+      "version": "1.7.0",
+      "candidateEngine": {
+        "sha256": "100efc6e8053e0daf22eabcdc4062b060feed9612d83a3ac6792c52d1596fe5a",
+        "fileCount": 8
+      },
+      "receiptSha256": "202e52ea33aad5e116240bba5d2abad7a8df2186256f821fe4e39b7570953ca5",
+      "recordedEngine": {
+        "sha256": "100efc6e8053e0daf22eabcdc4062b060feed9612d83a3ac6792c52d1596fe5a",
+        "fileCount": 8
+      },
+      "verdict": "pass",
+      "reasons": [],
+      "changedFiles": [],
+      "replay": {
+        "actions": 15,
+        "illegalActionAt": null,
+        "result": {
+          "winner": "cowboy",
+          "reason": "base"
+        },
+        "matchesRecordedResult": true
+      }
+    },
+    {
+      "sessionId": "sess_7c0ed2e4-9659-4083-b7a4-a231aedbfd4d",
+      "model": "claude-opus-5.5",
+      "tool": "@orb-duel-review/review/inspect_showdown_receipt",
+      "input": {
+        "receipt": "installed-power-boot-hill"
+      },
+      "sourceReceipt": "docs/evidence/showdown-installed-power/boot-hill-receipt.json",
+      "version": "1.7.0",
+      "candidateEngine": {
+        "sha256": "100efc6e8053e0daf22eabcdc4062b060feed9612d83a3ac6792c52d1596fe5a",
+        "fileCount": 8
+      },
+      "receiptSha256": "7a61dadcf0145224a2ad1276e50691ca2b0ec1b9118abe1ca1126b8ac4a92260",
+      "recordedEngine": {
+        "sha256": "1bc43654272bc0b99951cd11200377675f1ab554893e45e16f12c00b1ec9b8ee",
+        "fileCount": 7
+      },
+      "verdict": "stale",
+      "reasons": [
+        "proof engine fingerprint differs from the current Showdown engine (stale proof)"
+      ],
+      "changedFiles": [
+        "src/game/card-specs.generated.js",
+        "src/game/showdown/cards.js",
+        "src/game/showdown/contract.js",
+        "src/game/showdown/progress.js",
+        "src/game/showdown/rules.js",
+        "src/match/showdown-session.js",
+        "src/game/frontier-kit/seeded-rng.js"
+      ],
+      "replay": {
+        "actions": 23,
+        "illegalActionAt": null,
+        "result": {
+          "winner": "cowboy",
+          "reason": "base"
+        },
+        "matchesRecordedResult": true
+      }
+    }
+  ],
+  "independentReplay": "See the corresponding verification in ../showdown-installed-power.md."
+}

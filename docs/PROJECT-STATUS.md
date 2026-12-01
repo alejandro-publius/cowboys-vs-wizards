@@ -4,6 +4,8 @@
 
 For the commit and HTML checksum currently served to players, open the [live deployment manifest](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json). The [Pages workflow](../.github/workflows/pages.yml) verifies them after deployment.
 
+The December 1 review candidate fixes an off-center phone tap that could damage the wrong Skeleton and makes the Rules Desk answer Hellfire questions. Its developer-facing Wanted verifier also flags rewards that could reset a player’s save. The 37-second Boot Hill opening is ready for editing. The first-time iPhone session and the narrated submission cut remain open. [Phone regression](evidence/human-device-check.md) · [Wanted review](design/showdown-update-proposals.md#test-a-wanted-reward-and-its-counterplay) · [Video capture](submission/showdown-final-capture-sheet.md#recorded-boot-hill-opening)
+
 On the retro title screen, **Play** opens Campaign and Even Fight, followed by the battlefield picker. **Attacks** opens the replay gallery, **Camp** opens progression, and **Saloon** opens the playable character book. Open **Ride or Fight?** under More to try the recorded Outrider turn. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Open the book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play)
 
 Choose **Wanted** in the Saloon to scout the Graveyard Dragon or read the Lantern Wraith’s entry. Each poster tracks five campaign wins. The fifth awards the Cowboy version of that boss, whose field-guide page opens its move replay and the 16-card deck builder. [Campaign screenshots](../README.md#from-a-wanted-poster-to-your-deck) · [Browser check](../scripts/browser-showdown-bounty-journey.mjs)

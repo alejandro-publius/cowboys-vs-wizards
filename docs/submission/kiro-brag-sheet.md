@@ -67,7 +67,12 @@ On December 1 the register reached **108 of 130 verified**. Six parallel Opus 5.
 
 ### December 1 release checks
 
+The register records **110 of 130 verified**. K-008 is complete. The retired lane trap stays deferred. [Closeout register and remaining evidence](../design/kiro-130-antigravity-handoff.md)
+
 - **K-008 links the Hellfire ruling to the shipped rule and an independent referee.** Alex kept the eligible-troop rule. Kiro drafted the player-facing rule and acceptance test. The updated referee and engine agree on the seed-109 opening and all 154,202 actions in the re-frozen 2,500-duel comparison. [Ruling and proof](../evidence/showdown-hellfire-decision-packet.md)
+- **An attack review expires when contact timing changes.** Kiro proposed binding the Singularity replay to the developer’s approval digest. The current targeted replay displays the Sheriff losing one orb. Changing contact by 50 ms in a disposable copy invalidates the scripted approval. [Browser and approval evidence](../evidence/kiro-singularity-contact-1854a80.md)
+- **Kiro's Wanted review catches rewards that could erase progress.** Kiro identified a test for the proposed Toll Conjurer and Codex added the reward checks to the draft verifier. In a disposable copy, a fourth Dynamiter reset a completed Trail on reload. A third Dynamiter and a shipped Wraith capture both preserved the save. The proposed outlaw stays in review. [Counterplay and reward checks](../design/showdown-update-proposals.md#test-a-wanted-reward-and-its-counterplay)
+- **The installed Kiro Power judges a replay against the current engine.** On candidate `f7d60e2`, a 15-action Boot Hill recording passed and an older 23-action recording was marked stale. Codex independently replayed both to the same recorded wins. [Native calls and independent comparison](../evidence/showdown-installed-power.md#december-1-candidate-replay)
 
 ### November 30 release checks
 

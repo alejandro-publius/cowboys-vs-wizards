@@ -4,6 +4,12 @@ The [November 30 provenance index](evidence/kiro-provenance-index-1130.md) binds
 
 Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles. This file records work as it happens and supplies evidence for the Kiroween submission. Codex prepared this initial log and the accompanying steering file. Kiro activity starts when a Kiro session actually performs and records work.
 
+## December 1 · Hellfire and Wanted reward checks
+
+The fixed register reached 110 of 130 after K-008. Native Kiro CLI on Opus 5.5 drafted the Hellfire requirement test and card-name lookup. Codex verified the Rules Desk citations and referee comparison. [Hellfire decision](evidence/showdown-hellfire-decision-packet.md)
+
+Two Kiro CLI sessions reviewed the Toll Conjurer separately. `sess_df4fc77b-a890-4044-a472-fcb87fd60aba` specified the ride-versus-fight comparison. `sess_9d61e212-e08a-4ae8-bbc3-18b2c73c73d2` specified the fifth-win save control. Codex CLI added the reward report at `f7d60e2`. An independent run confirmed a fourth Dynamiter would reset the six-win Trail in a disposable copy. [Results for the designer](design/showdown-update-proposals.md#test-a-wanted-reward-and-its-counterplay)
+
 ## December 1 · Proposal checks and Listen replay
 
 Six parallel Kiro CLI sessions on Claude Opus 5.5 built a proposal silhouette gate, a weekly review queue, an expanded Balance Gate Power tutorial, a native proposal-review Skill, and a repeatable Listen-mode browser check. Another session reproduced the two Hellfire rulings for a design decision. The register reached 108 of 130 verified after adding these checks and three earlier results. [Native sessions, controls, and commands](evidence/kiro-deep-capabilities.md)

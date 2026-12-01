@@ -13,6 +13,8 @@ Kiro CLI on Opus 5.5 drafted the rulebook and requirement test in session `sess_
 | Re-frozen comparison | The same 2,500 seeded duels and 154,202 recorded actions matched after every action. Zero state mismatches, unsupported rules, or oracle contract violations. |
 | Complete judge proof | Historical defect evidence and the 250-duel illustrated browser receipt remain outstanding. |
 
+Players can also type a Hellfire question in the Rules Desk. Kiro CLI proposed the card-name lookup in session `sess_d3d5c31f-919e-4463-ad85-44875e08f1f7`. Codex CLI found the three citations displaced by the added rule and verified their regenerated line numbers. The integrated desk now cites the eligibility rule, including the Even Fight exception. All 21 indexed clauses match their sources and all 15 Rules Desk tests passed. [Rules Desk regression](../../tests/match/rules-desk.test.js)
+
 The original freeze remains available at `cf56e93`, with its original first-run receipt. [Updated comparison receipt](../../proof/referee/receipts/first-run-5d113c514709c608f410d2d4a6541f56eeabcc44b72672f03088e7e3fcd9d103.json) · [Requirement map](../requirement-test-map.md) · [Rulebook](../../prototypes/showdown/RULEBOOK.md#10-rulings)
 
 ## Original decision packet

@@ -1,6 +1,6 @@
 # Showdown final capture sheet
 
-Claude Code drafted this handoff on December 1, 2026, from a detached checkout of `232b524` (`232b524998db7a0789383ae0b45184c55b180b9a`). It plans a new game-first walkthrough of that build with a 2:44 runtime, or 2:36 without the optional shot 6. The video opens with a Boot Hill win and its reward, plays the confirmed routes, and ends on one Kiro proposal going through developer review. None of this footage has been captured yet. Category, owner narration, publication and acceptance remain open. See [Left open](#left-open-for-the-owner).
+Claude Code drafted this handoff on December 1, 2026, from `232b524`. The planned walkthrough runs 2:44, or 2:36 without the optional sixth shot. It opens with a Boot Hill win and ends with a developer reviewing a Kiro proposal. The first three shots now have a 37.083-second silent take from the illustrated `cf56e93` build. Label each segment by its filmed build. The owner still needs to approve the narration and final cut. [Recording details](#recorded-boot-hill-opening) · [Publication checklist](#left-open-for-the-owner)
 
 The silent 1:51 review export is **reference footage only**. Its parts are mapped in [What the 1:51 reference covers](#what-the-151-reference-covers). Every gameplay clip in it predates this build's Play picker and troop silhouettes.
 
@@ -8,9 +8,9 @@ The silent 1:51 review export is **reference footage only**. Its parts are mappe
 
 | # | Time | Len | Shot | Footage |
 | --- | --- | --- | --- | --- |
-| 1 | 0:00–0:18 | 18 s | Boot Hill: the last turn | NEW |
-| 2 | 0:18–0:32 | 14 s | The win reward | NEW |
-| 3 | 0:32–0:42 | 10 s | The Trail's next stop | NEW |
+| 1 | 0:00–0:18 | 18 s | Boot Hill: the last turn | Recorded, raw 0:00–0:14.067 |
+| 2 | 0:18–0:32 | 14 s | The win reward | Recorded, raw 0:14.067–0:24.567 |
+| 3 | 0:32–0:42 | 10 s | The Trail's next stop | Recorded, raw 0:24.567–0:37.083 |
 | 4 | 0:42–1:02 | 20 s | Ride or Fight? | RECAPTURE |
 | 5 | 1:02–1:22 | 20 s | Wanted: scout the Dragon | NEW |
 | 6 | 1:22–1:30 | 8 s | Hunt five: the boss joins you (optional, cut first) | RECAPTURE |
@@ -22,6 +22,12 @@ The silent 1:51 review export is **reference footage only**. Its parts are mappe
 | 12 | 2:34–2:44 | 10 s | End card | NEW, or reuse the 1:51 end card |
 
 NEW: no existing footage. RECAPTURE: older footage exists, but it shows an earlier build. The draft narration has 275 words over 164 seconds, about 101 words per minute. It has not been timed aloud.
+
+## Recorded Boot Hill opening
+
+The rehearsal and the filmed take used fresh Chrome profiles on seed 0. Both played exactly the same actions, including 11 card plays and 15 attacks. On turn 17 the Sheriff took the Wizard Base's last orb. The player kept Covered Wagon, returned to the Campaign picker and opened Raven Roost. The filmed run reported zero browser errors.
+
+`Showdown_Boot_Hill_Opening.mp4` contains 2,225 H.264 frames at 1920 × 1080 and 60 fps, with no audio track. Its SHA-256 is `fe29a2edc11326239e7727b0f6903e4a86f0c7e0cee5e074d181502d3a9cb658`. The staged pages manifest identified `cf56e93c96df870726e5b963f866eb60075f7782`. The table’s planned edit points and the raw take’s actual timestamps serve different purposes.
 
 ## Before recording
 
@@ -45,9 +51,9 @@ Clicks are in **bold**. Narration is a draft for the owner, who may re-record it
 
 ### 2 · 0:18–0:32 · The win reward
 
-- **Picture and clicks.** The result panel reads "New in your collection", "You earned Covered Wagon ×2." and "In your deck now: Covered Wagon ×2 in place of Sheriff ×2." Hold two seconds. Under "Bonus: pick 1 more card to keep", click **Deadeye** or **Covered Wagon**. Hold on the "Added …" line and the **Build with …** button.
-- **On screen.** The panel text, held long enough to read.
-- **Narration (21 words).** "Winning pays. Two Covered Wagons join your collection and replace two Sheriffs in your deck. Then you keep one bonus card."
+- **Picture and clicks.** In the illustrated `cf56e93` rehearsal the board showed **Choose a card**, with **Covered Wagon** and **Deadeye**. Choose **Covered Wagon**, then hold on **Added Covered Wagon** and **Build with Covered Wagon**.
+- **On screen.** The available cards and the confirmation after selection.
+- **Narration (19 words).** "Winning earns a bonus card. I’ll take Covered Wagon, a troop with Guard I can build around next match."
 - **Source.** Panel text: `src/ui/showdown-screen.js:97`, `:100`, `:425-433`. Payout and offer were computed from the engine for a new save ([verification](#verification-receipt)). The deck stays at 16 cards.
 
 ### 3 · 0:32–0:42 · The Trail's next stop
@@ -155,7 +161,7 @@ Before the last command, create `.artifacts/capture-sheet/pending.decision.json`
 
 | Shot | Existing footage | Why it cannot stand for `232b524` | Action |
 | --- | --- | --- | --- |
-| 1–3 | None. No recorded video shows an illustrated duel won and its reward. The Play picker arrived in `5dd316b` (November 29), after every existing clip. | — | Capture new |
+| 1–3 | The 37.083-second illustrated take contains the last turn, reward and Raven Roost. | Filmed on `cf56e93` | Edit and caption the verified take |
 | 4 | 1:51 export 0:05–0:14, which is the trailer's `outrider` scene. Also the private November 23 draft (`35d7447`) and the 1:59 cut (`dad6175`). | `6a8f987` and `97ee4b8` (November 30) changed the troop silhouettes, and `5dd316b` changed the title | Recapture |
 | 5 | [Gallery still 01](../media/devpost/01-scout-the-graveyard-dragon.png), at `79c1d0d` | A still, from before the silhouette change | Capture new video |
 | 6 | Gallery stills [02](../media/devpost/02-capture-after-five-hunts.png) and [03](../media/devpost/03-captured-dragon-in-deck.png), at `79c1d0d` | Stills, from before the silhouette change. Card faces reuse the board miniatures ([3D README](../../src/ui/showdown-3d/README.md)), and `6a8f987` changed those models. | Recapture, or use the stills with the owner's approval |
@@ -227,7 +233,7 @@ This is the evidence note for this sheet. Everything below ran on December 1 in 
 | Shot timings and narration rate | Shots are contiguous from 0:00 to 2:44, every shot is at or under 2.2 words per second, and the total is 275 words |
 | `node scripts/check-links.mjs` | Recorded in the commit message for this sheet |
 
-**Not run, with reasons.**
+**Limits of Claude Code's original shot-planning session at `232b524`.** The later Boot Hill take and its video inspection are recorded above.
 
 - **Staging and browser checks were blocked.** That covers `npm ci`, `stage-pages.mjs --commit …` and `check-pages-tree.mjs --browser`. No dependencies are installed in this worktree. The `node_modules` entry here is a symlink into another worker's worktree, outside this session's allowed directory, and installing is out of scope. Route claims therefore rest on the source lines cited and the `26027df` receipt.
 - **`ffprobe` was not run** because it needed an approval this session could not give. The trailer's MP4 header was read with Node instead.

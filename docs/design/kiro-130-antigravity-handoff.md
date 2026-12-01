@@ -1,10 +1,10 @@
-# Showdown after 130 verified Kiro capabilities
+# Closing out Showdown's Kiro capabilities
 
 ## 1. What the milestone gives us
 
-The December 1 version 53 workbook recorded **108 verified capabilities out of 130 listed**. This document preserves that baseline inventory. The closeout since then proved K-025 with a real IDE hook, bringing verification to **109 of the same 130**. Use the tracker for current status. [K-025 witness](../evidence/kiro-native-ide-hook-130.md)
+The December 1 version 53 workbook recorded **108 verified capabilities out of 130 listed**. The native IDE hook K-025 and the Hellfire requirement K-008 now bring the total to **110 of the same 130**. The appendix preserves the version 53 inventory. [K-025 witness](../evidence/kiro-native-ide-hook-130.md) · [K-008 ruling and proof](../evidence/showdown-hellfire-decision-packet.md)
 
-| Already verified | Count | What it contributes |
+| Verified in version 53 | Count | What it contributes |
 | --- | ---: | --- |
 | Testing and release | 24 | Reproducible checks against the actual game and pinned builds |
 | CLI and models | 15 | Native execution, context handoffs, and reproducible model attribution |
@@ -19,14 +19,25 @@ The December 1 version 53 workbook recorded **108 verified capabilities out of 1
 
 The practical destination is a Showdown team that can take an update from a player problem to a reproducible build decision. Players get clearer attacks, better opponent choices, and fresh content. Designers get a record of what improved, which matchups could get worse, and what evidence would justify changing the decision. A creator outside Showdown should also be able to run the balance method against their own rules through Frontier Kit. [Verified capabilities](../evidence/kiro-deep-capabilities.md) · [Proposal workflow](showdown-update-proposals.md)
 
-## 2. What still counts toward 130/130
+## 2. Finishing at 120 verified capabilities
+
+The closeout goal is 120 verified capabilities from the original K-001–K-130 register. Antigravity CLI on Neon XHigh reviewed the full 130-ID list in session `7b6ab556-f66d-45fa-b072-514512859477`. After K-008, ten verifications remain on the path below.
+
+| Order | Rows | Evidence to collect |
+| ---: | --- | --- |
+| 1 | K-005, K-006, K-092, K-098 | Observe one first-time player on a pinned build and use a physical iPhone for deck and Safari checks. Record actual VoiceOver speech separately from the first-time observations. See the [session plan](../evidence/human-device-check.md#first-time-iphone-session). |
+| 2 | K-008 | Verified. Alex kept the existing eligible-troop rule. The seed-109 check and re-frozen comparison passed. [Ruling and proof](../evidence/showdown-hellfire-decision-packet.md) |
+| 3 | K-101, K-102, K-103 | Confirm eligibility and credits, approve the final recording, verify signed-out playback, and add Alex's own reflection about a decision Kiro helped him make. [Submission packet](../submission/devpost-packet.md) |
+| 4 | K-079, K-113, K-114 | Confirm the standalone Crew submission, witness the Kiro extension opening the shared spec in a supported VS Code version, and record both Billy gate exits from the interactive Kiro Dev Container. |
+
+Verify rules alignment against the actual submission and its required fields. Record the judges' score when it is available.
 
 | # | Register row | Closure evidence | Next owner |
 | ---: | --- | --- | --- |
 | 1 | K-005 Guided first-match spec | Observe a first-time player on the normal URL and a reproducible seed. Record where they hesitate, what they understood, and the exact build. Include the assistive-tech gap identified by the spec. | Playtester and device owner, with Claude preparing capture tasks |
 | 2 | K-006 Deck builder readability | Repeat the existing narrow-screen save, cancel, and reload flow on a physical device with a first-time player. Record legibility, focus, errors, and whether the selected deck reaches a real duel. | Player and device owner |
-| 3 | K-007 Trap-zone spec | Confirm the remaining card identity and copy decisions, then attach the named requirement-to-engine and actual illustrated browser evidence for set, reveal, and privacy. | Design owner and Kiro |
-| 4 | K-008 Spec correctness | Decide the seed-109 empty-board Hellfire rule. Apply it to the current spec, engine and independent referee, then replay the named test and update the requirement map. | Alex/Fable, then Kiro |
+| 3 | K-007 Trap-zone spec | Alex retired the lane implementation and closed its issue as not planned. Keep the spec as historical evidence and use Showdown's native trap path. [Owner decision](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/85#issuecomment-7031408459) | Retired |
+| 4 | K-008 Spec correctness | Alex kept the eligible-troop rule. The rulebook, named test, requirement map and independent referee now agree. [Ruling and proof](../evidence/showdown-hellfire-decision-packet.md) | Completed |
 | 5 | K-025 Native IDE hook execution | Verified after the baseline. A matching IDE save triggered the command and an unrelated save produced no receipt. | Completed |
 | 6 | K-030 Enterprise MCP governance | When a team actually needs it, show an allowed service works and an unapproved service is denied under the real org policy. | Org admin, optional |
 | 7 | K-046 Remote OAuth MCP | When there is a real remote service to connect, observe consent and a scoped successful tool call, plus a refused or revoked case. | Service owner, optional |
@@ -46,11 +57,15 @@ The practical destination is a Showdown team that can take an update from a play
 | 21 | K-113 Shared .kiro configuration in VS Code | Open the pinned repository in the Kiro extension and capture it reading the actual spec and identifying the two configured balance thresholds. | IDE user |
 | 22 | K-114 Judge Dev Container | Reopen it from a fresh interactive Kiro IDE session, record the SHA, then observe the intended reject exit 2 and accept exit 0. | IDE user |
 
-The Singularity contact check and the optional attack presentation digest are now integrated. Illustrated Bear Trap browser evidence also exists. It supports the current game and leaves the older lane prototype's owner decision open. [Contact check](../evidence/kiro-singularity-contact-1854a80.md) · [Approval digest](../evidence/kiro-vfx-review-identity.md) · [Trap evidence](../evidence/kiro-trap-browser-1854a80.md) · [Hellfire decision packet](../evidence/showdown-hellfire-decision-packet.md) · [Judge capture sheet](../submission/showdown-final-capture-sheet.md)
+The Singularity contact check and the optional attack presentation digest are integrated. The normal Dry Gulch duel now has a legal seeded cast and desktop and phone-emulated capture. Physical-phone review and owner visual approval remain open. The illustrated Bear Trap browser check covers the native Showdown trap. [Contact and browser check](../evidence/kiro-singularity-contact-1854a80.md#cast-in-an-ordinary-duel) · [Approval digest](../evidence/kiro-vfx-review-identity.md) · [Trap evidence](../evidence/kiro-trap-browser-1854a80.md)
 
-Prioritize one documented first-time session and one real iPhone/VoiceOver run. They can advance guided first match, deck readability, human feedback, and device verification using the same pinned build. The Hellfire decision and the final media approval have separate owners. Keep registry, enterprise, remote OAuth, mobile Kiro, and similar integrations tied to a real use case.
+Prioritize one documented first-time session and one real iPhone/VoiceOver run. They can advance guided first match, deck readability, human feedback, and device verification using the same pinned build. Keep registry and enterprise integrations tied to a concrete project use case.
 
-The local judge-container follow-up started the existing Colima VM and verified the Docker daemon was available. The exact configured `mcr.microsoft.com/devcontainers/javascript-node:22-bookworm` image was absent from its cache. The IDE container verification remains open. The Boot Hill capture rehearsal advanced to turn 11 and still hit a covered hand control. The existing 2:44 capture sheet remains the working plan for the final video.
+The installed VS Code reports 1.125.1. Kiro for VS Code requires 1.145 or later and uses its own sign-in. [Kiro setup](https://kiro.dev/docs/extensions/vscode/setup/)
+
+The judge-container follow-up started the existing Colima VM and verified Docker was available. Its cache lacked the configured `mcr.microsoft.com/devcontainers/javascript-node:22-bookworm` image. The interactive IDE container check remains open.
+
+Kiro traced the Boot Hill recorder's unreliable input to animation timing. Codex CLI repaired the recorder and the coordinator verified a fresh take on the Mac. The 37.083-second silent opening shows the Sheriff winning, the Covered Wagon reward and the next Campaign stop. The planned 2:44 cut still needs the other footage, narration and publication. [Capture sheet](../submission/showdown-final-capture-sheet.md#recorded-boot-hill-opening)
 
 ## 3. What to build from the 130
 

@@ -4,6 +4,18 @@ Date: 2026-12-01 (America/Los_Angeles). Agent: Kiro CLI worker in a detached
 checkout at `1854a80b6583794e26097fbfbc5cd28af811a758`. No commit was made. The
 user owns any commit or publication.
 
+## Follow-up on the illustrated build
+
+On December 1, Codex ran the real-browser gallery check against `cf56e93c96df870726e5b963f866eb60075f7782` at 1440 × 900. All 17 checks passed. The targeted Singularity replay displayed the Sheriff's three orbs before contact, two when the vortex hit, and the correct result after playback. [Browser check](../../scripts/browser-showdown-singularity.mjs)
+
+Kiro CLI proposed connecting the captured replay to the proposal reviewer. A disposable `wizard-singularity` / `targeted` draft bound the sequence to presentation digest `34cdaa89ba25de78f351370d2e590a4c8f76a71e71acadf6c1dfbac80afb41e4`. Its scripted decision matched at 1,150 ms into the vortex and was rejected with exit 2 when a disposable copy moved contact to 1,200 ms. Both results kept deployment permission false. [Proposal review command](../../scripts/review-showdown-update.mjs)
+
+### Cast in an ordinary duel
+
+On build `f7d60e2`, the browser opened the normal Wizard campaign route at `?wizard=1&seed=0` and entered Dry Gulch. It played a Skeleton and used it to summon a Wizard. On turn five it cast Singularity on the second Sheriff. The target went from three orbs to two. The other Sheriff kept two orbs. Both the 1440 × 900 mouse run and the 390 × 844 touch run passed, and the default gallery still passed all 17 checks.
+
+The engine’s presentation snapshots put the orb change 1,720 ms after the cast starts. Chrome sampled the resolved orb labels during the vortex and captured the board before, during and after the effect at both sizes. Exact WebGL pip timing and physical iPhone review remain open. Run the `--duel` mode to reproduce the six stills. [Browser receipt and hashes](showdown-singularity/dry-gulch-f7d60e2.json) · [Browser check](../../scripts/browser-showdown-singularity.mjs)
+
 ## Problem
 
 `scripts/check-showdown-attack-cues.mjs` covered five troop and trap fixtures
@@ -61,7 +73,7 @@ These negative controls tamper with the shipped beats in data, and the check cau
 | `singularity-wrong-target` (cue aimed at slot 1) | The cue targets cowboy slot 1, but the engine target is slot 0. |
 | `singularity-area-preview-kind` (kind set to `area-vortex`) | The cue kind is area-vortex where vortex is expected. |
 
-## Limits and open checks
+## Limits of the original Node check
 
 - **Pending:** the browser check. I did not run a headless Chrome pass. This
   check is pure data: it covers beat order, target, timing and orb values as

@@ -9,10 +9,11 @@
 - [ ] 2. Verify the game update workflow and installed Power (DSC-1, DSC-2, DSC-3, DSC-5)
   - [x] Validate an implemented troop against its proposal's two silhouette comparisons. The gate passed the stand-in control and rejected a comparison ID and identical masks. [December 1 receipts](../../../docs/evidence/kiro-deep-capabilities.md)
   - [x] Reopen a draft queue and reproduce the four decision states. [Rail Yard queue controls](../../../docs/evidence/kiro-deep-capabilities.md)
+  - [x] Compare a draft Wanted opponent's ride and fight branches, including Hex and cover, and verify its proposed fifth-win reward against a full collection. [Toll Conjurer results](../../../docs/design/showdown-update-proposals.md#test-a-wanted-reward-and-its-counterplay)
   - [x] Verify that the native CLI loads the proposal-review Skill for relevant requests and skips it for an unrelated request. [Three native probes](../../../docs/evidence/kiro-deep-capabilities.md)
   - [x] Install the expanded Balance Gate Power in a disposable profile and reproduce its external-designer tutorial through the real Frontier Kit CLI. [Installation and gate results](../../../docs/evidence/kiro-deep-capabilities.md)
   - [x] Preflight Orb Duel Review 1.7.0 in isolated Kiro CLI profiles on `732bf6a`. The [native tool receipts](../../../docs/evidence/showdown-installed-power/preflight-732bf6a.json) show `pass` for the matching 15-action replay and `stale` for the historical control.
-  - Bind the installed Orb Duel Review to the selected checkout. Run the matching replay and a deliberately stale control. Capture the installed version, candidate commit, engine fingerprint, tool verdicts, and the independent replay result.
+  - [x] Bind the installed Orb Duel Review to candidate `f7d60e2`, run the matching replay and historical stale control, and independently replay both intent lists. [Two native Kiro calls](../../../docs/evidence/showdown-installed-power/candidate-f7d60e2.json) · [Independent comparison](../../../docs/evidence/showdown-installed-power.md#december-1-candidate-replay)
   - Use the [installed Power evidence](../../../docs/evidence/showdown-installed-power.md) to distinguish earlier proofs from the candidate run.
   - For a balance proposal or new Wanted opponent, record the player-facing goal. Compare the changed matchups on matching seeds, run targeted regressions, and ask the design owner to decide what ships. Use larger holdouts when a change is broad, uncertain, or close to a gate. Keep the audit in the development evidence and write patch notes in game terms.
 - [ ] 3. Close native workflow and Crew retry evidence (DSC-1, DSC-2)
@@ -35,6 +36,8 @@
   - [x] Capture the scoped shell allowlist and exact-revision replay verifier. Kiro ran the 500-deal canary, held the 501-deal command and rejected the altered receipt on replay. [Native canary controls](../../../docs/evidence/kiro-cli-balance-canary-f5e83b7.json).
 - [ ] 5. Capture first-duel and device evidence (DSC-1, DSC-3, DSC-4)
   - [x] Pass eight automated deck views after the card art, control-size and deck summary fixes. [104 Chrome checks](../../../docs/evidence/kiro-deck-readability-fix.json).
+  - [x] Reproduce the landscape tap that damages the wrong Skeleton and verify both sides of the overlapping targets. [Phone regression](../../../docs/evidence/human-device-check.md)
+  - [x] Record and inspect the Boot Hill opening through the win reward and Raven Roost. [Raw shot times and video hash](../../../docs/submission/showdown-final-capture-sheet.md#recorded-boot-hill-opening)
   - [x] Independently review the pinned Singularity clip in a two-step native workflow. [The receipt](../../../docs/evidence/kiro-resource-closeout-1130/singularity-capture-review.json) records the orb change at frame 137 and refusal of the wrong build label.
   - Record the tested build, actual first-time-player observations, and physical iPhone Safari results. Use the existing [device record](../../../docs/evidence/human-device-check.md).
   - Capture the final walkthrough on the chosen build with captions and evidence of the actual Kiro workflow. Keep approval and public playback verification open until observed.
@@ -47,6 +50,7 @@
   - Verify the approved public video and final game and repo links signed out. Record Alex’s approval before submission.
 - [ ] 7. Test play by ear and turn usable player reports into regressions (DSC-1, DSC-4, DSC-5)
   - [x] Reproduce the empty-board Hellfire disagreement and document both possible rulings. [Decision packet](../../../docs/evidence/showdown-hellfire-decision-packet.md)
+  - [x] Apply Alex's eligible-troop ruling to the independent referee, replay the frozen comparison, and verify the player-facing Rules Desk answer. [Ruling and verification](../../../docs/evidence/showdown-hellfire-decision-packet.md#december-1-ruling-and-verification)
   - [x] Reproduce opt-in narration and handoff privacy at desktop and phone sizes with a reusable recorded-speech check. [Browser controls](../../../docs/evidence/kiro-deep-capabilities.md)
   - Use the Blind Duelist idea as a developer test role. Follow the [play-by-ear spec](../showdown-play-by-ear/requirements.md) for keyboard input, announcements, and public board information. When a reader tries playing by ear, capture what they can do through the result and what blocks them.
   - [x] Exercise the report-to-regression flow on the earlier Back to Book issue with headless Chrome on `49870ab`. The [passing and failing controls](../../../docs/evidence/kiro-game-update-preflight-49870ab.json) and draft patch note are recorded. First-time players and physical-device verification remain open.
