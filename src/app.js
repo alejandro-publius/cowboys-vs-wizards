@@ -427,6 +427,9 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     } else if (query.get("replay") === "billy") {
       toCamp();
       openBillyReplay();
+    } else if (outpost && query.get("atlas") === "1") {
+      toCamp();
+      outpost.open("frontier-atlas");
     } else if (directRoom) openRoom();
     else if (query.get("room") === "wanted" && evenFight === null) openWanted();
     else if (outpost && !directBook && query.get("saloon") === "play") openSaloon();

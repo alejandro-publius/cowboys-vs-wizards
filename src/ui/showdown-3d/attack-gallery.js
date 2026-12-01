@@ -1,4 +1,5 @@
 import { ATTACK_MOVES } from "./attack-gallery-data.js";
+import { mountUpdateArcs } from "./update-arcs.js";
 
 const movesById = new Map(ATTACK_MOVES.map(move => [move.id, move]));
 const defaultReel = ["rune-cannon", "hellfire", "tempest", "prism", "chains", "void"].map(id => movesById.get(id));
@@ -9,6 +10,7 @@ const filters = [
   ["wizard", "Wizards", "wizard-hat"],
   ["trap", "Traps", "bear-trap"],
   ["new", "New spells", "cage"],
+  ["arcs", "Update Arcs"],
 ];
 
 export function attackSprite(id) {
@@ -45,7 +47,7 @@ export function mountAttackGallery(play) {
         <button type="button" class="ag-close" aria-label="Close attacks">×</button>
       </header>
       <div class="ag-body">
-        <nav class="ag-filters" aria-label="Filter attacks"><span class="ag-lantern" aria-hidden="true"></span></nav>
+        <nav class="ag-filters" aria-label="Gallery views"><span class="ag-lantern" aria-hidden="true"></span></nav>
         <section class="ag-grid" aria-label="Moves"></section>
         <aside class="ag-inspector" aria-label="Selected attack">
           <div class="ag-inspector-info">
@@ -80,6 +82,10 @@ export function mountAttackGallery(play) {
   const effect = dialog.querySelector(".ag-effect");
   const replay = dialog.querySelector(".ag-replay");
   const playReel = dialog.querySelector(".ag-play-reel");
+  const heading = dialog.querySelector(".ag-title");
+  const attackInspector = dialog.querySelector(".ag-inspector");
+  const attackFooter = dialog.querySelector(".ag-footer");
+  const showArcs = mountUpdateArcs(dialog);
   let activeFilter = "all";
   let selected = movesById.get("rune-cannon");
   let reelMoves = defaultReel;
@@ -115,6 +121,15 @@ export function mountAttackGallery(play) {
 
   function showFilter(filter, preferred = selected) {
     activeFilter = filter;
+    const arcsOpen = filter === "arcs";
+    dialog.dataset.panel = arcsOpen ? "arcs" : "attacks";
+    heading.textContent = arcsOpen ? "Update Arcs" : "Attacks";
+    grid.hidden = attackInspector.hidden = attackFooter.hidden = arcsOpen;
+    showArcs(arcsOpen);
+    for (const button of rail.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+    }
+    if (arcsOpen) return;
     const moves = ATTACK_MOVES.filter(move => {
       if (filter === "all") return true;
       if (filter === "new") return move.fresh;
@@ -122,9 +137,6 @@ export function mountAttackGallery(play) {
       return move.side === filter;
     });
     reelMoves = filter === "all" ? defaultReel : moves;
-    for (const button of rail.querySelectorAll("button")) {
-      button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
-    }
     grid.replaceChildren(...moves.map(move => tile(move)));
     reel.replaceChildren(...reelMoves.map(move => tile(move, true)));
     grid.scrollTop = 0;

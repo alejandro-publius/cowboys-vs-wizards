@@ -2,6 +2,7 @@
 // project path, /cowboys-vs-wizards/, and checks it the way the deployed site is used.
 //   node scripts/check-pages-tree.mjs [--dir dist/web] [--commit <40 hex>] [--browser | --replay-only] [--out-dir PATH]
 // --replay-only checks just the inspector, including browser/CLI parity.
+// --arc-screenshots checks the illustrated gallery and saves the requested views as PNGs.
 // Without either browser option (Node only, no Chrome):
 //   - build.json, /index.html and the /3d/ alias pass scripts/verify-build-identity.mjs, which
 //     hashes the served bytes; with --commit the manifest must name that commit
@@ -67,7 +68,9 @@ const dir = path.resolve(root, option("--dir", "dist/web"));
 const commit = option("--commit");
 const browser = args.includes("--browser");
 const replayOnly = args.includes("--replay-only");
-const outDir = path.resolve(root, option("--out-dir", replayOnly ? ".artifacts/replay-inspector" : ".artifacts/pages-tree"));
+const arcScreenshots = args.includes("--arc-screenshots");
+const outDir = path.resolve(root, option("--out-dir", arcScreenshots ? ".artifacts/update-arc-screenshots"
+  : replayOnly ? ".artifacts/replay-inspector" : ".artifacts/pages-tree"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const types = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary",
   ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".css": "text/css"};
@@ -99,12 +102,14 @@ const get = async (rel, redirect = "follow") => { const r = await fetch(site + r
 let failed = null;
 
 try {
-  const replay = await get("replay/");
-  assert.equal(replay.status, 200, "/replay/ is served under the project path");
-  assert.match(replay.bytes.toString("utf8"), /<main id="replay-inspector">/);
-  check("/replay/ serves the Replay Inspector");
-  if (!replayOnly) await checkStagedTree();
-  if (browser || replayOnly) await browserChecks();
+  if (!arcScreenshots) {
+    const replay = await get("replay/");
+    assert.equal(replay.status, 200, "/replay/ is served under the project path");
+    assert.match(replay.bytes.toString("utf8"), /<main id="replay-inspector">/);
+    check("/replay/ serves the Replay Inspector");
+    if (!replayOnly) await checkStagedTree();
+  }
+  if (browser || replayOnly || arcScreenshots) await browserChecks();
 } catch (error) {
   failed = error;
   report.failure = error.stack ?? String(error);
@@ -315,16 +320,6 @@ async function browserChecks() {
       assert.deepEqual(report.errors, [], "no page errors or failed requests");
     };
 
-    const replay = await checkReplayInspector({open, evaluate, wait, send, press, tabTo, activateByKey, axTree, requests});
-    clean();
-    check("Replay Inspector matches the Billy CLI on every move, the first divergence and both endings", replay);
-    if (replayOnly) { cdp.close(); return; }
-
-    const saloonRoom = "#room-for-night-shift-saloon";
-    const homeBook = '[data-saloon-page="home"] .character-book';
-    const waitForSaloonHome = () => wait(`document.querySelector('${saloonRoom}')?.open &&
-      document.querySelector('${homeBook} .book-portrait[aria-pressed="true"]')?.checkVisibility() &&
-      document.querySelector('${homeBook} .book-watch')?.checkVisibility()`);
     const seen = (selector) => evaluate(`(() => { const n = document.querySelector(${JSON.stringify(selector)});
       if (!n?.checkVisibility({opacityProperty: true, visibilityProperty: true}) || n.matches(':disabled')) return null;
       const r = n.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
@@ -342,6 +337,49 @@ async function browserChecks() {
       return at?.onScreen && !at.scrolled;
     };
 
+    if (arcScreenshots) {
+      await mkdir(outDir, {recursive: true});
+      const capture = async (name) => {
+        const {data} = await send("Page.captureScreenshot", {format: "png"});
+        await writeFile(path.join(outDir, name), Buffer.from(data, "base64"));
+      };
+      const frostcrown = '[data-arc="frostcrown-divide"]';
+      for (const [width, height, name] of [
+        [1440, 900, "Showdown_Update_Arcs_Desktop.png"],
+        [375, 667, "Showdown_Update_Arcs_Portrait.png"],
+        [740, 375, "Showdown_Update_Arcs_Landscape.png"],
+      ]) {
+        await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: false});
+        await open("?gallery=arcs");
+        await wait("document.querySelector('.sd-attack-gallery[open][data-panel=arcs]')?.checkVisibility()");
+        await evaluate("document.fonts.ready.then(() => true)");
+        for (const arc of ["sundown-mesa", "veiled-coast", "frostcrown-divide"]) {
+          assert.ok(await visibleWithoutScroll(`[data-arc="${arc}"]`), `${width} x ${height}: ${arc} fits on the first screen`);
+        }
+        await capture(name);
+        if (width === 1440) {
+          await pressSeen(frostcrown);
+          await pressSeen(".ag-arc-preview-toggle");
+          await wait("document.querySelector('#ag-arc-preview')?.checkVisibility()");
+          await capture("Showdown_Frostcrown_Preview.png");
+        }
+        clean();
+        check(`${width} x ${height}: the Update Arcs roster fits and was captured`);
+      }
+      cdp.close();
+      return;
+    }
+
+    const replay = await checkReplayInspector({open, evaluate, wait, send, press, tabTo, activateByKey, axTree, requests});
+    clean();
+    check("Replay Inspector matches the Billy CLI on every move, the first divergence and both endings", replay);
+    if (replayOnly) { cdp.close(); return; }
+
+    const saloonRoom = "#room-for-night-shift-saloon";
+    const homeBook = '[data-saloon-page="home"] .character-book';
+    const waitForSaloonHome = () => wait(`document.querySelector('${saloonRoom}')?.open &&
+      document.querySelector('${homeBook} .book-portrait[aria-pressed="true"]')?.checkVisibility() &&
+      document.querySelector('${homeBook} .book-watch')?.checkVisibility()`);
     const waitForTitle = () => wait("document.querySelector('#title-screen #menu-challenge')?.checkVisibility()");
     const waitForChallenge = () => wait(`document.querySelector('#showdown[data-contest-challenge]:not([hidden]) #sd-field[data-battlefield="bone-fence"] canvas.sd-world')?.width > 0`);
     const selectOutrider = async (activate) => {
@@ -396,6 +434,9 @@ async function browserChecks() {
     await checkOpeningAt(568, 320);
     check("The wordmark, both characters and the menu fit a 320-pixel phone in either orientation");
 
+    const arcPlan = JSON.parse(await readFile(path.join(root, "tasks/showdown-updates/arcs/plan.json"), "utf8"));
+    const formatArcDate = new Intl.DateTimeFormat("en-US", {dateStyle: "medium", timeZone: "UTC"});
+    const dates = arcPlan.map(({releaseDate}) => releaseDate ? formatArcDate.format(new Date(`${releaseDate}T00:00:00Z`)) : "Date TBA");
     for (const [width, height] of [[375, 667], [740, 375], [1440, 900]]) {
       await checkOpeningAt(width, height);
       await pressSeen("#menu-challenge");
@@ -418,8 +459,30 @@ async function browserChecks() {
       const attacks = "#title-screen nav .sd-open-attacks";
       await pressSeen(attacks);
       await wait("document.querySelector('.sd-attack-gallery')?.open");
+      await pressSeen('[data-filter="arcs"]');
+      await wait("document.querySelector('.ag-arc-card[data-arc=\"frostcrown-divide\"]')?.checkVisibility()");
+      assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-number')].map(el => el.textContent)"), arcPlan.map(arc => arc.numeral));
+      assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-date')].map(el => el.textContent)"), dates);
+      await pressSeen('[data-arc="frostcrown-divide"]');
+      await wait("document.querySelector('.ag-arc-inspector .ag-name')?.textContent === 'Frostcrown Divide'");
+      await pressSeen(".ag-arc-preview-toggle");
+      await wait("document.querySelector('#ag-arc-preview')?.checkVisibility() && document.querySelector('#ag-arc-scene-name')?.textContent === 'Frostcrown Divide'");
+      await evaluate("document.querySelector('.ag-arc-preview-toggle').focus()");
+      await press("Enter", 13);
+      await wait("document.querySelector('.ag-arc-roster')?.checkVisibility()");
+      check(`${width} x ${height}: Update Arcs shows the three rosters and opens the Frostcrown landscape preview`);
       await press("Escape", 27);
       await wait(`!document.querySelector('.sd-attack-gallery').open && document.activeElement.matches('${attacks}')`);
+      if (width === 1440) {
+        await open("?gallery=arcs");
+        await wait("document.querySelector('.sd-attack-gallery[open][data-panel=arcs]')?.checkVisibility()");
+        assert.equal(await evaluate("document.querySelector('.ag-arc-atlas').getAttribute('href')"), "?atlas=1");
+        await open("?atlas=1");
+        await wait("document.querySelector('.frontier-atlas[open]')?.checkVisibility()");
+        check("The Update Arcs and Frontier Atlas deep links open the corresponding screens");
+        await open("?menu=1");
+        await waitForTitle();
+      }
       const more = "#title-screen summary[data-title-more]";
       const gallery = "#title-screen details .sd-open-gallery";
       assert.ok(await evaluate(`document.querySelector('${more}')?.closest('details:not([open])')?.contains(document.querySelector('${gallery}'))`),
