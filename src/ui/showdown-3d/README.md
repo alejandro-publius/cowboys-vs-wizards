@@ -8,8 +8,8 @@ and add `&seed=0` for a reproducible deal. Recorded positions such as
 `?turn=dragon-c5` and `?outrider=case-e` retain their own entry points.
 
 The pixel-rendered terrain fills the battlefield viewport. The Camp and Saloon
-use WebP views of their sets, embedded for offline play. Card faces reuse the
-board’s rendered miniatures. Attacks use the same contact events as the rules
+use WebP views of their sets, embedded for offline play. The hand and gallery share one embedded atlas. Wanted bosses and their
+captured cards share the Dragon and Wraith paintings. Attacks use the same contact events as the rules
 engine.
 
 The Cowboy and Wizard districts frame three troop spaces, two face-down trap

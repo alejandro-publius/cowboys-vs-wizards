@@ -23,7 +23,7 @@ To try the kit in your own project, start with Switchyard Draft. It installs the
 
 ## Pick a fight
 
-On a fresh save, **Play** takes you straight to the Outrider’s decision. Select the rider, then choose the Skeleton to fight or the Wizard Base to ride past. Replay the turn to see what the other choice costs. **Modes** opens Campaign and Even Fight.
+On a fresh save, **Play** takes you straight to the Outrider’s decision. Select the rider, then choose the Skeleton to fight or the Wizard Base to ride past. Replay the turn to see what the other choice costs. **Modes** opens Campaign and Even Fight. During a duel, select another ready troop to move the brass spur to it. Turn on **Music** for the battlefield score or **Sound** for attack cues. Boot Hill and Imp Hollow have alternate arrangements for rematches. [Soundtrack credits](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/8a606f222aa09d5dfebbd402bfc017423c5e9ce8/assets/audio/battlefields/CREDITS.txt)
 
 <a href="https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e">
   <picture>
@@ -158,4 +158,4 @@ The seeded engine decides legal moves, damage, and rewards. The session manages 
 
 ### Assets and attribution
 
-Michael Alexander’s MEK Sans sets the pixel lettering in the title and Attacks gallery. The December 1 title and Outrider captures show the first-play and battlefield changes. The Attacks capture comes from staged build `b717ad7`. The Dragon walkthrough combines approved project artwork. [Font and CC0 license](assets/fonts/mek-sans/README.md) · [Title and Modes](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/277) · [Outrider captures](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/279) · [Build credits](docs/kiro-build-log.md) · [Title art provenance](assets/menu/README.md) · [License](LICENSE)
+Michael Alexander’s MEK Sans sets the pixel lettering in the title and Attacks gallery. The December 1 title and Outrider captures show the first-play and battlefield changes. The Attacks capture comes from staged build `b717ad7`. The Billy still comes from the [December 1 film](docs/submission/showdown-trailer.md). The Dragon walkthrough combines approved project artwork. [Font and CC0 license](assets/fonts/mek-sans/README.md) · [Title and Modes](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/277) · [Outrider captures](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/279) · [Build credits](docs/kiro-build-log.md) · [Title art provenance](assets/menu/README.md) · [License](LICENSE)
