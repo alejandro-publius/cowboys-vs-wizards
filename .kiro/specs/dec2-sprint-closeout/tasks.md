@@ -9,6 +9,7 @@
   - Bind the installed Orb Duel Review to the selected checkout. Run the matching replay and a deliberately stale control. Capture the installed version, candidate commit, engine fingerprint, tool verdicts, and the independent replay result.
   - Use the [installed Power evidence](../../../docs/evidence/showdown-installed-power.md) to distinguish earlier proofs from the candidate run.
 - [ ] 3. Close native workflow and Crew retry evidence (DSC-1, DSC-2)
+  - [x] Complete a read-only native Summoning Circle preflight for `cowboy-billy` on `732bf6a`. All four steps passed after the release gate. The [workflow and independent sample receipts](../../../docs/evidence/kiro-summoning-circle-732bf6a.json) show zero changed winners for this unchanged proposal.
   - Record a native Summoning Circle run with a named accepted or refused result on the selected inputs. Follow the scoped retry recipe in [PR #256](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/256).
   - The native retry receipt identifies the stale candidate, the one replacement worker, the corrected worker digest and the unchanged baseline receipt. A scheduled repeat has its own trigger receipt and matching result.
 - [ ] 4. Close native hook and task receipts (DSC-1, DSC-2)
