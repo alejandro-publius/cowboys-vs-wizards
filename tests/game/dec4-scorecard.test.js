@@ -203,14 +203,16 @@ test("duels and card band: cumulative, duplicate and baseline-equals-candidate g
 
 test("a newer study with a plausible but incorrect numerator cannot replace a verified card measurement", (t) => {
   const type = "cowboy-sheriffs-office";
-  const source = join(ROOT, "reports/balance/catalog-drawn-cowboy-sheriffs-office.json");
-  const newer = JSON.parse(readFileSync(source, "utf8"));
-  const original = {...newer.cards[type]};
+  // The checked-in report cites a commit that a shallow CI checkout (Pages: fetch-depth 1) does not have, so
+  // both copies cite HEAD; the card estimates under test do not depend on the cited commit.
+  const verified = {...JSON.parse(readFileSync(join(ROOT, "reports/balance/catalog-drawn-cowboy-sheriffs-office.json"), "utf8")), commit: HEAD};
+  const newer = structuredClone(verified);
+  const original = {...verified.cards[type]};
   newer.generatedAt = new Date(Date.parse(newer.generatedAt) + 1000).toISOString();
   newer.cards[type].wins = Math.floor(original.games / 2);
-  const dir = fixture(t, {"changed.json": newer});
-  const balance = sc.measureBalance(ROOT, [source, join(dir, "changed.json")]);
-  assert.equal(balance.cards.get(type).wins, original.wins);
+  const dir = fixture(t, {"verified.json": verified, "changed.json": newer});
+  const balance = sc.measureBalance(ROOT, [join(dir, "verified.json"), join(dir, "changed.json")]);
+  assert.equal(balance.cards.get(type)?.wins, original.wins);
   assert.equal(balance.accepted, 1);
   assert.match(balance.rejected[0].reason, /study card estimates differ/);
 });
