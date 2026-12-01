@@ -16,6 +16,8 @@ On build `f7d60e2`, the browser opened the normal Wizard campaign route at `?wiz
 
 The engine’s presentation snapshots put the orb change 1,720 ms after the cast starts. Chrome sampled the resolved orb labels during the vortex and captured the board before, during and after the effect at both sizes. Exact WebGL pip timing and physical iPhone review remain open. Run the `--duel` mode to reproduce the six stills. [Browser receipt and hashes](showdown-singularity/dry-gulch-f7d60e2.json) · [Browser check](../../scripts/browser-showdown-singularity.mjs)
 
+The same cast passed after the mobile Listen layout fix at `51ead14`. The 390 × 844 screenshot shows the Listen button and the turn badge on separate rows, and the vortex is active. [Phone-emulated capture](showdown-singularity/dry-gulch-390x844-contact.png) · [Verified checksum and run](showdown-singularity/dry-gulch-51ead14.json)
+
 ## Problem
 
 `scripts/check-showdown-attack-cues.mjs` covered five troop and trap fixtures

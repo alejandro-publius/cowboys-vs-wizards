@@ -1,0 +1,284 @@
+{
+  "schema": "showdown-singularity-duel/1",
+  "revision": "51ead1447972e392870d7b75409dcf26a76c2103",
+  "page": {
+    "file": "dist/cowboys-vs-wizards-showdown-3d.html",
+    "bytes": 4851738,
+    "sha256": "1381d4d04523bee8999f50bbe8065159ae6e0d0081735a4bcd56a1258871a7c2",
+    "buildLabelInHtml": true
+  },
+  "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "engine": {
+    "seed": 0,
+    "turn": 5,
+    "opening": [
+      {
+        "type": "summon",
+        "cardId": "wizard-skeleton-5",
+        "tributes": []
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-wizard-2",
+        "tributes": [
+          0
+        ]
+      }
+    ],
+    "cast": {
+      "type": "spell",
+      "cardId": "wizard-singularity-2",
+      "target": 1
+    },
+    "before": [
+      {
+        "name": "Sheriff",
+        "orbs": 2
+      },
+      {
+        "name": "Sheriff",
+        "orbs": 3
+      },
+      null
+    ],
+    "hit": [
+      {
+        "name": "Sheriff",
+        "orbs": 2
+      },
+      {
+        "name": "Sheriff",
+        "orbs": 2
+      },
+      null
+    ],
+    "log": "The Wizards' Singularity hit Sheriff: 2 orbs left.",
+    "contactMs": 1720
+  },
+  "runs": {
+    "1440x900": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "input": "mouse",
+      "stills": [
+        {
+          "beat": "before",
+          "file": "dry-gulch-1440x900-before.png",
+          "sha256": "ec80b268fcb202adf569b1789e4e0fea540d0ecc36b0d859c801b299b1af0418",
+          "phaseBefore": null,
+          "phaseAfter": null
+        },
+        {
+          "beat": "contact",
+          "file": "dry-gulch-1440x900-contact.png",
+          "sha256": "c6856e6e250bf7237edc682f626d59874fc11d662ae9212e66cb72ea2f6f0303",
+          "phaseBefore": "vortex",
+          "phaseAfter": "vortex"
+        },
+        {
+          "beat": "recovery",
+          "file": "dry-gulch-1440x900-recovery.png",
+          "sha256": "e47c2b07fe3e68df03ed4a4773405ad2835bf45e68621e4a24d7d1d752b01cb6",
+          "phaseBefore": null,
+          "phaseAfter": null
+        }
+      ],
+      "before": [
+        {
+          "name": "Sheriff",
+          "orbs": 2
+        },
+        {
+          "name": "Sheriff",
+          "orbs": 3
+        },
+        null
+      ],
+      "animation": {
+        "phases": [
+          "play",
+          "vortex",
+          "burial"
+        ],
+        "contact": {
+          "phase": "vortex",
+          "elapsedMs": 1730,
+          "row": [
+            {
+              "name": "Sheriff",
+              "orbs": 2
+            },
+            {
+              "name": "Sheriff",
+              "orbs": 2
+            },
+            null
+          ]
+        },
+        "timedOut": false
+      },
+      "after": [
+        {
+          "name": "Sheriff",
+          "orbs": 2
+        },
+        {
+          "name": "Sheriff",
+          "orbs": 2
+        },
+        null
+      ],
+      "log": [
+        "The Wizards' Singularity hit Sheriff: 2 orbs left."
+      ]
+    },
+    "390x844": {
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "touch",
+      "stills": [
+        {
+          "beat": "before",
+          "file": "dry-gulch-390x844-before.png",
+          "sha256": "6c6df11bc325e533096e9b09d80b01503cda0429bd82f56253955a76c69e1e9e",
+          "phaseBefore": null,
+          "phaseAfter": null
+        },
+        {
+          "beat": "contact",
+          "file": "dry-gulch-390x844-contact.png",
+          "sha256": "10fd29a5d57b40cd0648538bbc82611fb79352677553c86a1cdde74c8553a01c",
+          "phaseBefore": "vortex",
+          "phaseAfter": "vortex"
+        },
+        {
+          "beat": "recovery",
+          "file": "dry-gulch-390x844-recovery.png",
+          "sha256": "e39feb3d40be84ea2d929d114661fcb33826a9127ba779cd68b9677fbac0e905",
+          "phaseBefore": null,
+          "phaseAfter": null
+        }
+      ],
+      "before": [
+        {
+          "name": "Sheriff",
+          "orbs": 2
+        },
+        {
+          "name": "Sheriff",
+          "orbs": 3
+        },
+        null
+      ],
+      "animation": {
+        "phases": [
+          "play",
+          "vortex",
+          "burial"
+        ],
+        "contact": {
+          "phase": "vortex",
+          "elapsedMs": 1735,
+          "row": [
+            {
+              "name": "Sheriff",
+              "orbs": 2
+            },
+            {
+              "name": "Sheriff",
+              "orbs": 2
+            },
+            null
+          ]
+        },
+        "timedOut": false
+      },
+      "after": [
+        {
+          "name": "Sheriff",
+          "orbs": 2
+        },
+        {
+          "name": "Sheriff",
+          "orbs": 2
+        },
+        null
+      ],
+      "log": [
+        "The Wizards' Singularity hit Sheriff: 2 orbs left."
+      ]
+    }
+  },
+  "screenshots": [],
+  "exceptions": [],
+  "consoleErrors": [],
+  "checks": [
+    {
+      "name": "Dry Gulch seed 0: the match snapshots remove one orb at vortex contact (1720 ms)",
+      "pass": true
+    },
+    {
+      "name": "1440x900 Dry Gulch: Singularity hits only the second Sheriff (3 → 2)",
+      "pass": true,
+      "detail": {
+        "phase": "vortex",
+        "elapsedMs": 1730,
+        "row": [
+          {
+            "name": "Sheriff",
+            "orbs": 2
+          },
+          {
+            "name": "Sheriff",
+            "orbs": 2
+          },
+          null
+        ]
+      }
+    },
+    {
+      "name": "390x844 Dry Gulch: Singularity hits only the second Sheriff (3 → 2)",
+      "pass": true,
+      "detail": {
+        "phase": "vortex",
+        "elapsedMs": 1735,
+        "row": [
+          {
+            "name": "Sheriff",
+            "orbs": 2
+          },
+          {
+            "name": "Sheriff",
+            "orbs": 2
+          },
+          null
+        ]
+      }
+    },
+    {
+      "name": "no page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "no console errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "limitations": [
+    "The duel buttons expose resolved orbs immediately. The browser samples those labels during the vortex at or after the reviewed contact. The pre-contact and hit orb counts come from the seeded match beats. The WebGL pip transition is not measured."
+  ],
+  "pass": true,
+  "chromeVersion": "Chrome/158.0.8127.89"
+}

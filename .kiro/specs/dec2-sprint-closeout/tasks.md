@@ -37,6 +37,7 @@
 - [ ] 5. Capture first-duel and device evidence (DSC-1, DSC-3, DSC-4)
   - [x] Pass eight automated deck views after the card art, control-size and deck summary fixes. [104 Chrome checks](../../../docs/evidence/kiro-deck-readability-fix.json).
   - [x] Reproduce the landscape tap that damages the wrong Skeleton and verify both sides of the overlapping targets. [Phone regression](../../../docs/evidence/human-device-check.md)
+  - [x] Exercise both Listen labels on the narrow board and verify they clear the turn badge and neighboring controls. [Browser results](../../../docs/evidence/human-device-check.md)
   - [x] Record and inspect the Boot Hill opening through the win reward and Raven Roost. [Raw shot times and video hash](../../../docs/submission/showdown-final-capture-sheet.md#recorded-boot-hill-opening)
   - [x] Independently review the pinned Singularity clip in a two-step native workflow. [The receipt](../../../docs/evidence/kiro-resource-closeout-1130/singularity-capture-review.json) records the orb change at frame 137 and refusal of the wrong build label.
   - Record the tested build, actual first-time-player observations, and physical iPhone Safari results. Use the existing [device record](../../../docs/evidence/human-device-check.md).
