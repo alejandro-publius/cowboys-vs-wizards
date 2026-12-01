@@ -1,3 +1,4 @@
+import {arcCardplay} from "./arc-cardplay.js";
 import arcs from "../../../tasks/showdown-updates/arcs/plan.json" with {type: "json"};
 
 // Art crops are in the approved Update Arcs mockup's 1672 × 941 source coordinates.
@@ -48,7 +49,7 @@ function arcCard(arc, select) {
   card.className = "ag-arc-card";
   card.dataset.arc = arc.id;
   card.append(label("ag-arc-number", arc.numeral));
-  for (const character of arc.cards.filter(({kind}) => kind === "troop")) {
+  for (const character of arc.cards.filter(({kind, addition}) => kind === "troop" && !addition)) {
     const portrait = label("ag-arc-character", "");
     portrait.append(...optionalArtwork(portraits[character.id]), label("ag-arc-character-name", character.name));
     card.append(portrait);
@@ -81,6 +82,7 @@ export function mountUpdateArcs(dialog) {
     </aside>`);
   dialog.querySelector(".ag-footer").insertAdjacentHTML("afterend", `
     <footer class="ag-footer ag-arc-footer" hidden>
+      <button type="button" class="ag-arc-play">Card guide &amp; playtest</button>
       <a class="ag-arc-atlas" href="?atlas=1" target="_blank" rel="noopener"
         aria-label="Frontier Atlas (opens in a new tab)">Frontier Atlas</a>
     </footer>`);
@@ -91,6 +93,13 @@ export function mountUpdateArcs(dialog) {
   const button = inspector.querySelector(".ag-arc-preview-toggle");
   const footer = dialog.querySelector(".ag-arc-footer");
 
+  const play = footer.querySelector(".ag-arc-play");
+  let openTrial, selectedArc;
+  play.onclick = () => {
+    openTrial ??= arcCardplay();
+    openTrial(selectedArc, play);
+  };
+
   function previewing(on) {
     roster.hidden = on;
     preview.hidden = !on;
@@ -99,12 +108,13 @@ export function mountUpdateArcs(dialog) {
   }
 
   function select(arc) {
+    selectedArc = arc;
     const characters = arc.cards.filter(({kind}) => kind === "troop").length;
     const landscape = landscapes[arc.id];
     for (const card of roster.children) card.setAttribute("aria-pressed", String(card.dataset.arc === arc.id));
     inspector.querySelector(".ag-arc-poster").replaceChildren(...optionalArtwork(arc.id === "sundown-mesa" ? sundownPoster : landscape));
     inspector.querySelector(".ag-name").textContent = arc.name;
-    inspector.querySelector(".ag-kind").textContent = `${characters} unlockable characters`;
+    inspector.querySelector(".ag-kind").textContent = `${characters} recruits · ${arc.cards.length} draft cards`;
     inspector.querySelector(".ag-arc-public-date").textContent = dateFor(arc);
     preview.querySelector(".ag-arc-scene").replaceChildren(...optionalArtwork(landscape));
     preview.querySelector("h3").textContent = arc.name;

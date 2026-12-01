@@ -7,10 +7,62 @@
     "releaseDate": null,
     "battlefield": "Sandstone spires and an abandoned claim office. Stage it on the shared Showdown pads.",
     "cards": [
-      {"id": "cowboy-mesa-scout", "kind": "troop", "name": "Mesa Scout", "replaces": "cowboy-ranger", "idea": "A lower-cost Scout with a signal mirror and spyglass."},
-      {"id": "wizard-faultline-mason", "kind": "troop", "name": "Faultline Mason", "replaces": "wizard-bone-wall", "idea": "Guard, a heavy stone maul and a Ground Fissures attack cue."},
-      {"id": "cowboy-canyon-hideout", "kind": "location", "name": "Canyon Hideout", "replaces": "cowboy-deadeye", "idea": "Boost the attack of Outlaws on both sides."}
-    ]
+      {
+        "id": "cowboy-mesa-scout",
+        "kind": "troop",
+        "name": "Mesa Scout",
+        "replaces": "cowboy-ranger",
+        "idea": "A lower-cost Scout with a signal mirror and spyglass."
+      },
+      {
+        "id": "wizard-faultline-mason",
+        "kind": "troop",
+        "name": "Faultline Mason",
+        "replaces": "wizard-bone-wall",
+        "idea": "Guard, a heavy stone maul and a Ground Fissures attack cue."
+      },
+      {
+        "id": "cowboy-canyon-hideout",
+        "kind": "location",
+        "name": "Canyon Hideout",
+        "replaces": "cowboy-deadeye",
+        "idea": "Boost the attack of Outlaws on both sides."
+      },
+      {
+        "id": "cowboy-express-quartermaster",
+        "kind": "troop",
+        "name": "Express Quartermaster",
+        "replaces": "cowboy-sheriff",
+        "idea": "On arrival, choose a Gear card from your deck, reveal it, put it in your hand and shuffle the rest.",
+        "addition": true
+      },
+      {
+        "id": "wizard-mirage-scribe",
+        "kind": "troop",
+        "name": "Mirage Scribe",
+        "replaces": "wizard-imp",
+        "idea": "On arrival, you may discard one card from your hand to draw up to two.",
+        "addition": true
+      },
+      {
+        "id": "cowboy-survey-satchel",
+        "kind": "gear",
+        "name": "Survey Satchel",
+        "replaces": "cowboy-covered-wagon",
+        "idea": "Equip a friendly troop. It gains one health orb and you draw one card.",
+        "addition": true
+      },
+      {
+        "id": "wizard-last-chance-exchange",
+        "kind": "location",
+        "name": "Last Chance Exchange",
+        "replaces": "wizard-singularity",
+        "idea": "A trading post on the claim line. Once on their turn before acting with a troop, either player may discard one card to draw one.",
+        "addition": true
+      }
+    ],
+    "theme": "The frontier supply run",
+    "decision": "Find the right tool before the first fight. Cowboys outfit a rider. Wizards turn a spare card into two new possibilities."
   },
   {
     "id": "veiled-coast",
@@ -20,10 +72,62 @@
     "releaseDate": null,
     "battlefield": "Lighthouse causeway among rocky headlands. Keep the playable pads visible through the fog.",
     "cards": [
-      {"id": "cowboy-wreck-diver", "kind": "troop", "name": "Wreck Diver", "replaces": "cowboy-dynamiter", "idea": "Last Stand with a salvage-line snap."},
-      {"id": "wizard-tidecaller", "kind": "troop", "name": "Tidecaller", "replaces": "wizard-dragon", "idea": "Sweep with the Blue Water Wave cue."},
-      {"id": "cowboy-foghorn", "kind": "trap", "name": "Foghorn", "replaces": "cowboy-bear-trap", "idea": "Prototype cancelling an attack aimed at your Base. Check that a troop attack leaves the trap armed."}
-    ]
+      {
+        "id": "cowboy-wreck-diver",
+        "kind": "troop",
+        "name": "Wreck Diver",
+        "replaces": "cowboy-dynamiter",
+        "idea": "Last Stand with a salvage-line snap."
+      },
+      {
+        "id": "wizard-tidecaller",
+        "kind": "troop",
+        "name": "Tidecaller",
+        "replaces": "wizard-dragon",
+        "idea": "Sweep with the Blue Water Wave cue."
+      },
+      {
+        "id": "cowboy-foghorn",
+        "kind": "trap",
+        "name": "Foghorn",
+        "replaces": "cowboy-bear-trap",
+        "idea": "Prototype cancelling an attack aimed at your Base. Check that a troop attack leaves the trap armed."
+      },
+      {
+        "id": "cowboy-lantern-smuggler",
+        "kind": "troop",
+        "name": "Lantern Smuggler",
+        "replaces": "cowboy-sheriff",
+        "idea": "On arrival, choose one Gear or Trap in your graveyard and return it to your hand.",
+        "addition": true
+      },
+      {
+        "id": "wizard-drowned-bellkeeper",
+        "kind": "troop",
+        "name": "Drowned Bellkeeper",
+        "replaces": "wizard-jack-o-lantern",
+        "idea": "On arrival, you may choose either deck. Put its top two cards, or as many as remain, in its owner's graveyard.",
+        "addition": true
+      },
+      {
+        "id": "wizard-message-in-a-bottle",
+        "kind": "spell",
+        "name": "Message in a Bottle",
+        "replaces": "wizard-singularity",
+        "idea": "Return one Undead troop of your choice from your graveyard to your hand.",
+        "addition": true
+      },
+      {
+        "id": "cowboy-shipbreak-cove",
+        "kind": "location",
+        "name": "Shipbreak Cove",
+        "replaces": "cowboy-deadeye",
+        "idea": "A wreck beach beneath the lighthouse. At the start of each player's turn, they mill one card before their normal draw.",
+        "addition": true
+      }
+    ],
+    "theme": "The wreckers’ bargain",
+    "decision": "Cargo and drowned spellbooks wash up on the same coast. Filling your graveyard can buy a second use of a card, but it brings your next empty-deck draw closer."
   },
   {
     "id": "frostcrown-divide",
@@ -33,9 +137,61 @@
     "releaseDate": null,
     "battlefield": "Snowed-in rail switchyard, red signal lamps and a distant lit tunnel. Keep rails and scenery outside the shared combat pads.",
     "cards": [
-      {"id": "cowboy-switchman", "kind": "troop", "name": "Switchman", "replaces": "cowboy-dynamiter", "idea": "Quickdraw. Telegraph the hit with a red lantern and thrown switch."},
-      {"id": "wizard-whiteout-conductor", "kind": "troop", "name": "Whiteout Conductor", "replaces": "wizard-wizard", "idea": "Raise. Bring the last Undead back on arrival. Use Frostbreak as the visual reference."},
-      {"id": "cowboy-boiler-plate", "kind": "gear", "name": "Boiler Plate", "replaces": "cowboy-deadeye", "idea": "Give the wearer extra health orbs using the existing gear rules."}
-    ]
+      {
+        "id": "cowboy-switchman",
+        "kind": "troop",
+        "name": "Switchman",
+        "replaces": "cowboy-dynamiter",
+        "idea": "Quickdraw. Telegraph the hit with a red lantern and thrown switch."
+      },
+      {
+        "id": "wizard-whiteout-conductor",
+        "kind": "troop",
+        "name": "Whiteout Conductor",
+        "replaces": "wizard-wizard",
+        "idea": "Raise. Bring the last Undead back on arrival. Use Frostbreak as the visual reference."
+      },
+      {
+        "id": "cowboy-boiler-plate",
+        "kind": "gear",
+        "name": "Boiler Plate",
+        "replaces": "cowboy-deadeye",
+        "idea": "Give the wearer extra health orbs using the existing gear rules."
+      },
+      {
+        "id": "cowboy-cinder-stoker",
+        "kind": "troop",
+        "name": "Cinder Stoker",
+        "replaces": "cowboy-sheriff",
+        "idea": "After this troop attacks an enemy troop that survives the fight, give that enemy Scorch.",
+        "addition": true
+      },
+      {
+        "id": "wizard-rime-apothecary",
+        "kind": "troop",
+        "name": "Rime Apothecary",
+        "replaces": "wizard-raven-familiar",
+        "idea": "On arrival, choose a friendly troop to clear its Scorch and restore one missing health orb.",
+        "addition": true
+      },
+      {
+        "id": "wizard-witchfire-ticket",
+        "kind": "spell",
+        "name": "Witchfire Ticket",
+        "replaces": "wizard-singularity",
+        "idea": "Give an exposed, targetable enemy troop Scorch. It loses one orb at the end of each of its next two turns. Cover puts it out.",
+        "addition": true
+      },
+      {
+        "id": "cowboy-switch-nine-roundhouse",
+        "kind": "location",
+        "name": "Switch Nine Roundhouse",
+        "replaces": "cowboy-covered-wagon",
+        "idea": "A heated rail shed on the pass. The first friendly troop each player sends into cover on their turn recovers one missing orb.",
+        "addition": true
+      }
+    ],
+    "theme": "The last train through the pass",
+    "decision": "Coal sparks and witchfire spread through a snowbound train. A marked troop can press the attack and take the damage, or spend its action in cover to put the fire out."
   }
 ]
