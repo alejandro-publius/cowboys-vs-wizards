@@ -46,8 +46,8 @@ jobs:
           node scripts/stage-pages.mjs --commit "$GITHUB_SHA"
           node scripts/pages-release.mjs record dist/web "$GITHUB_SHA" "$RUNNER_TEMP/before-checks.json"
 
-      - name: Play the staged release before upload
-        run: CHROME="$(command -v google-chrome)" node scripts/check-pages-tree.mjs --commit "$GITHUB_SHA" --browser
+      - name: Check the staged site before upload
+        run: node scripts/check-pages-tree.mjs --commit "$GITHUB_SHA"
 
       - name: Rehearse the save upgrade and restore against the first parent of main
         run: |

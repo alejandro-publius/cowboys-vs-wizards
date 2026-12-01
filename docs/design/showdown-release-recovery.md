@@ -4,7 +4,7 @@ Use the release run ID and its full commit SHA to restore the website a successf
 
 ## What a release keeps
 
-The release workflow stages the site once, plays that tree in Chrome, and rehearses the save upgrade against a separately staged first parent of main. It writes a manifest after the checks and compares it byte for byte with the snapshot taken before them. The manifest lists all directories and each file's relative path, byte length and SHA-256. New routes are included automatically. The root HTML digest must also agree with `build.json` and the `/3d/` alias.
+The release workflow stages the candidate once and validates the staged tree with Node. It uses Chrome to rehearse the save upgrade and restore with that same candidate and the separately staged first parent of main. It writes a manifest after the checks and compares it byte for byte with the snapshot taken before them. The manifest lists all directories and each file's relative path, byte length and SHA-256. New routes are included automatically. The root HTML digest must also agree with `build.json` and the `/3d/` alias.
 
 The build reads back the actual Pages upload and verifies every member against that manifest before deployment. The release summary gives the commit, run ID, producing attempt, root HTML digest and both immutable recovery artifact IDs. The filenames are scoped to the run, so a retry of the deploy or live verification job can use the original build. [Release workflow](../../.github/workflows/pages.yml)
 
