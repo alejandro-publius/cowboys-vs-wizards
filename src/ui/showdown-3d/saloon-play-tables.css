@@ -3,17 +3,24 @@
 [data-saloon-page="forge"] .forge-shelf {
   --face-height: clamp(144px, min(38vw, 42dvh), 350px);
   --table-gap: clamp(6px, 1.5vmin, 16px);
-  --card-shade: linear-gradient(0deg, #180f12 0%, #180f12d9 17%, transparent 60%);
+  --card-shade: linear-gradient(0deg, #180e1c 0%, #180e1cdd 17%, transparent 60%);
+  --frame-accent: var(--saloon-gold);
   box-sizing: border-box;
-  width: min(100%, 66rem);
+  width: min(100%, 75rem);
   margin-inline: auto;
   padding: clamp(8px, 2vmin, 22px);
-  color: #fff1d8;
-  background: repeating-linear-gradient(90deg, #0001 0 2px, transparent 2px 64px), #2a1b1b;
+  border: 1px solid var(--showdown-copper);
+  color: var(--saloon-cream);
+  background: var(--showdown-corners), var(--showdown-panel);
+  background-repeat: no-repeat;
+  box-shadow: var(--showdown-trim);
 }
 .saloon-billy-table h3, .forge-hellfire h4 {
   margin: 0 0 var(--table-gap);
-  font: 700 clamp(1.32rem, 4vmin, 2.3rem)/1.08 var(--frontier-display);
+  color: var(--saloon-cream);
+  font: 400 clamp(21px, 4.4vmin, 44px)/1 var(--showdown-pixel);
+  text-transform: uppercase;
+  text-shadow: 1px 2px var(--showdown-shadow);
 }
 .saloon-billy-table .saloon-shot-cards {
   grid-template-columns: 2fr 1fr;
@@ -36,10 +43,10 @@
   height: var(--face-height);
   min-height: 0;
   padding: clamp(6px, 1.5vmin, 14px);
-  border: 1px solid #af8c5e;
-  border-radius: 3px;
-  box-shadow: 0 3px 0 #130e10;
-  color: #fff1d8;
+  border: 1px solid var(--showdown-copper);
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px #382331, 0 2px var(--showdown-shadow);
+  color: var(--saloon-cream);
   text-align: left;
 }
 .saloon-billy-table .saloon-shot-actions button {
@@ -48,19 +55,25 @@
 }
 .saloon-billy-table .saloon-move-name {
   justify-self: start;
-  padding: .12em .32em;
-  color: #392216;
-  background: #edc997;
+  padding: .14em .43em;
+  border: 1px solid var(--saloon-paper-frame);
+  color: var(--saloon-ink);
+  background: var(--saloon-paper);
 }
 .saloon-billy-table .saloon-shot-actions button[data-reply="attack"] { --painting: var(--saloon-horseman-art); }
 .saloon-billy-table .saloon-shot-actions button[data-reply="cover"] { --painting: var(--saloon-billy-art); }
 .saloon-billy-table .saloon-shot-actions button:hover,
 .forge-hellfire .forge-move:hover { border-color: #ffe2a3; }
 .saloon-billy-table .saloon-shot-actions button[aria-pressed="true"] {
-  border-color: #ffe2a3;
-  box-shadow: inset 0 0 0 2px #ffe2a3;
+  border-color: var(--saloon-gold);
+  box-shadow: inset 0 0 0 2px var(--saloon-gold);
 }
-.saloon-move-name { font: 700 clamp(1.1rem, 2.6vmin, 1.75rem)/1.05 var(--frontier-display); }
+.saloon-move-name,
+.saloon-billy-table :is([data-shot-card="wall"] > strong, .saloon-horseman h4),
+.forge-troop-state {
+  font: 400 clamp(16px, 2.8vmin, 30px)/1.05 var(--showdown-pixel);
+  text-transform: uppercase;
+}
 .saloon-move-stat, .saloon-billy-table .saloon-shot-orbs {
   font: 500 clamp(.8rem, 1.8vmin, 1rem)/1.15 system-ui, sans-serif;
 }
@@ -73,7 +86,7 @@
   margin: 0;
   background: var(--card-shade), var(--saloon-horseman-art) center 26% / cover;
 }
-.saloon-billy-table .saloon-horseman h4 { margin: 2px 0; font-size: clamp(1.05rem, 2.7vmin, 1.65rem); }
+.saloon-billy-table .saloon-horseman h4 { margin: 2px 0; }
 .saloon-duel-orbs > span { display: block; }
 .saloon-duel-orbs [role="img"] { color: #ffe2a3; white-space: nowrap; }
 .saloon-billy-table[data-billy-phase="reply"] .saloon-shot-board {
@@ -81,12 +94,20 @@
 }
 .saloon-billy-table[data-billy-phase="reply"] .saloon-shot-board .saloon-life { top: 2px; right: 2px; }
 .saloon-billy-table .saloon-shot-status { margin: var(--table-gap) 0 0; font-size: .95rem; }
+.saloon-billy-table .saloon-shot-status:not(:empty),
+.forge-play [data-result]:not([hidden]) {
+  padding: clamp(4px, .9vmin, 10px);
+  border-inline-start: 2px solid var(--saloon-gold);
+  background: #2b1b2b;
+  color: var(--saloon-cream);
+}
 .saloon-billy-table .saloon-bot-finish { margin: 0; }
 .saloon-bot-finish[open] p { font-size: .9rem; }
 .saloon-bot-finish summary, .forge-extras summary {
   min-height: 44px;
-  color: #ead2a4;
-  font: 600 .93rem/1.2 system-ui, sans-serif;
+  color: var(--saloon-cream);
+  font: 400 clamp(16px, 1.8vmin, 22px)/1.1 var(--showdown-pixel);
+  text-transform: uppercase;
 }
 .forge-hellfire {
   display: grid;
@@ -102,7 +123,7 @@
   overflow: hidden;
   background: #352825;
 }
-.forge-hellfire .forge-troop { border-color: #8f7c90; }
+.forge-hellfire .forge-troop { border-color: var(--showdown-copper); }
 .forge-hellfire .forge-move { padding: 0; }
 .forge-hellfire .forge-move button {
   position: absolute;
@@ -111,14 +132,19 @@
   align-content: end;
   width: 100%;
   padding: clamp(6px, 1.5vmin, 14px);
-  color: #2f2017;
+  color: var(--saloon-ink);
   border: 0;
   box-shadow: none;
-  background: linear-gradient(to top, #edc997 0 3.4em, transparent 3.4em);
+  background: linear-gradient(to top, var(--saloon-paper) 0 3.4em, transparent 3.4em);
   text-align: left;
-  font: 700 clamp(1rem, 2.2vmin, 1.45rem)/1.12 var(--frontier-display);
+  font: 400 clamp(16px, 2.4vmin, 25px)/1.05 var(--showdown-pixel);
+  text-transform: uppercase;
 }
-.forge-hellfire .forge-move:focus-within { outline: 3px solid #fff1d8; outline-offset: 2px; }
+.forge-hellfire .forge-move:focus-within,
+.saloon-billy-table .saloon-shot-actions button:focus-visible {
+  outline: 2px solid var(--saloon-gold);
+  outline-offset: 2px;
+}
 .forge-hellfire .forge-troop-art, .forge-hellfire .forge-spell {
   position: absolute;
   z-index: -1;
@@ -139,17 +165,17 @@
   grid-template-rows: auto minmax(0, 1fr);
   padding: 0;
   border: 0;
-  background: #251c1d;
+  background: var(--saloon-tile);
 }
 .forge-hellfire .table-card-title {
   padding: 5px 4px;
   font-size: clamp(.78rem, 1.7vmin, 1.15rem);
+  text-transform: uppercase;
 }
 .forge-hellfire .forge-troop-art .table-card-title { text-align: left; }
 .forge-hellfire .table-card-face .sd-card-art { border: 0; }
 .forge-hellfire [data-painting] :is(.table-card-copy, .table-card-kind) { display: none; }
 .forge-troop-art::after { content: ""; position: absolute; inset: 0; background: var(--card-shade); }
-.forge-troop-state { font: 700 clamp(.93rem, 2vmin, 1.2rem)/1.15 var(--frontier-display); }
 .forge-orbs {
   position: absolute;
   top: 5px;
@@ -222,6 +248,7 @@
   .saloon-billy-table .saloon-shot-reply { --face-height: 91px; }
   .saloon-billy-table .saloon-duel-orbs > span { display: inline-block; margin-right: .4rem; }
   .saloon-billy-table .saloon-horseman { padding-block: 4px; }
+  .saloon-bot-finish summary, .forge-extras summary { font-size: 16px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .forge-troop[data-hit] { animation: saloon-cast 600ms steps(6); }
