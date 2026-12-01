@@ -1,0 +1,1 @@
+{ "type": "cowboy-boiler-plate", "side": "cowboy", "order": 18, "name": "Boiler Plate", "kind": "gear", "showdownOnly": true, "showdown": { "rarity": "legendary", "effect": "bonearmor" } }

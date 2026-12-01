@@ -90,6 +90,14 @@ export const LOOK = Object.freeze({
     subject: "A square timber jailhouse at the head of the street: a covered porch, a barred window glowing amber, a large brass star mounted above the door, a hitching rail, a rack of rifles just visible through the open doorway, and a wall of weathered poster boards with blank sheets.",
     scene: "Sunset behind the roofline, lanterns lit along the porch, long shadows of the hitching rail across the dust.",
     cue: "A place that makes every Lawman stronger: the star above the door is the brightest thing in the picture."},
+  "cowboy-switchman": {
+    subject: "A railroad switchman with a striped cap, heavy winter coat, bent iron lever and a red hand lamp.",
+    scene: "A snowed-in rail switch in cold moonlight, with sparks at the turnout.",
+    cue: "Quickdraw. The angled lever and lit lamp identify him at sprite size."},
+  "cowboy-boiler-plate": {
+    subject: "A riveted iron boiler plate on a leather shoulder harness.",
+    scene: "An icy switchyard workbench under a warm lantern.",
+    cue: "Gear. The broad plate and solid rivets show that it adds protection."},
   "wizard-skeleton": {
     subject: "A walking skeleton with a cracked skull and a loose jaw, wrapped in a tattered hooded cloak of faded violet. One rusted iron pauldron is strapped across a shoulder with rotten leather; a notched, rust-eaten dagger hangs in bony fingers.",
     scene: "Climbing over a broken tomb wall in the graveyard at night, the full moon behind its shoulder, a wrought-iron lantern with a green flame on the rune gateway beyond.",
@@ -150,6 +158,10 @@ export const LOOK = Object.freeze({
     subject: "A clear dome of golden hexagon cells rising out of a thin gold ring traced on the flagstones, the dark outline of a small troop standing inside it seen from behind, a few cells on one side flaring white-gold where a blow has just landed.",
     scene: "The Wizard end of the street at night, cracked flagstones and headstones in violet moonlight, the dome's warm light the brightest thing on the ground.",
     cue: "One hit softened: the struck cells flare and the shell is about to fold back into its ring. Thin, golden and see-through, so the troop inside stays readable."},
+  "wizard-whiteout-conductor": {
+    subject: "A frost-blue ghost conductor in a long violet coat, holding a ticket punch on a chain.",
+    scene: "Snow blowing through the light of a tunnel. An Undead hand reaches out of a drift.",
+    cue: "Raise. Frost spreads from the punch to the spot where the Undead returns."},
 });
 
 // Places: the board, the two Bases, the camp, and one view per duel, so the whole game shares one map.
@@ -189,4 +201,5 @@ export const FRAMES = Object.freeze({
 // Troops with no 3D model yet, in the order a new player meets them on the Trail, then the rivals, then the bounties.
 // The Sheriff, Billy, the Wizard, Mounted Billy, the Skeleton and the Dragon already have one in assets/models/.
 export const MODEL_ORDER = Object.freeze(["cowboy-covered-wagon", "wizard-raven-familiar", "wizard-jack-o-lantern", "cowboy-outrider", "wizard-bone-wall",
-  "cowboy-ranger", "wizard-imp", "cowboy-dynamiter", "wizard-headless-horseman", "cowboy-gatling-crew", "wizard-lantern-wraith", "cowboy-captured-wraith", "cowboy-captured-dragon"]);
+  "cowboy-ranger", "wizard-imp", "cowboy-dynamiter", "wizard-headless-horseman", "cowboy-gatling-crew", "wizard-lantern-wraith", "cowboy-captured-wraith", "cowboy-captured-dragon",
+  "cowboy-switchman", "wizard-whiteout-conductor"]);
