@@ -21,6 +21,7 @@ import { createTableTransfers } from "./table-transfers.js";
 import { dressTable } from "./table-dressing.js";
 import { makeEmbers, makeFaeries } from "./embers.js";
 import { makeQuietRing } from "./gold-ward.js";
+import { makeSelectionSpur } from "./selection-spur.js";
 import { mountCharacterBook } from "./character-book.js";
 import { mountGallery as mountCardGallery } from "./gallery.js";
 export { bookPractice } from "../../match/showdown-book-practice.js";
@@ -72,7 +73,7 @@ function pawn(side, id) {
   mesh(group, "box", solid(dark), [0, 0.052, 0], [2.8, 0.105, 1.87]);
   const tileMaterial = solid(tile);
   const tileColor = tileMaterial.color.clone();
-  const selectionColor = new T.Color(side === "cowboy" ? 0xffdc98 : 0xd9c6f4);
+  const availableColor = new T.Color(side === "cowboy" ? 0xffdc98 : 0xd9c6f4);
   mesh(group, "box", tileMaterial, [0, 0.112, 0], [2.61, 0.025, 1.7]);
   const { model: miniature, rig } = makeBoardCardModel(id);
   const restScale = miniature.scale.x;
@@ -110,6 +111,8 @@ function pawn(side, id) {
   group.traverse((node) => {
     if (node.isMesh && !node.isInstancedMesh) node.castShadow = node.receiveShadow = true;
   });
+  const spur = makeSelectionSpur();
+  group.add(spur);
   return {
     group,
     model: miniature,
@@ -119,8 +122,9 @@ function pawn(side, id) {
     id,
     side,
     restY: 0.146,
-    highlight(mode) {
-      tileMaterial.color.copy(tileColor).lerp(selectionColor, mode === 2 ? 0.74 : mode === 1 ? 0.30 : 0);
+    highlight(selected, available) {
+      spur.visible = selected;
+      tileMaterial.color.copy(tileColor).lerp(availableColor, available ? 0.30 : 0);
     },
     update(troop, fieldTag) {
       if (bonus) bonus.visible = fieldTag === cardOf(id).tag;
@@ -402,8 +406,8 @@ function build(host, canvas, screen, closeup = false) {
         if (btn) btn.dataset.previewSwap = temporary ? "1" : "";
         const word = troop ? cardOf(troop.cardId).name : "";
         const text = label(side + "snapshot" + slot, [x, 0.08, z + 1.3], word);
-        const selected = btn?.matches(".sd-pick, .sd-chosen");
-        text.toggleAttribute("data-piece-selected", Boolean(selected));
+        const selected = Boolean(btn?.matches(".sd-pick, .sd-chosen"));
+        text.toggleAttribute("data-piece-selected", selected);
         text.toggleAttribute("data-rider-aiming", Boolean(aimingRide && btn === source));
         const canFight = aimingRide && btn?.matches("button[data-enemy]:enabled");
         text.toggleAttribute("data-fight-destination", Boolean(canFight));
@@ -419,13 +423,7 @@ function build(host, canvas, screen, closeup = false) {
         }
         text.dataset.pieceLabel = "1";
         text.dataset.runeLabel = side === "wizard" ? "1" : "";
-        pawnAt({ side, slot })?.highlight(
-          selected
-            ? 2
-            : btn?.classList.contains("sd-can")
-              ? 1
-              : 0,
-        );
+        pawnAt({ side, slot })?.highlight(selected, btn?.classList.contains("sd-can"));
       }
       for (const [at, count, title, glyph] of [
         ["deck", s.deckCount, "Deck", ""],

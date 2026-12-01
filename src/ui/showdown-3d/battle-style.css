@@ -208,7 +208,7 @@
   box-shadow: 0 1px #a98059;
 }
 
-/* A gold caret marks keyboard focus. The colored pad represents the separate gameplay selection. */
+/* A gold caret marks keyboard focus, apart from the in-world selection spur. */
 #showdown.sd-diorama #sd-board :is(button.sd-slot, button.sd-base) {
   outline: none;
 }
