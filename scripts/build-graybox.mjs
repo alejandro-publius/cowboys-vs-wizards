@@ -6,6 +6,7 @@ import {grayboxBuildLabel} from "./graybox-build-label.mjs";
 import {verifiedForBuild} from "./outrider-gate.mjs";
 import {buildSaloonTable} from "./build-saloon-table.mjs";
 import {buildPocketPoker} from "./build-pocket-poker.mjs";
+import {BOUNTY_PAINTINGS} from "../src/ui/showdown-3d/bounty-art.js";
 
 const root = new URL("../", import.meta.url);
 const file = (name) => new URL(name, root);
@@ -48,6 +49,7 @@ const embeddedArtwork = diorama ? await Promise.all(Object.entries({
   "ag-mesa": "assets/menu/attack-gallery/mesa.webp",
   "ag-lantern": "assets/menu/attack-gallery/lantern.webp",
   "ag-rune-feature": "assets/menu/attack-gallery/rune-feature.webp",
+  ...Object.fromEntries([...BOUNTY_PAINTINGS].map(id => [`showdown-bounty-${id}`, `assets/cards/painted-${id}.webp`])),
 }).map(async ([view, path]) => {
   const image = await readFile(file(path), "base64");
   return `--${view}:url("data:image/webp;base64,${image}");`;
@@ -76,6 +78,7 @@ const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bu
     read("src/ui/showdown-3d/battle-style.css"),
     read("src/ui/showdown-3d/play-flow.css"),
     read("src/ui/showdown-3d/outpost.css"),
+    read("src/ui/showdown-3d/wanted-style.css"),
     read("src/ui/showdown-3d/frontier-atlas.css"),
     read("src/ui/showdown-3d/saloon-tables.css"),
     read("src/ui/showdown-3d/saloon-play-tables.css"),
