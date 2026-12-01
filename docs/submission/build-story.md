@@ -17,7 +17,7 @@ tags: gamedev, javascript, testing, ai
 
 In a 100,000-duel bot test, lowering Billy’s attack from 2 to 1 moved Cowboy wins from **59.792% to 51.920%**. My balance check failed the current card (exit 2) and passed the proposal (exit 0). Billy still has 2 attack while we review the change. Going first still gives either faction an advantage.
 
-I built *Cowboys vs. Wizards: Showdown*, a haunted-Western card duel, for the Kiroween 2026 hackathon. The source links point to revision `c5fa4ee`, the build I used for this write-up. You can play the deal on the current site. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Open the recorded review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review)
+This post is being written as part of the Kiroween 2026 hackathon, covering my entry *Cowboys vs. Wizards: Showdown*, a haunted-Western card duel. The source links point to revision `c5fa4ee`, the build I used for this write-up. You can play the deal on the current site. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Open the recorded review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review)
 
 ## The rule, the numbers, the controls
 
