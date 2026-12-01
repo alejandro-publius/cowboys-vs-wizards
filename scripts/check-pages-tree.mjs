@@ -1021,6 +1021,7 @@ async function browserChecks() {
     const guideTop = () => evaluate("document.querySelector('.table-ride-guide').style.top");
     const recruitRow = await guideTop();
     assert.equal(await evaluate("document.querySelector('#sd-board [data-enemy]')"), null);
+    assert.match(await evaluate("document.querySelector('.table-selection').textContent"), /Take cover or switch troops/);
     await activateByKey('[data-own="0"]');
     assert.ok(await evaluate(`document.activeElement.matches('#sd-board [data-enemy]')`));
     assert.notEqual(await guideTop(), recruitRow, "the forward arrow follows the selected Sheriff");
