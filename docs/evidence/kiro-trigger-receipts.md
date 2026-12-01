@@ -26,10 +26,10 @@ The source row for each trigger is its line in [`.kiro/hooks/night-shift-activit
 | PostFileCreate | `night-shift-activity.json:62` | Record `a-daf1922ec976489cf5215503`, 04:33:33.829Z. [Lifecycle audit](native-saloon-lifecycle.md#evidence-table-native-hook-records-this-session) | Native Kiro agent session |
 | PostFileSave | [`check-project-doc-links.json:6`](../../.kiro/hooks/check-project-doc-links.json) | Log line 1, 2026-11-17T06:21:54.395Z: `failed`, 1 broken link, session `sess_88cb21c9-4565-49b1-a423-4535069dba51`. [Hook recheck](parallel-closeout-2200/hook-recheck.jsonl) | Kiro CLI 3.4.0, V3 engine |
 | PostFileDelete | `night-shift-activity.json:78` | **Unobserved.** No delete happened. [Missing events](native-saloon-lifecycle.md#missing-events) | none |
-| PreTaskExec | `night-shift-activity.json:86` | **Unobserved.** One later spec-task attempt hit the monthly usage limit before any task ran. [Contest gates](kiro-contest-gates.md) | none |
-| PostTaskExec | `night-shift-activity.json:94` | **Unobserved.** Same attempt. [Contest gates](kiro-contest-gates.md) | none |
-| PreCompact | `night-shift-activity.json:102` | **Unobserved.** The `showdown-presenter` compaction hooks were run by hand only. [PR 153](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/153) | none |
-| PostCompact | `night-shift-activity.json:110` | **Unobserved.** Same as PreCompact. | none |
+| PreTaskExec | `night-shift-activity.json:86` | Runtime record `sess_fc5a9e47-4698-4f40-9193-aae996c1fc1d`, 2026-12-01T01:23:17.902Z. [Native receipt](kiro-trigger-receipts/v3-compaction-spec-task.json) | Kiro CLI 3.8.0 V3 |
+| PostTaskExec | `night-shift-activity.json:94` | Runtime record `sess_fc5a9e47-4698-4f40-9193-aae996c1fc1d`, 2026-12-01T01:23:38.679Z. [Native receipt](kiro-trigger-receipts/v3-compaction-spec-task.json) | Kiro CLI 3.8.0 V3 |
+| PreCompact | `night-shift-activity.json:102` | Runtime record `a-d12ffbf6823a6145466f371c`, 2026-12-01T01:13:44.547Z. [Native receipt](kiro-trigger-receipts/v3-compaction-spec-task.json) | Kiro CLI 3.8.0 V3 |
+| PostCompact | `night-shift-activity.json:110` | Runtime record `a-fac185cfd1d57e76a6f763df`, 2026-12-01T01:13:52.054Z. [Native receipt](kiro-trigger-receipts/v3-compaction-spec-task.json) | Kiro CLI 3.8.0 V3 |
 
 The Nov 30 CLI probe paired PreToolUse and PostToolUse around one `execute_bash` call using the `shell` matcher. The three native workflow children also reported Opus 5.5 and completed 27 focused tests. [Nov 30 native trace](kiro-trigger-receipts/v3-opus-5.5.json)
 
@@ -38,6 +38,8 @@ The two PostToolUse and PostFileSave receipts are the strongest here because the
 The [live browser witness](kiro-saloon-live-witness.md#native-samples-real-hooks-fired-by-kiros-write-tool-not-synthetic) separately recorded PreToolUse, PostToolUse, PostFileCreate, PostFileSave and one PermissionRequest from a native Kiro CLI session on November 22, 2026.
 
 The Kiro CLI V2 engine does not load `.kiro/hooks/*.json`. A V2 probe logged no dispatch. [Guard note](showdown-guard-access/README.md#kiro-cli-posttooluse-hook)
+
+Both compaction phases were recorded around one native `/compact` in the Showdown checkout. The spec-task evidence comes from Kiro’s `/spec run` in an isolated one-task fixture using the same v1 trigger names. The file deletion check still needs a native file-tool event. [Compaction and spec-task receipt](kiro-trigger-receipts/v3-compaction-spec-task.json)
 
 ## Other configured hooks of the same types
 
