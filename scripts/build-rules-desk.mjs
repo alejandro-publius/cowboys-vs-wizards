@@ -148,6 +148,14 @@ export const CLAUSES = [
     answer: 'When an enemy troop attacks, your oldest face-down trap springs before the attack lands. Only one trap springs per attack.',
   },
   {
+    id: 'hellfire',
+    path: RULEBOOK,
+    quote: '**Hellfire.** You may cast it only if there is an enemy troop it can hit. In standard Showdown, it hits troops in cover and Ghostly troops. In Even Fight, only troops outside cover can be hit.',
+    label: 'Hellfire',
+    keywords: ['hellfire'],
+    answer: 'You can cast Hellfire if it can hit at least one enemy troop. In standard Showdown it hits troops in cover and Ghostly troops. In Even Fight it can only hit troops outside cover.',
+  },
+  {
     id: 'full-hand-check',
     path: RULEBOOK,
     quote: '**A full hand.** The limit is checked only when you draw.',
