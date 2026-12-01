@@ -6,6 +6,10 @@ Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles.
 
 ## November 30 · Kiro CLI release preflight
 
+Kiro wrote a fresh-profile keyboard harness that won Boot Hill in eight turns. The same harness measured a 134.1 px card image at the 390 px viewport and a 40 px-tall desktop deck control, both below the earlier spec targets. A separate Kiro session reproduced the empty-board Hellfire disagreement and left the rule decision open. [Follow-up checks](evidence/kiro-cli-release-followup-49870ab.json)
+
+Kiro Crew used a disposable loopback gateway and its own headless browser to check the title, Camp and Build Deck on `49870ab`. Seven native actions succeeded, including a deck screenshot. This covers the desktop preview. [Browser recording receipt](evidence/kiro-crew-headless-49870ab.json) · [Deck screenshot](evidence/kiro-crew-deck-49870ab.png)
+
 Kiro completed three native spec tasks on `49870ab`. It matched the staged root and `/3d/` digests, ran 36 handbook and practice tests, and passed six documentation link checks. The spec recorded its task states and execution history. [Native spec receipt](evidence/kiro-cli-release-spec-49870ab.json)
 
 A Kiro worker turned the earlier Back to Book issue into a verified regression case and a one-line player patch note. The staged fallback passed and a test-only nowrap rule reproduced the click timeout in headless Chrome. Another worker rechecked both Billy balance gates from the saved audit. [Game update preflight](evidence/kiro-game-update-preflight-49870ab.json)

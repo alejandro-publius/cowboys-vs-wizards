@@ -4,6 +4,8 @@
 
 ## November 30 Showdown evidence
 
+- **Kiro Crew reviewed the release preview through the CLI.** Its own headless browser checked Play, opened Camp and Build Deck, read the card controls, and saved the desktop view on `49870ab`. [Native browser receipt](evidence/kiro-crew-headless-49870ab.json) · [Deck screenshot](evidence/kiro-crew-deck-49870ab.png)
+
 - **Kiro completed a native release spec.** Three checks tied the staged build, the handbook regressions, and the submission links to one commit. [Task receipts](evidence/kiro-cli-release-spec-49870ab.json)
 - **Kiro verified a player bug report as a regression.** Back to Book worked on the fallback board. Restoring nowrap in the test context reproduced the blocked click. [Game update preflight](evidence/kiro-game-update-preflight-49870ab.json)
 - **Kiro refused a synthetic private read under an isolated global ignore rule.** The public peer remained readable and workspace-file behavior was recorded separately. [Direct-read controls](evidence/kiro-cli-global-ignore-controls.json)
