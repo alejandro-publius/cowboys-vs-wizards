@@ -6,7 +6,8 @@
 //   - build.json, /index.html and the /3d/ alias pass scripts/verify-build-identity.mjs, which
 //     hashes the served bytes; with --commit the manifest must name that commit
 //   - the tree holds exactly index.html, build.json, graybox/index.html, showdown/index.html,
-//     3d/index.html, replay/index.html, showdown-trailer.mp4 and the six Boot Hill Poker browser files under poker/ (index.html with inline
+//     3d/index.html, replay/index.html, showdown-trailer.mp4, the credited battlefield music,
+//     and the six Boot Hill Poker browser files under poker/ (index.html with inline
 //     CSS, app.js, controls.js, render.js, engine.js and the shared RNG): no other script file, model, image, video or
 //     wasm, nothing from the retired 3D lane build, and no poker CLI or tests
 //   - the root and /3d/ carry illustrated Showdown; /graybox/ remains lightweight
@@ -54,6 +55,7 @@ import {checkReplayInspector} from "../apps/replay-inspector/browser-check.mjs";
 import {shuffleDeck, newDeal} from "../experiments/boot-hill-poker/engine.js";
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
 import {newSave, settle} from "../src/game/showdown/progress.js";
+import battlefieldTracks from "../assets/audio/battlefields/tracks.json" with {type: "json"};
 
 const BASE_PATH = "/cowboys-vs-wizards/";
 const POKER_FILES = ["app.js", "controls.js", "engine.js", "frontier-kit/seeded-rng.js", "index.html", "render.js"];
@@ -68,7 +70,7 @@ const replayOnly = args.includes("--replay-only");
 const outDir = path.resolve(root, option("--out-dir", replayOnly ? ".artifacts/replay-inspector" : ".artifacts/pages-tree"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const types = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary",
-  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".css": "text/css"};
+  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".css": "text/css"};
 const report = {dir: path.relative(root, dir), basePath: BASE_PATH, checks: [], errors: []};
 const check = (name, detail) => { report.checks.push({name, ...(detail === undefined ? {} : {detail})}); console.log(`ok - ${name}`); };
 
@@ -136,8 +138,18 @@ async function checkStagedTree() {
 
   const entries = await readdir(dir, {recursive: true, withFileTypes: true});
   const files = entries.filter((e) => e.isFile()).map((e) => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join("/")).sort();
+  const recordings = Object.values(battlefieldTracks).flat().flatMap(track => track.loop ? [track.id, track.loop] : [track.id]);
+  const music = ["CREDITS.txt", "tracks.json", ...recordings.map(id => id + ".mp3")];
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
-    ...POKER_FILES.map((name) => `poker/${name}`), "replay/index.html", "showdown-trailer.mp4", "showdown/index.html"], "staged files");
+    ...music.map(name => `music/${name}`), ...POKER_FILES.map((name) => `poker/${name}`),
+    "replay/index.html", "showdown-trailer.mp4", "showdown/index.html"].sort(), "staged files");
+  for (const name of music) {
+    const served = await get(`music/${name}`);
+    assert.equal(served.status, 200);
+    assert.ok(served.bytes.equals(await readFile(path.join(root, "assets/audio/battlefields", name))), name);
+    if (name.endsWith(".mp3")) assert.ok(!rootText.includes(served.bytes.subarray(0, 90).toString("base64")), name + " stays external");
+  }
+  check("the battlefield recordings and credits are served separately from the illustrated game");
   const trailer = await get("showdown-trailer.mp4");
   assert.equal(trailer.status, 200);
   assert.ok(trailer.bytes.equals(await readFile(path.join(root, "docs/media/showdown-trailer.mp4"))), "the served trailer matches the master");
@@ -162,7 +174,7 @@ async function checkStagedTree() {
     assert.ok(head.includes('name="twitter:card" content="summary_large_image"'));
   }
   assert.equal(descriptions.size, pages.length, "the three playable pages have distinct descriptions");
-  check("the four single-file game pages include no retired lane game or separate assets", {files});
+  check("the four game pages contain Showdown and the staged files match the allowlist", {files});
   check("the published game pages expose their own canonical URLs, descriptions and screenshot previews before JavaScript runs");
 
   // Boot Hill Poker, the experimental second game, staged as its six browser files.
@@ -352,6 +364,18 @@ async function browserChecks() {
     await open("?board=1");
     await waitForBootHill();
     check("The direct board route opens a fresh Trail at Boot Hill");
+    assert.ok(!requests.some(url => url.startsWith(site + "music/")), "fresh boards load no soundtrack");
+    await pressSeen(".sd-battlefield-music");
+    const playingScore = id => wait(`(() => {
+      const a = document.querySelector("#showdown audio");
+      return a && !a.paused && a.currentTime > 0 && a.currentSrc.endsWith("/music/" + ${JSON.stringify(id)} + ".mp3");
+    })()`);
+    await playingScore("boot-hill-band");
+    await pressSeen("#sd-restart");
+    await playingScore("boot-hill-chip");
+    await pressSeen(".sd-battlefield-music");
+    await wait("document.querySelector('#showdown audio').paused");
+    check("Boot Hill starts music on request, changes arrangement on a new deal, and mutes independently");
 
     const checkOpeningAt = async (width, height) => {
       await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: width < 1000});

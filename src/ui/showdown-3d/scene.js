@@ -10,6 +10,7 @@ import { createCombatEffects } from "./combat-effects.js";
 import { moveForBattleBeat } from "./attack-gallery-data.js";
 import { attackSprite } from "./attack-gallery.js";
 import { createCombatAudio } from "./combat-audio.js";
+import { mountBattlefieldMusic } from "./battlefield-music.js";
 import lastCallAudio from "../../../assets/audio/last-call.mp3";
 import runeCannonAudio from "../../../assets/audio/rune-cannon.mp3";
 import { locationBadge, locationTag, createLocationMist, tintLocation } from "./location-effects.js";
@@ -678,6 +679,7 @@ function disposePawn(group) {
 export function mountDiorama(root) {
   const field = root.querySelector("#sd-field");
   const table = bindTableUI(root);
+  const scoreDeal = mountBattlefieldMusic(root);
   const sound = soundToggle();
   if (sound) root.querySelector("#sd-home").before(sound);
   const canvas = document.createElement("canvas");
@@ -713,6 +715,7 @@ export function mountDiorama(root) {
   return {
     setBattlefield(id) {
       venue = id;
+      scoreDeal(id);
     },
     paint(view, start) {
       animationFinished = null;
