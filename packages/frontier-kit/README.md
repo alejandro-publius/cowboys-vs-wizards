@@ -2,6 +2,61 @@
 
 Showdown and Boot Hill Poker share two dependency-free modules. Each game owns its rules. The optional Node CLI and GitHub Action below review paired outcomes from any deterministic two-sided game.
 
+## Try it first: Lantern Race
+
+[Lantern Race](examples/lantern-race/) is a 60-line rules demo made for this README. It is not a game route and shares no rules with Showdown or Poker. Two lamplighters, `sun` and `moon`, take turns drawing one seeded die and race to light 8 lanterns. A 1 lights nothing, 2–5 light one lantern and a 6 lights two. Sun's Kindle power lets a 1 light a lantern while Sun is behind. Moon has no power in the **biased** baseline, so Sun wins more often. The deliberate fix, **eclipse**, gives Moon a power: a 6 also snuffs one of Sun's lanterns once Sun has 5 or more.
+
+With Node 22.18+ and no install step, run this from the repository root:
+
+```sh
+git clone https://github.com/alejandro-publius/cowboys-vs-wizards.git && cd cowboys-vs-wizards  # once; use a revision that contains examples/
+node packages/frontier-kit/examples/lantern-race/demo.mjs   # exit 0 when every control behaves as expected
+```
+
+The demo records 300 paired rows per control: 75 tune seeds (1–75) and 75 holdout seeds (1001–1075), each played with both openers. It records every control twice, requires byte-identical output that matches a pinned SHA-256, and then runs the real `balance-gate.mjs` as a separate process. Add `--keep DIR` to keep the evidence files. Without it, the files go to a temporary folder under `.artifacts/` that the demo removes.
+
+| Control | Candidate vs `biased` | Sun win share, baseline → candidate (tune · holdout) | Opening-seat win share (tune · holdout) | Gate |
+| --- | --- | --- | --- | --- |
+| Fix | `eclipse` | 55.3% → 51.3% · 58.0% → 50.0% | 54.7% → 54.7% · 53.3% → 52.0% | exit 0, PASS |
+| Unchanged baseline | `biased` | 55.3% → 55.3% · 58.0% → 58.0% | unchanged | exit 2, NSB-1 fails |
+| Fix plus a seat bias | `eclipse-rush` (the opener's first die counts as a 6) | 55.3% → 47.3% · 58.0% → 52.7% | 54.7% → 73.3% · 53.3% → 65.3% | exit 2, NSB-2 fails |
+| Broken evidence | fix evidence with one holdout row removed | none | none | exit 1, INVALID |
+
+These are the demo outputs at 150 games per arm per cohort. The tune baseline sits at 55.3%, just outside the band. The controls show what the gate accepts and rejects on these fixed samples.
+
+To run the steps by hand:
+
+```sh
+ex=packages/frontier-kit/examples/lantern-race
+mkdir -p .artifacts && node $ex/record-pairs.mjs eclipse > .artifacts/pairs.json        # CANDIDATE [BASELINE], baseline defaults to biased
+node packages/frontier-kit/balance-gate.mjs $ex/plan.json .artifacts/pairs.json; echo "exit $?"
+```
+
+## Connect an existing simulator
+
+The gate needs one function from your simulator: play one complete game for a seed and an opening side, under one version of your rules, and return `{winner, endTurn}`. Copy [record-pairs.mjs](examples/lantern-race/record-pairs.mjs) and replace `playLanternRace` with that function. Then:
+
+1. **Make each game a pure function of (seed, opener, rules version).** Seed every random source from `seed`, for example with `mulberry32(seed)` from `seeded-rng.js`. Do not read the clock, global state or a shared generator. Run the baseline and the candidate on the same seed so they see the same draws where their rules agree. Then the changed-winner count shows what your change did.
+2. **Put the two versions side by side.** Pass rules as data, such as Lantern Race's `VARIANTS`, or load two builds. The baseline is the version you ship now. The candidate is your change.
+3. **Commit `plan.json` before tuning.** Pick lowercase side names and two seed ranges that do not overlap. Tune only by looking at the tune cohort. The holdout runs once to check that the result holds on seeds you did not tune against.
+4. **Use the real game end.** `winner` is a side name, or `"draw"` or `null` for a real draw. `endTurn` is the positive whole turn the game ended on. Do not turn timeouts or crashes into wins. Let them fail, or report a draw only when your rules say the game is drawn.
+5. **Emit rows through `onPair`.** `measurePairedCohort` calls your functions in the order the gate checks: each seed ascending, then each opener in plan order, baseline before candidate. Collect the rows into `{"tune": [...], "holdout": [...]}` and print the JSON.
+
+If your simulator is not JavaScript, write the same JSON from any language. Use one row per (seed, opener) in the order above, shaped as described under [Run the balance gate in another game](#run-the-balance-gate-in-another-game).
+
+## Read the report
+
+The gate prints one JSON object on stdout for exit 0 and exit 2, and one `INVALID:` line on stderr for exit 1.
+
+- `verdict` is `PASS` only when every check passes in both cohorts.
+- `policy` gives the thresholds the gate read from the Night Shift contract: `band` for NSB-1 and `seatTolerancePp` for NSB-2. The current values are 45–55% and 1 point.
+- `cohorts.tune` and `cohorts.holdout` each give `baseline` and `candidate` with raw `wins`, `draws`, `firstWins` (games the opener won) and their shares in percent. Draws stay in the denominator, so a draw-heavy game can fail NSB-1 even when the two sides are even.
+- `checks["NSB-1"]` is true when both of the candidate's side shares fall within the band. Only the candidate is checked.
+- `seatSkewGrowthPp` is the change in the opener's distance from 50% from baseline to candidate. A negative value means the candidate reduced the first-player advantage. `checks["NSB-2"]` is true when the growth is at most `seatTolerancePp`. The gate does not require the opener's share to be near 50%. The Lantern Race fix passes with the opener at 54.7% because the baseline was already there.
+- `switchedWinners` counts paired games whose winner changed. A count near zero means the candidate barely changed outcomes, as with the unchanged-baseline control. A large count with shares that barely move means the change shuffles results without shifting the balance between sides.
+
+When tune passes and holdout fails, inspect which check changed and how close the result was to the boundary. A PASS means the measured shares met NSB-1 and NSB-2 for those seeds and those two versions. Use human playtests to assess how clear and fun the game is.
+
 ## Run the balance gate in another game
 
 Commit a seed plan before tuning. Have your simulator emit one JSON file for the chosen baseline and candidate on every run. The gate needs two inputs.
