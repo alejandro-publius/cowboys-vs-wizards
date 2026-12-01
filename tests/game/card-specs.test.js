@@ -136,8 +136,6 @@ test("cards.csv regenerates byte for byte from the catalog", () => {
 // clauses of .kiro/specs/card-*/requirements.md that it asserts in full, and no others:
 // scripts/trace.mjs reads those titles, and docs/requirement-test-map.md lists them. Expected
 // values come from the clauses, not from the engine's own code. fast-check runs under a fixed seed.
-// Hellfire against an empty Cowboy board (CARD-WIZARD-HELLFIRE-04) is an open design decision and
-// no test here asserts either answer.
 // ---------------------------------------------------------------------------------------------
 const FC = { seed: 20261123, numRuns: 150 };
 const GEAR = { cowboy: "cowboy-six-shooter-1", wizard: "wizard-bone-armor-1" };
@@ -395,6 +393,20 @@ test("CARD-WIZARD-HELLFIRE-03 CARD-WIZARD-HELLFIRE-07 CARD-WIZARD-HELLFIRE-09 CA
   const acted = stage({ own: [{ type: "wizard-skeleton", health: 3 }], foe: [{ type: "cowboy-sheriff", health: 3 }], hand: ["wizard-hellfire-1"] });
   assert.equal(spellsOf(acted).length, 1);
   assert.deepEqual(spellsOf(applyShowdown(acted, { type: "cover", slot: 0 }).state), []);
+});
+
+test("CARD-WIZARD-HELLFIRE-04: an empty Cowboy board leaves Hellfire in hand and the other-card play open", () => {
+  const hellfire = "wizard-hellfire-1";
+  const state = stage({ own: [{ type: "wizard-imp", health: 1 }], hand: [hellfire, "wizard-boneyard-1"] });
+  const before = structuredClone(state.sides);
+  assert.ok(!showdownActions(state).some((action) => action.cardId === hellfire));
+  assert.throws(() => applyShowdown(state, { type: "spell", cardId: hellfire }), /illegal action/);
+  assert.deepEqual(state.sides, before);
+
+  const location = showdownActions(state).find((action) => action.type === "location");
+  assert.ok(location, "the other-card play is still open");
+  const after = applyShowdown(state, location).state;
+  assert.deepEqual(after.sides.wizard.hand, [hellfire]);
 });
 
 test("CARD-WIZARD-HELLFIRE-05 CARD-WIZARD-SINGULARITY-07 CARD-WIZARD-SINGULARITY-08: a Wizard spell uses the turn's one other-card play and leaves the troop summon and the trap set open", () => {

@@ -143,7 +143,8 @@ shown in full.
 `other-card-already-played`, `trap-already-set`, `slot-out-of-range`,
 `duplicate-tribute`, `tribute-slot-empty`, `wrong-tribute-count`, `board-full`,
 `target-required`, `target-slot-empty`, `target-ghostly`, `already-stunned`,
-`spell-takes-no-target`, `no-friendly-troops`, `gear-slot-empty`, `same-location-in-play`,
+`spell-takes-no-target`, `no-friendly-troops`, `no-enemy-troops`,
+`gear-slot-empty`, `same-location-in-play`,
 `trap-slots-full`, `troop-slot-empty`, `no-attacks-on-turn-1`,
 `troop-already-acted`, `troop-resting`, `troop-stunned`, `zero-attack`,
 `base-protected`, `guard-blocks-ride`, `must-attack-guard`.
@@ -172,9 +173,10 @@ the fact of rejection is a rules claim.
 - **spell.** Uses the `other` allowance. Deadeye and Singularity take 1 orb
   from a chosen enemy troop. Lasso stuns a chosen enemy troop. A chosen target
   must be an occupied enemy slot, must not be Ghostly, and for Lasso must not
-  already be stunned. Hellfire takes 1 orb from every enemy troop, Ghostly
-  ones included, and accepts no target. Spell damage never reaches a Base. The
-  spell goes to the caster's discard after it resolves.
+  already be stunned. Hellfire requires at least one enemy troop, accepts no
+  target, and takes 1 orb from every enemy troop (Ghostly and covered troops
+  included). Spell damage never reaches a Base. The spell goes to the caster's
+  discard after it resolves.
   Golden Ward requires at least one friendly troop and takes no target. Each
   troop present gets one ward. The next positive damage instance on that troop
   is reduced by one before orb loss and overflow. New arrivals enter unwarded;
@@ -243,9 +245,12 @@ the fact of rejection is a rules claim.
 - **R9 Sweep timing.** Sweep resolves after hit-back and Last Stand. It fires
   even if the attacker itself fell from hit-back, because the attack happened.
   It does not fire when a trap cancels the attack or defeats the attacker.
-- **R10 Hellfire with a target.** Rejected (`spell-takes-no-target`), because
-  the rulebook says Hellfire "chooses none". Hellfire with no enemy troops is
-  accepted and does nothing.
+- **R10 Hellfire target and empty board.** Hellfire with a target is rejected
+  (`spell-takes-no-target`), because the rulebook says Hellfire "chooses none".
+  Hellfire may be cast only when at least one opposing troop can be hit; within
+  the referee's scope neither Cover nor Ghostly prevents Hellfire from hitting
+  an existing troop, so an empty enemy board rejects Hellfire
+  (`no-enemy-troops`) without consuming the card or `other` play.
 - **R11 Stun lifetime.** Lasso sets `stunned`. The troop's owner cannot attack
   with it during their next turn, and it recovers at the end of that turn.
   The "already stunned" check is implemented. With this card pool it cannot

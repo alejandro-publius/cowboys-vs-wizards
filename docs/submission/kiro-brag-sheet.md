@@ -65,6 +65,10 @@ On December 1 the register reached **108 of 130 verified**. Six parallel Opus 5.
 
 ## Release evidence
 
+### December 1 release checks
+
+- **K-008 links the Hellfire ruling to the shipped rule and an independent referee.** Alex kept the eligible-troop rule. Kiro drafted the player-facing rule and acceptance test. The updated referee and engine agree on the seed-109 opening and all 154,202 actions in the re-frozen 2,500-duel comparison. [Ruling and proof](../evidence/showdown-hellfire-decision-packet.md)
+
 ### November 30 release checks
 
 - **Crew navigated the staged Showdown build.** Kiro used its native headless browser to open Camp and Build Deck on `49870ab`, then captured the deck editor. [Native browser receipt](../evidence/kiro-crew-headless-49870ab.json) · [Deck screenshot](../evidence/kiro-crew-deck-49870ab.png)

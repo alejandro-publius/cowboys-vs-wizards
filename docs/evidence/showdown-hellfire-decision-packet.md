@@ -1,5 +1,22 @@
 # Empty-board Hellfire: decision packet (CARD-WIZARD-HELLFIRE-04)
 
+## December 1 ruling and verification
+
+Alex chose the current game behavior. Hellfire requires at least one enemy troop it can hit. It hits covered and Ghostly troops in standard Showdown. In Even Fight it hits only troops outside cover.
+
+Kiro CLI on Opus 5.5 drafted the rulebook and requirement test in session `sess_9125d043-7548-408a-bb30-5c95dd492b3c`. Antigravity CLI on Neon XHigh received the approved rule and the referee files and authored the referee change independently of the engine in session `d0e6bc24-553e-48fd-ae18-124a5ea1f13b`. Codex integrated both changes. The seed-109 regression failed against the old referee and passed after the update. Both implementations reject the cast, and the referee preserves state on rejection. The product test also verifies that the Wizard can still play Boneyard.
+
+| Check | Result |
+| --- | --- |
+| Card requirements, catalog properties and referee regressions | 85 of 85 Node tests passed. The trace links `CARD-WIZARD-HELLFIRE-04` with zero unresolved references. |
+| Independent Python referee | 29 passed. The pre-existing integration case was skipped. |
+| Re-frozen comparison | The same 2,500 seeded duels and 154,202 recorded actions matched after every action. Zero state mismatches, unsupported rules, or oracle contract violations. |
+| Complete judge proof | Historical defect evidence and the 250-duel illustrated browser receipt remain outstanding. |
+
+The original freeze remains available at `cf56e93`, with its original first-run receipt. [Updated comparison receipt](../../proof/referee/receipts/first-run-5d113c514709c608f410d2d4a6541f56eeabcc44b72672f03088e7e3fcd9d103.json) · [Requirement map](../requirement-test-map.md) · [Rulebook](../../prototypes/showdown/RULEBOOK.md#10-rulings)
+
+## Original decision packet
+
 Prepared 2026-12-01 (America/Los_Angeles) by a native Kiro CLI worker in a detached checkout at `1065501`. This is a decision aid. It changes no rule, card, test or referee file, and it does not close the row. The open question goes to Fable (issue 143) or Alex.
 
 ## The question

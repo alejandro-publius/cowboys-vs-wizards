@@ -315,13 +315,28 @@ test("a later copy's reversed tributes are C2+C3 only through the referee's own 
   assert.equal(slotOrder.totals.branch.byClass.unexplained, byClass.C3 + byClass["C2+C3"]);
 });
 
-test("seed 109 opens with the frozen empty-board Hellfire disagreement (C1, still open)", needsPython, async () => {
-  const run = await compareLegalBranches({duels: [dealt(109, [])], details: 4});
+test("seed 109 rejects empty-board Hellfire in the engine and independent referee", needsPython, async () => {
+  const action = {type: "spell", cardId: "wizard-hellfire-1"};
+  const duel = dealt(109, [action]);
+  const state = initialState(duel);
+  assert.ok(candidateActions(state).some(same(action)), "include the cast in the comparison");
+  assert.equal(applyInput(state, action).accepted, false);
+
+  const referee = fileURLToPath(new URL("../../proof/referee/referee.py", import.meta.url));
+  const reply = spawnSync(python, ["-u", referee, "--stream"], {
+    input: `${JSON.stringify(duel)}\n`, encoding: "utf8", timeout: 5000,
+  });
+  assert.equal(reply.status, 0, reply.stderr);
+  const result = reply.stdout.trim().split("\n").map((line) => JSON.parse(line))
+    .find((record) => record.seed === duel.seed);
+  assert.equal(result?.steps.length, 1);
+  assert.equal(result.steps[0].accepted, false);
+  assert.deepEqual(result.steps[0].state, result.initial);
+
+  const run = await compareLegalBranches({duels: [duel], details: 4});
   assert.deepEqual(run.errors, []);
-  assert.equal(run.totals.branch.byClass.C1, 1);
+  assert.equal(run.totals.branch.byClass.C1, 0);
   assert.equal(run.totals.branch.byClass.unexplained, 0);
-  assert.deepEqual(run.samples.C1.map((s) => [s.position, s.action, s.engineAccepted, s.refereeAccepted]),
-    [[0, {type: "spell", cardId: "wizard-hellfire-1"}, false, true]]);
 });
 
 // The CLI with a referee worker that never answers. One worker keeps at most four duels in flight,

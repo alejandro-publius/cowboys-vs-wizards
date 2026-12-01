@@ -2,7 +2,7 @@
   "schema": "referee-freeze/1",
   "referee": {
     "entry": "proof/referee/referee.py",
-    "treeSha256": "bcff368509ab60f9bc9808251ef57184a5b4cfec92e1127a35c8ed4db7551c33"
+    "treeSha256": "6691d0f6eeb4c43c64ea70fe5415561403f52e1cb0172921195d11581ad8aec5"
   },
   "corpus": {
     "path": "scripts/referee/corpus.mjs",
@@ -10,7 +10,7 @@
   },
   "rules": {
     "path": "prototypes/showdown/RULEBOOK.md",
-    "sha256": "ea56309e313a95ba995c14b793939161dddb6b37fb7b8ebe59e97e34363ba94e"
+    "sha256": "1d7236629f728d3084c36198d4c14c1a81a29d4b9dc2f192087580501c69a20e"
   },
   "csv": {
     "path": "prototypes/showdown/cards.csv",
