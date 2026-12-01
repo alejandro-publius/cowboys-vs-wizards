@@ -161,6 +161,12 @@
   border-radius: 2px;
   image-rendering: pixelated;
 }
+.sd-card-art[data-creature-art] {
+  background-image: var(--sd-creature-art);
+  background-position: center;
+  background-size: contain;
+  background-color: #2d2135;
+}
 .sd-diorama #sd-hand .sd-card[data-frame="troop"] {
   border-color: #9b7a4b;
 }
