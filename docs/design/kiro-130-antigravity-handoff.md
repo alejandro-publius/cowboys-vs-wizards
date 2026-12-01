@@ -48,6 +48,10 @@ The practical destination is a Showdown team that can take an update from a play
 
 The Singularity contact check and the optional attack presentation digest are now integrated. Illustrated Bear Trap browser evidence also exists. It supports the current game and leaves the older lane prototype's owner decision open. [Contact check](../evidence/kiro-singularity-contact-1854a80.md) · [Approval digest](../evidence/kiro-vfx-review-identity.md) · [Trap evidence](../evidence/kiro-trap-browser-1854a80.md) · [Hellfire decision packet](../evidence/showdown-hellfire-decision-packet.md) · [Judge capture sheet](../submission/showdown-final-capture-sheet.md)
 
+Prioritize one documented first-time session and one real iPhone/VoiceOver run. They can advance guided first match, deck readability, human feedback, and device verification using the same pinned build. The Hellfire decision and the final media approval have separate owners. Keep registry, enterprise, remote OAuth, mobile Kiro, and similar integrations tied to a real use case.
+
+The local judge-container follow-up started the existing Colima VM and verified the Docker daemon was available. The exact configured `mcr.microsoft.com/devcontainers/javascript-node:22-bookworm` image was absent from its cache. The IDE container verification remains open. The Boot Hill capture rehearsal advanced to turn 11 and still hit a covered hand control. The existing 2:44 capture sheet remains the working plan for the final video.
+
 ## 3. What to build from the 130
 
 | Order | End-to-end step | How the capabilities fit |
