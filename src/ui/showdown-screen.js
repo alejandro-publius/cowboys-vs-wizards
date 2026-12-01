@@ -578,7 +578,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
           if (tribute) { cls = pick.tributes.includes(slot) ? " sd-chosen" : " sd-can"; data = `data-own="${slot}"` + (raising ? ' aria-describedby="sd-prompt"' : ""); note = "Tribute"; }
           else if (carriers.has(slot)) { cls = " sd-can"; data = `data-own="${slot}"`; note = "Give it the gear"; }
           else if (pick?.troop === slot) { cls = " sd-pick"; note = ready ? "Choose a target, or take cover" : "It can take cover"; }
-          else if (!pick && actable) { cls = " sd-can"; data = `data-own="${slot}"`; note = ready ? "Can attack" : "Can take cover"; }
+          else if ((!pick || attacking) && actable) { cls = " sd-can"; data = `data-own="${slot}"`; note = ready ? "Can attack" : "Can take cover"; }
           else if (troop.arrived === view.turn && !ready && !troop.attacked) note = note || "Rests the turn it arrives";
           else if (troop.attacked && !troop.cover) note = "Has attacked";
         } else if (!isOwn && aims.has(slot)) {
@@ -688,7 +688,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   function refocus(key, before) {
     if (root.hidden) return;
     if (curtain) return $("sd-ready").focus();
-    const next = (pickStarted(before) ? usable("#sd-board button", "#sd-cover", "#sd-cancel") : null)
+    const choices = pick?.troop !== undefined ? "#sd-board [data-enemy]" : "#sd-board button";
+    const next = (pickStarted(before) ? usable(choices, "#sd-cover", "#sd-cancel") : null)
       ?? (before && !pick ? usable(origin) : null) ?? usable(key)
       ?? usable("#sd-hand button", "#sd-board [data-own]", "#sd-end", "#sd-result button", "#sd-home");
     if (next && next !== document.activeElement) next.focus();
