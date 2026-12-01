@@ -1,0 +1,103 @@
+{
+  "commit": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "cliVersion": "3.8.0",
+  "shellProbeSession": "sess_73ff9529-bf9a-46e3-8a81-2ff005e83bef",
+  "shellHooks": [
+    {
+      "hook": "PreToolUse",
+      "keys": [
+        "cwd",
+        "hook_event_name",
+        "session_id",
+        "tool_input",
+        "tool_name"
+      ],
+      "tool": "execute_bash",
+      "session": "sess_73ff9529-bf9a-46e3-8a81-2ff005e83bef",
+      "command": "node -p 39+3"
+    },
+    {
+      "hook": "PostToolUse",
+      "keys": [
+        "cwd",
+        "hook_event_name",
+        "session_id",
+        "tool_input",
+        "tool_name",
+        "tool_response"
+      ],
+      "tool": "execute_bash",
+      "session": "sess_73ff9529-bf9a-46e3-8a81-2ff005e83bef",
+      "command": "node -p 39+3"
+    }
+  ],
+  "activity": [
+    {
+      "id": "a-50d019f0901c205b0f45ed35",
+      "at": "2026-12-01T00:56:56.267Z",
+      "kind": "activity",
+      "actor": "singularity",
+      "phase": "UserPromptSubmit"
+    },
+    {
+      "id": "a-07353689fd1967b6e27865df",
+      "at": "2026-12-01T00:56:56.407Z",
+      "kind": "activity",
+      "actor": "singularity",
+      "phase": "SessionStart"
+    },
+    {
+      "id": "a-bf5f855a940f0097d553fd63",
+      "at": "2026-12-01T00:56:59.091Z",
+      "kind": "activity",
+      "actor": "singularity",
+      "phase": "PreToolUse"
+    },
+    {
+      "id": "a-dea1ece5b919bc65cb798195",
+      "at": "2026-12-01T00:56:59.359Z",
+      "kind": "activity",
+      "actor": "sheriff",
+      "phase": "PermissionRequest"
+    },
+    {
+      "id": "a-7d06e0fdb15dbdc944486e7e",
+      "at": "2026-12-01T00:56:59.653Z",
+      "kind": "activity",
+      "actor": "singularity",
+      "phase": "PostToolUse"
+    },
+    {
+      "id": "a-daf85c61be5bf075cd6e7178",
+      "at": "2026-12-01T00:58:02.991Z",
+      "kind": "activity",
+      "actor": "singularity",
+      "phase": "Stop"
+    },
+    {
+      "id": "a-e390629c662ad117dec517e7",
+      "at": "2026-12-01T00:58:03.502Z",
+      "kind": "activity",
+      "actor": "singularity",
+      "phase": "SessionEnd"
+    }
+  ],
+  "workflowId": "wf_aa1e7d38f0249449",
+  "workflowChildren": [
+    {
+      "session": "sess_fb2ef8fb-dbb8-4bad-b6aa-8bf7f1b38f43",
+      "step": "executable-spec",
+      "activeModel": "claude-opus-5.5"
+    },
+    {
+      "session": "sess_9ecf5e05-1065-4b4a-9841-75aacd7c8925",
+      "step": "saloon-hooks",
+      "activeModel": "claude-opus-5.5"
+    },
+    {
+      "session": "sess_1601832a-b7f3-48a2-9b46-f3759ba5e4a6",
+      "step": "subagent-receipt",
+      "activeModel": "claude-opus-5.5"
+    }
+  ]
+}
