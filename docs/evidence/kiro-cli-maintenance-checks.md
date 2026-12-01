@@ -26,4 +26,4 @@ Kiro Crew 0.13.1 fired two one-shot command jobs against the archived Boot Hill 
 | `4c30dff7` | 2026-12-01T05:50:42.633Z | The worker rejected both receipts after the DevTools connection closed with code 1006. |
 | `5baa131d` | 2026-12-01T05:52:14.966Z | The worker rejected both receipts after the DevTools connection closed with code 1006. |
 
-The second trial used Playwright's headless Chromium binary. Both jobs were removed from their disposable gateways. An agreed supervised and scheduled result remains pending. [Earlier native and local retry evidence](kiro-swarm-followthrough-1130/crew-selective-retry-review.json)
+The second trial used Playwright's headless Chromium binary. Both jobs were removed from their disposable gateways. The Conductor then accepted the corrected candidate, and a scheduled agent reproduced both outcomes. [Conductor and scheduled-agent receipt](kiro-crew-selective-retry-native.json) [Earlier native and local retry evidence](kiro-swarm-followthrough-1130/crew-selective-retry-review.json)

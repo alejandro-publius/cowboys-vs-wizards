@@ -4,6 +4,8 @@
 
 ## November 30 Showdown evidence
 
+- **Crew reran one stale candidate and verified the result on a timer.** The Conductor kept the valid baseline report, ran one replacement worker, and later reproduced both results through a scheduled agent. On Boot Hill, cancelling the attack rewrote the turn status once on the baseline and zero times on the candidate. [Native Crew receipts](evidence/kiro-crew-selective-retry-native.json)
+
 - **Kiro addressed the narrow-screen deck measurements.** The illustrated deck now shows larger card art and meets the 44 px control-size target. Kiro passed 104 Chrome checks across both builds and four viewport sizes. [Red and green runs](evidence/kiro-deck-readability-fix.json)
 - **A native file deletion triggered the project hook.** Kiro loaded the scoped delete tool, removed a disposable file and observed the project event. [Native receipt](evidence/kiro-cli-post-file-delete.json)
 
