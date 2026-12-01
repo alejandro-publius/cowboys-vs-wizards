@@ -24,24 +24,27 @@ Kiro features used here include CLI Workflows, separate preparer and reviewer ag
 
 ## How we built it with Kiro
 
-Kiro helps us test routes through the game, reproduce bugs, and review balance proposals before they reach players. In one review, Kiro CLI proposed taking an attack point from Billy. A separate reviewer measured the change against the written balance contract on matching deals. The Trail still uses Billy’s current card while the proposal awaits a design decision. [Balance contract](../../.kiro/specs/night-shift-balance-contract/requirements.md) · [Workflow proposal still](../evidence/kiro-night-shift-native.png) · [Audit and reproduction steps](../evidence/billy-seat-audit/README.md)
+Kiro helps us test routes through the game, reproduce bugs, and review balance proposals before they reach players. In one review, Kiro CLI proposed taking an attack point from Billy. A separate reviewer tested both versions on the same deals and checked the results against the written balance rules. The Trail still uses Billy’s current card while the proposal awaits a design decision. [Balance contract](../../.kiro/specs/night-shift-balance-contract/requirements.md) · [Workflow proposal still](../evidence/kiro-night-shift-native.png) · [Audit and reproduction steps](../evidence/billy-seat-audit/README.md)
 
 <a id="the-kiro-balance-decision"></a>
 
 ### Billy’s proposed balance change
 
+The balance rules require each faction to win 45% to 55% of games (NSB-1). A change can increase the first player’s distance from a 50% win rate by at most one percentage point (NSB-2). The replay uses a seed, a number that recreates the same starting deal.
+
 | | Billy 2 attack (current card) | Billy 1 attack (proposal) |
 | --- | --- | --- |
 | Recorded deal: seed 726421019, Cowboys first, turn 7 | Clears the Bone Wall. Cowboys win on turn 13. | The Wall survives on 1 orb. Wizards win on turn 20. |
-| Cowboy share, 100,000 Node duels on held-out seeds | 59.792% | 51.920% |
-| First player's share, same duels | 59.412% | 58.136% |
+| Cowboy win rate, 100,000 bot duels on deals reserved for the final test | 59.792% | 51.920% |
+| First player’s win rate, same duels | 59.412% | 58.136% |
 | NSB-1 / NSB-2 | RED / PASS | PASS / PASS |
 | Cowboy share, 10,000 games on fresh seeds | 61.04% | 52.92% |
 
-The two versions share the first 29 events of the recorded deal. All of these results come from level-2 bots with fixed decks at `eedab93`. None of them predicts human play. An opening advantage remains under the proposal.
+The two replays match for the first 29 events. The balance tests used level-2 bots, fixed decks and engine revision `eedab93`. They measure bot play, and going first still helps under the proposal.
 
-**Where it comes from.**
-- Proposal: Kiro CLI proposed three one-number changes in an isolated worktree. The reviewer passed only Billy, with Cowboy wins of 60.75% → 50.25% on tuning seeds and 59.00% → 51.00% on holdout seeds ([Kiro run](../evidence/kiro-contest-run.md#balance-run)).
+**How the team tested it**
+
+- Kiro CLI proposed three changes that each adjusted one number. The reviewer passed only Billy’s change. Cowboy wins fell from 60.75% to 50.25% on the deals used for tuning and from 59.00% to 51.00% on a separate set. [Kiro run](../evidence/kiro-contest-run.md#balance-run)
 - Written gate: NSB-1 and NSB-2 in the [balance contract spec](../../.kiro/specs/night-shift-balance-contract/requirements.md). The balancing agent never edits that file. The economist review still has findings E1 and E3 open.
 - Review and replay: a separate reviewer step decides. The audit Workflow `wf_27f8bf0bb063c889` completed. A read-only Kiro CLI review checked the replay ([seat audit](../evidence/billy-seat-audit/README.md) · [Billy replay](../evidence/billy-replay.md)). On November 26 we reran the gate for both arms. It re-derived the totals from all 100,000 recorded duels and verified both audit digests. The current card missed the faction target (exit 2). The proposal passed both requirements (exit 0). [Gate and recorded results](../evidence/billy-seat-audit/README.md)
 - Control: in native Workflow `wf_3e26f2fcd93c25a1`, Kiro chose its own card six times and the reviewer rejected all six. The workflow then ended at its configured attempt limit.
@@ -51,7 +54,7 @@ The two versions share the first 29 events of the recorded deal. All of these re
 | Kind | What happened | Evidence |
 | --- | --- | --- |
 | Human, maintainer | Alex played Showdown on November 19 and chose it as the entry. His saved Camp report records two Trail wins: Boot Hill in 13 turns and Raven Roost in 11, 87 active seconds in total. The report does not identify the build. Alex is not a first-time player. | [Release line](../design/release-line.md) |
-| Human, first-time | Alex confirmed that the playtests were completed. First-time participant counts and individual feedback are not documented. | [Playtest guide](../../prototypes/showdown/PLAYTEST.md) |
+| Human, first-time | Alex reported that playtests took place. The team still needs to record how many first-time players took part and what they said. | [Playtest guide](../../prototypes/showdown/PLAYTEST.md) |
 | Scripted browser | The illustrated Saloon was played on desktop, portrait phone and landscape phone. Fire for 2 and Fire for 1 resolve through the pinned rules. On the proposed line the player can attack or take cover on turn nine. The regression also checks an existing career save after the trial. | [Public release](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/225) · [Browser checks](../../scripts/check-pages-tree.mjs) |
 | Bot | The balance results in the table above. Earlier, Night Watch's scheduled Crew run on November 20 played 2,000 bot games: the first player won 57.1% and the Cowboys 59.4%. | [Seat audit](../evidence/billy-seat-audit/README.md) · [Scheduled run receipt](../evidence/night-shift/crew-scheduled-2026-11-20.json) |
 | Native Kiro | See [How Kiro was used](#how-kiro-was-used-on-showdown). | |

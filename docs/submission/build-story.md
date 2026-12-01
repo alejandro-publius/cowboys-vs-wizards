@@ -15,9 +15,9 @@ description: "A 100,000-duel bot audit passes a balance gate for one card change
 tags: gamedev, javascript, testing, ai
 ---
 
-In a 100,000-duel bot audit, lowering one Cowboy card, Billy, from 2 attack to 1 moves Cowboy wins from **59.792% to 51.920%**. The first number fails my written balance gate (exit 2) and the second passes (exit 0). I haven't applied it: Billy still has 2 attack, the change awaits design approval, and the opening-player edge it leaves behind is what worries me.
+In a 100,000-duel bot test, lowering Billy’s attack from 2 to 1 moved Cowboy wins from **59.792% to 51.920%**. My balance check failed the current card (exit 2) and passed the proposal (exit 0). Billy still has 2 attack while we review the change. Going first still gives either faction an advantage.
 
-This post is being written as part of the Kiroween 2026 hackathon, covering my entry *Cowboys vs. Wizards: Showdown*, a haunted-Western card duel. I’ve linked the source from the version used for this write-up, `c5fa4ee`. You can play the deal on the current site. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Open the recorded review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review)
+I built *Cowboys vs. Wizards: Showdown*, a haunted-Western card duel, for the Kiroween 2026 hackathon. The source links point to revision `c5fa4ee`, the build I used for this write-up. You can play the deal on the current site. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Open the recorded review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review)
 
 ## The rule, the numbers, the controls
 
@@ -26,19 +26,19 @@ A Kiro CLI agent proposed the edit. The pass/fail rule sits in a spec file the a
 - **NSB-1:** Each faction's win share SHALL be within 45% to 55%, inclusive.
 - **NSB-2:** The opening player's absolute win-share distance from 50% SHALL grow by at most 1 percentage point versus the baseline.
 
-Level-2 bots played 25,000 held-out deals from both seats with both versions of Billy, in the Node engine frozen at `eedab93`: 100,000 duels, 50,000 matched pairs.
+The level-2 bots played 25,000 deals reserved for this test. For each deal, the bots switched who went first and played both versions of Billy. That produced 100,000 duels and 50,000 pairs to compare on engine revision `eedab93`.
 
 The [gate script](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/c5fa4ee/scripts/billy-balance-gate.mjs) re-derives every outcome from the tracked `outcomes.csv.gz` and checks two SHA-256 digests first. Both arms have since been rerun over the tracked receipts. On a disposable copy, narrowing NSB-1 to 49–51 turned the same 51.920% RED. The audit ran as Kiro CLI Workflow `wf_27f8bf0bb063c889` with a [read-only auditor agent](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/c5fa4ee/.kiro/agents/showdown-seat-auditor.json); the [write-up](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/c5fa4ee/docs/evidence/billy-seat-audit/README.md) lists six rejected attempts at other cards.
 
 ## What the gate lets through
 
-- **The opening edge stays.** The first player wins 59.412% of games at 2 attack and 58.136% at 1. NSB-2 limits growth, not the edge, so a 58% opening advantage passes.
-- **It overshoots by seat.** When the Wizards open, Cowboy share falls from 50.380% to 43.784%. NSB-1 judges seats combined, so this still passes.
-- **Bots, not people.** No first-time player has played this build to a recorded result.
+- **Going first still helps.** The first player wins 59.412% of games at 2 attack and 58.136% at 1. The proposal passes NSB-2 because it narrows the advantage.
+- **The starting side matters.** When Wizards go first, Cowboy wins fall from 50.380% to 43.784%. NSB-1 combines games started by either faction, so the proposal still passes.
+- **First-time playtests.** There is no recorded first-time player result for this build.
 
 ## Replay one deal both ways
 
-In the game, open **Camp → Camp ledger → Sheriff's Ledger** and step through seed 726421019 at 2 attack and at the proposed 1. At 2 attack the Cowboys win on turn 13. At 1 the Bone Wall survives on 1 orb and the Wizards win on turn 20. I picked this deal after the cohort was recorded, so it's an illustration, not a typical game.
+Open **Camp**, select **Camp ledger**, then choose **Sheriff’s Ledger**. Both replays start from the same deal (seed 726421019). With 2 attack the Cowboys win on turn 13. With 1 attack the Bone Wall survives with 1 orb and the Wizards win on turn 20. I picked this deal after the test to show how one attack point can change a game.
 
 The [`?saloon=review`](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) link opens a recorded Kiro shift ending on the written rule, the measured shares and the recheck command. It was checked on the published site at 1440 and 390 widths with no live feed.
 
