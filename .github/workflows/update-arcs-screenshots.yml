@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Render and capture the gallery
+        env:
+          SHOWDOWN_ARC_REVIEW_IMAGES: ${{ github.head_ref == 'codex/showdown-update-arcs-screen' && '1' || '0' }}
         run: |
           node scripts/build-graybox.mjs --diorama --contest
           mkdir -p dist/arc-preview

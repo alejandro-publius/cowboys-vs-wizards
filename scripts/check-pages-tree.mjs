@@ -330,6 +330,16 @@ async function browserChecks() {
       const capture = async (name) => {
         const {data} = await send("Page.captureScreenshot", {format: "png"});
         await writeFile(path.join(outDir, name), Buffer.from(data, "base64"));
+        if (process.env.SHOWDOWN_ARC_REVIEW_IMAGES === "1") {
+          const {data: jpeg} = await send("Page.captureScreenshot", {format: "jpeg", quality: 90});
+          const filename = name.replace(/\.png$/, ".jpg");
+          const size = 1600;
+          const digest = createHash("sha256").update(Buffer.from(jpeg, "base64")).digest("hex");
+          console.log(`ARC_SCREENSHOT_SHA256 ${filename} ${digest}`);
+          for (let offset = 0; offset < jpeg.length; offset += size) {
+            console.log(`ARC_SCREENSHOT_PART ${filename} ${offset / size} ${jpeg.slice(offset, offset + size)}`);
+          }
+        }
       };
       const frostcrown = '[data-arc="frostcrown-divide"]';
       for (const [width, height, name] of [
