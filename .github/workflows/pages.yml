@@ -15,6 +15,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     outputs:
       html_sha256: ${{ steps.identity.outputs.html_sha256 }}
     steps:
@@ -66,16 +69,16 @@ jobs:
           cmp "$RUNNER_TEMP/before-checks.json" "$RUNNER_TEMP/showdown-pages.json"
 
       - uses: actions/upload-pages-artifact@v5
+        id: pages-delivery
         with:
           path: dist/web
           include-hidden-files: true
 
       - name: Read back the Pages delivery
-        uses: actions/download-artifact@v8
-        with:
-          name: github-pages
-          path: ${{ runner.temp }}/delivery
-          digest-mismatch: error
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.pages-delivery.outputs.artifact_id }}
+        run: node scripts/read-pages-artifact.mjs "$PAGES_ARTIFACT_ID" "$RUNNER_TEMP/delivery"
 
       - name: Check the uploaded tar against the tested tree
         run: |

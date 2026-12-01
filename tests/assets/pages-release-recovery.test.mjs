@@ -1,3 +1,4 @@
+import {waitForPagesArtifact} from "../../scripts/read-pages-artifact.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -133,4 +134,17 @@ test("artifact origin requires one live named artifact and a matching service SH
   }
   assert.throws(() => checkedArtifact({total_count: 0, artifacts: []}, name));
   assert.throws(() => checkedArtifact({total_count: 2, artifacts: [artifact, artifact]}, name));
+});
+
+test("readback retries an artifact that has not propagated and fails promptly on forbidden access", async () => {
+  const statuses = [404, 404, 200];
+  let waits = 0;
+  const wait = async () => { waits++; };
+  const response = await waitForPagesArtifact(async () => new Response(null, {status: statuses.shift()}), wait);
+  assert.equal(response.status, 200);
+  assert.equal(waits, 2);
+  await assert.rejects(waitForPagesArtifact(async () => new Response(null, {status: 403}), wait), /HTTP 403 after 1 attempt/);
+  assert.equal(waits, 2);
+  await assert.rejects(waitForPagesArtifact(async () => new Response(null, {status: 404}), wait), /HTTP 404 after 6 attempt/);
+  assert.equal(waits, 7);
 });
