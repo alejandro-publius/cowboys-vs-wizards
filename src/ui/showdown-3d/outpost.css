@@ -201,12 +201,37 @@ body:has(.camp-outpost[open], .builder-inspect[open]) {
 #showdown-camp .outpost-wanted button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 #showdown-camp .outpost-wanted [data-wanted-bounty]:disabled { opacity: 1; }
 #wanted-hunt-condition {
-  margin: 0 auto 1rem;
-  width: fit-content;
-  padding: 0.35rem 0.75rem;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 43rem;
+  margin: 0 auto 1.2rem;
+  padding: 0.75rem 0;
+  border-block: 1px solid #bc905f;
   color: #ffedc8;
-  background: #302219;
+  background: linear-gradient(90deg, #1c120b70, #2e1b10e8 45%, #1c120b70);
+  list-style: none;
   text-align: center;
+}
+#wanted-hunt-condition li {
+  display: grid;
+  gap: 0.25rem;
+  padding-inline: 0.35rem;
+}
+#wanted-hunt-condition li + li { border-inline-start: 1px solid #bc905f80; }
+#wanted-hunt-condition strong {
+  color: #ffd491;
+  font: 400 clamp(14px, 2.3vw, 22px)/1 var(--showdown-pixel);
+  text-transform: uppercase;
+}
+#wanted-hunt-condition li > span {
+  font: 600 clamp(11px, 2.5vw, 14px)/1.2 Georgia, serif;
+  text-wrap: balance;
+}
+.wanted-reward {
+  display: block;
+  margin-bottom: 0.35rem;
+  font: italic 600 clamp(12px, 4.6cqi, 16px)/1.1 Georgia, serif;
 }
 #showdown-camp .outpost-stone .sd-tile {
   position: relative;
