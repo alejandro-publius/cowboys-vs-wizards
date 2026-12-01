@@ -1,8 +1,8 @@
 // Serves a staged Pages tree (node scripts/stage-pages.mjs --commit <sha>) over local HTTP under the
 // project path, /cowboys-vs-wizards/, and checks it the way the deployed site is used.
 //   node scripts/check-pages-tree.mjs [--dir dist/web] [--commit <40 hex>] [--browser | --replay-only] [--out-dir PATH]
-// --replay-only serves just the inspector and runs its browser/CLI parity check.
-// Without --browser (Node only, no Chrome):
+// --replay-only checks just the inspector, including browser/CLI parity.
+// Without either browser option (Node only, no Chrome):
 //   - build.json, /index.html and the /3d/ alias pass scripts/verify-build-identity.mjs, which
 //     hashes the served bytes; with --commit the manifest must name that commit
 //   - the tree holds exactly index.html, build.json, graybox/index.html, showdown/index.html,
@@ -65,7 +65,7 @@ const dir = path.resolve(root, option("--dir", "dist/web"));
 const commit = option("--commit");
 const browser = args.includes("--browser");
 const replayOnly = args.includes("--replay-only");
-const outDir = path.resolve(root, option("--out-dir", ".artifacts/pages-tree"));
+const outDir = path.resolve(root, option("--out-dir", replayOnly ? ".artifacts/replay-inspector" : ".artifacts/pages-tree"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const types = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary",
   ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".css": "text/css"};

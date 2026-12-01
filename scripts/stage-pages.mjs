@@ -53,4 +53,4 @@ await cp(new URL("../src/game/frontier-kit/seeded-rng.js", import.meta.url), new
 await cp(new URL("../docs/media/showdown-trailer.mp4", import.meta.url), new URL("showdown-trailer.mp4", web));
 if (commit !== undefined) run("scripts/write-build-identity.mjs", "--commit", commit, "--dir", "dist/web");
 const digest = createHash("sha256").update(await readFile(new URL("index.html", web))).digest("hex");
-console.log(`Staged illustrated Showdown at / and /3d/, with /graybox/, /showdown/, /poker/ and /replay/. index.html sha256 ${digest}`);
+console.log(`Staged illustrated Showdown at / and /3d/, with /graybox/, /showdown/, /poker/ and /replay/. Root HTML SHA-256 ${digest}`);

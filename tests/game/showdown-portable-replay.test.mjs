@@ -31,7 +31,7 @@ function compareOriginal(pair, candidate = engines.baseline, seat = "cowboy") {
 
 function cli(args, input) {
   return spawnSync(process.execPath, [fileURLToPath(new URL("../../scripts/showdown-replay.mjs", import.meta.url)), ...args], {
-    input, encoding: "utf8", env: {...process.env, LC_ALL: "C"},
+    input, encoding: "utf8",
   });
 }
 
@@ -76,6 +76,23 @@ test("either attested engine can replay both sides identically, including reorde
     assert.deepEqual(comparison.baseline, comparison.candidate);
   }
   assert.equal(canonicalReplayJson({z: {b: 0, a: 1}, a: [2, 1]}), '{"a":[2,1],"z":{"a":1,"b":0}}');
+});
+
+test("the four-function engine contract accepts equivalent states and events with different property order", () => {
+  const original = engines.baseline;
+  const reverseKeys = object => Object.fromEntries(Object.entries(object).reverse());
+  const bare = {
+    createShowdown: (...args) => reverseKeys(original.createShowdown(...args)),
+    legalActions: original.legalActions,
+    applyAction(...args) {
+      const {state, events} = original.applyAction(...args);
+      return {state: reverseKeys(state), events: events.map(reverseKeys)};
+    },
+    viewFor: original.viewFor,
+  };
+  const report = compareOriginal(originalPair(fixture.baseline.actions.slice(0, 4)), bare);
+  assert.equal(report.firstDivergence, null);
+  assert.deepEqual(report.candidate, report.baseline);
 });
 
 test("each seat receives its own viewFor, public event fields and counts for hidden zones", () => {

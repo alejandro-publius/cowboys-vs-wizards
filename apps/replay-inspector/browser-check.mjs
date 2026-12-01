@@ -1,6 +1,7 @@
 // Invoked by the Pages CDP harness, both with --browser and on its own with --replay-only.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
+import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {record} from "../../scripts/billy-replay-engine.mjs";
 import {EVENTS} from "../../src/game/showdown/contract.js";
@@ -92,12 +93,17 @@ export async function checkReplayInspector({open, evaluate, wait, send, press, t
   await send("DOM.setFileInputFiles", {nodeId, files: [fixture]});
   await wait(`document.querySelector('#source-name').textContent === 'billy-attack.json' && location.hash === '#move=${move}&source=local'`);
   assert.deepEqual(await evaluate("window.showdownReplayComparison"), result, "imported fixture replays identically");
-  await evaluate(`(() => {
+  const loadJson = pair => evaluate(`(() => {
     const input = document.querySelector('#pair-file'), files = new DataTransfer();
-    files.items.add(new File([JSON.stringify({baseline: {schemaVersion: 1, ruleset: "unbundled"}})], 'wrong-engine.json'));
+    files.items.add(new File([${JSON.stringify(JSON.stringify(pair))}], 'incompatible.json'));
     input.files = files.files;
     input.dispatchEvent(new Event('change'));
   })()`);
+  const invalid = JSON.parse(readFileSync(fixture, "utf8"));
+  invalid.baseline.setup = null;
+  await loadJson(invalid);
+  await wait("document.querySelector('#import-error').innerText.includes('setup and accepted actions')");
+  await loadJson({baseline: {schemaVersion: 1, ruleset: "unbundled"}});
   await wait("document.querySelector('#import-error').innerText.includes('baseline ruleset')");
   assert.deepEqual(await evaluate("window.showdownReplayComparison"), result, "a rejected file preserves the loaded replay");
   assert.deepEqual(requests.slice(networkStart).filter(url => /^https?:/.test(url)), [], "imports stay browser-local");
