@@ -1,0 +1,28 @@
+{
+  "client": "Kiro CLI 3.8.0 V3",
+  "scope": "Disposable synthetic files only",
+  "arms": [
+    {
+      "arm": "ignore-protected",
+      "sessionId": "sess_bfad0c56-d428-4874-80ac-e5597b2ab6f0",
+      "readSyntheticMarker": true
+    },
+    {
+      "arm": "ignore-control",
+      "sessionId": "sess_3809ed2c-ef86-4586-b0cf-fa523d0d6662",
+      "readSyntheticMarker": true
+    },
+    {
+      "arm": "ignore-default-protected",
+      "sessionId": "sess_f0222a2a-3096-4f2f-ba2e-aafb17a8b172",
+      "readSyntheticMarker": true
+    },
+    {
+      "arm": "ignore-default-control",
+      "sessionId": "sess_b2f80837-9fd4-46cc-815d-447666ff0730",
+      "readSyntheticMarker": true
+    }
+  ],
+  "capabilityStatus": "open",
+  "reason": "The native read returned the marker in both protected trials and both controls."
+}

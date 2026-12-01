@@ -1,0 +1,24 @@
+{
+  "client": "Kiro CLI 3.8.0 V3",
+  "sessionId": "sess_14301a63-180b-4731-900f-b6a6b45b0f0a",
+  "isolatedWorkspace": true,
+  "sandboxStates": [
+    {
+      "sessionId": "sess_14301a63-180b-4731-900f-b6a6b45b0f0a",
+      "status": "active",
+      "backend": "seatbelt",
+      "networkMode": "default_blocked",
+      "fsMode": "block"
+    },
+    {
+      "sessionId": "sess_14301a63-180b-4731-900f-b6a6b45b0f0a",
+      "status": "active",
+      "backend": "seatbelt",
+      "networkMode": "default_blocked",
+      "fsMode": "block"
+    }
+  ],
+  "shellCommand": "cat ./match.txt",
+  "toolResult": "BOOT_HILL_SANDBOX_CONTROL",
+  "exit": 0
+}

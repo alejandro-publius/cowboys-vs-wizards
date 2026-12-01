@@ -1,6 +1,7 @@
 # Sprint tasks
 
 - [ ] 1. Pin and verify the release candidate (DSC-1, DSC-2, DSC-3)
+  - [x] Run the native PR-readiness workflow against an authenticated green check snapshot and a wrong expected head. [The two verdicts](../../../docs/evidence/kiro-swarm-accelerated-1130/pr-readiness.json) record READY and HOLD.
   - [x] Verify the Pages checkout fix at PR #262 head `eb10c106`. The [GitHub CI job](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/runs/46551381444/job/142315347760) passed, including the staged Pages Chrome check.
   - Record the approved commit and the staged `dist/web/build.json`. Run the saved independent release review on that commit. Verify the deployed commit and HTML digest, including `/3d/`, using `scripts/verify-build-identity.mjs`.
   - Evidence requires the native workflow ID, its terminal results, and a signed-out check of the served Pages build. Use the [native release review instructions](../../../docs/evidence/showdown-native-release-workflow.md).
@@ -26,5 +27,6 @@
   - Record the tested build, actual first-time-player observations, and physical iPhone Safari results. Use the existing [device record](../../../docs/evidence/human-device-check.md).
   - Capture the final walkthrough on the chosen build with captions and evidence of the actual Kiro workflow. Keep approval and public playback verification open until observed.
 - [ ] 6. Close the submission packet (DSC-1, DSC-3, DSC-4)
+  - [x] Reconcile the 14 scorecard metrics and audit task links on pinned `1dd92a1`. The [reconciliation](../../../docs/evidence/kiro-swarm-accelerated-1130/scorecard-reconciliation.json) keeps unmet targets and open task boxes visible.
   - Record Alex’s confirmed category and align the README and [Devpost packet](../../../docs/submission/devpost-packet.md). Reconcile attributions, claims and public links against their receipts.
   - Verify the approved public video and final game and repo links signed out. Record Alex’s approval before submission.
