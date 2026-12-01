@@ -28,7 +28,7 @@
   - [x] Run all three technical release checks in a native spec on `49870ab`. The [session evidence](../../../docs/evidence/kiro-cli-release-spec-49870ab.json) records all three completion states, both task phases, and exact test counts.
   - For each configured lifecycle phase, attach a native dispatch receipt naming the client and the actual action. Keep IDE, CLI and manual fixtures labelled. Use the updated receipt table in [PR #263](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/263).
   - [x] Verify native `PostFileDelete` through a scoped `delete_file` action on a disposable file. [Native dispatch and the shell control](../../../docs/evidence/kiro-cli-post-file-delete.json).
-  - Link the exact-revision verifier and the shell guard’s demonstrated outcomes.
+  - [x] Capture the scoped shell allowlist and exact-revision replay verifier. Kiro ran the 500-deal canary, held the 501-deal command and rejected the altered receipt on replay. [Native canary controls](../../../docs/evidence/kiro-cli-balance-canary-f5e83b7.json).
 - [ ] 5. Capture first-duel and device evidence (DSC-1, DSC-3, DSC-4)
   - [x] Pass eight automated deck views after the card art, control-size and deck summary fixes. [104 Chrome checks](../../../docs/evidence/kiro-deck-readability-fix.json).
   - [x] Independently review the pinned Singularity clip in a two-step native workflow. [The receipt](../../../docs/evidence/kiro-resource-closeout-1130/singularity-capture-review.json) records the orb change at frame 137 and refusal of the wrong build label.

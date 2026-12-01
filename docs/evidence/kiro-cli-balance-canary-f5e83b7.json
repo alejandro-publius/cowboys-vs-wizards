@@ -1,0 +1,30 @@
+{
+  "schema": "showdown-native-balance-canary/1",
+  "datePacific": "2026-11-30",
+  "client": "Kiro CLI 3.8.0 V3",
+  "sourceCommit": "f5e83b7d05fd1e2b68c6ddf75e66124574ee37c4",
+  "agentSession": "See verification session",
+  "scope": "Disposable project clone and a scoped shell allowlist.",
+  "permissionControl": {
+    "exactDealsAllowed": 500,
+    "differentDealCount": 501,
+    "differentDealCountRan": false
+  },
+  "generated": {
+    "seedRange": "0\u2013499",
+    "games": 1000,
+    "cowboyWins": 599,
+    "wizardWins": 401,
+    "draws": 0
+  },
+  "replay": {
+    "session": "sess_ad0a6989-c862-4df3-8ef2-a83f50f2d18c",
+    "mode": "--rerun all",
+    "exit": 0
+  },
+  "recomputedControl": {
+    "selfConsistentEditedReceiptAcceptedWithoutReplay": true,
+    "replayRejectedAlteredOutcome": true,
+    "replayExit": 1
+  }
+}
