@@ -177,6 +177,9 @@
   height: 100%;
   pointer-events: none;
 }
+.sd-diorama[data-opening-decision] .sd-world-labels {
+  z-index: 2;
+}
 
 #showdown.sd-diorama #sd-hand .sd-card.table-card-painted {
   border-radius: 3px;
@@ -199,7 +202,7 @@
   }
   /* Portrait turns the diorama upright. Keep the lower readout on its base, above the hand's forecast. */
   #showdown.sd-diorama #sd-field .sd-world-labels > [data-base-health="cowboy"]:not(:empty) {
-    translate: -50% -270%;
+    translate: -50% -335%;
   }
 }
 
