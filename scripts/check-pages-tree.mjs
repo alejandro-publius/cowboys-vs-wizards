@@ -1090,6 +1090,30 @@ async function browserChecks() {
     await wait(`document.querySelector('#frontier-play [data-stage="boot-hill"]')?.checkVisibility()`);
     await activateByKey('#frontier-play [data-stage="boot-hill"]');
     await waitForBootHill();
+    // Seed zero deals two Sheriffs. On turn three the first can attack and the recruit can only cover.
+    await open("?practice=0");
+    const sheriffCard = '#sd-hand [data-card*="sheriff"]:enabled';
+    await wait(`document.querySelector('${sheriffCard}')`);
+    await click(sheriffCard);
+    await click("#sd-end");
+    await wait(`document.querySelector('${sheriffCard}')`);
+    await click(sheriffCard);
+    const beforePick = await evaluate("document.getElementById('sd-log').textContent");
+    await click('[data-own="1"]');
+    const guideTop = () => evaluate("document.querySelector('.table-ride-guide').style.top");
+    const recruitRow = await guideTop();
+    assert.equal(await evaluate("document.querySelector('#sd-board [data-enemy]')"), null);
+    await activateByKey('[data-own="0"]');
+    assert.ok(await evaluate(`document.activeElement.matches('#sd-board [data-enemy]')`));
+    assert.notEqual(await guideTop(), recruitRow, "the forward arrow follows the selected Sheriff");
+    await click('[data-own="1"]');
+    assert.equal(await guideTop(), recruitRow);
+    assert.equal(await evaluate(`document.querySelector('#sd-board .sd-pick').dataset.slot`), "cowboy-1");
+    assert.equal(await evaluate("document.getElementById('sd-log').textContent"), beforePick);
+    await press("Escape", 27);
+    assert.ok(await evaluate(`!document.querySelector('#sd-board .sd-pick') && document.querySelector('.table-ride-guide').hidden`));
+    check("Two Sheriffs can trade selection without acting. Targets and the brass arrow follow the active troop.");
+
     await open("?outrider=case-e");
     await challengeOpens(activateByKey);
     const openingPosition = () => evaluate(`({

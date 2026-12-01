@@ -379,13 +379,13 @@ function build(host, canvas, screen, closeup = false) {
     }
     return marker;
   }
-  function aimGuide(slot, target) {
+  function aimGuide(side, slot, target) {
     if (!rideGuide) return;
     rideGuide.hidden = !target;
     if (!target) return;
-    const [x, , z] = zone("cowboy", "troop", slot);
-    const [oppositeX] = zone("wizard", "troop", slot);
-    // Center the cue in the first space ahead of the Outrider's pad, on the same row.
+    const [x, , z] = zone(side, "troop", slot);
+    const [oppositeX] = zone(side === "cowboy" ? "wizard" : "cowboy", "troop", slot);
+    // Center the cue in the first space ahead of the selected troop, on the same row.
     place(rideGuide, T.MathUtils.lerp(x, oppositeX, 1 / 3), 0.165, z);
     const dx = parseFloat(target.style.left) - parseFloat(rideGuide.style.left);
     const dy = parseFloat(target.style.top) - parseFloat(rideGuide.style.top);
@@ -394,9 +394,10 @@ function build(host, canvas, screen, closeup = false) {
   function arrange() {
     if (!display || canvas.hidden) return;
     const opening = !closeup && screen.hasAttribute("data-opening-decision");
-    const source = opening && host.querySelector('button.sd-pick[data-slot^="cowboy-"]');
-    const riderSlot = source ? Number(source.dataset.slot.split("-")[1]) : -1;
-    const rider = view.sides.cowboy.board[riderSlot];
+    const source = !closeup && host.querySelector("button.sd-pick[data-slot]");
+    const [pickedSide, slotIndex] = source ? source.dataset.slot.split("-") : [];
+    const pickedSlot = Number(slotIndex);
+    const rider = opening && pickedSide === "cowboy" && view.sides.cowboy.board[pickedSlot];
     const aimingRide = rider && typeOf(rider.cardId) === "cowboy-outrider";
     let rideTarget;
     // Exactly the same native buttons continue to receive clicks, focus and screen-reader text.
@@ -461,7 +462,9 @@ function build(host, canvas, screen, closeup = false) {
       trapNode.dataset.zoneCount = String(s.trapCount);
       trapNode.dataset.zoneMax = String(TRAP_SLOTS);
     }
-    aimGuide(riderSlot, rideTarget);
+    const opposite = pickedSide === "cowboy" ? "wizard" : "cowboy";
+    const forward = source && host.querySelector(`[data-slot="${opposite}-${pickedSlot}"]`);
+    aimGuide(pickedSide, pickedSlot, rideTarget || forward);
     const location = display.location?.cardId;
     if ((location ?? null) !== locationId) {
       locationId = location ?? null;
