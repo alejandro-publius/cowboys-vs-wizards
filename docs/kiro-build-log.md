@@ -6,7 +6,7 @@ Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles.
 
 ## November 30 · Book replay and installed tools
 
-Kiro distinguished a late test poll from a real fallback bug. On a 375-pixel view without WebGL, the attack gallery intercepted Back to Book. Kiro wrapped the header controls and recorded the motion transitions directly in the browser. Codex rebuilt the repair and passed four Chrome modes, including no WebGL and reduced motion. [Replay evidence](evidence/showdown-book-motion-recheck.json)
+Kiro distinguished a late test poll from a real fallback bug. On a 375-pixel view without WebGL, the attack gallery intercepted Back to Book. Kiro wrapped the header controls and recorded the motion transitions directly in the browser. Codex rebuilt the repair and passed four Chrome modes, including no WebGL and reduced motion. The staged Pages suite passed all 44 checks with zero page errors. [Replay evidence](evidence/showdown-book-motion-recheck.json)
 
 Kiro inspected a disposable Blender scene with the installed MCP tool, and Codex independently matched the object and unchanged file digest. A separate worker traced the Night Watch scheduler receipt. Codex verified the installed dashboard reload and captured the two win shares. [Blender receipt](evidence/kiro-blender-disposable-inspection.json) · [Crew receipt](evidence/nightwatch-authenticated-reload-4195c6c07cda.json)
 

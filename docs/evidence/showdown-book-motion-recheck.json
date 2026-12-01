@@ -64,6 +64,13 @@
       "passed": 36,
       "failed": 0,
       "command": "node --test tests/match/character-book.test.js tests/match/showdown-book-practice.test.js"
+    },
+    "stagedPages": {
+      "checksPassed": 44,
+      "pageErrors": 0,
+      "reportSha256": "15557a4166ab3a6e519d6f679d4f2c29d70b1135ae57ee3583c499057f300ebd",
+      "command": "node scripts/check-pages-tree.mjs --commit d53c3ce04c756516c983cfa08db0b2e39bd777ff --browser",
+      "scope": "The pinned staged Pages tree, including all painted book cards, both fifth Wanted captures, deck replacement, and the Saloon replays."
     }
   },
   "openGates": [

@@ -57,7 +57,7 @@ The [judge walkthrough](../JUDGE-GUIDE.md) shows the current illustrated challen
 
 The served Pages build matched GitHub CI at `0bb9ca3` during verification. Kiro separately repaired the shallow-checkout test blocking the newer Pages run. The final submission build still requires approval. [Live build and repair receipts](../evidence/kiro-to-ninety-1130/README.md)
 
-Kiro’s staged Chrome run checked all 30 book entries and both Wanted rewards. The extended journey saved a legal 16-card deck containing both captures and reloaded it. The later replay repair kept Back to Book reachable without WebGL. Four focused Chrome modes passed. First-time reader feedback remains open. [Book and Wanted evidence](../evidence/showdown-book-wanted-26027df.json) · [Replay repair](../evidence/showdown-book-motion-recheck.json)
+Kiro’s staged Chrome run checked all 30 book entries and both Wanted rewards. The extended journey saved a legal 16-card deck containing both captures and reloaded it. The later replay repair kept Back to Book reachable without WebGL. Four focused Chrome modes and all 44 staged Pages checks passed. First-time reader feedback remains open. [Book and Wanted evidence](../evidence/showdown-book-wanted-26027df.json) · [Replay repair](../evidence/showdown-book-motion-recheck.json)
 
 The two-position release passed 606 repository tests and 29 HTTP browser checks. A separate Chrome run selected both targets on both seeds and compared the saved career after each. [Paired decisions in PR 165](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/165).
 

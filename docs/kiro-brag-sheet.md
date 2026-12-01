@@ -15,7 +15,7 @@
 
 Use the [capability tracker](https://chatgpt.com/library?file_id=libfile_fde3_f-53b84fb60ab481919c1b39eb82e00a9a_c938da7bdb20819184c509fd2d482d25&account_id=personal) for dated checkoffs and the [provenance index](evidence/kiro-provenance-index-1130.md) for the author and verifier of each result.
 
-Kiro’s staged Chrome run passed 44 checks, including the 30-card book and both Wanted rewards. Its extended journey kept both captures in a saved 16-card deck. Kiro later fixed the narrow-screen fallback and all four replay modes passed on the repaired build. First-time reader feedback remains open. [Book and Wanted evidence](evidence/showdown-book-wanted-26027df.json) · [Replay repair](evidence/showdown-book-motion-recheck.json)
+Kiro’s staged Chrome run passed 44 checks, including the 30-card book and both Wanted rewards. Its extended journey kept both captures in a saved 16-card deck. Kiro later fixed the narrow-screen fallback and all four replay modes and all 44 staged Pages checks passed on the repaired build. First-time reader feedback remains open. [Book and Wanted evidence](evidence/showdown-book-wanted-26027df.json) · [Replay repair](evidence/showdown-book-motion-recheck.json)
 
 ## November 18 Dragon Fire arc
 
