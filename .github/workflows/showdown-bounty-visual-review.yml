@@ -1,0 +1,35 @@
+name: Showdown Wanted and Saloon visual review
+
+on:
+  push:
+    branches: [codex/showdown-bounty-visual-review]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - name: Fetch the pinned Billy replay rules
+        run: git fetch --no-tags --depth=1 https://github.com/alejandro-publius/cowboys-vs-wizards.git eedab9385931e093e156fdb7885c470eb2ec64eb
+      - run: node scripts/build-graybox.mjs --diorama --contest
+      - name: Check matching portraits and capture PNGs
+        run: |
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/visual-browser" playwright-core@1.64.1
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/visual-browser/node_modules/playwright-core/index.mjs" CHROME="$(command -v google-chrome)" node .github/visual-audit/bounty-preview.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Showdown_Wanted_Saloon_PNGs
+          path: review
+          if-no-files-found: error
+          retention-days: 30
