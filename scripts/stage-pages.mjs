@@ -9,7 +9,7 @@
 //                experiments/boot-hill-poker/ copied as is (index.html with inline CSS, app.js and its
 //                imports controls.js, render.js, engine.js); cli.mjs, tests and README stay source-only.
 //                The import map loads the shared RNG staged beside them. The Camp saloon links here from / and /3d/.
-//   /showdown-trailer.mp4  the 55-second gameplay trailer, streamed independently of game startup
+//   /showdown-trailer.mp4  the narrated gameplay trailer, streamed independently of game startup
 //   /build.json  with --commit: the release identity of /index.html (scripts/write-build-identity.mjs)
 // dist/web/ is deleted first, so nothing from an earlier layout survives.
 import {spawnSync} from "node:child_process";

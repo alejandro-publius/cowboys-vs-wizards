@@ -28,7 +28,7 @@ On seed 6, the released beginner Wizard can change its first summon when two hid
 
 On the published build, native desktop Safari rendered the illustrated board and played through the Wizard’s turn. Physical phone input and readability still need a device check. [Safari results](evidence/human-device-check.md)
 
-The November 26 judge cut runs 1:20. It follows the Saloon decision with narration, captions, the Kiro workflow record and the written balance spec. A public video URL, documented first-time player observations and human assistive-technology feedback are still outstanding. Alex confirms the submission category and contributor credits. [Submission packet](submission/devpost-packet.md) · [Design and release history](design/release-line.md)
+The [1:38.32 repo demo](media/showdown-trailer.mp4) shows the illustrated frontier, Billy’s two rule sets, Boot Hill Poker and the held-out Switchyard Draft result. The submission still needs its final video-platform URL, documented first-time player observations and human assistive-technology feedback. Alex confirms the submission category and contributor credits. [Submission packet](submission/devpost-packet.md) · [Design and release history](design/release-line.md)
 
 ## November 23, 2026 integration
 
@@ -67,7 +67,7 @@ The November 26 judge cut runs 1:20. It follows the Saloon decision with narrati
 
 ### Proposals recorded on November 16
 
-1. **New-player clarity / public demo.** Run the blank [playtest protocol](submission/judge-demo-script.md#three-first-time-players) with a real first-time player and publish the final assembled demo. [Real 43.67-second gameplay footage](evidence/gameplay-demo/seed60-599450a.mp4) is captured at `599450a`; new deck/Workflow footage and public YouTube upload remain separate. [Recording plan](kiroween-research-and-recording.md).
+1. **New-player clarity / public demo.** Run the blank [playtest protocol](submission/judge-demo-script.md#three-first-time-players) with a real first-time player and review the [current narrated film](media/showdown-trailer.mp4) for submission. The final YouTube upload is pending.
 2. **Fire-reaction acting.** [Retired lane prototype #10](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/10) preserves the procedural Firebolt experiment. The team closed it after retiring the lane game.
 3. **Additional readable spell moments.** Use [Small Magic](https://patch.gg/play/blendi/small-magic) as a presentation reference. Choose one spell and agree on its visual direction with the user. Set rules, costs, targeting and acceptance tests before adding card mechanics. Connect the chosen effect to existing events where possible.
 4. **Art known limitations.** The Sheriff has a fused open gun hand and no holster on its original mesh; [measured integration note](evidence/fable-sheriff-integration.md). The selected Dragon wing root has known distortion under some frames; attempted smoothing made the silhouette worse, so the released rig was retained. [Comparison](evidence/dragon-wing-root-skinning.md).

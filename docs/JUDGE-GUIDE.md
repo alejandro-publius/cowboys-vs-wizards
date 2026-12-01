@@ -1,6 +1,6 @@
 # Cowboys vs. Wizards — quick judge review
 
-[Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Demo narration and timestamps](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
+[Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Watch the retro demo · 1:38](media/showdown-trailer.mp4) · [Narration and timestamps](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
 
 ## Play the frontier
 
@@ -20,13 +20,13 @@ node scripts/browser-showdown-bounty-journey.mjs http://127.0.0.1:8000/
 
 ## Watch Kiro at work
 
-Open the Saloon and use **Play** or **Step** at the bar to follow its recorded shift. At the balance table you can try the proposed rule and take over a losing deal. The 1:20 narrated cut follows this separate experiment. [Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Narration and captions](submission/judge-demo-narration.md) · [How the reviewer works](../README.md#how-kiro-reviews-a-card-change)
+Open the Saloon and use **Play** or **Step** at the bar to follow its recorded shift. At the balance table you can try the proposed rule and take over a losing deal. The film reaches Billy’s table at 0:49.60 and the paired audit at 1:13.60. [Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Narration and captions](submission/judge-demo-narration.md) · [How the reviewer works](../README.md#how-kiro-reviews-a-card-change)
 
 ## The Kiro decision behind the Saloon
 
 - **Proposal.** Kiro CLI worked in an isolated worktree at `eedab93` and proposed three one-number changes. The reviewer passed only Billy attack 2 → 1. In the reviewer's games, Cowboy wins went from 60.75% to 50.25% on tuning seeds and from 59.00% to 51.00% on holdout seeds, with 400 games per arm on each range. [Kiro run](evidence/kiro-contest-run.md#balance-run)
 - **Written gate.** The rules live in the [balance contract spec](../.kiro/specs/night-shift-balance-contract/requirements.md). NSB-1 keeps each faction between 45% and 55%. NSB-2 lets the opening player's distance from 50% grow by at most 1 point. The balancing agent never edits that file, and the reviewer records the file's hash. Two of the economist review's findings, E1 and E3, are still [open](../.kiro/specs/night-shift-balance-contract/game-economist-review.md).
-- **Measured.** The [seat audit](evidence/billy-seat-audit/README.md) ran 100,000 duels in the Node engine on 25,000 held-out seeds, with level-2 bots and the fixed decks from `eedab93`. Cowboy share fell from 59.792% to 51.920%. The first player's share fell from 59.412% to 58.136%, so an opening advantage remains. Rechecking the tracked outcomes for the November 26 cut reproduced both gate results. The baseline exited 2 and the candidate exited 0.
+- **Measured.** The [seat audit](evidence/billy-seat-audit/README.md) ran 100,000 duels in the Node engine on 25,000 held-out seeds, with level-2 bots and the fixed decks from `eedab93`. Cowboy share fell from 59.792% to 51.920%. The first player's share fell from 59.412% to 58.136%, so an opening advantage remains. The gate can re-derive both decisions from the tracked outcomes. The baseline exits 2 and the candidate exits 0.
 - **Independent review.** A separate reviewer step makes each decision ([workflow](../.kiro/workflows/night-shift-review.workflow.json)). The audit Workflow `wf_27f8bf0bb063c889` completed, and all four of its commands exited 0. A read-only Kiro CLI review checked the replay turn, both endings, the win totals and how the verifier hashes each pair. Codex measured a separate 10,000-game sample on fresh seeds. Cowboy share went from 61.04% to 52.92%, and Kiro reran the full replay verifier successfully. [Billy replay](evidence/billy-replay.md) · [Native verifier record](evidence/billy-seat-audit/kiro-run.json)
 - **Rules check.** In Claude Code’s referee audit of 100 frozen duels, the engine and Python referee agreed on all 5,086 played positions. The audit checked 274,273 alternate moves at 4,986 positions and classified all 6,775 disagreements. The empty-board Hellfire ruling remains open. [Referee report](evidence/claude-referee-legal-branches.md)
 - **Design approval is pending.** Billy still has 2 attack.
