@@ -214,6 +214,14 @@ function build(host, canvas, screen, closeup = false) {
   scene.add(moves);
   const held = new Map();
   const labelLayer = host.querySelector(".sd-world-labels");
+  const rideGuide = closeup ? null : document.createElement("canvas");
+  const guideInk = rideGuide?.getContext("2d");
+  if (rideGuide) {
+    rideGuide.className = "table-ride-guide";
+    rideGuide.hidden = true;
+    rideGuide.setAttribute("aria-hidden", "true");
+    labelLayer.before(rideGuide);
+  }
   const moveBadge = closeup ? null : document.createElement("div");
   if (moveBadge) {
     moveBadge.className = "sd-move-badge";
@@ -282,7 +290,7 @@ function build(host, canvas, screen, closeup = false) {
     }
     const text = worldLabels.get(key);
     text.hidden = !word;
-    text.textContent = word;
+    if (text.textContent !== word) text.textContent = word;
     place(text, x, y, z);
     return text;
   }
@@ -317,15 +325,79 @@ function build(host, canvas, screen, closeup = false) {
     );
     return button;
   }
+  function showBaseHealth(side, x, z, health) {
+    const key = side + "base";
+    if (closeup) {
+      label(key, [x, 0.37, z + 1.63], health === 0 ? "Base fallen" : health + " ●");
+      return;
+    }
+    const previous = worldLabels.get(key)?.textContent;
+    const marker = label(key, [x, 0.37, z + 1.63], String(health));
+    marker.dataset.baseHealth = side;
+    marker.dataset.baseName = side === "cowboy" ? "Cowboy Base" : "Wizard Base";
+    marker.toggleAttribute("data-fallen", health === 0);
+    // The displayed health changes at the same contact beat as the tokens. Mark the loss there.
+    if (previous !== undefined && Number(previous) > health && !REDUCED.matches) {
+      marker.animate([{scale: 1.18, filter: "brightness(1.55)"}, {scale: 1, filter: "brightness(1)"}],
+        {duration: 210, easing: "ease-out"});
+    }
+    return marker;
+  }
+  function aimGuide(source, target, obstacle) {
+    if (!guideInk) return;
+    rideGuide.hidden = true;
+    if (!target) return;
+    const x = parseFloat(source.style.left), y = parseFloat(source.style.top);
+    const dx = parseFloat(target.style.left) - x, dy = parseFloat(target.style.top) - y;
+    const length = Math.hypot(dx, dy);
+    if (length < 80) return;
+    const trim = Math.min(0.23, 38 / length);
+    const endX = x + dx * (1 - trim), endY = y + dy * (1 - trim);
+    const cross = obstacle && (dx * (parseFloat(obstacle.style.top) - y) - dy * (parseFloat(obstacle.style.left) - x));
+    const offset = (cross > 0 ? -1 : 1) * Math.min(95, length * 0.22);
+    const bendX = x + dx * 0.58 - dy * offset / length;
+    const bendY = y + dy * 0.58 + dx * offset / length;
+    const density = Math.min(2, window.devicePixelRatio || 1);
+    const inkWidth = Math.round(width * density), inkHeight = Math.round(height * density);
+    if (rideGuide.width !== inkWidth) rideGuide.width = inkWidth;
+    if (rideGuide.height !== inkHeight) rideGuide.height = inkHeight;
+    guideInk.setTransform(density, 0, 0, density, 0, 0);
+    guideInk.clearRect(0, 0, width, height);
+    guideInk.lineWidth = 2.5;
+    guideInk.lineCap = "round";
+    guideInk.strokeStyle = "#ffdda4";
+    guideInk.shadowColor = "#24131a";
+    guideInk.shadowBlur = 3;
+    guideInk.setLineDash([6, 5]);
+    guideInk.beginPath();
+    guideInk.moveTo(x + dx * trim, y + dy * trim);
+    guideInk.quadraticCurveTo(bendX, bendY, endX, endY);
+    guideInk.stroke();
+    guideInk.setLineDash([]);
+    const angle = Math.atan2(endY - bendY, endX - bendX);
+    guideInk.beginPath();
+    guideInk.moveTo(endX - 8 * Math.cos(angle - 0.62), endY - 8 * Math.sin(angle - 0.62));
+    guideInk.lineTo(endX, endY);
+    guideInk.lineTo(endX - 8 * Math.cos(angle + 0.62), endY - 8 * Math.sin(angle + 0.62));
+    guideInk.stroke();
+    rideGuide.hidden = false;
+  }
   function arrange() {
     if (!display || canvas.hidden) return;
+    const opening = !closeup && screen.hasAttribute("data-opening-decision");
+    const source = opening && host.querySelector('button.sd-pick[data-slot^="cowboy-"]');
+    const rider = source && view.sides.cowboy.board[Number(source.dataset.slot.split("-")[1])];
+    const aimingRide = rider && typeOf(rider.cardId) === "cowboy-outrider";
+    let rideTarget, fightTarget;
     // Exactly the same native buttons continue to receive clicks, focus and screen-reader text.
     for (const side of SIDES) {
       const s = display.sides[side];
       const [bx, , bz] = zone(side, "base");
-      placeControl(`[data-base="${side}"]`, bx, 0.76, bz + 0.61, 3.04);
+      const base = placeControl(`[data-base="${side}"]`, bx, 0.76, bz + 0.61, 3.04);
       bases[side].update(s.base, s.baseMax);
-      label(side + "base", [bx, 0.37, bz + 1.63], s.base === 0 ? "Base fallen" : s.base + " ●");
+      const health = showBaseHealth(side, bx, bz, s.base);
+      if (aimingRide && base?.matches('button[data-enemy="base"]:enabled')) rideTarget = base;
+      health?.toggleAttribute("data-ride-destination", base != null && base === rideTarget);
       for (let slot = 0; slot < BOARD_SIZE; slot++) {
         const [x, , z] = zone(side, "troop", slot);
         const selector = `[data-slot="${side}-${slot}"]`;
@@ -335,7 +407,11 @@ function build(host, canvas, screen, closeup = false) {
         const temporary = troop?.cardId !== actual?.cardId;
         if (btn) btn.dataset.previewSwap = temporary ? "1" : "";
         const word = troop ? cardOf(troop.cardId).name : "";
-        label(side + "snapshot" + slot, [x, 0.08, z + 1.3], word);
+        const text = label(side + "snapshot" + slot, [x, 0.08, z + 1.3], word);
+        const canFight = aimingRide && btn?.matches("button[data-enemy]:enabled");
+        text.toggleAttribute("data-fight-destination", Boolean(canFight));
+        if (canFight) fightTarget ??= btn;
+        text.toggleAttribute("data-rider-ready", Boolean(opening && troop && typeOf(troop.cardId) === "cowboy-outrider" && btn?.matches("button[data-own]:enabled")));
         if (closeup) {
           const orbs = side + "orbs" + slot;
           const dragon = troop && typeOf(troop.cardId).endsWith("-dragon");
@@ -344,7 +420,6 @@ function build(host, canvas, screen, closeup = false) {
           orbLabel.dataset.vortexOrbs = side;
           orbLabel.dataset.health = troop?.health ?? "";
         }
-        const text = worldLabels.get(side + "snapshot" + slot);
         text.dataset.pieceLabel = "1";
         text.dataset.runeLabel = side === "wizard" ? "1" : "";
         pawnAt({ side, slot })?.highlight(
@@ -380,6 +455,7 @@ function build(host, canvas, screen, closeup = false) {
       trapNode.dataset.zoneCount = String(s.trapCount);
       trapNode.dataset.zoneMax = String(TRAP_SLOTS);
     }
+    aimGuide(source, rideTarget, fightTarget);
     const location = display.location?.cardId;
     if ((location ?? null) !== locationId) {
       locationId = location ?? null;
@@ -524,6 +600,7 @@ function build(host, canvas, screen, closeup = false) {
     canvas.hidden = true;
     labelLayer.replaceChildren();
     worldLabels.clear();
+    if (rideGuide) rideGuide.hidden = true;
   }
   function animate(trace, finished) {
     stop();

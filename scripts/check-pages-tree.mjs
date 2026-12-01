@@ -994,6 +994,14 @@ async function browserChecks() {
     })`);
     const firstPosition = await openingPosition();
     assert.ok(firstPosition.hand.length > 0, "the Outrider challenge has a hand to inspect");
+    const boardGuide = await evaluate(`({
+      bases: [...document.querySelectorAll('[data-base-health]')].map((orb) => [orb.dataset.baseHealth, Number(orb.textContent)]),
+      fight: document.querySelector('[data-fight-destination]')?.textContent,
+      ride: document.querySelector('[data-ride-destination]')?.dataset.baseHealth,
+      guide: document.querySelector('.table-ride-guide')?.checkVisibility(),
+    })`);
+    assert.deepEqual(boardGuide, {bases: [["cowboy", 5], ["wizard", 4]], fight: "Skeleton", ride: "wizard", guide: true});
+    check("The illustrated board marks the two legal Outrider choices and displays both Base totals", boardGuide);
     const inspectHand = ".table-hand-rules > summary";
     assert.ok(await visibleWithoutScroll(inspectHand), "the hand inspector is reachable while aiming");
     await activateByKey(inspectHand);
