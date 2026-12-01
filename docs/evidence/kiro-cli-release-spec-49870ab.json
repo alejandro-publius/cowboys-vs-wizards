@@ -1,0 +1,61 @@
+{
+  "schema": "kiro-cli-release-spec/1",
+  "datePacific": "2026-11-30",
+  "trackerItem": "K-003",
+  "candidate": "49870abccfce1d97de759ab11bf4a59fd5e22192",
+  "app": "Kiro CLI 3.8.0 V3",
+  "model": "claude-opus-5.5",
+  "invocation": "/spec run showdown-release-checks",
+  "scope": "A technical preflight against one pinned Showdown build in a disposable spec workspace. Release approval and deployment remain open.",
+  "observedTasks": [
+    {
+      "id": "1",
+      "title": "1. Manifest \u2014 read task-1.json produced by the native hook and report the pinned commit and matching root and alias SHA-256.",
+      "executionId": "6321d677-0b60-4394-bf46-3088520c6550",
+      "session": "sess_0c0916cf-05cb-42de-964c-452a650b9840",
+      "preTaskAt": "2026-12-01T05:10:11.571Z",
+      "postTaskAt": "2026-12-01T05:10:23.668Z",
+      "state": "complete",
+      "result": {
+        "pin": "49870abccfce1d97de759ab11bf4a59fd5e22192",
+        "root": "e67d98950ec6b8395b4c3fcbdff5f4bd502eb791ff6cb8a5cbab9de9c4dbe134",
+        "alias": "e67d98950ec6b8395b4c3fcbdff5f4bd502eb791ff6cb8a5cbab9de9c4dbe134",
+        "wrongCommitRefused": true
+      }
+    },
+    {
+      "id": "2",
+      "title": "2. Handbook \u2014 read task-2.json produced by the native hook and report the passing character book and practice test count.",
+      "executionId": "6321d677-0b60-4394-bf46-3088520c6550",
+      "session": "sess_0c0916cf-05cb-42de-964c-452a650b9840",
+      "preTaskAt": "2026-12-01T05:10:26.494Z",
+      "postTaskAt": "2026-12-01T05:12:40.020Z",
+      "state": "complete",
+      "result": {
+        "pin": "49870abccfce1d97de759ab11bf4a59fd5e22192",
+        "passed": 36,
+        "files": [
+          "tests/match/character-book.test.js",
+          "tests/match/showdown-book-practice.test.js"
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "title": "3. Links \u2014 read task-3.json produced by the native hook and report the passing Markdown and image link test count.",
+      "executionId": "6321d677-0b60-4394-bf46-3088520c6550",
+      "session": "sess_0c0916cf-05cb-42de-964c-452a650b9840",
+      "preTaskAt": "2026-12-01T05:12:40.646Z",
+      "postTaskAt": "2026-12-01T05:12:55.431Z",
+      "state": "complete",
+      "result": {
+        "pin": "49870abccfce1d97de759ab11bf4a59fd5e22192",
+        "passed": 6,
+        "files": [
+          "tests/assets/links.test.mjs"
+        ]
+      }
+    }
+  ],
+  "terminalLogSha256": "e8b98bf2b6997061f91ecbb18633fd7ffc4b509184b8cd05b934178897808dde"
+}

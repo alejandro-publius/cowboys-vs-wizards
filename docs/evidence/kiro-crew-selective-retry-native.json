@@ -1,0 +1,99 @@
+{
+  "schema": "showdown-native-crew-selective-retry/1",
+  "client": "Kiro CLI 3.8.0 and Kiro Crew 0.13.1",
+  "recordedDatePacific": "2026-11-30",
+  "scope": "Disposable loopback Kiro Crew gateway and isolated agent home. Crew OS sandbox was off for this fixture.",
+  "case": "Boot Hill, cancel a Cowboy troop's attack target selection",
+  "orderSha256": "422765184c58cb1c29dea9b3dcb4d5c519bc20939dcc52eb63a45c28ffb5ee52",
+  "worker": {
+    "sha256": "c80a2dc5f7db2d4ff4cded982ae79444be1483f56d72392b9a41b9e575d32003",
+    "node": "v26.0.0"
+  },
+  "conductor": {
+    "session": "chat-4-1796104729",
+    "goal": "33b8c3388c97dda6",
+    "run": "k112-native-4421c",
+    "items": {
+      "candidate": {
+        "item_id": "it_3e610b3a",
+        "state": "abandoned",
+        "verdict": "fail",
+        "worker_session_key": "chat-6-1796104773"
+      },
+      "baseline": {
+        "item_id": "it_70fe8cb0",
+        "state": "accepted",
+        "verdict": "pass",
+        "worker_session_key": "chat-5-1796104742"
+      },
+      "candidate-retry": {
+        "item_id": "it_1d6a219b",
+        "state": "accepted",
+        "verdict": "pass",
+        "worker_session_key": "chat-7-1796104816"
+      }
+    }
+  },
+  "firstCheck": {
+    "items": {
+      "baseline": {
+        "verdict": "valid",
+        "reasons": [],
+        "sha256": "d84be2b1ab5009023bcf98c457b6b9ac47b1ea802d9e602a8536b6a66a6d7d1a"
+      },
+      "candidate": {
+        "verdict": "stale",
+        "reasons": [
+          "played d06c1d1325a8, the order names 3c771b350a46"
+        ],
+        "sha256": "bcd5c2bcb60a54e9b28bbd72e83b4ea3c30ba2ab3ddde1834db3598aa6ac8e04"
+      }
+    },
+    "rerun": [
+      "candidate"
+    ],
+    "blocked": [],
+    "complete": false
+  },
+  "secondCheck": {
+    "items": {
+      "baseline": {
+        "verdict": "valid",
+        "reasons": [],
+        "sha256": "d84be2b1ab5009023bcf98c457b6b9ac47b1ea802d9e602a8536b6a66a6d7d1a"
+      },
+      "candidate": {
+        "verdict": "valid",
+        "reasons": [],
+        "sha256": "cd21c9d79ea246a01000f295b8031460b73d656e8b71a7d650539bdbff6f1efa"
+      }
+    },
+    "rerun": [],
+    "blocked": [],
+    "complete": true
+  },
+  "baselineReceiptUnchanged": true,
+  "nativeWorkersStarted": {
+    "baseline": 1,
+    "candidate": 2
+  },
+  "scheduled": {
+    "job": "7df22854",
+    "run": "k112-sched-4421b",
+    "trigger": "scheduled",
+    "triggeredAt": "2026-12-01T06:03:00.496Z",
+    "priorRun": "k112-native-4421c",
+    "sameOrder": true,
+    "baselineAgrees": true,
+    "candidateAgrees": true,
+    "bothReceiptsValid": true,
+    "jobRemovedAfterRun": true
+  },
+  "result": {
+    "baselineCommit": "d06c1d1325a89d392ac6ec0f88046e115aff5a8f",
+    "candidateCommit": "3c771b350a4672634b71828326bf7d1a2c55609e",
+    "baselineStatusMutations": 1,
+    "candidateStatusMutations": 0
+  },
+  "notes": "The Conductor abandoned the stale item and created one replacement candidate item. The scheduled agent ran the same patched worker. Earlier scheduled command jobs hit a DevTools disconnect."
+}

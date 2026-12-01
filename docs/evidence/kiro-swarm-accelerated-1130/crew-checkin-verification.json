@@ -1,0 +1,18 @@
+{
+  "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "archive": "docs/evidence/showdown-rival-checkin.md",
+  "archiveSha256": "b208585c66bbbeaddab0d35faf73ea6022f9c4f965016d0f2a0cace840955f99",
+  "verifiedAgentReviewSession": "sess_41795a14-5be6-4274-8d6c-64a2e959ab1e",
+  "archiveDate": "2026-11-20",
+  "timezone": "America/Los_Angeles",
+  "job": "ec7901f4",
+  "run": "c5ed075046d2",
+  "trigger": "scheduled",
+  "result": "success",
+  "elapsedMs": 22207,
+  "dailyGoalReminderControl": {
+    "job": "4c018491",
+    "ruling": "remains unresolved",
+    "httpStatus": 409
+  }
+}

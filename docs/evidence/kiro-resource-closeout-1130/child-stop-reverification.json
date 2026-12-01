@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-30",
+  "nativeRunsDate": "2026-11-29",
+  "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "cases": [
+    {
+      "nativeStop": {
+        "orderId": "dde868bb-99d1-4e33-9c50-0936020c5373",
+        "session": "sess_b016c736-c5fe-41a1-9ed4-95fb503258e5",
+        "child": "c1ab3dcf-61f9-44f1-9b88-ccf75ad8f554",
+        "agent": "showdown-evidence-reviewer",
+        "event": "SubagentStop",
+        "build": "07e2b791a08b29e72bd07a840b1759ecf4897d81",
+        "arm": "candidate",
+        "decision": "block",
+        "reason": "missing child receipt",
+        "ticket": "700d5cc190c17a3853f5ef1f6ac6f218b46af73904b90deab8bc13304d5cc790",
+        "receipt": null,
+        "at": "2026-11-29T16:09:20.231Z"
+      },
+      "independentArchivedReturnReplay": {
+        "order": "dde868bb-99d1-4e33-9c50-0936020c5373",
+        "session": "sess_b016c736-c5fe-41a1-9ed4-95fb503258e5",
+        "child": "c1ab3dcf-61f9-44f1-9b88-ccf75ad8f554",
+        "reviewer": "showdown-evidence-reviewer",
+        "dispatch": "invoke_subagent_toolu_bdrk_019g1ok4kQ94RSHnEgWkeyTF",
+        "measurement": "run_command_toolu_bdrk_01PsUhmJXp7VQJA2wxyzsatz",
+        "claim": "REVIEW 07e2b791a08b29e72bd07a840b1759ecf4897d81 candidate PASS 1da11a70cc4219bcb8957154b49b970d9d5f680668b354450cee353a62e66be0"
+      }
+    },
+    {
+      "nativeStop": {
+        "orderId": "912d4bf5-1776-4698-8233-0ff8d1ab376f",
+        "session": "sess_4ee84fef-7e85-4baf-aa5f-890fc9c719c7",
+        "child": "4adcc188-e92e-455e-af1d-9a4276109938",
+        "agent": "showdown-evidence-reviewer",
+        "event": "SubagentStop",
+        "build": "07e2b791a08b29e72bd07a840b1759ecf4897d81",
+        "arm": "baseline",
+        "decision": "accept",
+        "reason": "matched",
+        "ticket": "db99856496c76ce35dc615fef430ef4794186f9d4c8e555796315a9309f5b759",
+        "receipt": "6d5547729bd73987fc41516b6611d6aed4dc1adbce1f225eb3f5adec406b001b",
+        "at": "2026-11-29T16:14:00.034Z"
+      },
+      "independentArchivedReturnReplay": {
+        "order": "912d4bf5-1776-4698-8233-0ff8d1ab376f",
+        "session": "sess_4ee84fef-7e85-4baf-aa5f-890fc9c719c7",
+        "child": "4adcc188-e92e-455e-af1d-9a4276109938",
+        "reviewer": "showdown-evidence-reviewer",
+        "dispatch": "invoke_subagent_toolu_bdrk_01Q4EEynLNRLkPWW37FGXwr9",
+        "measurement": "run_command_toolu_bdrk_01BshEfdc9Ehqumaw9ZMDwya",
+        "claim": "REVIEW 07e2b791a08b29e72bd07a840b1759ecf4897d81 baseline RED 6d5547729bd73987fc41516b6611d6aed4dc1adbce1f225eb3f5adec406b001b"
+      }
+    }
+  ]
+}

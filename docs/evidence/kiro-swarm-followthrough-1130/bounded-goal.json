@@ -1,0 +1,29 @@
+{
+  "harness": "v2",
+  "model": "claude-opus-5.5",
+  "request": "/goal --max 2 Fix the only failing assertion in this scratch fixture. Read checkbox-observation.json and edit that file so writer is JSON null. Preserve session_id and changed exactly. Read back and verify the JSON. Use file tools only. Stop when done.",
+  "redBefore": true,
+  "greenAfter": true,
+  "beforeSha256": "c359b20fa3fa939c86b28daaf2363b3decd455625602af54a21448f102c0b6de",
+  "afterSha256": "ce159ebb2a75ec212b5af2bdb3208b420eb7aa1f2803be9fb6bd116270e7e47c",
+  "before": {
+    "session_id": "fixture-observer",
+    "writer": "fixture-observer",
+    "changed": [
+      ".kiro/specs/control/tasks.md"
+    ]
+  },
+  "after": {
+    "session_id": "fixture-observer",
+    "writer": null,
+    "changed": [
+      ".kiro/specs/control/tasks.md"
+    ]
+  },
+  "observed": [
+    "ctive: Fix the only failing assertion in this scratch ... \u00b7 Iteration 1/2 \u00b7 esc to pause",
+    "\u2022 \u2713 Goal complete",
+    "\u25b8 Credits: turn 0.58 \u2022 session 0.58 | Time: 12s"
+  ],
+  "onlyFixture": true
+}

@@ -1,0 +1,113 @@
+{
+  "schema": "showdown-kiro-cli-release-followup/1",
+  "recordedDatePacific": "2026-11-30",
+  "client": "Kiro CLI 3.8.0 V3, Claude Opus 5.5",
+  "build": "49870abccfce1d97de759ab11bf4a59fd5e22192",
+  "verification": {
+    "firstDuel": {
+      "kiroAuthorSession": "sess_8f6607ed-d107-4c22-85e9-4310bd4227b7",
+      "execution": "coordinator ran Kiro-authored terminal harness",
+      "sample": {
+        "route": "/?seed=0",
+        "turns": 8,
+        "plays": 11,
+        "attacks": 15,
+        "freshStorageKeys": 0,
+        "result": "You win: the Wizard Base fell.",
+        "won": true,
+        "focusInResult": true,
+        "focusLostAfterAction": 0,
+        "keys": 102,
+        "pageErrors": []
+      },
+      "scope": "Scripted keyboard path on a fresh Chrome profile. First-time human and VoiceOver remain open."
+    },
+    "deckReadability": {
+      "sample": [
+        {
+          "route": "/",
+          "viewport": "1280x800",
+          "pageWidth": 1280,
+          "minArtWidthPx": 317.1,
+          "minStepperPx": {
+            "w": 44,
+            "h": 40
+          },
+          "deckStatusFontPx": 15,
+          "cancelReturnedFocus": "Build deck",
+          "cancelPreservedStorage": true
+        },
+        {
+          "route": "/",
+          "viewport": "390x844",
+          "pageWidth": 390,
+          "minArtWidthPx": 134.1,
+          "minStepperPx": {
+            "w": 44,
+            "h": 44
+          },
+          "deckStatusFontPx": 15,
+          "cancelReturnedFocus": "Build deck",
+          "cancelPreservedStorage": true
+        },
+        {
+          "route": "/graybox/",
+          "viewport": "1280x800",
+          "pageWidth": 1280,
+          "minArtWidthPx": null,
+          "minStepperPx": {
+            "w": 44,
+            "h": 44
+          },
+          "deckStatusFontPx": 15,
+          "cancelReturnedFocus": "Build deck",
+          "cancelPreservedStorage": true
+        },
+        {
+          "route": "/graybox/",
+          "viewport": "390x844",
+          "pageWidth": 390,
+          "minArtWidthPx": null,
+          "minStepperPx": {
+            "w": 44,
+            "h": 44
+          },
+          "deckStatusFontPx": 15,
+          "cancelReturnedFocus": "Build deck",
+          "cancelPreservedStorage": true
+        }
+      ],
+      "scope": "Illustrated build fell short of the 150px mobile art and 44px desktop control targets. Legacy requirements and human feedback remain open."
+    },
+    "hellfire": {
+      "kiroSession": "sess_a5a130ca-c509-4bfc-b4a0-80292b879a9b",
+      "currentRuleSource": "2527b258efa4bb030408ba27a2f84959e7d31695",
+      "requirement": "CARD-WIZARD-HELLFIRE-04",
+      "engineOffersEmptyBoardCast": false,
+      "independentRefereeAcceptsEmptyBoardCast": true,
+      "reproduced": [
+        "seed 109 first-position disagreement",
+        "45 frozen divergent duels share the same opening case"
+      ],
+      "scope": "Rule decision remains open. No mechanics change or compliance claim."
+    },
+    "release": {
+      "kiroSession": "sess_79b20f4f-3abf-4f13-90db-a1a4fb33b752",
+      "nodeTestsPassed": 46,
+      "pagesTreeChecksPassed": 6,
+      "wrongCandidateRefused": true,
+      "scope": "Staged checkout. Final release approval and submission remain open."
+    },
+    "agentConfigPortability": {
+      "kiroSession": "sess_c8d000a9-9b75-44b4-a0c7-73eb0bec4aa5",
+      "profileCount": 24,
+      "nativeUpgradeDryRun": "2 would upgrade \u00b7 22 unchanged/skipped \u00b7 0 errors",
+      "legacyProfiles": [
+        "wizard-lesson-challenger",
+        "wizard-lesson-coach"
+      ],
+      "disposableUpgrade": "2 upgraded \u00b7 2 unchanged/skipped \u00b7 0 errors; controls showdown-presenter (v3-only) and showdown-strategy-reviewer (already universal) untouched",
+      "scope": "The source profiles were unchanged. Native agent validate refused the credential-free control. No workflow or additional capability was checked off for this."
+    }
+  }
+}

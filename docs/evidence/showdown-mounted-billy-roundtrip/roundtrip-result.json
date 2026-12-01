@@ -1,0 +1,28 @@
+{
+  "asset": "assets/models/mounted-billy.glb",
+  "blenderVersion": "5.2.0 LTS",
+  "sourceSha256": "22ebf3bcd2c9b81e2a1ff2ece93ecaeb3abb28d47d9725f9b9a7df8e11bdc8f7",
+  "sourceBytes": 4191200,
+  "sourceUnchanged": true,
+  "derivedQaCopy": "mounted-billy-roundtrip.glb",
+  "derivedSha256": "5510acea2b9a03a6654eb897bc5562c385d0f022dc5349574c0199caf9331ba7",
+  "derivedBytes": 4151220,
+  "render": "orthographic fixed front and side cameras, frame 1, 160\u00d7160 alpha silhouette",
+  "threshold": 0.99,
+  "comparisons": {
+    "front": {
+      "intersectionOverUnion": 1.0,
+      "sourcePixels": 1069,
+      "roundTripPixels": 1069,
+      "sourcePngSha256": "bedffbd759b67bb0b072838ddb2c05846f3cc6212a3b177c24041f30c66af1c8",
+      "roundTripPngSha256": "449ef9e86470101524e39d2266ad6d31881c0bf0ad2ed50d8caccbd3def1f885"
+    },
+    "side": {
+      "intersectionOverUnion": 1.0,
+      "sourcePixels": 1249,
+      "roundTripPixels": 1249,
+      "sourcePngSha256": "b85b5cb557cc917e9dc839f54b9a3bcdd1d369fd477410effd6debeeba12e9b3",
+      "roundTripPngSha256": "b072bf025efa53d0097f337251b0cd6023c44ecb6a1faa05bf271dc988c7b783"
+    }
+  }
+}

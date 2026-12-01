@@ -1,0 +1,18 @@
+{
+  "servedCommit": "0bb9ca3f753f69a05bf9bbd8df5be8349cc91c34",
+  "htmlSha256": "37f2b2121cbe6b371dd31ec852801cd2842482c3e2b28d2b991b2aa840d8ea44",
+  "aliases": [
+    "3d/"
+  ],
+  "independentProbe": "pass",
+  "ciRun": {
+    "conclusion": "success",
+    "createdAt": "2026-11-30T23:23:24Z",
+    "databaseId": 46536170703,
+    "headSha": "0bb9ca3f753f69a05bf9bbd8df5be8349cc91c34",
+    "url": "https://github.com/alejandro-publius/cowboys-vs-wizards/actions/runs/46536170703"
+  },
+  "newerMainCommit": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "newerMainPagesRun": 46537664338,
+  "approvedFinalBuildConfirmed": false
+}

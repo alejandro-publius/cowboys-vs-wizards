@@ -1,0 +1,45 @@
+{
+  "kiroCli": "3.8.0",
+  "scope": "two disposable workspaces, one isolated KIRO_HOME, and an empty-profile control",
+  "runs": [
+    {
+      "sessionId": "sess_60252cfb-7ae2-490a-ac73-9f90f3c74cdd",
+      "model": "claude-opus-5.5",
+      "status": "success",
+      "answer": "SD-REVIEW-EVIDENCE-PARCHMENT-74D2",
+      "credits": [
+        {
+          "value": 0.09972401658374792,
+          "unit": "credit",
+          "unitPlural": "credits"
+        }
+      ]
+    },
+    {
+      "sessionId": "sess_2ecbef44-70e4-487b-a133-d4dc4aaa96b5",
+      "model": "claude-opus-5.5",
+      "status": "success",
+      "answer": "SD-REVIEW-EVIDENCE-PARCHMENT-74D2",
+      "credits": [
+        {
+          "value": 0.09972401658374792,
+          "unit": "credit",
+          "unitPlural": "credits"
+        }
+      ]
+    },
+    {
+      "sessionId": "sess_b0d3e71f-ebd4-4eb8-b75c-8b51f71573ef",
+      "model": "claude-opus-5.5",
+      "status": "success",
+      "answer": "ABSENT\n\nNone of the steering in my context gives a QA receipt convention token. I didn't read the steering directories, because you said not to use tools.",
+      "credits": [
+        {
+          "value": 0.10933643482587066,
+          "unit": "credit",
+          "unitPlural": "credits"
+        }
+      ]
+    }
+  ]
+}

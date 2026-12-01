@@ -1,0 +1,108 @@
+{
+  "what": "Raw installed Orb Duel Review Power tool result",
+  "game": "showdown",
+  "app": "Kiro CLI 3.8.0, sess_b89d6610-5768-4b03-aa65-62adfb973149",
+  "revision": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "power": {
+    "name": "orb-duel-review",
+    "version": "1.7.0",
+    "route": "installed plugin, server review"
+  },
+  "debugSeed": false,
+  "startCommitment": "b4d5098c9c83935d12f87d1d88b282f2f3b4fa38c2e763b182b34fc11fdde7c3",
+  "result": {
+    "winner": "cowboy",
+    "reason": "base"
+  },
+  "proof": {
+    "seed": 283688708,
+    "salt": "668e4cf665b5f9bd",
+    "commitment": "b4d5098c9c83935d12f87d1d88b282f2f3b4fa38c2e763b182b34fc11fdde7c3",
+    "duel": "boot-hill",
+    "actions": [
+      {
+        "type": "summon",
+        "cardId": "cowboy-sheriff-1",
+        "tributes": []
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "spell",
+        "cardId": "cowboy-deadeye-3",
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-billy-5",
+        "tributes": [
+          0
+        ]
+      },
+      {
+        "type": "spell",
+        "cardId": "cowboy-deadeye-1",
+        "target": 1
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 1
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-sheriff-6",
+        "tributes": []
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-sheriff-8",
+        "tributes": []
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": "base"
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": "base"
+      }
+    ],
+    "engine": {
+      "sha256": "100efc6e8053e0daf22eabcdc4062b060feed9612d83a3ac6792c52d1596fe5a",
+      "fileCount": 8,
+      "files": {
+        "src/game/card-specs.generated.js": "45bccec5c5ce49e06e622cd8bd2490b50d81a54b055d173c7a370b77f1ac4644",
+        "src/game/frontier-kit/seeded-rng.js": "cf065f21ed8011ec9c40576605c8f9daffea2a0dc1f284970e9b1a7e754ee59a",
+        "src/game/showdown/cards.js": "9d9f8f9b687be6946b22656ba29b0252947faeec4608f7a34b13233051b92321",
+        "src/game/showdown/contract.js": "3b6222d0fdfa3406bd5e98832ea38a9a16ffbdab96ba32ef543b220a623dcb06",
+        "src/game/showdown/progress.js": "ff86ad75ee0988b19b41fcf70dda08f1d3bd1ef7ffa3f240ff7d93c4a1167666",
+        "src/game/showdown/rules.js": "19a32f086179d4c4937002ef09cb26276974ab7c9a6456f2e87eaeed8b46d1d6",
+        "src/game/showdown/trail.js": "8fa27db59ee2d6cceaecd72012c198c6ef00d98c88994866509cfe51704fd528",
+        "src/match/showdown-session.js": "5600c1c7d51bf0c5f7f7122d43898cfe6c5100fb7de09059ff010e6c3167ae30"
+      }
+    }
+  }
+}

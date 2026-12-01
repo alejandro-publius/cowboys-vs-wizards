@@ -1,0 +1,87 @@
+{
+  "schema": "kiro-blender-disposable-inspection/1",
+  "datePacific": "2026-11-30",
+  "projectCandidate": "84cc8755f0e3e6cd07d61dede2aa4fac3eabbf95",
+  "trackerItems": [
+    "K-108",
+    "A-025"
+  ],
+  "author": {
+    "app": "Kiro CLI",
+    "version": "3.8.0",
+    "model": "claude-opus-5.5",
+    "session": "sess_f62d5272-c8ee-4cfd-9312-a9936991bd58",
+    "toolCall": "toolu_bdrk_01XcMjgQj3VVoBJFSh8Pyohv",
+    "exit": 0
+  },
+  "bridge": {
+    "source": "https://github.com/ahujasid/mcp-for-blender/tree/3b8cb5d047408a1cc0d5430deea6d2d85ec67073",
+    "installedVersion": "2.4.0",
+    "blender": "5.2.0 LTS",
+    "tool": "@blender-qa/get_scene_info",
+    "scope": "Disposable profile and scene with a loopback add-on. The fixture allowed scene reads and rejected the server\u2019s internal code path, so the server used its direct scene-inspection fallback."
+  },
+  "observedScene": {
+    "name": "Showdown MCP QA",
+    "object_count": 1,
+    "objects": [
+      {
+        "name": "QA_fixture_7225177174",
+        "type": "MESH",
+        "location": [
+          1.25,
+          -2.5,
+          0.5
+        ]
+      }
+    ],
+    "materials_count": 2
+  },
+  "dispatch": [
+    {
+      "command": "get_addon_info",
+      "status": "success",
+      "executed": true
+    },
+    {
+      "command": "get_addon_info",
+      "status": "success",
+      "executed": true
+    },
+    {
+      "command": "execute_code",
+      "status": "error",
+      "executed": false
+    },
+    {
+      "command": "get_scene_info",
+      "status": "success",
+      "executed": true
+    }
+  ],
+  "sourceBlendSha256": {
+    "before": "3f4f71fcb01e77604d1e4a9ade62e8c94c3f7a2797a07576a79e9fcc28871ef5",
+    "after": "3f4f71fcb01e77604d1e4a9ade62e8c94c3f7a2797a07576a79e9fcc28871ef5"
+  },
+  "independentCheck": {
+    "author": "Codex",
+    "method": "Reopen the saved fixture in a separate headless Blender process and inspect scene objects with bpy. Compare the native tool response and SHA-256 of the saved fixture.",
+    "scene": {
+      "blenderVersion": "5.2.0 LTS",
+      "name": "Showdown MCP QA",
+      "objects": [
+        {
+          "name": "QA_fixture_7225177174",
+          "type": "MESH",
+          "location": [
+            1.25,
+            -2.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    "matched": true
+  },
+  "productionAssetsUsed": false
+}

@@ -121,6 +121,10 @@
 #showdown:not(.sd-diorama) > header > .sd-combat-sound {
   display: none;
 }
+/* Without WebGL the header keeps its text buttons; wrap them so Back to book stays on a 375px screen. */
+#showdown:not(.sd-diorama) > header {
+  flex-wrap: wrap;
+}
 :is(#showdown.sd-diorama > header, .sd-gallery-head) > .sd-combat-sound {
   min-height: 44px;
   flex-shrink: 0;

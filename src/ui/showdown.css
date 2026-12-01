@@ -85,6 +85,8 @@
 .bounty-scout small { display: block; margin-top: .45rem; line-height: 1.4; }
 #builder-reward-note { grid-column: 1 / -1; margin: .25rem 0; line-height: 1.35; }
 #showdown-builder { max-width: 920px; margin: auto; padding: clamp(1rem, 3vw, 2rem); display: grid; gap: .5rem; }
+/* The deck total and its problems: 16px at least in both builds (deck readability R4.2). */
+#builder-problems { font-size: max(1rem, 16px); }
 .sd-build-row { display: grid; grid-template-columns: 10rem repeat(2, auto) 1fr; gap: .75rem; align-items: center; margin-bottom: .5rem; }
 .sd-build-row .sd-card { width: 10rem; }
 #camp-code, #camp-report-text { width: 100%; box-sizing: border-box; }

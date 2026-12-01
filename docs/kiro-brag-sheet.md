@@ -1,6 +1,38 @@
 # How we used Kiro on Cowboys vs. Wizards: evidence map
 
-**Judge entry:** [Showdown write-up and eight Devpost answers](submission/kiro-brag-sheet.md). Showdown became the December 4 fight on November 19. The sections below are dated history, mostly from the earlier lane duel, and are not Showdown testing.
+**Judge entry:** [Showdown write-up and eight Devpost answers](submission/kiro-brag-sheet.md). Showdown became the December 4 fight on November 19. The November 30 section covers current Showdown. The earlier sections preserve the lane-duel history.
+
+## November 30 Showdown evidence
+
+- **100 of 122 Kiro implementations and checks verified.** The latest six entries cover the Rail Yard proposal review, full balance-receipt replay, native agent profile validation, attack cue preflight, player-report regression, and proposal approval checks. Four were built in parallel through Kiro CLI on Opus 5.5. Two had existing native receipts. [Judge summary](submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-updates) · [Commands and native run evidence](evidence/kiro-high-roi-implementations.md)
+
+- **Crew reran one stale candidate and verified the result on a timer.** The Conductor kept the valid baseline report, ran one replacement worker, and later reproduced both results through a scheduled agent. On Boot Hill, cancelling the attack rewrote the turn status once on the baseline and zero times on the candidate. [Native Crew receipts](evidence/kiro-crew-selective-retry-native.json)
+
+- **Kiro addressed the narrow-screen deck measurements.** The illustrated deck now shows larger card art and meets the 44 px control-size target. Kiro passed 104 Chrome checks across both builds and four viewport sizes. [Red and green runs](evidence/kiro-deck-readability-fix.json)
+- **A native file deletion triggered the project hook.** Kiro loaded the scoped delete tool, removed a disposable file and observed the project event. [Native receipt](evidence/kiro-cli-post-file-delete.json)
+
+- **Kiro Crew reviewed the release preview through the CLI.** Its own headless browser checked Play, opened Camp and Build Deck, read the card controls, and saved the desktop view on `49870ab`. [Native browser receipt](evidence/kiro-crew-headless-49870ab.json) · [Deck screenshot](evidence/kiro-crew-deck-49870ab.png)
+
+- **Kiro completed a native release spec.** Three checks tied the staged build, the handbook regressions, and the submission links to one commit. [Task receipts](evidence/kiro-cli-release-spec-49870ab.json)
+- **Kiro verified a player bug report as a regression.** Back to Book worked on the fallback board. Restoring nowrap in the test context reproduced the blocked click. [Game update preflight](evidence/kiro-game-update-preflight-49870ab.json)
+- **Kiro refused a synthetic private read under an isolated global ignore rule.** The public peer remained readable and workspace-file behavior was recorded separately. [Direct-read controls](evidence/kiro-cli-global-ignore-controls.json)
+
+- **Kiro compared read-only release permission modes.** Approve for Me ran the manifest check in a disposable CLI workspace. Ask prompted on the same command. [Permission evidence](evidence/kiro-approve-for-me-manifest-control.json)
+- **Three installed Powers supported project checks.** Firebase read the staged Hosting configuration. Mintlify and Katalon supplied local guidance for a hypothetical docs mirror and the first-time reader charter. [Firebase preflight](evidence/kiro-firebase-hosting-preflight.json) · [Publisher Power receipts](evidence/kiro-third-party-powers-showdown.json)
+- **Attack replay pacing is opt-in.** Kiro shortened the pause before and between replays. The modeled troop reel saves 13.72 seconds, and four Chrome modes passed on the integrated build. [Pacing receipt](evidence/kiro-showdown-fast-replay-pace.json)
+
+- **Night Watch reloaded through the installed Crew gateway.** Kiro traced the original scheduler receipt. Codex verified the authenticated reload and refusal without a session, then captured the correct 59.4% Cowboy and 57.1% first-player shares. [Gateway and dashboard evidence](evidence/night-watch-showdown.md#authenticated-report-reload-on-crew-0131)
+- **Kiro inspected a Blender scene through the installed MCP tool.** The disposable fixture returned the expected mesh and coordinates. A separate Blender process reproduced the read and the saved file hash matched before and after. [Blender receipt](evidence/kiro-blender-disposable-inspection.json)
+- **Kiro audited the submission claims.** A separate Opus 5.5 session traced the five criteria and reproduced the two Billy gate exits. [Claim review](evidence/kiro-judge-claim-review-84cc875.json)
+- **Release review checks the commit.** The native Kiro workflow returned READY for the pinned green head of PR #262 and HOLD when the same green checks were paired with a different commit. The result goes to a human reviewer. [Workflow and controls](evidence/kiro-swarm-accelerated-1130/pr-readiness.json)
+- **Two games share deterministic tools.** Showdown and Boot Hill Poker use the same seeded generator and paired-cohort audit. Both games keep their own rules. Kiro and the coordinator each ran 39 focused checks with zero skips. [Run receipt](evidence/kiro-swarm-followthrough-1130/frontier-kit-verified.json)
+- **Kiro carried work across sessions and editors.** Local Memory recalled a named correction in a fresh session with sync off. A CLI cloud session resumed by ID in a second process and showed both turns in the IDE. Vim completed a live ACP read. Agent Focus read the pinned balance spec and native Restore returned the fixture to its original bytes. [Native receipts](evidence/kiro-to-ninety-1130/README.md) · [Vim and bounded goal](evidence/kiro-swarm-followthrough-1130/README.md)
+- **Mounted Billy stays on the verified GLB.** Codex rendered both models from fixed cameras. Kiro rechecked six digests and both structural checks, then found that Blender shortened the clips when it resampled them from 30 to 24 fps. The frame-one silhouettes matched in both views. [Manifest and camera comparisons](evidence/showdown-mounted-billy-roundtrip.md)
+- **The release and its repair have separate evidence.** The live root and `/3d/` matched the CI digest for `0bb9ca3` at the time of the check. Kiro fixed the newer checkout's scorecard test and verified 1,463 tests in a shallow checkout. The coordinator independently passed all 17 focused tests on Node 22. The newer fix is pending deployment. [Live build](evidence/kiro-to-ninety-1130/public-pages-identity.json) · [CI repair](evidence/kiro-to-ninety-1130/pages-scorecard-recovery.json)
+
+The [provenance index](evidence/kiro-provenance-index-1130.md) records the author and verifier of the earlier runs. The [update preflight evidence](evidence/kiro-high-roi-implementations.md) records the six latest register entries and the four new Kiro sessions.
+
+Kiro’s staged Chrome run passed 44 checks, including the 30-card book and both Wanted rewards. Its extended journey kept both captures in a saved 16-card deck. Kiro later fixed the narrow-screen fallback and all four replay modes and all 44 staged Pages checks passed on the repaired build. First-time reader feedback remains open. [Book and Wanted evidence](evidence/showdown-book-wanted-26027df.json) · [Replay repair](evidence/showdown-book-motion-recheck.json)
 
 ## November 18 Dragon Fire arc
 

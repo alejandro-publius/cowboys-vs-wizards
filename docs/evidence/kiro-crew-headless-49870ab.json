@@ -1,0 +1,86 @@
+{
+  "schema": "showdown-kiro-crew-browser-review/1",
+  "capability": "K-076",
+  "recordedDatePacific": "2026-11-30",
+  "status": "verified",
+  "client": "Kiro CLI 3.8.0 invoking Kiro Crew 0.13.1",
+  "requestedModel": "claude-opus-5.5",
+  "build": {
+    "commit": "49870abccfce1d97de759ab11bf4a59fd5e22192",
+    "htmlSha256": "e67d98950ec6b8395b4c3fcbdff5f4bd502eb791ff6cb8a5cbab9de9c4dbe134",
+    "manifestMatchedStagedBytes": true
+  },
+  "invocation": {
+    "gateway": "kiro-cli crew -- gateway --no-open --no-tunnel --no-crons --approval reads",
+    "review": "kiro-cli crew -- chat --model claude-opus-5.5 -m <scoped review>",
+    "exit": 0,
+    "browserChoice": "headless",
+    "origin": "http://127.0.0.1:18741/",
+    "home": "disposable short path"
+  },
+  "recovery": [
+    "Kiro Crew refused the direct browser call without a running gateway because it could not read tool policy.",
+    "The isolated project path exceeded the browser daemon socket length limit.",
+    "A short disposable home and loopback gateway allowed the native headless browser to start."
+  ],
+  "nativeRecording": {
+    "id": "3ac2cc85d8e043328fb1d78e24601d46",
+    "events": [
+      {
+        "id": 0,
+        "tool": "navigate",
+        "status": "ok",
+        "atEpochMs": 1796102648436
+      },
+      {
+        "id": 1,
+        "tool": "snapshot",
+        "status": "ok",
+        "atEpochMs": 1796102651729
+      },
+      {
+        "id": 2,
+        "tool": "click",
+        "status": "ok",
+        "atEpochMs": 1796102654028
+      },
+      {
+        "id": 3,
+        "tool": "snapshot",
+        "status": "ok",
+        "atEpochMs": 1796102656693
+      },
+      {
+        "id": 4,
+        "tool": "click",
+        "status": "ok",
+        "atEpochMs": 1796102658544
+      },
+      {
+        "id": 5,
+        "tool": "snapshot",
+        "status": "ok",
+        "atEpochMs": 1796102661369
+      },
+      {
+        "id": 6,
+        "tool": "screenshot",
+        "status": "ok",
+        "atEpochMs": 1796102663981
+      }
+    ]
+  },
+  "observations": [
+    "Native browser snapshots identified Cowboys vs. Wizards Showdown and Play Showdown.",
+    "Crew opened Camp and Build deck and identified Sheriff, Billy and Deadeye.",
+    "Deck adjustment controls had card-specific accessible names and exposed disabled state; Save deck and Cancel were present.",
+    "The captured viewport shows the Build Deck heading, all three card names and the fixed deck count, Save deck and Cancel controls."
+  ],
+  "screenshot": {
+    "path": "kiro-crew-deck-49870ab.png",
+    "sha256": "1bed527ffe907eff42ccb156da61e72cc96e58c947d5cc2a652bb3b8c47d173a",
+    "width": 1280,
+    "height": 657
+  },
+  "scope": "Desktop headless Crew browser. No deck save, physical phone, assistive technology, human playtest or responsive typography measurement is claimed."
+}

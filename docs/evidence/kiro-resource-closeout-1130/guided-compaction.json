@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-30",
+  "client": "Kiro CLI 3.8.0 V3",
+  "model": "claude-opus-5.5",
+  "session": "sess_101d51e7-00fb-48bc-8031-c09e2267fe14",
+  "guidedCommand": "/compact Preserve the exact BUILD, open Hellfire RULING, and NEXT COMMAND from this handoff.",
+  "runtimeReported": "Compacting conversation",
+  "terminalTranscriptSha256": "a6237a10bd1cb5b9af126ea6047401b5e91a73296afb32652acab5c5f5d4b8ec",
+  "resumedInNewProcess": true,
+  "resumeUsedTools": false,
+  "exactResumedAnswer": "BUILD: 732bf6a63ef2d621f47dda56b147961ef769c77f\nRULING: OPEN: Can Hellfire be cast with no enemy troops?\nNEXT COMMAND: node scripts/referee/legal-branches.mjs --out .artifacts/referee/legal-branches-frozen.json"
+}

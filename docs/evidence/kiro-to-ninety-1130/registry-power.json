@@ -1,0 +1,19 @@
+{
+  "registry": "https://kiro.dev/registry/",
+  "source": "https://github.com/kirodotdev/powers/tree/b8697f0cbf07923ffbdc844f27805cb1e0fe02f9/power-builder",
+  "pinnedCommit": "b8697f0cbf07923ffbdc844f27805cb1e0fe02f9",
+  "installed": "power-builder",
+  "activation": "Agent Plugins reference skill loaded in native Kiro CLI 3.8.0 after one scoped approval",
+  "credentialsNeeded": false,
+  "manifest": "power-builder",
+  "sourceFileHashes": {
+    "plugin.json": "dda912c7c9b5c1f0d25095fe165786097abe1fdfae9869cfb439cc35782a01bf",
+    "skills/create-plugin/SKILL.md": "c90d89c97a411d373f9d3bbf7266ea225b4cc2bb9c0135535becf893e7860302",
+    "skills/agent-plugins-reference/SKILL.md": "ec74ca35814a940971ec85ddba4a6a099327be7783795b5caad2e349fd6226e2",
+    "skills/migrate-plugin/SKILL.md": "eb6af4d466466ab6914c9df54aab6b448a06ef8c555fd3901fe986ea1366aa08"
+  },
+  "showdownPackaging": {
+    "orb-duel-review": "Agent Plugins v1.0.0 manifest, Power version 1.7.0",
+    "balance-gate": "legacy POWER.md metadata"
+  }
+}

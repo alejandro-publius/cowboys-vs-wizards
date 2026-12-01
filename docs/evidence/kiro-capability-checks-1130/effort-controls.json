@@ -1,0 +1,46 @@
+{
+  "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "model": "claude-opus-5.5",
+  "task": "Read five Billy spec fields from the exact same file",
+  "expected": {
+    "side": "cowboy",
+    "stars": 5,
+    "attack": 2,
+    "health": 4,
+    "copies": 3
+  },
+  "concurrentTrialResults": [
+    {
+      "trial": 1,
+      "effort": "low",
+      "nativeSelectedEffort": "low",
+      "sessionId": "sess_1dccb8f8-3e2e-4d11-8027-a79245ddc4a2",
+      "wallSeconds": 74.509,
+      "exactReadback": true
+    },
+    {
+      "trial": 1,
+      "effort": "high",
+      "nativeSelectedEffort": "high",
+      "sessionId": "sess_7a1c4761-9778-4350-854d-f8ba1233a770",
+      "wallSeconds": 75.353,
+      "exactReadback": true
+    },
+    {
+      "trial": 2,
+      "effort": "low",
+      "nativeSelectedEffort": "low",
+      "sessionId": "sess_e8f48880-15d8-4c09-be83-787e17e3e4ba",
+      "wallSeconds": 74.752,
+      "exactReadback": true
+    },
+    {
+      "trial": 2,
+      "effort": "high",
+      "nativeSelectedEffort": "high",
+      "sessionId": "sess_168c9ec9-3809-4c85-9360-ac924bddbd56",
+      "wallSeconds": 75.073,
+      "exactReadback": true
+    }
+  ]
+}

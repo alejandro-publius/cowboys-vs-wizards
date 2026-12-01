@@ -1,6 +1,40 @@
 # Cowboys vs. Wizards — Kiro build log
 
+The [November 30 provenance index](evidence/kiro-provenance-index-1130.md) binds native Kiro runs to their cited commits, authors, and verification records. The [follow-up capability receipts](evidence/kiro-to-ninety-1130/README.md) cover local Memory, cloud continuity, and live Pages identity.
+
 Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles. This file records work as it happens and supplies evidence for the Kiroween submission. Codex prepared this initial log and the accompanying steering file. Kiro activity starts when a Kiro session actually performs and records work.
+
+## November 30 · Showdown update preflight
+
+Kiro CLI 3.8.0 with Claude Opus 5.5 authored four checks in parallel for native agent profiles, combat cues, seeded player reports, and proposal approvals. Codex integrated the checks and verified the results. The register reached 100 of 122 after also recording the earlier Rail Yard proposal review and the 1,000-game balance replay. [Commands, outcomes, and native sessions](evidence/kiro-high-roi-implementations.md)
+
+## November 30 · Deck readability and maintenance checks
+
+Kiro CLI enlarged the illustrated deck cards on narrow screens and brought the deck controls up to 44 × 44 px. All 104 checks passed across eight headless Chrome views. [Before and after measurements](evidence/kiro-deck-readability-fix.json)
+
+The scoped Kiro CLI file tool dispatched `PostFileDelete` and the Showdown hook wrote its project records. The shell control produced a tool event only. [Native receipts](evidence/kiro-cli-post-file-delete.json)
+
+Kiro verified all 24 tracked agent profiles. The tracker now cites the recorded Night Watch scheduler run and the Focus and Firebase checks. The recurring maintenance Bot still needs a worker and heartbeat receipt. [Maintenance checks](evidence/kiro-cli-maintenance-checks.md)
+
+## November 30 · Kiro CLI release preflight
+
+Kiro wrote a fresh-profile keyboard harness that won Boot Hill in eight turns. The same harness measured a 134.1 px card image at the 390 px viewport and a 40 px-tall desktop deck control, both below the earlier spec targets. A separate Kiro session reproduced the empty-board Hellfire disagreement and left the rule decision open. [Follow-up checks](evidence/kiro-cli-release-followup-49870ab.json)
+
+Kiro Crew used a disposable loopback gateway and its own headless browser to check the title, Camp and Build Deck on `49870ab`. Seven native actions succeeded, including a deck screenshot. This covers the desktop preview. [Browser recording receipt](evidence/kiro-crew-headless-49870ab.json) · [Deck screenshot](evidence/kiro-crew-deck-49870ab.png)
+
+Kiro completed three native spec tasks on `49870ab`. It matched the staged root and `/3d/` digests, ran 36 handbook and practice tests, and passed six documentation link checks. The spec recorded its task states and execution history. [Native spec receipt](evidence/kiro-cli-release-spec-49870ab.json)
+
+A Kiro worker turned the earlier Back to Book issue into a verified regression case and a one-line player patch note. The staged fallback passed and a test-only nowrap rule reproduced the click timeout in headless Chrome. Another worker rechecked both Billy balance gates from the saved audit. [Game update preflight](evidence/kiro-game-update-preflight-49870ab.json)
+
+The isolated Kiro CLI profile's global ignore rule refused the synthetic private fixture. The workspace-file controls returned it. [Direct-read controls](evidence/kiro-cli-global-ignore-controls.json)
+
+## November 30 · Book replay and installed tools
+
+Kiro CLI verified [workspace approval modes](evidence/kiro-approve-for-me-manifest-control.json), read a staged [Firebase Hosting fixture](evidence/kiro-firebase-hosting-preflight.json), and loaded two [third-party Powers](evidence/kiro-third-party-powers-showdown.json) against Showdown material. Kiro added [`?pace=fast`](evidence/kiro-showdown-fast-replay-pace.json) to shorten attack replay waits. The integrated build passed 34 focused Node tests and four Chrome replay modes.
+
+Kiro distinguished a late test poll from a real fallback bug. On a 375-pixel view without WebGL, the attack gallery intercepted Back to Book. Kiro wrapped the header controls and recorded the motion transitions directly in the browser. Codex rebuilt the repair and passed four Chrome modes, including no WebGL and reduced motion. The staged Pages suite passed all 44 checks with zero page errors. [Replay evidence](evidence/showdown-book-motion-recheck.json)
+
+Kiro inspected a disposable Blender scene with the installed MCP tool, and Codex independently matched the object and unchanged file digest. A separate worker traced the Night Watch scheduler receipt. Codex verified the installed dashboard reload and captured the two win shares. [Blender receipt](evidence/kiro-blender-disposable-inspection.json) · [Crew receipt](evidence/nightwatch-authenticated-reload-4195c6c07cda.json)
 
 ## November 20 · Showdown becomes the sole playable build
 

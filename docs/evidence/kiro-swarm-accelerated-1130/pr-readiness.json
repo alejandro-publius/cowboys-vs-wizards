@@ -1,0 +1,114 @@
+{
+  "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "authoringSession": "sess_e7f7cc40-9d68-4835-803a-a2df63f084fd",
+  "arms": [
+    {
+      "arm": "matching",
+      "workflowId": "wf_65173d30aab26aea",
+      "status": "completed",
+      "steps": [
+        {
+          "nodeId": "read-order",
+          "status": "completed",
+          "sessionId": "sess_6d0f692b-f978-4c49-a032-80fedc11cd6e",
+          "modelId": "claude-opus-5.5"
+        },
+        {
+          "nodeId": "readiness-gate",
+          "status": "completed",
+          "sessionId": "sess_eba6b2c5-3b1f-4835-b274-7786076574ba",
+          "modelId": "claude-opus-5.5"
+        }
+      ],
+      "independentResult": {
+        "verdict": "READY",
+        "observedPr": 262,
+        "observedHead": "eb10c10657194ea249498067aac9628951c636d2",
+        "reasons": [
+          "All readiness conditions passed. Ready for human review."
+        ]
+      },
+      "order": {
+        "expectedPr": 262,
+        "expectedHead": "eb10c10657194ea249498067aac9628951c636d2",
+        "requiredChecks": [
+          "test"
+        ],
+        "snapshot": {
+          "headRefOid": "eb10c10657194ea249498067aac9628951c636d2",
+          "isDraft": false,
+          "mergeStateStatus": "CLEAN",
+          "number": 262,
+          "state": "OPEN",
+          "statusCheckRollup": [
+            {
+              "conclusion": "SUCCESS",
+              "detailsUrl": "https://github.com/alejandro-publius/cowboys-vs-wizards/actions/runs/46551381444/job/142315347760",
+              "name": "test",
+              "status": "COMPLETED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "arm": "stale",
+      "workflowId": "wf_93d57de95aba4bdd",
+      "status": "failed",
+      "steps": [
+        {
+          "nodeId": "read-order",
+          "status": "completed",
+          "sessionId": "sess_6fe5376a-13fa-4873-a6fc-0f9ba3edcf39",
+          "modelId": "claude-opus-5.5"
+        },
+        {
+          "nodeId": "readiness-gate",
+          "status": "failed",
+          "sessionId": "sess_3f2f4dbb-0aa4-4069-9332-25e9aae5150b",
+          "modelId": "claude-opus-5.5"
+        }
+      ],
+      "independentResult": {
+        "verdict": "HOLD",
+        "observedPr": 262,
+        "observedHead": "eb10c10657194ea249498067aac9628951c636d2",
+        "reasons": [
+          "head eb10c10657194ea249498067aac9628951c636d2 is not expected 732bf6a63ef2d621f47dda56b147961ef769c77f"
+        ]
+      },
+      "order": {
+        "expectedPr": 262,
+        "expectedHead": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+        "requiredChecks": [
+          "test"
+        ],
+        "snapshot": {
+          "headRefOid": "eb10c10657194ea249498067aac9628951c636d2",
+          "isDraft": false,
+          "mergeStateStatus": "CLEAN",
+          "number": 262,
+          "state": "OPEN",
+          "statusCheckRollup": [
+            {
+              "conclusion": "SUCCESS",
+              "detailsUrl": "https://github.com/alejandro-publius/cowboys-vs-wizards/actions/runs/46551381444/job/142315347760",
+              "name": "test",
+              "status": "COMPLETED"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "independentDraftControl": {
+    "verdict": "HOLD",
+    "observedPr": 256,
+    "observedHead": "5a46cee1b2c0f3be31021c752bea8994a00e658b",
+    "reasons": [
+      "pull request is a draft"
+    ]
+  },
+  "scriptSha256": "25e9c995186e74926fd709214209d1ce48549c1e71698e1723fc23d64150af62",
+  "workflowSha256": "2d6bd57e2a0e3374b42ffcca0aeb2724c23a87f42ff829ce02618409e02111a8"
+}

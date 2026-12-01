@@ -1,0 +1,20 @@
+{
+  "model": "Claude Opus 5.5",
+  "activeSurface": "Kiro IDE Agent Focus",
+  "task": "Edit the isolated QA page from the pinned Showdown balance contract",
+  "specCommit": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "requirements": {
+    "NSB-1": "45%\u201355% faction win share including bounds",
+    "NSB-2": "at most 1 percentage point opening seat skew growth"
+  },
+  "singleFileEditObserved": true,
+  "nativeRestoreUI": "Checkpoint > Restore > Confirm",
+  "beforeAndRestoredSha256": "f87831c8acda619351b183db8eac5130e5600a535900e6749388c4b84e12d487",
+  "legacyTaskMetadataAtMain": {
+    "path": ".kiro/specs/orb-duel/tasks.meta.json",
+    "tasks": 34,
+    "executions": 9,
+    "passedProperties": 4
+  },
+  "nativeHookReceiptObserved": false
+}
