@@ -183,6 +183,24 @@
 }
 
 @media (max-height: 510px) and (max-width: 760px) {
+  .sd-attack-gallery[data-panel="arcs"] .ag-shell {
+    grid-template-rows: 46px minmax(0, 1fr) 46px;
+    gap: 4px;
+  }
+
+  .sd-attack-gallery[data-panel="arcs"] .ag-body {
+    grid-template-rows: 43px minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .ag-arc-number { padding: .08em; font-size: 20px; }
+  .ag-arc-character { grid-template-columns: minmax(0, 32%) minmax(0, 1fr); padding: 2px; }
+  .ag-arc-character .ag-arc-image { width: min(100%, 32px); }
+  .ag-arc-character-name, .ag-arc-region-name { font-size: clamp(11px, 1.9vw, 15px); }
+  .ag-arc-region { gap: 2px; padding: 2px; }
+  .ag-arc-region .ag-arc-image { width: min(100%, 19dvh); }
+  .ag-arc-date { padding: 1px 4px; font-size: 11px; }
+  .ag-arc-scene { justify-self: center; width: min(100%, 86dvh); }
   .ag-arc-info { gap: 3px 6px; }
   .ag-arc-poster .ag-arc-image { max-width: min(100%, 21dvh); }
 }
