@@ -15,10 +15,11 @@
   background-repeat: no-repeat;
   box-shadow: var(--showdown-trim);
 }
-.saloon-billy-table h3, .forge-hellfire h4 {
+#showdown-camp .outpost-saloon :is(.saloon-billy-table h3, .forge-hellfire h4) {
   margin: 0 0 var(--table-gap);
   color: var(--saloon-cream);
   font: 400 clamp(21px, 4.4vmin, 44px)/1 var(--showdown-pixel);
+  letter-spacing: .015em;
   text-transform: uppercase;
   text-shadow: 1px 2px var(--showdown-shadow);
 }
@@ -103,7 +104,7 @@
 }
 .saloon-billy-table .saloon-bot-finish { margin: 0; }
 .saloon-bot-finish[open] p { font-size: .9rem; }
-.saloon-bot-finish summary, .forge-extras summary {
+#showdown-camp .outpost-saloon :is(.saloon-bot-finish, .forge-extras) summary {
   min-height: 44px;
   color: var(--saloon-cream);
   font: 400 clamp(16px, 1.8vmin, 22px)/1.1 var(--showdown-pixel);
@@ -169,6 +170,7 @@
 }
 .forge-hellfire .table-card-title {
   padding: 5px 4px;
+  font-family: var(--showdown-pixel);
   font-size: clamp(.78rem, 1.7vmin, 1.15rem);
   text-transform: uppercase;
 }
@@ -248,7 +250,6 @@
   .saloon-billy-table .saloon-shot-reply { --face-height: 91px; }
   .saloon-billy-table .saloon-duel-orbs > span { display: inline-block; margin-right: .4rem; }
   .saloon-billy-table .saloon-horseman { padding-block: 4px; }
-  .saloon-bot-finish summary, .forge-extras summary { font-size: 16px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .forge-troop[data-hit] { animation: saloon-cast 600ms steps(6); }

@@ -73,10 +73,17 @@ try {
       }));
       assert.ok(fit.pixel && fit.fits, "The pixel heading fits its plaque");
     }
+    async function pixelType(selector) {
+      assert.ok(await shown(selector).evaluate(node=>getComputedStyle(node).fontFamily.includes("MEK Sans")),
+        `${selector} uses the Showdown face`);
+    }
     await check("Saloon entrance and character book", async()=>{
       await goHome();
       await heading("Night Shift Saloon");
       await shot("entrance",1);
+      await pixelType(`${station("home")} .book-details > summary`);
+      const card = shown(`${station("home")} .book-hero .sd-card.table-card-painted`);
+      assert.equal(await card.evaluate(node=>getComputedStyle(node).transform), "none");
       for(const selector of [
         `${station("home")} .book-portrait[aria-pressed="true"]`, `${station("home")} .book-watch`,
         `${room} [data-saloon-show="table"]`, `${room} [data-saloon-show="forge"]`,
@@ -95,6 +102,7 @@ try {
       await open("table");
       await heading("Billy’s duel");
       await shot("billy-duel",2);
+      await pixelType(`${station("table")} .saloon-billy-table h3`);
       for (const line of ["baseline","candidate"])await onScreen(`${station("table")} [data-shot="${line}"]`);
       await click(`${station("table")} [data-shot="candidate"]`);
       await onScreen(`${station("table")} [data-reply="cover"]`);
@@ -109,6 +117,7 @@ try {
       await open("forge");
       await heading("Card Forge");
       await shot("card-forge",3);
+      await pixelType(`${station("forge")} .forge-extras summary`);
       for (const variant of ["all","enemy"])await onScreen(`${station("forge")} .forge-hellfire button[value="${variant}"]`);
       await click(`${station("forge")} .forge-hellfire button[value="enemy"]`);
       const verdict=`${station("forge")} .forge-hellfire [data-verdict]`;
