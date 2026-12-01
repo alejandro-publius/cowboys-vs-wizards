@@ -1,11 +1,12 @@
 // Serves a staged Pages tree (node scripts/stage-pages.mjs --commit <sha>) over local HTTP under the
 // project path, /cowboys-vs-wizards/, and checks it the way the deployed site is used.
-//   node scripts/check-pages-tree.mjs [--dir dist/web] [--commit <40 hex>] [--browser] [--out-dir PATH]
+//   node scripts/check-pages-tree.mjs [--dir dist/web] [--commit <40 hex>] [--browser | --replay-only] [--out-dir PATH]
+// --replay-only serves just the inspector and runs its browser/CLI parity check.
 // Without --browser (Node only, no Chrome):
 //   - build.json, /index.html and the /3d/ alias pass scripts/verify-build-identity.mjs, which
 //     hashes the served bytes; with --commit the manifest must name that commit
 //   - the tree holds exactly index.html, build.json, graybox/index.html, showdown/index.html,
-//     3d/index.html and the six Boot Hill Poker browser files under poker/ (index.html with inline
+//     3d/index.html, replay/index.html, showdown-trailer.mp4 and the six Boot Hill Poker browser files under poker/ (index.html with inline
 //     CSS, app.js, controls.js, render.js, engine.js and the shared RNG): no other script file, model, image, video or
 //     wasm, nothing from the retired 3D lane build, and no poker CLI or tests
 //   - the root and /3d/ carry illustrated Showdown; /graybox/ remains lightweight
@@ -49,6 +50,7 @@ import {verifyLive} from "./verify-build-identity.mjs";
 import {checkCharacterBook} from "./check-character-book.mjs";
 import {checkTitleArt} from "./check-title-art.mjs";
 import {checkWantedCollection} from "./check-wanted-collection.mjs";
+import {checkReplayInspector} from "../apps/replay-inspector/browser-check.mjs";
 import {shuffleDeck, newDeal} from "../experiments/boot-hill-poker/engine.js";
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
 import {newSave, settle} from "../src/game/showdown/progress.js";
@@ -62,6 +64,7 @@ const option = (name, fallback) => { const i = args.indexOf(name); return i < 0 
 const dir = path.resolve(root, option("--dir", "dist/web"));
 const commit = option("--commit");
 const browser = args.includes("--browser");
+const replayOnly = args.includes("--replay-only");
 const outDir = path.resolve(root, option("--out-dir", ".artifacts/pages-tree"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const types = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary",
@@ -94,6 +97,24 @@ const get = async (rel, redirect = "follow") => { const r = await fetch(site + r
 let failed = null;
 
 try {
+  const replay = await get("replay/");
+  assert.equal(replay.status, 200, "/replay/ is served under the project path");
+  assert.match(replay.bytes.toString("utf8"), /<main id="replay-inspector">/);
+  check("/replay/ serves the Replay Inspector");
+  if (!replayOnly) await checkStagedTree();
+  if (browser || replayOnly) await browserChecks();
+} catch (error) {
+  failed = error;
+  report.failure = error.stack ?? String(error);
+} finally {
+  server.close();
+}
+await mkdir(outDir, {recursive: true});
+await writeFile(path.join(outDir, "pages-tree.json"), JSON.stringify(report, null, 2) + "\n");
+if (failed) { console.error(failed); process.exit(1); }
+console.log(`Pages tree checks passed (${report.checks.length}); report ${path.relative(root, path.join(outDir, "pages-tree.json"))}`);
+
+async function checkStagedTree() {
   // Release identity of the illustrated root and its alias.
   const rootHtml = await get("");
   assert.equal(rootHtml.status, 200, "root index.html");
@@ -116,7 +137,7 @@ try {
   const entries = await readdir(dir, {recursive: true, withFileTypes: true});
   const files = entries.filter((e) => e.isFile()).map((e) => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join("/")).sort();
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
-    ...POKER_FILES.map((name) => `poker/${name}`), "showdown-trailer.mp4", "showdown/index.html"], "staged files");
+    ...POKER_FILES.map((name) => `poker/${name}`), "replay/index.html", "showdown-trailer.mp4", "showdown/index.html"], "staged files");
   const trailer = await get("showdown-trailer.mp4");
   assert.equal(trailer.status, 200);
   assert.ok(trailer.bytes.equals(await readFile(path.join(root, "docs/media/showdown-trailer.mp4"))), "the served trailer matches the master");
@@ -141,7 +162,7 @@ try {
     assert.ok(head.includes('name="twitter:card" content="summary_large_image"'));
   }
   assert.equal(descriptions.size, pages.length, "the three playable pages have distinct descriptions");
-  check("the four single-file pages include no retired lane game or separate assets", {files});
+  check("the four single-file game pages include no retired lane game or separate assets", {files});
   check("the published game pages expose their own canonical URLs, descriptions and screenshot previews before JavaScript runs");
 
   // Boot Hill Poker, the experimental second game, staged as its six browser files.
@@ -159,18 +180,7 @@ try {
   assert.deepEqual(graph, POKER_FILES, "the poker/ runtime import graph is exactly the staged files");
   assert.match(rootText, /outpost-poker-link/, "the illustrated root carries the saloon's poker link");
   check("/poker/ serves the experimental Boot Hill Poker files under the project path; every runtime import resolves", {graph});
-
-  if (browser) await browserChecks();
-} catch (error) {
-  failed = error;
-  report.failure = error.stack ?? String(error);
-} finally {
-  server.close();
 }
-await mkdir(outDir, {recursive: true});
-await writeFile(path.join(outDir, "pages-tree.json"), JSON.stringify(report, null, 2) + "\n");
-if (failed) { console.error(failed); process.exit(1); }
-console.log(`Pages tree checks passed (${report.checks.length}); report ${path.relative(root, path.join(outDir, "pages-tree.json"))}`);
 
 // Follows poker/index.html's <script src> and <link href> and every static or dynamic module
 // specifier in the served JavaScript, resolved the way the browser resolves them under BASE_PATH.
@@ -292,6 +302,11 @@ async function browserChecks() {
       assert.deepEqual(bad, [], "no HTTP errors");
       assert.deepEqual(report.errors, [], "no page errors or failed requests");
     };
+
+    const replay = await checkReplayInspector({open, evaluate, wait, send, press, tabTo, activateByKey, axTree, requests});
+    clean();
+    check("Replay Inspector matches the Billy CLI on every move, the first divergence and both endings", replay);
+    if (replayOnly) { cdp.close(); return; }
 
     const saloonRoom = "#room-for-night-shift-saloon";
     const homeBook = '[data-saloon-page="home"] .character-book';

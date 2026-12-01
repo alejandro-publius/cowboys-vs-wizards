@@ -3,6 +3,7 @@
 //   /            retro illustrated Showdown title with Campaign, Even Fight, Attacks, and Camp
 //   /graybox/    the same game with the lightweight board and direct Camp entry
 //   /showdown/   the full Showdown reference page, from prototypes/showdown/build.mjs
+//   /replay/     the standalone Replay Inspector with the two pinned Billy engines
 //   /3d/         the same illustrated build as /, including direct query links
 //   /poker/      Boot Hill Poker, the experimental second game: the five browser files of
 //                experiments/boot-hill-poker/ copied as is (index.html with inline CSS, app.js and its
@@ -42,6 +43,9 @@ await cp(new URL("index.html", web), new URL("3d/index.html", web));
 run("prototypes/showdown/build.mjs");
 await mkdir(new URL("showdown/", web), {recursive: true});
 await cp(new URL("../dist/showdown.html", import.meta.url), new URL("showdown/index.html", web));
+run("apps/replay-inspector/build.mjs");
+await mkdir(new URL("replay/", web), {recursive: true});
+await cp(new URL("../dist/replay/index.html", import.meta.url), new URL("replay/index.html", web));
 await mkdir(new URL("poker/", web), {recursive: true});
 for (const name of POKER_FILES) await cp(new URL(name, POKER_SOURCE), new URL(`poker/${name}`, web));
 await mkdir(new URL("poker/frontier-kit/", web), {recursive: true});
@@ -49,4 +53,4 @@ await cp(new URL("../src/game/frontier-kit/seeded-rng.js", import.meta.url), new
 await cp(new URL("../docs/media/showdown-trailer.mp4", import.meta.url), new URL("showdown-trailer.mp4", web));
 if (commit !== undefined) run("scripts/write-build-identity.mjs", "--commit", commit, "--dir", "dist/web");
 const digest = createHash("sha256").update(await readFile(new URL("index.html", web))).digest("hex");
-console.log(`Staged illustrated Showdown at / and /3d/, with /graybox/, /showdown/ and /poker/; index.html sha256 ${digest}`);
+console.log(`Staged illustrated Showdown at / and /3d/, with /graybox/, /showdown/, /poker/ and /replay/. index.html sha256 ${digest}`);
