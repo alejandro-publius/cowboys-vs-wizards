@@ -1,0 +1,96 @@
+name: Showdown screenshot audit
+
+on:
+  push:
+    branches: [codex/showdown-visual-audit-dec1]
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    name: Capture ${{ matrix.surface }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {surface: game, revision: a150457013fedd9121a919738046557ee639999a}
+          - {surface: saloon, revision: a150457013fedd9121a919738046557ee639999a}
+          - {surface: galleries, revision: a150457013fedd9121a919738046557ee639999a}
+          - {surface: support, revision: a150457013fedd9121a919738046557ee639999a}
+          - {surface: mobile, revision: a150457013fedd9121a919738046557ee639999a}
+          - {surface: pr-276-arcs, revision: f09d78d0fd396d5b44068df04f4df141eb4639ed}
+          - {surface: pr-274-frostcrown, revision: ac02fc497a89856132391f066fcc8841b71a7f57}
+          - {surface: pr-277-first-play, revision: ea9bf202afee57d37d9396c4e9464b9eee47cfe1}
+          - {surface: pr-278-wanted, revision: bba9a792554a24ab4b7ec36635eb7a964eb5663d}
+          - {surface: pr-279-outrider, revision: f8047d53201f138601b52528ef7bc82534e9fb8b}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/visual-audit
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ matrix.revision }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Stage the exact source revision
+        working-directory: source
+        run: |
+          npm ci --no-audit --no-fund
+          if test -f apps/replay-inspector/build.mjs; then
+            git fetch --no-tags --depth=1 https://github.com/alejandro-publius/cowboys-vs-wizards.git eedab9385931e093e156fdb7885c470eb2ec64eb
+          fi
+          node scripts/stage-pages.mjs --commit "${{ matrix.revision }}"
+      - name: Capture the rendered screens
+        run: |
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/visual-browser" playwright-core@1.64.1
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/visual-browser/node_modules/playwright-core/index.mjs" \
+            CHROME="$(command -v google-chrome)" node .github/visual-audit/capture.mjs \
+            "${{ matrix.surface }}" "${{ matrix.revision }}" source capture
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Showdown-${{ matrix.surface }}
+          path: capture
+          if-no-files-found: ignore
+          retention-days: 30
+  atlas:
+    name: Assemble the screenshot atlas
+    needs: capture
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/visual-audit
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: Showdown-*
+          path: captured
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install Pillow reportlab
+      - name: Make the browsable gallery and review PDF
+        run: python3 .github/visual-audit/atlas.py captured atlas
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Showdown_Screenshot_Atlas
+          path: atlas/gallery
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Showdown_Screenshot_Atlas_PDF
+          path: atlas/Showdown_Screenshot_Atlas.pdf
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
