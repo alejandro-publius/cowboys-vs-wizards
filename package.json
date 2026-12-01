@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "node scripts/developer-preview.mjs",
     "build": "node scripts/build-graybox.mjs",
+    "replay": "node scripts/showdown-replay.mjs --billy",
+    "test:showdown": "node --test prototypes/showdown/rules.test.js prototypes/showdown/contract.test.js tests/game/showdown-presenter.test.js",
     "test": "node scripts/verify-duel.mjs",
     "scorecard": "node scripts/scorecard.mjs",
     "referee:prove": "node scripts/referee/prove.mjs",

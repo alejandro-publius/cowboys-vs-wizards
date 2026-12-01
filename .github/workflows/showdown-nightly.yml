@@ -1,0 +1,52 @@
+name: Showdown nightly simulations
+
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  billy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      BILLY_ENGINE: eedab9385931e093e156fdb7885c470eb2ec64eb
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: '22.18.0'
+          package-manager-cache: false
+
+      - name: Fetch the engine used by both recordings
+        id: inputs
+        run: |
+          mkdir -p "$RUNNER_TEMP/showdown-nightly"
+          printf 'Checkout %s\nBilly engine %s\nNode %s\n' "$GITHUB_SHA" "$BILLY_ENGINE" "$(node --version)" | tee "$RUNNER_TEMP/showdown-nightly/inputs.log"
+          git fetch --no-tags --depth=1 https://github.com/alejandro-publius/cowboys-vs-wizards.git "$BILLY_ENGINE" 2>&1 | tee -a "$RUNNER_TEMP/showdown-nightly/inputs.log"
+
+      # Both verifiers exit nonzero on a mismatch. Bash pipefail preserves that status through tee.
+      - name: Verify Billy's 10,000 replay outcomes
+        run: node scripts/verify-billy-replay.mjs --full 2>&1 | tee "$RUNNER_TEMP/showdown-nightly/billy-full.log"
+
+      - name: Verify the 100,000-duel paired holdout
+        if: ${{ !cancelled() && steps.inputs.outcome == 'success' }}
+        run: node scripts/billy-seat-audit.mjs --verify --workers 2 2>&1 | tee "$RUNNER_TEMP/showdown-nightly/billy-holdout.log"
+
+      - name: Upload input revisions, results and errors
+        if: ${{ always() && steps.inputs.outcome != 'skipped' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: showdown-nightly-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/showdown-nightly/
+          if-no-files-found: error
+          retention-days: 14
