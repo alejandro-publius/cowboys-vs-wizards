@@ -453,6 +453,10 @@ try {
         return{x,y:cy,size:[Math.round(b.width),Math.round(b.height)],scrolled:Math.round(scrollY-y),onTop:x>=0&&cy>=0&&x<innerWidth&&cy<innerHeight&&n.contains(document.elementFromPoint(x,cy))};})()`);
       phone.taps.push({selector, ...hit});
       assert.ok(hit.onTop, `${at}: ${selector} has its centre on screen and on top: ${JSON.stringify(hit)}`);
+      if (selector.startsWith("#sd-board ")) {
+        assert.ok(hit.size.every((dimension) => dimension >= 44),
+          `${at}: ${selector} offers a 44 × 44 CSS px board target: ${JSON.stringify(hit)}`);
+      }
       await send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x: hit.x, y: hit.y}]});
       await send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
       assert.equal(await evaluate(`window.__pointer`), "touch", `${at}: the page saw the tap on ${selector} as touch`);
@@ -503,8 +507,6 @@ try {
     await wait(`document.getElementById('menu-challenge')?.checkVisibility()`);
     check(`${at} touch: title Play, Campaign and Boot Hill open the duel; End turn and Back to camp are on the first screen; the Sheriff is summoned, End turn plays the Wizards, Deadeye takes its target, Billy takes the Sheriff as tribute and attacks; Back to camp and Main menu return to the title`,
       {taps: phone.taps.length, scrolled: phone.taps.filter((t) => t.scrolled).map((t) => t.selector), deadeye: phone.deadeye.targets, tributes: phone.billy.tributes});
-    const smallTargets = phone.taps.filter(({size}) => size.some((dimension) => dimension < 44));
-    if (smallTargets.length) console.log(`note - ${at} touch targets under 44 × 44 CSS px: ${smallTargets.length}. See the measured sizes in the report.`);
   }
 
   assert.deepEqual(report.errors, [], "no page errors");

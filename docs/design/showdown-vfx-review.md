@@ -13,6 +13,8 @@ At the board camera, the Sheriff replay already pulls the models out of their sl
 
 Use **Watch one target** as the live card reference. The three-Sheriff and Skeleton/Dragon replays are gallery studies for an area variant. Run both motion modes and hold the rule fixed. Reduced motion should still expose the affected troop and outcome. The existing test covers area outcomes and the presence of the targeted choice. [Current Chrome recheck](../evidence/showdown-singularity-gallery-recheck.md) · [Preview setup](../../src/ui/showdown-3d/attack-preview.js)
 
+The first pass implements pull before lift in the illustrated renderer. The Sheriff braces, leads with his hips, rises by at most 0.34 world units, then returns to his slot. The area preview caps travel across the row and uses a lighter vignette. Desktop Chrome verified the single-target orb change, simultaneous area hits, Skeleton’s burial and Dragon’s survival, and both area outcomes with reduced motion. The normal rules still use the single-target spell.
+
 ## Give the other attacks distinct motion
 
 | Effect | Proposed change | Acceptance |

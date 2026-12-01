@@ -595,7 +595,7 @@ function build(host, canvas, screen, closeup = false) {
       const cannon = beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard";
       const cowboyGun = beat.kind === "gun" && ["cowboy-billy", "cowboy-dynamiter", "cowboy-gatling-crew"].includes(typeOf(beat.cardId ?? ""));
       const cowboySignature = cowboyGun || ["last-call", "deadeye", "sweep"].includes(beat.kind);
-      const shade = cowboySignature ? 0.55 : vortex ? 0.77 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : cannon || lantern ? 0.33 : 0;
+      const shade = cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : cannon || lantern ? 0.33 : 0;
       if (shade || host.style.getPropertyValue("--spell-darkness")) {
         const darkness = shade
           ? shade * T.MathUtils.smoothstep(local, 120, beat.contact * 0.60) * (1 - T.MathUtils.smoothstep(local, beat.contact + 45, beat.duration))

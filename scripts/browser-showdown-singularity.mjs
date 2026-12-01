@@ -45,7 +45,12 @@ async function engineExpectation() {
   const names = (view, side) => view.sides[side].board.map((t) => (t ? TYPES[t.cardId.replace(/-\d+$/, "")]?.name ?? t.cardId : null));
   const s = attackExample("wizard-singularity", "sheriffs");
   const g = attackExample("wizard-singularity", "graveyard");
+  const one = attackExample("wizard-singularity", "targeted");
   return {
+    targeted: {
+      before: health(one.before, "cowboy").filter((h) => h !== null),
+      after: health(one.end, "cowboy").filter((h) => h !== null),
+    },
     sheriffs: {before: health(s.before, "cowboy"), after: health(s.end, "cowboy"), summary: s.summary},
     graveyard: {before: {health: health(g.before, "wizard"), names: names(g.before, "wizard"), graveyard: g.before.sides.wizard.discard.length},
       after: {health: health(g.end, "wizard"), names: names(g.end, "wizard"), graveyard: g.end.sides.wizard.discard.length}, summary: g.summary},
@@ -266,7 +271,8 @@ try {
   {
     await evaluate(SAMPLER("sheriffs", 30, 20000));
     await click('.sd-gallery-moves [data-attack-mode="sheriffs"]');
-    const pre = await until((r) => r.motion === "area-vortex" && r.darkness > 0.6 && all(r.cowboyOrbs, 3, 3));
+    const nearPeak = 0.9 * Math.max(0, ...vortexPre.map(({darkness}) => darkness));
+    const pre = await until((r) => r.motion === "area-vortex" && r.darkness >= nearPeak && all(r.cowboyOrbs, 3, 3));
     const preShot = pre ? await shot("singularity-sheriffs-pre-impact") : null;
     const post = await until((r) => r.motion === "area-vortex" && all(r.cowboyOrbs, 2, 3));
     const postShot = post ? await shot("singularity-sheriffs-post-impact") : null;
@@ -300,6 +306,19 @@ try {
     {engine: report.engine.graveyard?.after, browser: {graveyard: gFinal?.wizardGrave, orbs: gFinal?.wizardOrbs}});
   const burial = await shot("singularity-graveyard-post-burial");
   report.runs.graveyardShot = {file: burial.file, consistent: burial.readAfter.wizardGrave === 1 && !burial.readAfter.wizardNames.includes(skeleton)};
+
+  const targeted = await replay("targeted");
+  const vortex = targeted.samples.filter((x) => x.afterClick && x.motion === "vortex");
+  const {before, after} = report.engine.targeted;
+  const matches = (observed, expected) => JSON.stringify(observed) === JSON.stringify(expected);
+  const impact = vortex.findIndex((x) => matches(x.cowboyOrbs, after));
+  const final = targeted.samples.at(-1);
+  report.runs.targeted = {before, after, firstImpact: vortex[impact] ?? null, final};
+  check("One target: the pre-contact and post-contact orb counts match the live spell's engine example",
+    impact > 0 && vortex.slice(0, impact).every((x) => matches(x.cowboyOrbs, before)) &&
+    vortex.slice(impact).every((x) => matches(x.cowboyOrbs, after)) && matches(final.cowboyOrbs, after),
+    report.runs.targeted);
+  await shot("singularity-one-target-result");
 
   // 3. Reduced motion: the same two buttons, final outcomes without an area-vortex phase.
   await send("Emulation.setEmulatedMedia", {features: [{name: "prefers-reduced-motion", value: "reduce"}]});

@@ -422,6 +422,7 @@ export function makeSheriff() {
     const aim = clamp01(state.aim),
       recoil = clamp01(state.recoil),
       brace = clamp01(state.brace),
+      pull = clamp01(state.pull),
       fall = clamp01(state.fall);
     const t = Number.isFinite(state.time) ? state.time : 0;
     const breathe = Math.sin(t * 2.1);
@@ -430,7 +431,7 @@ export function makeSheriff() {
 
     // Hips: grounded height unless hit (fall lifts and throws them back).
     const hy = 0.94 - 0.1 * brace + 0.004 * breathe * (1 - fall) + 0.12 * fall + jolt;
-    const hx = -0.03 * recoil - 0.3 * fall;
+    const hx = 0.22 * pull - 0.03 * recoil - 0.3 * fall;
     hips.position.set(hx, hy, 0);
     hips.rotation.z = 0.3 * fall;
 
@@ -446,7 +447,7 @@ export function makeSheriff() {
     });
 
     // Torso lean: forward into brace/aim, back on recoil and fall.
-    torso.rotation.z = -0.14 * brace - 0.04 * aim + 0.12 * recoil + 0.35 * fall;
+    torso.rotation.z = -0.14 * brace - 0.04 * aim + 0.17 * pull + 0.12 * recoil + 0.35 * fall;
     torso.rotation.y = 0.12 * aim * (1 - fall);
     chest.scale.set(1, 1 + 0.012 * breathe, 1 + 0.008 * breathe);
 
