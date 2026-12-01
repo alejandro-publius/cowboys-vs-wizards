@@ -10,6 +10,7 @@ import sys
 from io import BytesIO
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+from pypdf import PdfReader
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
@@ -22,7 +23,9 @@ sections = {
     "battle": "Duel clicks, targeting and outcomes",
     "trail": "Trail battlefields, rewards and unlocks",
     "saloon": "Night Shift Saloon",
+    "saloon-table": "Saloon duel outcomes",
     "galleries": "Attacks and practice",
+    "attacks": "Attack filters, inspectors and replays",
     "support": "Poker, replays and reference",
     "mobile": "Phone portrait and landscape",
     "pr-276-arcs": "Draft #276 · Update Arcs",
@@ -31,9 +34,14 @@ sections = {
     "pr-278-wanted": "Draft #278 · Wanted",
     "pr-279-outrider": "Draft #279 · Outrider",
 }
-reports = {}
-for metadata in root.glob("*/coverage.json"):
+selected, reports = {}, {}
+for metadata in sorted(root.rglob("coverage.json")):
     report = json.loads(metadata.read_text())
+    key = report["surface"]
+    score = (len(report["screenshots"]), -len(report["gaps"]))
+    if key not in selected or score >= selected[key][0]:
+        selected[key] = score, metadata, report
+for _, metadata, report in selected.values():
     report["artifact"] = metadata.parent.name
     reports[report["surface"]] = report
     folder = gallery / report["surface"]
@@ -170,6 +178,10 @@ for key,label in sections.items():
         text(pdf.getPageNumber(), 980, 24, 9, gold)
         pdf.showPage()
 pdf.save()
+reopened = PdfReader(out / "Showdown_Screenshot_Atlas.pdf")
+expected_pages = 1 + sum(max(1, (count + 3)//4) for count in counts.values())
+if len(reopened.pages) != expected_pages or "Showdown Screenshot Atlas" not in reopened.pages[0].extract_text():
+    raise RuntimeError("The PDF did not reopen with its expected index and pages.")
 
 # A small set of previews can be attached where the whole PNG collection is too large.
 showcases = {

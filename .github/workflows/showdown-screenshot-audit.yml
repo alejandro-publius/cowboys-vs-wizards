@@ -16,11 +16,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {surface: battle, revision: a150457013fedd9121a919738046557ee639999a}
-          - {surface: support, revision: a150457013fedd9121a919738046557ee639999a}
-          - {surface: pr-274-frostcrown, revision: ac02fc497a89856132391f066fcc8841b71a7f57}
-          - {surface: pr-277-first-play, revision: ea9bf202afee57d37d9396c4e9464b9eee47cfe1}
-          - {surface: pr-279-outrider, revision: f8047d53201f138601b52528ef7bc82534e9fb8b}
+          - {surface: trail, revision: a150457013fedd9121a919738046557ee639999a}
+          - {surface: mobile, revision: a150457013fedd9121a919738046557ee639999a}
+          - {surface: attacks, revision: a150457013fedd9121a919738046557ee639999a}
+          - {surface: saloon-table, revision: a150457013fedd9121a919738046557ee639999a}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -66,24 +65,36 @@ jobs:
         with:
           sparse-checkout: .github/visual-audit
           persist-credentials: false
-      - name: Wait for the main screenshot pass
+      - name: Wait for the duel screenshot pass
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run watch 46746389432 --repo "$GITHUB_REPOSITORY" --interval 12
+        run: gh run watch 46746769194 --repo "$GITHUB_REPOSITORY" --interval 12
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46746267842
+          name: Showdown-game
+          path: captured/early/Showdown-game
       - uses: actions/download-artifact@v7
         with:
           github-token: ${{ github.token }}
           run-id: 46746389432
           pattern: Showdown-*
-          path: captured
+          path: captured/main
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46746769194
+          pattern: Showdown-*
+          path: captured/duels
       - uses: actions/download-artifact@v7
         with:
           pattern: Showdown-*
-          path: captured
+          path: captured/final
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python3 -m pip install Pillow reportlab
+      - run: python3 -m pip install Pillow reportlab pypdf
       - name: Make the browsable gallery and review PDF
         run: python3 .github/visual-audit/atlas.py captured atlas
       - uses: actions/upload-artifact@v7

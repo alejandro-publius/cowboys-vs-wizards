@@ -32,9 +32,10 @@ const browser = await chromium.launch({executablePath: process.env.CHROME, headl
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]});
 const contexts = new Map();
 const desktop = [1440, 900], portrait = [390, 844], landscape = [740, 375];
-let page, viewport;
+let page, viewport, activeContext;
 
 async function use(size = desktop) {
+  if (page && !page.isClosed()) await page.close();
   viewport = size;
   const key = size.join("x");
   if (!contexts.has(key)) {
@@ -46,19 +47,24 @@ async function use(size = desktop) {
       const url = route.request().url();
       return url.startsWith(base) || /^(data|blob|about):/.test(url) ? route.continue() : route.abort();
     });
-    const tab = await context.newPage();
-    tab.setDefaultTimeout(2500);
-    tab.setDefaultNavigationTimeout(15000);
-    tab.on("pageerror", error => {
-      if (capture.browserErrors.length < 30) {
-        const message = String(error.message).slice(0, 200);
-        capture.browserErrors.push(message);
-        console.log(`BROWSER ${surface} ${message}`);
-      }
-    });
-    contexts.set(key, tab);
+    contexts.set(key, context);
   }
-  page = contexts.get(key);
+  activeContext = contexts.get(key);
+  await freshTab();
+}
+
+async function freshTab() {
+  if (page && !page.isClosed()) await page.close();
+  page = await activeContext.newPage();
+  page.setDefaultTimeout(4500);
+  page.setDefaultNavigationTimeout(28000);
+  page.on("pageerror", error => {
+    if (capture.browserErrors.length < 30) {
+      const message = String(error.message).slice(0, 200);
+      capture.browserErrors.push(message);
+      console.log(`BROWSER ${surface} ${message}`);
+    }
+  });
 }
 
 const visible = (selector, scope = page) => scope.locator(selector).filter({visible:true});
@@ -81,6 +87,7 @@ async function click(selector, scope = page) {
   }
 }
 const open = async (relative = "?seed=0", expected = "#title-screen") => {
+  await freshTab();
   await page.goto(base + relative, {waitUntil:"domcontentloaded"});
   if (expected) await wait(expected);
 };
@@ -604,6 +611,45 @@ async function galleryScreens() {
   });
 }
 
+async function attackInspection() {
+  await attacks();
+  await shot("Attacks · all moves", "Title → Attacks");
+  for (const {id,name} of await list(".ag-filters [data-filter]", "data-filter")) {
+    if (id === "all") continue;
+    await attempt(`Attack filter · ${name}`, async () => {
+      await click(`.ag-filters [data-filter=${JSON.stringify(id)}]`);
+      await shot(`Attacks · ${name}`, `Title → Attacks → ${name}`);
+    });
+  }
+  await click('.ag-filters [data-filter="all"]');
+  await choices(".ag-grid [data-move]", "data-move", "Attacks → All moves", "Attack inspector");
+  for (const id of ["rune-cannon","singularity","hellfire","outrider","dragon","lasso","dynamiter"]) {
+    await attempt(`Attack playback · ${id}`, async () => {
+      await attacks();
+      const tile = `.ag-grid [data-move="${id}"]`;
+      if (!await first(tile).count()) return;
+      await click(tile);
+      await click(".ag-replay");
+      await shot(`Attack playback · ${id}`, `Attacks → ${id} → Replay attack`, {motion:420});
+    });
+  }
+}
+
+async function tableReplies() {
+  for (const line of ["baseline","candidate"]) {
+    for (const reply of ["attack","cover"]) {
+      await attempt(`Billy · ${line} · ${reply}`, async () => {
+        await saloon(); await saloonPick("table");
+        const room = page.locator(station("table"));
+        const shotButton = first(`[data-shot="${line}"]`, room);
+        if (await shotButton.getAttribute("aria-pressed") !== "true") await click(`[data-shot="${line}"]`, room);
+        await click(`[data-reply="${reply}"]`, room);
+        await shot(`Billy’s duel · ${line} · ${reply}`, `Saloon → Billy’s duel → ${line} shot → ${reply}`, {expected:".saloon-reply-result",motion:250});
+      });
+    }
+  }
+}
+
 async function pokerActions(scope, prefix) {
   for (const id of ["1","2","3","4","5","Enter","r","n","q"]) {
     const control = `[data-key=${JSON.stringify(id)}]`;
@@ -772,7 +818,8 @@ async function draftWanted() {
 
 const tasks = {
   game:async()=>{await titleAndModes();await campScreens();await duelControls();},
-  battle:battleRecovery, trail:trailScreens, saloon:saloonScreens, galleries:galleryScreens, support:supportScreens, mobile:mobileScreens,
+  battle:battleRecovery, trail:trailScreens, saloon:saloonScreens, galleries:galleryScreens,
+  support:supportScreens, mobile:mobileScreens, attacks:attackInspection, "saloon-table":tableReplies,
   "pr-276-arcs":draftArcs, "pr-274-frostcrown":draftFrostcrown, "pr-277-first-play":draftOpening,
   "pr-278-wanted":draftWanted, "pr-279-outrider":duelControls
 };
