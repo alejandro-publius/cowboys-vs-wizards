@@ -372,6 +372,9 @@ async function browserChecks() {
     await checkOpeningAt(568, 320);
     check("The wordmark, both characters and the menu fit a 320-pixel phone in either orientation");
 
+    const arcPlan = JSON.parse(await readFile(path.join(root, "tasks/showdown-updates/arcs/plan.json"), "utf8"));
+    const formatArcDate = new Intl.DateTimeFormat("en-US", {dateStyle: "medium", timeZone: "UTC"});
+    const dates = arcPlan.map(({releaseDate}) => releaseDate ? formatArcDate.format(new Date(`${releaseDate}T00:00:00Z`)) : "Date TBA");
     for (const [width, height] of [[375, 667], [740, 375], [1440, 900]]) {
       await checkOpeningAt(width, height);
       await pressSeen("#menu-challenge");
@@ -394,8 +397,30 @@ async function browserChecks() {
       const attacks = "#title-screen nav .sd-open-attacks";
       await pressSeen(attacks);
       await wait("document.querySelector('.sd-attack-gallery')?.open");
+      await pressSeen('[data-filter="arcs"]');
+      await wait("document.querySelector('.ag-arc-card[data-arc=\"frostcrown-divide\"]')?.checkVisibility()");
+      assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-number')].map(el => el.textContent)"), arcPlan.map(arc => arc.numeral));
+      assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-date')].map(el => el.textContent)"), dates);
+      await pressSeen('[data-arc="frostcrown-divide"]');
+      await wait("document.querySelector('.ag-arc-inspector .ag-name')?.textContent === 'Frostcrown Divide'");
+      await pressSeen(".ag-arc-preview-toggle");
+      await wait("document.querySelector('#ag-arc-preview')?.checkVisibility() && document.querySelector('#ag-arc-scene-name')?.textContent === 'Frostcrown Divide'");
+      await evaluate("document.querySelector('.ag-arc-preview-toggle').focus()");
+      await press("Enter", 13);
+      await wait("document.querySelector('.ag-arc-roster')?.checkVisibility()");
+      check(`${width} x ${height}: Update Arcs shows the three rosters and opens the Frostcrown landscape preview`);
       await press("Escape", 27);
       await wait(`!document.querySelector('.sd-attack-gallery').open && document.activeElement.matches('${attacks}')`);
+      if (width === 1440) {
+        await open("?gallery=arcs");
+        await wait("document.querySelector('.sd-attack-gallery[open][data-panel=arcs]')?.checkVisibility()");
+        assert.equal(await evaluate("document.querySelector('.ag-arc-atlas').getAttribute('href')"), "?atlas=1");
+        await open("?atlas=1");
+        await wait("document.querySelector('.frontier-atlas[open]')?.checkVisibility()");
+        check("The Update Arcs and Frontier Atlas deep links open the corresponding screens");
+        await open("?menu=1");
+        await waitForTitle();
+      }
       const more = "#title-screen summary[data-title-more]";
       const gallery = "#title-screen details .sd-open-gallery";
       assert.ok(await evaluate(`document.querySelector('${more}')?.closest('details:not([open])')?.contains(document.querySelector('${gallery}'))`),
