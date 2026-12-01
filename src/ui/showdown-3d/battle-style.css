@@ -28,7 +28,7 @@
 }
 
 #showdown.sd-diorama :is(header > .book-launch, header > .sd-open-gallery, header > .sd-open-attacks, #sd-home, #sd-restart:not([data-replay-choice]), .table-hand-rules > summary),
-#showdown.sd-diorama > header .sd-combat-sound,
+#showdown.sd-diorama > header :is(.sd-combat-sound, #sd-listen),
 #showdown.sd-diorama #sd-zone-rails[data-board-zones] :is(summary, button),
 #showdown.sd-diorama #sd-actions #sd-end {
   border: 1px solid var(--duel-copper);
@@ -43,6 +43,12 @@
   min-height: 44px;
   padding: 0 5px;
   font: 400 clamp(15px, 1.3vw, 18px) / 1 var(--duel-type);
+}
+
+#showdown.sd-diorama > header #sd-listen {
+  min-height: 44px;
+  flex: none;
+  white-space: nowrap;
 }
 
 #showdown.sd-diorama > header .sd-open-attacks { width: var(--duel-attack-width); }
@@ -264,5 +270,29 @@
 
   .sd-move-badge:not(:empty) {
     top: 105px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* The Listen label changes width. Keep the board readouts below the actual toolbar. */
+  #showdown.sd-diorama > header {
+    max-width: calc(100% - 24px);
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  #showdown.sd-diorama .table-turn {
+    top: calc(var(--duel-header-bottom, 50px) + 8px);
+  }
+  #showdown.sd-diorama .table-series {
+    top: calc(var(--duel-header-bottom, 50px) + 38px);
+  }
+  #showdown.sd-diorama #sd-zone-rails[data-board-zones] {
+    top: calc(var(--duel-header-bottom, 50px) + 5px);
+  }
+  #showdown.sd-diorama[data-contest-challenge] #sd-zone-rails[data-board-zones] {
+    top: max(104px, calc(var(--duel-header-bottom, 50px) + 5px));
+  }
+  #showdown.sd-diorama .sd-move-badge:not(:empty) {
+    top: max(105px, calc(var(--duel-header-bottom, 50px) + 62px));
   }
 }

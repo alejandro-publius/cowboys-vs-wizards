@@ -479,6 +479,23 @@ try {
     for (const c of [phone.duel.end, phone.duel.home]) {
       assert.ok(c.scrollY === 0 && c.inView && c.onTop && c.box[2] >= 44 && c.box[3] >= 44 && c.captionFits, `${at}: ${c.selector} is on the first screen, on top, 44 x 44 or more, caption inside: ${JSON.stringify(c)}`);
     }
+    phone.listen = [];
+    for (const label of ["Listen", "Stop listening"]) {
+      await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))");
+      const control = await firstScreen("#sd-listen");
+      const badge = await firstScreen(".table-turn");
+      const [x, y, controlWidth, controlHeight] = control.box;
+      const [badgeX, badgeY, badgeWidth, badgeHeight] = badge.box;
+      const overlap = x < badgeX + badgeWidth && badgeX < x + controlWidth
+        && y < badgeY + badgeHeight && badgeY < y + controlHeight;
+      phone.listen.push({control, badge, overlap});
+      assert.ok(control.onTop && control.caption === label && control.captionFits && control.inView,
+        `${at}: ${label} fits in its visible control: ${JSON.stringify(control)}`);
+      assert.ok(badge.inView && badge.caption === "Turn 1" && !overlap,
+        `${at}: ${label} clears the turn badge: ${JSON.stringify({control, badge})}`);
+      await tap("#sd-listen");
+    }
+    check(`${at}: Listen and Stop listening both clear the readable turn badge`, phone.listen);
     if (width > height) {
       const wizardOrbs = () => evaluate(`[0, 1].map(slot => parseInt(document.getElementById('sd-troop-wizard-' + slot)
         .querySelector('.sd-orbs').getAttribute('aria-label'), 10))`);
