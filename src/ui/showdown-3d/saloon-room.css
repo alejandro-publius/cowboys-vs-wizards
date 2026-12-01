@@ -52,7 +52,7 @@ dialog.outpost-saloon > .saloon-rail {
 .saloon-rail::before {
   position: absolute;
   inset-block: 5px;
-  inset-inline-start: clamp(106px, 9vw, 155px);
+  inset-inline-start: clamp(136px, 11vw, 174px);
   inline-size: min(19vw, 270px);
   content: "";
   pointer-events: none;
@@ -226,7 +226,7 @@ dialog.outpost-saloon :is(.saloon-rail,.saloon-table-rail,.saloon-journal-index)
   text-transform: uppercase;
   text-shadow: 1px 2px var(--showdown-shadow);
 }
-.saloon-book-dock .character-book .book-hero .sd-card.table-card-painted {
+#showdown-camp .saloon-book-dock .book-hero .sd-card.table-card-painted {
   transform: none;
   border-radius: 0;
   border-color: #805638;
@@ -239,7 +239,12 @@ dialog.outpost-saloon :is(.saloon-rail,.saloon-table-rail,.saloon-journal-index)
   letter-spacing: .015em;
   text-transform: uppercase;
 }
-#showdown-camp .outpost-saloon .book-details > summary { color: #553322; text-shadow: none; }
+#showdown-camp .outpost-saloon .book-details > summary {
+  color: #553322;
+  font: 400 clamp(13px, 1.3vw, 20px)/1.05 var(--showdown-pixel);
+  text-transform: uppercase;
+  text-shadow: none;
+}
 #showdown-camp .outpost-saloon .book-details > summary::marker { color: #71512c; }
 .saloon-book-dock .character-book .book-index :focus-visible {
   outline: 2px solid var(--saloon-gold);
