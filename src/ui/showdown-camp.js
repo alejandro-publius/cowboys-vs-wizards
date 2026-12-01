@@ -153,7 +153,7 @@ export function mountCamp(root, {campaign, writeCamp = (change) => change(), pla
     $("camp-rivals").innerHTML = list.filter((duel) => duel.kind === "rival").map((duel, i) =>
       tile(duel, rivalNote(progress, i, duel.state), duel.state === "locked")).join("");
     const hunts = list.filter((duel) => duel.kind === "hunt");
-    if (showBills) showBills(hunts, progress.offer);
+    if (showBills) showBills(hunts, progress);
     else $("camp-bounties").innerHTML = hunts.map((duel) => {
       const bounty = BOUNTIES.find((each) => `hunt:${each.id}` === duel.id);
       return tile(duel, duel.state === "won" ? `Captured: ${TYPES[bounty.reward].name}` : duel.state === "locked" ? "After the Trail"
