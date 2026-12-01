@@ -64,6 +64,10 @@ const option = (name, fallback) => { const i = args.indexOf(name); return i < 0 
 const dir = path.resolve(root, option("--dir", "dist/web"));
 const commit = option("--commit");
 const browser = args.includes("--browser");
+const arc = option("--arc");
+if (args.includes("--arc") && (!browser || !/^[a-z][a-z0-9-]*$/.test(arc ?? ""))) {
+  throw new Error("--arc requires --browser and a valid arc ID");
+}
 const replayOnly = args.includes("--replay-only");
 const outDir = path.resolve(root, option("--out-dir", replayOnly ? ".artifacts/replay-inspector" : ".artifacts/pages-tree"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -307,6 +311,32 @@ async function browserChecks() {
     clean();
     check("Replay Inspector matches the Billy CLI on every move, the first divergence and both endings", replay);
     if (replayOnly) { cdp.close(); return; }
+
+    if (arc) {
+      const world = `document.querySelector('#showdown:not([hidden]) #sd-field[data-battlefield="${arc}"] canvas.sd-world')?.width > 0`;
+      for (const [width, height] of [[1440, 900], [390, 844]]) {
+        await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: width < 600});
+        await open(`?arc-preview=${arc}&seed=0`);
+        await wait(shown("sd-curtain"));
+        const opening = await evaluate("document.getElementById('sd-curtain-text').textContent");
+        await activateByKey("#sd-ready");
+        await wait(world);
+        for (const side of ["cowboy", "wizard"]) {
+          const slots = await evaluate(`document.querySelectorAll('#sd-board [data-slot^="${side}-"]').length`);
+          assert.equal(slots, 3, `${side} gets the full board on ${arc}`);
+        }
+        await activateByKey("#sd-end");
+        await wait(shown("sd-curtain"));
+        assert.notEqual(await evaluate("document.getElementById('sd-curtain-text').textContent"), opening);
+        await activateByKey("#sd-ready");
+        await wait(world);
+        await wait("document.querySelector('#sd-hand button[data-card]:not(:disabled)')");
+        clean();
+        check(`${arc} renders at ${width} × ${height}, with three pads per side and a keyboard handoff`);
+      }
+      cdp.close();
+      return;
+    }
 
     const saloonRoom = "#room-for-night-shift-saloon";
     const homeBook = '[data-saloon-page="home"] .character-book';
