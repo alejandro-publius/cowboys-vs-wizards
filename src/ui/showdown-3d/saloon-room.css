@@ -313,6 +313,9 @@ dialog.outpost-saloon .saloon-table-rail [data-saloon-show="table"] {
 .saloon-booth [data-saloon-page="forge"]:has(.forge-extras[open]),
 .saloon-booth [data-saloon-page="table"]:has(.saloon-bot-finish[open]) { overflow: auto; }
 
+@media (max-width: 610px) {
+  .character-book .book-moves button { font-size: .78rem; }
+}
 @media (max-width: 830px) {
   .saloon-rail::before { content: none; }
 }
