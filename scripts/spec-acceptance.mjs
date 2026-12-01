@@ -38,7 +38,22 @@ function snapshot(root, paths) {
 
 const publicRevision = ({head, files}) => ({head, files: files.map(({path, sha256}) => ({path, sha256}))});
 
-// Issues when the snapshot is not exactly the named commit: HEAD and every input's committed blob.
+// A deleted test can disappear from the trace, and an imported module can affect its result
+// without appearing in the trace. Check the whole checkout as well as the named inputs.
+function checkWorkTree(root, expected, issues, kind) {
+  const status = git(root, ["status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all", "--ignore-submodules=none"]);
+  if (!status) {
+    issues.push({kind, expected, reason: "git status failed while checking the working tree"});
+    return;
+  }
+  const reported = new Set(issues.map(({at}) => at));
+  const reason = kind === "revision-changed" ? "working tree changed while tests ran" : "working tree or index differs from the expected commit";
+  for (const entry of status.toString("utf8").split("\0").filter(Boolean)) {
+    const at = entry.slice(3);
+    if (!reported.has(at)) issues.push({kind, expected, at, reason});
+  }
+}
+
 function exactIssues(root, expected, snap, read) {
   const issues = [];
   if (git(root, ["rev-parse", "--verify", "--quiet", `${expected}^{commit}`])?.toString().trim() !== expected) {
@@ -52,6 +67,7 @@ function exactIssues(root, expected, snap, read) {
     if (!blob) issues.push({kind: "revision-mismatch", expected, at: file.path, reason: "file is not in the expected commit"});
     else if (sha256(blob) !== file.sha256) issues.push({kind: "revision-mismatch", expected, at: file.path, reason: "working-tree bytes differ from the expected commit", sha256: file.sha256, committed: sha256(blob)});
   }
+  checkWorkTree(root, expected, issues, "revision-mismatch");
   return issues;
 }
 
@@ -110,6 +126,7 @@ export async function review(spec, root = checkout, {expectSha} = {}) {
       after.files.forEach((file, k) => {
         if (file.sha256 !== before.files[k].sha256) issues.push({kind: "revision-changed", expected, at: file.path, reason: "file changed while tests ran"});
       });
+      checkWorkTree(root, expected, issues, "revision-changed");
     }
   }
   const results = clauses.map(({key, at, refs}) => {

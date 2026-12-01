@@ -142,7 +142,8 @@ test("SAC-5: --expect-sha fails closed on a missing or wrong commit, uncommitted
   git(root, "add", "control.test.mjs");
   assert.equal(check("control", head).exit, 1, "a staged index entry is not the named commit");
 
-  const next = commitAll(root, "edit");
+  writeFileSync(join(root, ".gitignore"), "/dirty-test-ran\n");
+  const next = commitAll(root, "edit and ignore its instrumentation output");
   const stale = check("control", head);
   assert.equal(stale.exit, 1);
   assert.ok(revisionIssues(stale.report).some((i) => i.reason === "HEAD is not the expected commit" && i.head === next));
@@ -162,6 +163,61 @@ test("SAC-5: --expect-sha rechecks identity after a linked test rewrites its own
   assert.equal(result.exit, 1);
   assert.equal(result.report.clauses[0].passed, true);
   assert.deepEqual(revisionIssues(result.report).map((i) => [i.kind, i.at]), [["revision-changed", "control.test.mjs"]]);
+});
+
+test("SAC-5: --expect-sha refuses a checkout with a deleted linked test", (t) => {
+  const {check, root} = gitFixture(t, 'test("REV-1: result", () => assert.ok(true));');
+  const extra = join(root, "extra.test.mjs");
+  writeFileSync(extra, 'import test from "node:test";\nimport assert from "node:assert/strict";\ntest("REV-1: second check", () => assert.fail("broken at HEAD"));\n');
+  const head = commitAll(root, "Add a second linked check");
+  const failedAtHead = check("control", head);
+  assert.equal(failedAtHead.exit, 1);
+  assert.ok(failedAtHead.report.issues.some(({kind}) => kind === "failed-test"));
+  rmSync(extra);
+  const deleted = check("control", head);
+  assert.equal(deleted.exit, 1);
+  assert.ok(revisionIssues(deleted.report).some(({at}) => at === "extra.test.mjs"));
+  assert.deepEqual(deleted.report.clauses[0].checks[0].outcomes, ["unobserved"]);
+  assert.equal(check().exit, 0, "non-strict reviews still inspect the working tree");
+});
+
+test("SAC-5: --expect-sha refuses modified or untracked dependencies before running tests", (t) => {
+  const {check, root} = gitFixture(t, [
+    'import {value} from "./support.mjs";',
+    'test("REV-1: result", () => assert.equal(value, 2));',
+  ].join("\n"));
+  const dependency = join(root, "support.mjs");
+  writeFileSync(dependency, "export const value = 1;\n");
+  const head = commitAll(root, "Commit a failing dependency");
+  writeFileSync(dependency, "export const value = 2;\n");
+  assert.equal(check().exit, 0);
+  const changed = check("control", head);
+  assert.equal(changed.exit, 1);
+  assert.ok(revisionIssues(changed.report).some(({at}) => at === "support.mjs"));
+  assert.deepEqual(changed.report.clauses[0].checks[0].outcomes, ["unobserved"]);
+
+  const withoutDependency = gitFixture(t, [
+    'import {value} from "./local.mjs";',
+    'test("REV-1: result", () => assert.equal(value, 2));',
+  ].join("\n"));
+  writeFileSync(join(withoutDependency.root, "local.mjs"), "export const value = 2;\n");
+  const untracked = withoutDependency.check("control", withoutDependency.head);
+  assert.equal(untracked.exit, 1);
+  assert.ok(revisionIssues(untracked.report).some(({at}) => at === "local.mjs"));
+});
+
+test("SAC-5: --expect-sha rechecks a dependency after the linked tests run", (t) => {
+  const {check, root} = gitFixture(t, [
+    'import {appendFileSync} from "node:fs";',
+    'import {value} from "./support.mjs";',
+    'test("REV-1: result", () => { assert.equal(value, 2); appendFileSync(new URL("./support.mjs", import.meta.url), "// changed\\n"); });',
+  ].join("\n"));
+  writeFileSync(join(root, "support.mjs"), "export const value = 2;\n");
+  const head = commitAll(root, "Commit a dependency that the linked check rewrites");
+  const result = check("control", head);
+  assert.equal(result.exit, 1);
+  assert.equal(result.report.clauses[0].passed, true);
+  assert.ok(revisionIssues(result.report).some(({kind, at}) => kind === "revision-changed" && at === "support.mjs"));
 });
 
 test("SAC-5: an invalid or missing --expect-sha value is a usage error with exit 2", () => {
