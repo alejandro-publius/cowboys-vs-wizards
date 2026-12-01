@@ -48,6 +48,16 @@ The [judge walkthrough](../JUDGE-GUIDE.md) shows the current illustrated challen
 
 ## Release evidence
 
+### November 30 release checks
+
+- **A green check must match the reviewed commit.** Kiro's native PR workflow accepted the pinned, green head of PR #262 and held the same checks against a different commit. This gives a release reviewer a reproducible stale-evidence control. [Workflow receipt](../evidence/kiro-swarm-accelerated-1130/pr-readiness.json)
+- **The same seeded tools serve two games.** Showdown and Boot Hill Poker share a random-number generator and paired comparison audit while keeping their own rules. Kiro and the coordinator each verified all 39 focused tests. [Two-game evidence](../evidence/kiro-swarm-followthrough-1130/frontier-kit-verified.json)
+- **Asset review caught timing a still image missed.** Both Mounted Billy silhouettes matched in the Blender round trip. Kiro verified the hashes and found that the re-export shortened both animation clips. The original shipped GLB stayed byte-identical. [Camera and timing evidence](../evidence/showdown-mounted-billy-roundtrip.md)
+
+The served Pages build matched GitHub CI at `0bb9ca3` during verification. Kiro separately repaired the shallow-checkout test blocking the newer Pages run. The final submission build still requires approval. [Live build and repair receipts](../evidence/kiro-to-ninety-1130/README.md)
+
+Kiro’s staged Chrome run checked all 30 book entries and both Wanted rewards. The extended journey saved a legal 16-card deck containing both captures and reloaded it. The standalone replay-motion probe and first-time reader feedback remain open. [Browser evidence](../evidence/showdown-book-wanted-26027df.json)
+
 The two-position release passed 606 repository tests and 29 HTTP browser checks. A separate Chrome run selected both targets on both seeds and compared the saved career after each. [Paired decisions in PR 165](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/165).
 
 The combined release candidate for [#163](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/163) passed **601 repository tests**. Chrome exercised the Dragon turn over HTTP (18 checks), the Camp Ledger (12), and reward focus by keyboard (7). The merged build was verified at the public game entry. [Browser checks](../evidence/overnight-check-repair.md) · [Deployed build identity](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json).

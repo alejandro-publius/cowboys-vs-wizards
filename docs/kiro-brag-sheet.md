@@ -1,6 +1,18 @@
 # How we used Kiro on Cowboys vs. Wizards: evidence map
 
-**Judge entry:** [Showdown write-up and eight Devpost answers](submission/kiro-brag-sheet.md). Showdown became the December 4 fight on November 19. The sections below are dated history, mostly from the earlier lane duel, and are not Showdown testing.
+**Judge entry:** [Showdown write-up and eight Devpost answers](submission/kiro-brag-sheet.md). Showdown became the December 4 fight on November 19. The November 30 section covers current Showdown. The earlier sections preserve the lane-duel history.
+
+## November 30 Showdown evidence
+
+- **Release review checks the commit.** The native Kiro workflow returned READY for the pinned green head of PR #262 and HOLD when the same green checks were paired with a different commit. The result goes to a human reviewer. [Workflow and controls](evidence/kiro-swarm-accelerated-1130/pr-readiness.json)
+- **Two games share deterministic tools.** Showdown and Boot Hill Poker use the same seeded generator and paired-cohort audit. Both games keep their own rules. Kiro and the coordinator each ran 39 focused checks with zero skips. [Run receipt](evidence/kiro-swarm-followthrough-1130/frontier-kit-verified.json)
+- **Kiro carried work across sessions and editors.** Local Memory recalled a named correction in a fresh session with sync off. A CLI cloud session resumed by ID in a second process and showed both turns in the IDE. Vim completed a live ACP read. Agent Focus read the pinned balance spec and native Restore returned the fixture to its original bytes. [Native receipts](evidence/kiro-to-ninety-1130/README.md) · [Vim and bounded goal](evidence/kiro-swarm-followthrough-1130/README.md)
+- **Mounted Billy stays on the verified GLB.** Codex rendered both models from fixed cameras. Kiro rechecked six digests and both structural checks, then found that Blender shortened the clips when it resampled them from 30 to 24 fps. The frame-one silhouettes matched in both views. [Manifest and camera comparisons](evidence/showdown-mounted-billy-roundtrip.md)
+- **The release and its repair have separate evidence.** The live root and `/3d/` matched the CI digest for `0bb9ca3` at the time of the check. Kiro fixed the newer checkout's scorecard test and verified 1,463 tests in a shallow checkout. The coordinator independently passed all 17 focused tests on Node 22. The newer fix is pending deployment. [Live build](evidence/kiro-to-ninety-1130/public-pages-identity.json) · [CI repair](evidence/kiro-to-ninety-1130/pages-scorecard-recovery.json)
+
+Use the [capability tracker](https://chatgpt.com/library?file_id=libfile_fde3_f-53b84fb60ab481919c1b39eb82e00a9a_c938da7bdb20819184c509fd2d482d25&account_id=personal) for dated checkoffs and the [provenance index](evidence/kiro-provenance-index-1130.md) for the author and verifier of each result.
+
+Kiro’s staged Chrome run passed 44 checks, including the 30-card book and both Wanted rewards. Its extended journey kept both captures in a saved 16-card deck. A separate replay-motion probe timed out, and first-time reader feedback remains open. [Browser evidence](evidence/showdown-book-wanted-26027df.json)
 
 ## November 18 Dragon Fire arc
 
