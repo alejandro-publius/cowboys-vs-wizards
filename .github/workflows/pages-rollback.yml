@@ -54,16 +54,16 @@ jobs:
           "$RUNNER_TEMP/prior-release/manifest.json" "$EXPECTED_COMMIT" "$RUNNER_TEMP/verified-site"
 
       - uses: actions/upload-pages-artifact@v5
+        id: pages-delivery
         with:
           path: ${{ runner.temp }}/verified-site
           include-hidden-files: true
 
       - name: Read back the prepared rollback delivery
-        uses: actions/download-artifact@v8
-        with:
-          name: github-pages
-          path: ${{ runner.temp }}/delivery
-          digest-mismatch: error
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.pages-delivery.outputs.artifact_id }}
+        run: node scripts/read-pages-artifact.mjs "$PAGES_ARTIFACT_ID" "$RUNNER_TEMP/delivery"
 
       - name: Check the delivery against the retained release manifest
         env:
