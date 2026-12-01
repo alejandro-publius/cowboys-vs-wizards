@@ -9,14 +9,18 @@
   - Bind the installed Orb Duel Review to the selected checkout. Run the matching replay and a deliberately stale control. Capture the installed version, candidate commit, engine fingerprint, tool verdicts, and the independent replay result.
   - Use the [installed Power evidence](../../../docs/evidence/showdown-installed-power.md) to distinguish earlier proofs from the candidate run.
 - [ ] 3. Close native workflow and Crew retry evidence (DSC-1, DSC-2)
+  - [x] Run an isolated measurable Summoning Circle proposal on `732bf6a` and independently reproduce it. The [Billy attack 2→3 receipt](../../../docs/evidence/kiro-resource-closeout-1130/billy-counterfactual.json) records 200 matching deals and 30 net additional Cowboy wins.
   - [x] Complete a read-only native Summoning Circle preflight for `cowboy-billy` on `732bf6a`. All four steps passed after the release gate. The [workflow and independent sample receipts](../../../docs/evidence/kiro-summoning-circle-732bf6a.json) show zero changed winners for this unchanged proposal.
   - Record a native Summoning Circle run with a named accepted or refused result on the selected inputs. Follow the scoped retry recipe in [PR #256](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/256).
   - The native retry receipt identifies the stale candidate, the one replacement worker, the corrected worker digest and the unchanged baseline receipt. A scheduled repeat has its own trigger receipt and matching result.
 - [ ] 4. Close native hook and task receipts (DSC-1, DSC-2)
+  - [x] Reverify the native child stop refusal and acceptance. [Archived return checks](../../../docs/evidence/kiro-resource-closeout-1130/child-stop-reverification.json) bind the child, review arm and receipt.
+  - [x] Verify exact handoff continuity across guided compaction and a new Kiro CLI process. [Resumed fields](../../../docs/evidence/kiro-resource-closeout-1130/guided-compaction.json) preserve the open Hellfire ruling.
   - [x] Observe both compaction phases and both spec-task phases in native Kiro CLI 3.8.0 sessions. The [hook receipt table](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/e7a6f5cd1cd07db068ae78ac96d5c33f79859863/docs/evidence/kiro-trigger-receipts.md) records the client and the action.
   - For each configured lifecycle phase, attach a native dispatch receipt naming the client and the actual action. Keep IDE, CLI and manual fixtures labelled. Use the updated receipt table in [PR #263](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/263).
   - Keep file deletion open until a real file-tool deletion produces a `PostFileDelete` receipt. Link the exact-revision verifier and the shell guard’s demonstrated outcomes.
 - [ ] 5. Capture first-duel and device evidence (DSC-1, DSC-3, DSC-4)
+  - [x] Independently review the pinned Singularity clip in a two-step native workflow. [The receipt](../../../docs/evidence/kiro-resource-closeout-1130/singularity-capture-review.json) records the orb change at frame 137 and refusal of the wrong build label.
   - Record the tested build, actual first-time-player observations, and physical iPhone Safari results. Use the existing [device record](../../../docs/evidence/human-device-check.md).
   - Capture the final walkthrough on the chosen build with captions and evidence of the actual Kiro workflow. Keep approval and public playback verification open until observed.
 - [ ] 6. Close the submission packet (DSC-1, DSC-3, DSC-4)
