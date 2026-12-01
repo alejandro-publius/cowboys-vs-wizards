@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
-import {link, lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile} from "node:fs/promises";
+import {copyFile, link, lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {checkedArtifact, checkDownload, checkReleaseRun} from "../../scripts/pages-release-origin.mjs";
@@ -61,7 +61,11 @@ test("a same-size change outside the root HTML fails its file digest and removes
 
 test("omitted, additional and duplicate archive entries are refused", async t => {
   const r = await release(t);
-  r.repack(".", "./index.html");
+  // Separate inodes keep tar from encoding the second entry as a hard link.
+  const duplicateDir = path.join(r.receipt, "duplicate");
+  await mkdir(duplicateDir);
+  await copyFile(path.join(r.tree, "index.html"), path.join(duplicateDir, "index.html"));
+  r.repack(".", "-C", duplicateDir, "./index.html");
   await assert.rejects(r.restore(), /Duplicate tar member/);
   await writeFile(path.join(r.tree, "extra"), "extra");
   r.repack(".");
