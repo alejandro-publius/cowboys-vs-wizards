@@ -58,6 +58,20 @@ jobs:
           path: ${{ runner.temp }}/verified-site
           include-hidden-files: true
 
+      - name: Read back the prepared rollback delivery
+        uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/delivery
+          digest-mismatch: error
+
+      - name: Check the delivery against the retained release manifest
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+        run: >-
+          node scripts/pages-release.mjs restore "$RUNNER_TEMP/delivery/artifact.tar"
+          "$RUNNER_TEMP/prior-release/manifest.json" "$EXPECTED_COMMIT" "$RUNNER_TEMP/verified-delivery"
+
   deploy:
     if: github.ref == 'refs/heads/main'
     needs: verify

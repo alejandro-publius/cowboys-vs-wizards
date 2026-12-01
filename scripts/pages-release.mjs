@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
-import {appendFile, lstat, mkdir, readFile, readdir, rm, writeFile} from "node:fs/promises";
+import {appendFile, lstat, mkdir, readFile, readdir, realpath, rm, writeFile} from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {COMMIT_PATTERN, validateManifest} from "./write-build-identity.mjs";
@@ -13,7 +13,8 @@ const comparePath = (a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
 
 function checkPath(name) {
   for (const part of name.split("/")) {
-    if (!/^[a-zA-Z0-9._ -]+$/.test(part) || [".", "..", ".git", ".github"].includes(part)) {
+    // The tar member must be a literal on both GNU and BSD tar. Avoid glob and escape syntax.
+    if (!part || /[\x00-\x1f\x7f\\*?\[\]]/.test(part) || [".", "..", ".git", ".github"].includes(part)) {
       throw new Error(`Unsafe or unsupported Pages path: ${JSON.stringify(name)}`);
     }
   }
@@ -21,7 +22,7 @@ function checkPath(name) {
 
 async function regular(file) {
   const stat = await lstat(file);
-  assert.ok(stat.isFile() && stat.nlink === 1, `Expected a regular, unlinked file: ${file}`);
+  assert.ok(stat.isFile() && stat.nlink === 1, `Expected one regular file without links: ${file}`);
   return stat;
 }
 
@@ -118,7 +119,8 @@ export async function restoreRelease(archive, manifestFile, commit, destination)
 }
 
 export async function recordRelease(tree, commit, output) {
-  const relative = path.relative(tree, output);
+  const physicalOutput = path.join(await realpath(path.dirname(output)), path.basename(output));
+  const relative = path.relative(await realpath(tree), physicalOutput);
   assert.ok(relative === ".." || relative.startsWith(".." + path.sep), "write the manifest outside the Pages tree");
   const manifest = await treeManifest(tree, commit);
   await writeFile(output, JSON.stringify(manifest, null, 2) + "\n", {flag: "wx"});

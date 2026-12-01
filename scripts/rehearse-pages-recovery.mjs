@@ -45,7 +45,9 @@ function editedDeck(save) {
 function checkSave(fixture, snapshot, edited) {
   const expected = edited ? editedDeck(fixture.expected) : fixture.expected;
   assert.deepEqual(snapshot.save, expected, "loaded Camp deck, side deck and all earned progress");
-  if (edited || fixture.name === "modern") assert.deepEqual(JSON.parse(snapshot.storage[SAVE_KEY]), expected, "persistent v2 save");
+  if (edited || fixture.name === "modern" || snapshot.storage[SAVE_KEY] !== undefined) {
+    assert.deepEqual(JSON.parse(snapshot.storage[SAVE_KEY]), expected, "persistent v2 save");
+  }
   if (fixture.name === "legacy") {
     assert.equal(snapshot.storage[OLD_SAVE_KEY], fixture.entries[OLD_SAVE_KEY], "original Trail save bytes");
     assert.equal(snapshot.storage[INHERITED_SOURCE], fixture.entries[INHERITED_SOURCE], "original lane profile bytes");

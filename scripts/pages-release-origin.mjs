@@ -25,13 +25,22 @@ export function checkReleaseRun(run, workflow, repository, runId, commit) {
   assert.ok(Number.isSafeInteger(run.run_attempt) && run.run_attempt > 0, "source run attempt");
 }
 
-export function checkedArtifact(list, name) {
+export function checkedArtifact(list, name, run) {
   assert.equal(list.total_count, 1, `expected one retained ${name}`);
   assert.equal(list.artifacts.length, 1, `expected one returned ${name}`);
   const [artifact] = list.artifacts;
   assert.equal(artifact.name, name, "recovery artifact name");
   assert.equal(artifact.expired, false, `expired: ${name}`);
   assert.ok(Number.isSafeInteger(artifact.id) && artifact.id > 0, "artifact ID");
+  // The endpoint itself is run-scoped. Cross-check the embedded association when GitHub includes it.
+  if (artifact.workflow_run) {
+    const source = artifact.workflow_run;
+    assert.equal(source.id, run.id, "artifact workflow run");
+    assert.equal(source.repository_id, run.repository.id, "artifact repository");
+    assert.equal(source.head_repository_id, run.head_repository.id, "artifact head repository");
+    assert.equal(source.head_branch, run.head_branch, "artifact branch");
+    assert.equal(source.head_sha, run.head_sha, "artifact commit");
+  }
   const digest = artifact.digest?.match(/^sha256:(.*)$/)?.[1];
   assert.ok(typeof digest === "string" && DIGEST_PATTERN.test(digest), `missing SHA-256: ${name}`);
   return {id: artifact.id, digest};
@@ -58,7 +67,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const [ext, local] of [["tar", "artifact.tar"], ["json", "manifest.json"]]) {
       const name = `showdown-pages.${ext}`;
       // This endpoint is scoped to the authenticated workflow run, including when it has many artifacts.
-      const {id, digest} = checkedArtifact(get(`runs/${runId}/artifacts?name=${name}`), name);
+      const {id, digest} = checkedArtifact(get(`runs/${runId}/artifacts?name=${name}`), name, run);
       const file = path.join(directory, local);
       const handle = await open(file, "wx");
       try {
