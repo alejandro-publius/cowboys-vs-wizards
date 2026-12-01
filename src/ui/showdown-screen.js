@@ -647,6 +647,9 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     // The cover choice comes after the attack's trap hint, so the hint reads as part of the attack. With no attack, it starts with the button's name.
     if (canCover) $("sd-prompt").append(` ${aims.size ? "Or take" : "Take"} cover: until your next turn it keeps extra damage off your Base, but it will not hit back.`);
     if (canCover && view.evenFight) $("sd-prompt").append(" Spells cannot hit a troop in cover.");
+    if (canCover && !aims.size && $("sd-board").querySelector("[data-own]")) {
+      $("sd-prompt").append(" You can also select another troop.");
+    }
     $("sd-end").hidden = Boolean(r);
     $("sd-end").disabled = !options.some((a) => a.type === "end");
     $("sd-end").toggleAttribute("data-only-action", options.length === 1 && options[0].type === "end");
