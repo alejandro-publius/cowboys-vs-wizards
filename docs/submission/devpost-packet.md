@@ -6,7 +6,7 @@ Draft for Alex’s review. The pitch and Built With tags below are ready to past
 
 In Cowboys vs. Wizards, the Graveyard Dragon can burn your whole line. Win its fifth bounty hunt and you can put that same monster in your deck. This haunted Western card game starts at Boot Hill with 16 cards and a six-stop Trail. Even a first-time visitor can walk into the Night Shift Saloon, take the Ranger’s place on a recorded hunt and decide whom to shoot. [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
 
-At another Saloon table, Kiro CLI proposed taking an attack point from Billy. A separate reviewer used a written Kiro spec to check it. Across 100,000 held-out bot duels, the Cowboys’ win rate moved from 59.792% to 51.920%. The Saloon lets players try the proposal while the Trail keeps Billy’s original attack. Other game makers can rerun the same balance check with `node scripts/billy-balance-gate.mjs --arm candidate`. [Kiro spec](../../.kiro/specs/night-shift-balance-contract/requirements.md) · [Recorded workflow](../evidence/kiro-night-shift-native.png) · [Audit and reproduction steps](../evidence/billy-seat-audit/README.md)
+At another Saloon table, Kiro CLI proposed taking an attack point from Billy. A separate reviewer checked it against a fixed balance band. The written contract now records the two rules, and the replayable gate reads them. Across 100,000 held-out bot duels, the Cowboys’ win rate moved from 59.792% to 51.920%. The Saloon lets players try the proposal while the Trail keeps Billy’s original attack. Other game makers can rerun the same balance check with `node scripts/billy-balance-gate.mjs --arm candidate`. [Balance contract](../../.kiro/specs/night-shift-balance-contract/requirements.md) · [Workflow proposal still](../evidence/kiro-night-shift-native.png) · [Audit and reproduction steps](../evidence/billy-seat-audit/README.md)
 
 ## What a judge can try
 
@@ -40,7 +40,7 @@ The two versions share the first 29 events of the recorded deal. All of these re
 - Proposal: Kiro CLI proposed three one-number changes in an isolated worktree. The reviewer passed only Billy, with Cowboy wins of 60.75% → 50.25% on tuning seeds and 59.00% → 51.00% on holdout seeds ([Kiro run](../evidence/kiro-contest-run.md#balance-run)).
 - Written gate: NSB-1 and NSB-2 in the [balance contract spec](../../.kiro/specs/night-shift-balance-contract/requirements.md). The balancing agent never edits that file. The economist review still has findings E1 and E3 open.
 - Review and replay: a separate reviewer step decides. The audit Workflow `wf_27f8bf0bb063c889` completed. A read-only Kiro CLI review checked the replay ([seat audit](../evidence/billy-seat-audit/README.md) · [Billy replay](../evidence/billy-replay.md)). On November 26 we reran the gate for both arms. It re-derived the totals from all 100,000 recorded duels and verified both audit digests. The current card missed the faction target (exit 2). The proposal passed both requirements (exit 0). [Gate and recorded results](../evidence/billy-seat-audit/README.md)
-- Control: in native Workflow `wf_3e26f2fcd93c25a1`, Kiro chose its own card six times and the reviewer rejected all six.
+- Control: in native Workflow `wf_3e26f2fcd93c25a1`, Kiro chose its own card six times and the reviewer rejected all six. The workflow then ended at its configured attempt limit.
 
 ## What has been played, by whom
 
@@ -84,7 +84,7 @@ The evidence files linked below are authoritative. The [judge write-up](kiro-bra
 
 **Saloon: recorded vs. live.** Public builds replay only the checked-in recording. Live mode is opt-in: `?saloon=live` on a loopback HTTP page served by `scripts/night-shift-saloon.mjs`. In one native session, nine `fs_write` events reached the screen. At a 3,000 ms poll they took 154–2,818 ms, and at 1,000 ms they took 298–827 ms. The run used one machine, headless Chrome and an undeployed candidate. The 2-second target has no approved source ([live witness](../evidence/kiro-saloon-live-witness.md)).
 
-**Workflows.** `wf_87723b3404bba1fc` covered the balance run; its [still](../evidence/kiro-night-shift-native.png) was rendered from the CLI stream. `wf_3e26f2fcd93c25a1` ran the six-attempt control. `wf_27f8bf0bb063c889` ran the audit. Earlier, `independent-release-review` passed on its pinned revision and refused a mismatched one ([native release review](../evidence/showdown-native-release-workflow.md)).
+**Workflows.** The [still from `wf_87723b3404bba1fc`](../evidence/kiro-night-shift-native.png) shows reset, preparation and proposal. The separately completed local run supplied the [numeric review](../evidence/kiro-contest-run.md#balance-run). `wf_3e26f2fcd93c25a1` ran the six-attempt control. `wf_27f8bf0bb063c889` ran the audit. Earlier, `independent-release-review` passed on its pinned revision and refused a mismatched one ([native release review](../evidence/showdown-native-release-workflow.md)).
 
 ## Implementation
 

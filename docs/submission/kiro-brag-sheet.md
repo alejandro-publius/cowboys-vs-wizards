@@ -50,13 +50,14 @@ The [judge walkthrough](../JUDGE-GUIDE.md) shows the current illustrated challen
 
 ### November 30 release checks
 
+- **Independent attribution check.** Kiro matched each judging criterion to a candidate receipt and reran both Billy gates. The baseline exited 2 and the proposal exited 0 against the same 100,000 recorded duels. The seat-audit recording and its replay review have separate Kiro IDs. [Claim review](../evidence/kiro-judge-claim-review-84cc875.json)
 - **A green check must match the reviewed commit.** Kiro's native PR workflow accepted the pinned, green head of PR #262 and held the same checks against a different commit. This gives a release reviewer a reproducible stale-evidence control. [Workflow receipt](../evidence/kiro-swarm-accelerated-1130/pr-readiness.json)
 - **The same seeded tools serve two games.** Showdown and Boot Hill Poker share a random-number generator and paired comparison audit while keeping their own rules. Kiro and the coordinator each verified all 39 focused tests. [Two-game evidence](../evidence/kiro-swarm-followthrough-1130/frontier-kit-verified.json)
 - **Asset review caught timing a still image missed.** Both Mounted Billy silhouettes matched in the Blender round trip. Kiro verified the hashes and found that the re-export shortened both animation clips. The original shipped GLB stayed byte-identical. [Camera and timing evidence](../evidence/showdown-mounted-billy-roundtrip.md)
 
 The served Pages build matched GitHub CI at `0bb9ca3` during verification. Kiro separately repaired the shallow-checkout test blocking the newer Pages run. The final submission build still requires approval. [Live build and repair receipts](../evidence/kiro-to-ninety-1130/README.md)
 
-Kiro’s staged Chrome run checked all 30 book entries and both Wanted rewards. The extended journey saved a legal 16-card deck containing both captures and reloaded it. The standalone replay-motion probe and first-time reader feedback remain open. [Browser evidence](../evidence/showdown-book-wanted-26027df.json)
+Kiro’s staged Chrome run checked all 30 book entries and both Wanted rewards. The extended journey saved a legal 16-card deck containing both captures and reloaded it. The later replay repair kept Back to Book reachable without WebGL. Four focused Chrome modes passed. First-time reader feedback remains open. [Book and Wanted evidence](../evidence/showdown-book-wanted-26027df.json) · [Replay repair](../evidence/showdown-book-motion-recheck.json)
 
 The two-position release passed 606 repository tests and 29 HTTP browser checks. A separate Chrome run selected both targets on both seeds and compared the saved career after each. [Paired decisions in PR 165](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/165).
 
@@ -122,13 +123,13 @@ Docs-only PRs #152, #155 and #158 pointed the write-up, the agent router and the
 
 Fable wrote the Showdown rules, cards, Trail, bots and art direction. Kiro CLI did the integration, Camp, saves, catalog, cues, Scout replan, properties, focus fix, hosted split, Night Watch mode and profile; the Scout fix changed bot planning only, and Kiro changed no rule, card number or wording. Alex chose the fight. Alex or the coordinator merges.
 
-## Not done yet
+## Open items as of November 20
 
 Alex confirmed completion of the playtests. First-time participants’ individual responses remain undocumented. Human takeover through the native Crew browser and the final public demo video remain open. The illustrated board and animation belong to the earlier build. Automatic activation of the Showdown Power skill remains open. The one-shot rival check-in and staged Night Shift rejection have native receipts. The Goals-page reminder remains open. Fable has approved the snapshot band of 45–55% for both measures and kept issue filing off. [Fable’s approved snapshot brief](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/168). [scheduled Crew receipt](../evidence/showdown-rival-checkin.md) · [native Sheriff review](../evidence/night-shift-native-showdown.md). Kiro Web and cloud sessions have no recorded run.
 
-## Against the official criteria
+## November 20 snapshot against the official criteria
 
-The [rules](https://kiroween.devpost.com/rules) weight five criteria equally (20% each). Where the Showdown evidence stands, without a score:
+The [rules](https://kiroween.devpost.com/rules) weight five criteria equally (20% each). The [November 30 claim review](../evidence/kiro-judge-claim-review-84cc875.json) traces current examples and authorship for each criterion.
 
 | Criterion | Evidence now | Missing |
 | --- | --- | --- |

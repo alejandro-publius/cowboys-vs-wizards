@@ -4,6 +4,12 @@ The [November 30 provenance index](evidence/kiro-provenance-index-1130.md) binds
 
 Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles. This file records work as it happens and supplies evidence for the Kiroween submission. Codex prepared this initial log and the accompanying steering file. Kiro activity starts when a Kiro session actually performs and records work.
 
+## November 30 · Book replay and installed tools
+
+Kiro distinguished a late test poll from a real fallback bug. On a 375-pixel view without WebGL, the attack gallery intercepted Back to Book. Kiro wrapped the header controls and recorded the motion transitions directly in the browser. Codex rebuilt the repair and passed four Chrome modes, including no WebGL and reduced motion. [Replay evidence](evidence/showdown-book-motion-recheck.json)
+
+Kiro inspected a disposable Blender scene with the installed MCP tool, and Codex independently matched the object and unchanged file digest. A separate worker traced the Night Watch scheduler receipt. Codex verified the installed dashboard reload and captured the two win shares. [Blender receipt](evidence/kiro-blender-disposable-inspection.json) · [Crew receipt](evidence/nightwatch-authenticated-reload-4195c6c07cda.json)
+
 ## November 20 · Showdown becomes the sole playable build
 
 Parallel Kiro CLI 3.5 sessions on Claude Opus 5.5 handled Pages staging, documentation, legacy dependency review, and mixed-test cleanup. Codex integrated the changes and removed the retired runtime, build dependencies, and obsolete browser checks. The old `/3d/` entry now redirects to Showdown. Existing keepsakes and source art stay available. The [art catalog](../prototypes/showdown/ART-DIRECTION.md) regenerated without changing the committed file and covers all 29 card IDs.

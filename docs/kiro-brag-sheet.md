@@ -4,6 +4,9 @@
 
 ## November 30 Showdown evidence
 
+- **Night Watch reloaded through the installed Crew gateway.** Kiro traced the original scheduler receipt. Codex verified the authenticated reload and refusal without a session, then captured the correct 59.4% Cowboy and 57.1% first-player shares. [Gateway and dashboard evidence](evidence/night-watch-showdown.md#authenticated-report-reload-on-crew-0131)
+- **Kiro inspected a Blender scene through the installed MCP tool.** The disposable fixture returned the expected mesh and coordinates. A separate Blender process reproduced the read and the saved file hash matched before and after. [Blender receipt](evidence/kiro-blender-disposable-inspection.json)
+- **Kiro audited the submission claims.** A separate Opus 5.5 session traced the five criteria and reproduced the two Billy gate exits. [Claim review](evidence/kiro-judge-claim-review-84cc875.json)
 - **Release review checks the commit.** The native Kiro workflow returned READY for the pinned green head of PR #262 and HOLD when the same green checks were paired with a different commit. The result goes to a human reviewer. [Workflow and controls](evidence/kiro-swarm-accelerated-1130/pr-readiness.json)
 - **Two games share deterministic tools.** Showdown and Boot Hill Poker use the same seeded generator and paired-cohort audit. Both games keep their own rules. Kiro and the coordinator each ran 39 focused checks with zero skips. [Run receipt](evidence/kiro-swarm-followthrough-1130/frontier-kit-verified.json)
 - **Kiro carried work across sessions and editors.** Local Memory recalled a named correction in a fresh session with sync off. A CLI cloud session resumed by ID in a second process and showed both turns in the IDE. Vim completed a live ACP read. Agent Focus read the pinned balance spec and native Restore returned the fixture to its original bytes. [Native receipts](evidence/kiro-to-ninety-1130/README.md) · [Vim and bounded goal](evidence/kiro-swarm-followthrough-1130/README.md)
@@ -12,7 +15,7 @@
 
 Use the [capability tracker](https://chatgpt.com/library?file_id=libfile_fde3_f-53b84fb60ab481919c1b39eb82e00a9a_c938da7bdb20819184c509fd2d482d25&account_id=personal) for dated checkoffs and the [provenance index](evidence/kiro-provenance-index-1130.md) for the author and verifier of each result.
 
-Kiro’s staged Chrome run passed 44 checks, including the 30-card book and both Wanted rewards. Its extended journey kept both captures in a saved 16-card deck. A separate replay-motion probe timed out, and first-time reader feedback remains open. [Browser evidence](evidence/showdown-book-wanted-26027df.json)
+Kiro’s staged Chrome run passed 44 checks, including the 30-card book and both Wanted rewards. Its extended journey kept both captures in a saved 16-card deck. Kiro later fixed the narrow-screen fallback and all four replay modes passed on the repaired build. First-time reader feedback remains open. [Book and Wanted evidence](evidence/showdown-book-wanted-26027df.json) · [Replay repair](evidence/showdown-book-motion-recheck.json)
 
 ## November 18 Dragon Fire arc
 
