@@ -6,7 +6,7 @@ import {cardOf as baselineCard} from "billy-baseline-public/cards.js";
 import {cardOf as candidateCard} from "billy-candidate-public/cards.js";
 import {compareReplayPair} from "../../src/game/showdown/portable-replay.js";
 import billyPair from "../../proof/replays/billy-attack.json";
-import {drawPanel, preparePanels} from "./render.js";
+import {drawComparison, preparePanels} from "./render.js";
 
 const byId = id => document.getElementById(id);
 const sides = ["baseline", "candidate"];
@@ -77,7 +77,7 @@ function showMove(requested, writeLink) {
   byId("move-status").textContent = status;
   byId("previous").disabled = move === 0;
   byId("next").disabled = move === lastMove;
-  for (const side of sides) drawPanel(side, current.comparison[side], move);
+  drawComparison(current.comparison, move, move === divergenceMove);
   if (writeLink) {
     const hash = `#move=${move}${current === imported ? "&source=local" : ""}`;
     if (location.hash !== hash) history.replaceState(null, "", hash);

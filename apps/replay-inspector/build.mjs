@@ -19,14 +19,15 @@ try {
   }
   const [html, style, bundle] = await Promise.all([
     readFile(new URL("index.html", here), "utf8"),
-    readFile(new URL("style.css", here), "utf8"),
+    build({entryPoints: [fileURLToPath(new URL("style.css", here))], bundle: true, write: false,
+      minify: true, loader: {".woff2": "dataurl", ".webp": "dataurl"}}),
     build({entryPoints: [fileURLToPath(new URL("main.js", here))], alias, bundle: true, write: false,
       define: {__BILLY_SOURCE__: JSON.stringify({commit: record.source.commit, cardHashes: record.source.cardHashes})},
       platform: "browser", format: "iife", target: "es2022", minify: true, legalComments: "none"}),
   ]);
   const script = bundle.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
   await mkdir(new URL("./", out), {recursive: true});
-  await writeFile(out, html.replace("@@STYLE@@", () => style).replace("@@SCRIPT@@", () => script));
+  await writeFile(out, html.replace("@@STYLE@@", () => style.outputFiles[0].text).replace("@@SCRIPT@@", () => script));
   console.log("Built dist/replay/index.html");
 } finally {
   await rm(scratch, {recursive: true, force: true});

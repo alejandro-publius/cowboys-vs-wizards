@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Step through two Showdown replays on their pinned rules and compare each move, board and public event.">
   <title>Replay Inspector · Showdown</title>
   <link rel="icon" href="data:,">
@@ -17,6 +17,13 @@
         <p class="series">Cowboys vs. Wizards · Showdown</p>
         <h1>Replay Inspector</h1>
       </div>
+      <span class="mesa" aria-hidden="true"></span>
+    </header>
+    <noscript>Enable JavaScript to replay the recorded moves.</noscript>
+    <p id="import-error" role="alert"></p>
+    <div class="source-row">
+      <h2 id="source-name">Billy and Bone Wall</h2>
+      <button id="restore" type="button" hidden>Load Billy sample</button>
       <div class="import-controls">
         <label class="file-button">
           Import replay pair
@@ -24,12 +31,6 @@
         </label>
         <span id="file-help">Local JSON file</span>
       </div>
-    </header>
-    <noscript>Enable JavaScript to replay the recorded moves.</noscript>
-    <p id="import-error" role="alert"></p>
-    <div class="source-row">
-      <h2 id="source-name">Billy and Bone Wall</h2>
-      <button id="restore" type="button" hidden>Load Billy sample</button>
     </div>
     <p id="pending-file" hidden>Choose the local replay file to open the linked move.</p>
     <div id="comparison" hidden>
@@ -45,18 +46,26 @@
         </div>
         <button id="jump" type="button">Jump to first divergence</button>
       </div>
+      <section id="difference" aria-labelledby="difference-title" hidden>
+        <h3 id="difference-title">First divergence</h3>
+        <table aria-labelledby="difference-title" hidden>
+          <thead><tr><th scope="col">Changed field</th><th scope="col">Original rule</th><th scope="col">Proposed rule</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p hidden></p>
+      </section>
       <div class="comparison-heading">
         <h3>Board comparison</h3>
         <span>Cowboy seat</span>
       </div>
       <div class="panels">
-        <section id="baseline" class="panel" aria-labelledby="baseline-title"></section>
-        <section id="candidate" class="panel" aria-labelledby="candidate-title"></section>
+        <section id="baseline" class="panel" aria-label="Baseline"></section>
+        <section id="candidate" class="panel" aria-label="Candidate"></section>
       </div>
     </div>
     <details class="sources">
       <summary>Rules and sources</summary>
-      <p>Both recordings run on the historical Showdown rules. The candidate changes Billy’s attack from
+      <p>Both recordings run on the historical Showdown rules. The proposed rule changes Billy’s attack from
         <span id="from-attack"></span> to <span id="to-attack"></span>. The boards show the Cowboy seat’s view.</p>
       <dl id="rule-sources"></dl>
       <p><a id="rules-link">Pinned Showdown rules</a> ·
