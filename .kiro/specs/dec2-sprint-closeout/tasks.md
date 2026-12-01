@@ -13,6 +13,7 @@
   - [x] Observe a native lore workflow reject an incorrect caption, revise it and stop after the second reviewer approves. [Two-round receipt](../../../docs/evidence/kiro-capability-checks-1130/lore-review-repeat.json).
   - [x] Run an isolated measurable Summoning Circle proposal on `732bf6a` and independently reproduce it. The [Billy attack 2→3 receipt](../../../docs/evidence/kiro-resource-closeout-1130/billy-counterfactual.json) records 200 matching deals and 30 net additional Cowboy wins.
   - [x] Complete a read-only native Summoning Circle preflight for `cowboy-billy` on `732bf6a`. All four steps passed after the release gate. The [workflow and independent sample receipts](../../../docs/evidence/kiro-summoning-circle-732bf6a.json) show zero changed winners for this unchanged proposal.
+  - [x] Repair the Crew browser probe and reproduce the original stale-candidate retry locally. The [local retry report](../../../docs/evidence/kiro-swarm-followthrough-1130/crew-selective-retry-review.json) shows a corrected candidate and unchanged baseline receipt.
   - Record a native Summoning Circle run with a named accepted or refused result on the selected inputs. Follow the scoped retry recipe in [PR #256](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/256).
   - The native retry receipt identifies the stale candidate, the one replacement worker, the corrected worker digest and the unchanged baseline receipt. A scheduled repeat has its own trigger receipt and matching result.
 - [ ] 4. Close native hook and task receipts (DSC-1, DSC-2)
@@ -20,6 +21,7 @@
   - [x] Reverify the native child stop refusal and acceptance. [Archived return checks](../../../docs/evidence/kiro-resource-closeout-1130/child-stop-reverification.json) bind the child, review arm and receipt.
   - [x] Verify exact handoff continuity across guided compaction and a new Kiro CLI process. [Resumed fields](../../../docs/evidence/kiro-resource-closeout-1130/guided-compaction.json) preserve the open Hellfire ruling.
   - [x] Observe both compaction phases and both spec-task phases in native Kiro CLI 3.8.0 sessions. The [hook receipt table](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/e7a6f5cd1cd07db068ae78ac96d5c33f79859863/docs/evidence/kiro-trigger-receipts.md) records the client and the action.
+  - [x] Complete one native bounded goal with an independent red-to-green assertion. The [V2 receipt](../../../docs/evidence/kiro-swarm-followthrough-1130/bounded-goal.json) records one of two iterations and 0.58 credits.
   - For each configured lifecycle phase, attach a native dispatch receipt naming the client and the actual action. Keep IDE, CLI and manual fixtures labelled. Use the updated receipt table in [PR #263](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/263).
   - Keep file deletion open until a real file-tool deletion produces a `PostFileDelete` receipt. Link the exact-revision verifier and the shell guard’s demonstrated outcomes.
 - [ ] 5. Capture first-duel and device evidence (DSC-1, DSC-3, DSC-4)
@@ -28,5 +30,6 @@
   - Capture the final walkthrough on the chosen build with captions and evidence of the actual Kiro workflow. Keep approval and public playback verification open until observed.
 - [ ] 6. Close the submission packet (DSC-1, DSC-3, DSC-4)
   - [x] Reconcile the 14 scorecard metrics and audit task links on pinned `1dd92a1`. The [reconciliation](../../../docs/evidence/kiro-swarm-accelerated-1130/scorecard-reconciliation.json) keeps unmet targets and open task boxes visible.
+  - [x] Reverify shared seeded deals and paired review across Showdown and Boot Hill Poker on `732bf6a`. [39 focused tests](../../../docs/evidence/kiro-swarm-followthrough-1130/frontier-kit-verified.json) passed with zero skips.
   - Record Alex’s confirmed category and align the README and [Devpost packet](../../../docs/submission/devpost-packet.md). Reconcile attributions, claims and public links against their receipts.
   - Verify the approved public video and final game and repo links signed out. Record Alex’s approval before submission.

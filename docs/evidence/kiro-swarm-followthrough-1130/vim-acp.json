@@ -1,0 +1,20 @@
+{
+  "editor": "Vim",
+  "client": "stdio JSON-RPC adapter",
+  "agent": "Kiro CLI",
+  "protocolVersion": 1,
+  "kiroVersion": "kiro-cli 3.8.0",
+  "methods": [
+    "initialize",
+    "session/new",
+    "session/prompt"
+  ],
+  "sessionId": "sess_dd440e3a-ea73-4ccf-acef-636150435d22",
+  "model": "claude-opus-5.5",
+  "stopReason": "end_turn",
+  "fixtureReturned": true,
+  "clientRead": true,
+  "agentToolCompletions": 1,
+  "fixtureSha256": "6940587d8dab6d3464399b9a3f505dfc87b897414173fe0147e7ac04babcd4e3",
+  "fixtureUnchanged": true
+}
