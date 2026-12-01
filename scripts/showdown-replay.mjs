@@ -3,6 +3,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {parseArgs} from "node:util";
 import {compareReplayPair, ReplayInputError, resolveReplayEngines} from "../src/game/showdown/portable-replay.js";
+import {validatePair} from "../src/game/showdown/replay-schema.js";
 import {record} from "./billy-replay-engine.mjs";
 import {loadReplayEngines} from "./showdown-replay-engines.mjs";
 
@@ -52,8 +53,10 @@ function verifyBilly(pair, comparison) {
     const trace = comparison[side], expected = record[side];
     const step = trace.steps[divergence?.index];
     const attack = step?.events.find(event => event.type === "attack" && event.cardId === record.attackerId && event.target === record.targetId);
+    const earlierEvents = trace.steps.slice(0, divergence?.index).reduce((count, prior) => count + prior.events.length, 0);
     if (pair[side].setup.seed !== record.seed || pair[side].setup.options.first !== record.first ||
         divergence?.kind !== "events" || step?.turn !== record.turn || attack?.targetLeft !== expected.targetOrbsAfter ||
+        earlierEvents + step.events.indexOf(attack) !== record.matchedEvents ||
         trace.result?.winner !== expected.winner || trace.result?.endTurn !== expected.endTurn || trace.illegalAction) {
       throw new Error("Stored Billy fixture differs from the recorded attack or ending");
     }
@@ -64,6 +67,9 @@ async function main() {
   const args = argumentsFor(process.argv.slice(2));
   if (args.help) { console.log(usage); return; }
   const pair = inputs(args);
+  validatePair(pair);
+  // tar can otherwise print locale warnings alongside JSON diagnostics on CI machines.
+  process.env.LC_ALL = "C";
   const scratch = mkdtempSync(join(tmpdir(), "showdown-replay-"));
   try {
     const trusted = await loadReplayEngines(scratch);
