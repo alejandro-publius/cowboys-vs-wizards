@@ -409,13 +409,17 @@ export function shellPost({ event, snapshot, store, now = Date.now() }) {
   if (pending.ambiguous) return { code: 0, message: "contest gate: concurrent identical shell calls; no tasks.md change is attributed to this one", report: null };
   const changed = newlyChecked(pending.tasks, snapshot());
   if (!changed.length) return { code: 0, message: null, report: null };
-  if (pending.fresh) return { code: 0, message: "contest gate: shell call marked tasks [x] with a fresh passing stamp", report: null };
+  if (pending.fresh) return { code: 0, message: "contest gate: new task checkmarks observed during a shell call with a fresh passing stamp", report: null };
+  // The snapshots show only that the files changed between Pre and Post. Another session or process
+  // may have written them meanwhile, so the report names the observing session, not a writer.
+  const observer = event.session_id ?? event.sessionId;
   const report = {
     at: new Date(now).toISOString(),
-    session_id: event.session_id ?? event.sessionId,
+    session_id: observer,
+    writer: null,
     stampBeforeCall: "not fresh",
     changed,
-    note: "The command already ran. This hook cannot undo it and did not change any tasks.md.",
+    note: "The change was observed after the command ran. This hook cannot undo it and did not change any tasks.md.",
     actions: [
       `${RERUN}; when it passes, the [x] marks are backed by a fresh stamp.`,
       "Or revert the listed [x] marks to [ ] with the str_replace tool.",
@@ -425,8 +429,9 @@ export function shellPost({ event, snapshot, store, now = Date.now() }) {
   const lines = changed.map(({ path, items }) => `  ${path}: ${items.length ? items.map((item) => `[x] ${item}`).join("; ") : "more [x] items"}`);
   return {
     code: 2,
-    message: ["contest gate: a shell command marked spec tasks [x] without a fresh passing stamp before it ran:", ...lines,
-      `It already ran; tasks.md was not rewritten. ${report.actions.join(" ")}`].join("\n"),
+    message: [`contest gate: session ${observer} observed new [x] marks in spec tasks during a shell call without a fresh passing stamp:`, ...lines,
+      "The snapshots identify the observing session. The writer is unknown.",
+      `The hook left tasks.md as it found it. ${report.actions.join(" ")}`].join("\n"),
     report,
   };
 }

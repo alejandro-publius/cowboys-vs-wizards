@@ -246,7 +246,7 @@ test("GATE shell: Pre and Post pair on session, cwd, tool name and command, igno
 test("GATE shell: a command that checks a task [x] without a fresh stamp before it warns with exit 2 and a report", () => {
   const verdict = shellRun({ fresh: false, after: CHECKED });
   assert.equal(verdict.code, 2);
-  assert.match(verdict.message, /marked spec tasks \[x\].*\[x\] 1\. Wire the gate.*not rewritten.*node scripts\/contest-release-gate\.mjs release.*str_replace/s);
+  assert.match(verdict.message, /new \[x\] marks in spec tasks.*\[x\] 1\. Wire the gate.*node scripts\/contest-release-gate\.mjs release.*str_replace/s);
   assert.deepEqual(verdict.report.changed, [{ path: TASKS, items: ["1. Wire the gate"] }]);
   assert.equal(verdict.report.session_id, "s1");
   assert.equal("command" in verdict.report, false, "never persist shell command text");
@@ -281,6 +281,25 @@ test("GATE shell: no claim with a fresh stamp, no new [x], or no unique Pre/Post
     assert.match(verdict.message, /concurrent identical shell calls/);
   }
   assert.equal(store.map.size, 0);
+});
+
+test("GATE shell: a [x] written by another session between A's Pre and Post is reported as observed by A, writer unidentified", () => {
+  const store = memoryStore();
+  let file = BEFORE;
+  const snapshot = () => ({ [TASKS]: file });
+  const other = { session_id: "s2" };
+  shellPre({ event: shellEvent("PreToolUse", "ls"), snapshot, fresh: () => false, store, now: 1000 });
+  shellPre({ event: shellEvent("PreToolUse", SED, other), snapshot, fresh: () => false, store, now: 1100 });
+  file = CHECKED; // session s2's command checks the item
+  const a = shellPost({ event: shellEvent("PostToolUse", "ls"), snapshot, store, now: 1300 });
+  assert.equal(a.code, 2, "the unstamped [x] still warns");
+  assert.match(a.message, /session s1 observed/);
+  assert.match(a.message, /The writer is unknown/);
+  assert.doesNotMatch(a.message, /a shell command marked/, "never claims A's command wrote it");
+  assert.equal(a.report.session_id, "s1", "compatible field: the observing session");
+  assert.equal(a.report.writer, null);
+  assert.deepEqual(a.report.changed, [{ path: TASKS, items: ["1. Wire the gate"] }]);
+  assert.equal(file, CHECKED, "no task write");
 });
 
 test("GATE shell: the post hook never writes tasks.md and the hook config pairs Pre and Post on matcher shell", async () => {
