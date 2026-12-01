@@ -25,6 +25,8 @@ function originalPair(actions) {
   return {baseline: structuredClone(replay), candidate: structuredClone(replay)};
 }
 
+const firstActions = (replay, count) => ({...replay, actions: replay.actions.slice(0, count)});
+
 function compareOriginal(pair, candidate = engines.baseline, seat = "cowboy") {
   return compareReplayPair(pair, {baseline: engines.baseline, candidate}, {seat});
 }
@@ -254,4 +256,57 @@ test("the CLI maps user inputs explicitly and distinguishes inequality, rejected
     assert.equal(JSON.parse(invalid.stderr).code, "invalid-input");
     assert.doesNotMatch(invalid.stderr, /PRIVATE-CHOICE/);
   }
+});
+
+test("--minimize prints the shortest original prefixes that reproduce the Billy divergence", () => {
+  const minimal = cli(["--billy", "--minimize"]);
+  assert.equal(minimal.status, 0, minimal.stderr);
+  assert.equal(minimal.stderr, "");
+  const pair = {baseline: firstActions(fixture.baseline, 23), candidate: firstActions(fixture.candidate, 23)};
+  assert.equal(minimal.stdout, JSON.stringify(pair, null, 2) + "\n");
+  assert.deepEqual(pair.candidate.actions, pair.baseline.actions);
+  const full = compareReplayPair(fixture, engines), report = compareReplayPair(pair, engines);
+  assert.deepEqual(report.firstDivergence, {index: 22, kind: "events"});
+  for (const side of ["baseline", "candidate"]) {
+    assert.ok(pair[side].actions.length < fixture[side].actions.length);
+    assert.deepEqual(report[side].steps, full[side].steps.slice(0, 23));
+    assert.equal(report[side].result, null);
+    // One action fewer on either side reports a missing action instead of the observed events.
+    assert.deepEqual(compareReplayPair({...pair, [side]: firstActions(pair[side], 22)}, engines).firstDivergence,
+      {index: 22, kind: "length"});
+  }
+  const recheck = cli(["--pair", "-", "--rulesets", "billy", "--minimize"], minimal.stdout);
+  assert.equal(recheck.status, 0, recheck.stderr);
+  assert.equal(recheck.stdout, minimal.stdout);
+});
+
+test("--minimize handles a differing deal, a missing action, matching streams, rejected actions and flag conflicts", () => {
+  const minimize = pair => cli(["--pair", "-", "--rulesets", "billy", "--minimize"], JSON.stringify(pair));
+  const opening = originalPair(fixture.baseline.actions.slice(0, 3));
+  opening.candidate.setup.options.baseOrbs = 6;
+  const missing = {baseline: firstActions(fixture.baseline, 10), candidate: fixture.candidate};
+  for (const [pair, [left, right], divergence] of [
+    [opening, [0, 0], {index: -1, kind: "initial-state"}],
+    [missing, [10, 11], {index: 10, kind: "length"}],
+  ]) {
+    const expected = {baseline: firstActions(pair.baseline, left), candidate: firstActions(pair.candidate, right)};
+    const minimal = minimize(pair);
+    assert.equal(minimal.status, 0, minimal.stderr);
+    assert.equal(minimal.stdout, JSON.stringify(expected, null, 2) + "\n");
+    assert.deepEqual(compareReplayPair(expected, resolveReplayEngines(expected, engines)).firstDivergence, divergence);
+  }
+  const identical = originalPair(fixture.baseline.actions.slice(0, 4));
+  const same = minimize(identical);
+  assert.equal(same.status, 1);
+  assert.deepEqual(JSON.parse(same.stdout), compareOriginal(identical));
+  assert.equal(JSON.parse(same.stderr).code, "no-divergence");
+  const rejected = structuredClone(fixture);
+  rejected.candidate.actions[1].private = "DO-NOT-EXPORT";
+  const illegal = minimize(rejected);
+  assert.equal(illegal.status, 2);
+  assert.deepEqual(JSON.parse(illegal.stdout), compareReplayPair(rejected, engines));
+  assert.equal(JSON.parse(illegal.stderr).code, "illegal-action");
+  assert.doesNotMatch(illegal.stdout, /DO-NOT-EXPORT/);
+  const conflict = cli(["--billy", "--minimize", "--fail-on-divergence"]);
+  assert.deepEqual([conflict.status, conflict.stdout, JSON.parse(conflict.stderr).code], [2, "", "invalid-input"]);
 });

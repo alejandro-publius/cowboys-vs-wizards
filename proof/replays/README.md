@@ -25,8 +25,20 @@ Stdout contains one JSON comparison. `--billy` also checks the recorded turn, at
 | Exit | Meaning |
 | ---: | --- |
 | 0 | Both supplied streams played successfully. An expected difference is a successful comparison. |
-| 1 | Engine preparation or fixture verification failed, or `--fail-on-divergence` found a difference. The equality check retains the comparison on stdout. |
+| 1 | Engine preparation or fixture verification failed, `--fail-on-divergence` found a difference, or `--minimize` found none. Both checks retain the comparison on stdout. |
 | 2 | Invalid command, artifact, ruleset or action. Input errors produce a JSON diagnostic on stderr. A rejected action also yields the partial comparison and its index on stdout. |
+
+## Keep a divergence as a regression
+
+`--minimize` prints a schema-v1 pair with the original rulesets, setups and accepted actions through the first divergence. These are the shortest prefixes that reproduce the same divergence index and kind. An opening difference has two empty action lists. For a missing action, the shorter stream keeps its full list and the other keeps one extra action. Save the output to a file and replay it with the corresponding ruleset revisions.
+
+```sh
+node scripts/showdown-replay.mjs --billy --minimize > billy-regression.json
+node scripts/showdown-replay.mjs --pair billy-regression.json --rulesets billy | grep -qF '"firstDivergence":{"index":22,"kind":"events"}'
+node scripts/showdown-replay.mjs --pair billy-regression.json --rulesets billy --minimize | cmp billy-regression.json -
+```
+
+The Billy case keeps the same 23 actions for each ruleset, down from 44 in the original recording and 66 in the proposal. The `grep` command checks the exact divergence index and kind. The `cmp` command checks that minimizing the saved pair produces the same bytes. Matching streams produce the comparison, a `no-divergence` diagnostic and exit code 1. Rejected actions and invalid input exit with code 2. Choose one of `--minimize` and `--fail-on-divergence` per invocation.
 
 ## Schema v1
 
