@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Step through two Showdown replays on their pinned rules and compare each move, board and public event.">
+  <title>Replay Inspector · Showdown</title>
+  <link rel="icon" href="data:,">
+  <style>@@STYLE@@</style>
+</head>
+<body>
+  <main id="replay-inspector">
+    <header class="masthead">
+      <div>
+        <p class="series">Cowboys vs. Wizards · Showdown</p>
+        <h1>Replay Inspector</h1>
+      </div>
+      <div class="import-controls">
+        <label class="file-button">
+          Import replay pair
+          <input id="pair-file" type="file" accept=".json,application/json" aria-describedby="file-help">
+        </label>
+        <span id="file-help">Local JSON file</span>
+      </div>
+    </header>
+    <noscript>Enable JavaScript to replay the recorded moves.</noscript>
+    <p id="import-error" role="alert"></p>
+    <div class="source-row">
+      <h2 id="source-name">Billy and Bone Wall</h2>
+      <button id="restore" type="button" hidden>Load Billy sample</button>
+    </div>
+    <p id="pending-file" hidden>Choose the local replay file to open the linked move.</p>
+    <div id="comparison" hidden>
+      <div class="timeline" role="group" aria-labelledby="timeline-title">
+        <div class="timeline-heading">
+          <h3 id="timeline-title">Move timeline</h3>
+          <span id="move-status" role="status"></span>
+        </div>
+        <div class="transport">
+          <button id="previous" type="button" aria-label="Previous move">Previous</button>
+          <input id="move" type="range" min="0" max="0" step="1" value="0" aria-label="Replay move">
+          <button id="next" type="button" aria-label="Next move">Next</button>
+        </div>
+        <button id="jump" type="button">Jump to first divergence</button>
+      </div>
+      <div class="comparison-heading">
+        <h3>Board comparison</h3>
+        <span>Cowboy seat</span>
+      </div>
+      <div class="panels">
+        <section id="baseline" class="panel" aria-labelledby="baseline-title"></section>
+        <section id="candidate" class="panel" aria-labelledby="candidate-title"></section>
+      </div>
+    </div>
+    <details class="sources">
+      <summary>Rules and sources</summary>
+      <p>Both recordings run on the historical Showdown rules. The candidate changes Billy’s attack from
+        <span id="from-attack"></span> to <span id="to-attack"></span>. The boards show the Cowboy seat’s view.</p>
+      <dl id="rule-sources"></dl>
+      <p><a id="rules-link">Pinned Showdown rules</a> ·
+        <a href="https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/docs/evidence/billy-replay.md">Billy experiment record</a> ·
+        <a href="https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/proof/replays/billy-attack.json">Sample replay pair</a></p>
+    </details>
+  </main>
+  <template id="panel-template">
+    <header class="panel-head">
+      <div><h4></h4><span class="variant"></span></div>
+      <div class="ending"><span>Outcome</span><strong></strong></div>
+    </header>
+    <p class="action"></p>
+    <table>
+      <caption class="sr-only"></caption>
+      <thead><tr><td></td><th scope="col">Cowboys</th><th scope="col">Wizards</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h5>Public events</h5>
+    <ul class="events"></ul>
+    <details class="data"><summary>Inspect seat view and event fields</summary><pre tabindex="0"></pre></details>
+  </template>
+  <script>@@SCRIPT@@</script>
+</body>
+</html>

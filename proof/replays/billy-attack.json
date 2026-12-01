@@ -1,0 +1,546 @@
+{
+  "baseline": {
+    "schemaVersion": 1,
+    "ruleset": {
+      "commit": "eedab9385931e093e156fdb7885c470eb2ec64eb",
+      "variant": "original"
+    },
+    "setup": {
+      "seed": 726421019,
+      "options": {
+        "first": "cowboy",
+        "baseOrbs": 5,
+        "secondPlayerCards": 1
+      },
+      "deckIds": {
+        "cowboy": "starter-cowboy",
+        "wizard": "starter-wizard"
+      }
+    },
+    "actions": [
+      {
+        "type": "set",
+        "cardId": "cowboy-bear-trap-1"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-covered-wagon-2",
+        "tributes": []
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-skeleton-2",
+        "tributes": []
+      },
+      {
+        "type": "spell",
+        "cardId": "wizard-singularity-1",
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-covered-wagon-1",
+        "tributes": []
+      },
+      {
+        "type": "spell",
+        "cardId": "cowboy-lasso-1",
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-imp-1",
+        "tributes": []
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "spell",
+        "cardId": "cowboy-deadeye-1",
+        "target": 0
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-sheriff-3",
+        "tributes": []
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-bone-wall-2",
+        "tributes": []
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-billy-1",
+        "tributes": [
+          2
+        ]
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 2,
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-jack-o-lantern-1",
+        "tributes": []
+      },
+      {
+        "type": "cover",
+        "slot": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": "base"
+      },
+      {
+        "type": "attack",
+        "slot": 2,
+        "target": "base"
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-bone-wall-1",
+        "tributes": []
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-ranger-1",
+        "tributes": [
+          0
+        ]
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 2,
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-raven-familiar-1",
+        "tributes": []
+      },
+      {
+        "type": "cover",
+        "slot": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-mounted-billy-1",
+        "tributes": [
+          0,
+          1
+        ]
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 2,
+        "target": "base"
+      }
+    ]
+  },
+  "candidate": {
+    "schemaVersion": 1,
+    "ruleset": {
+      "commit": "eedab9385931e093e156fdb7885c470eb2ec64eb",
+      "variant": "billy-attack-1-test-only",
+      "cardSha256": "eba09592944e8ca2d8e0bab29855b73d47dc14b2776e3b5bb97b4f41a70a6736",
+      "proposalSeal": "ce4c34018d5cc827dd8f91e54f944db1f63360d74c4ff4cee9638955ed38ec12"
+    },
+    "setup": {
+      "seed": 726421019,
+      "options": {
+        "first": "cowboy",
+        "baseOrbs": 5,
+        "secondPlayerCards": 1
+      },
+      "deckIds": {
+        "cowboy": "starter-cowboy",
+        "wizard": "starter-wizard"
+      }
+    },
+    "actions": [
+      {
+        "type": "set",
+        "cardId": "cowboy-bear-trap-1"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-covered-wagon-2",
+        "tributes": []
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-skeleton-2",
+        "tributes": []
+      },
+      {
+        "type": "spell",
+        "cardId": "wizard-singularity-1",
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-covered-wagon-1",
+        "tributes": []
+      },
+      {
+        "type": "spell",
+        "cardId": "cowboy-lasso-1",
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-imp-1",
+        "tributes": []
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "spell",
+        "cardId": "cowboy-deadeye-1",
+        "target": 0
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-sheriff-3",
+        "tributes": []
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-bone-wall-2",
+        "tributes": []
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-billy-1",
+        "tributes": [
+          2
+        ]
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 2,
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-headless-horseman-1",
+        "tributes": [
+          0
+        ]
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-mounted-billy-1",
+        "tributes": [
+          1,
+          2
+        ]
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-jack-o-lantern-1",
+        "tributes": []
+      },
+      {
+        "type": "cover",
+        "slot": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": "base"
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-raven-familiar-1",
+        "tributes": []
+      },
+      {
+        "type": "cover",
+        "slot": 0
+      },
+      {
+        "type": "cover",
+        "slot": 1
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-outrider-2",
+        "tributes": []
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": "base"
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-dragon-1",
+        "tributes": [
+          0,
+          1
+        ]
+      },
+      {
+        "type": "set",
+        "cardId": "wizard-hex-1"
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 1
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-sheriff-4",
+        "tributes": []
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": "base"
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-bone-wall-1",
+        "tributes": []
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 1
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-sheriff-2",
+        "tributes": []
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 1
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-wizard-1",
+        "tributes": [
+          1
+        ]
+      },
+      {
+        "type": "spell",
+        "cardId": "wizard-hellfire-1"
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": 1
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-sheriff-1",
+        "tributes": []
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "wizard-wizard-2",
+        "tributes": [
+          2
+        ]
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": "base"
+      },
+      {
+        "type": "attack",
+        "slot": 2,
+        "target": "base"
+      }
+    ]
+  }
+}
