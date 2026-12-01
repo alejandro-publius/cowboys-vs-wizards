@@ -147,15 +147,14 @@ try {
     for (const v of LEDGER.reviews) assert.ok(review.includes(`${v.card} ${v.field} ${v.from} → ${v.to}: ${v.verdict}.`), review);
     check(`${width}px: the Night Shift review state of this run is shown (${LEDGER.reviews.map((v) => v.verdict).join(", ") || "none"})`, {review});
     if (width === 1440) { await frame("2-ledger-open", "#camp-ledger"); await frame("3-review", "#ledger-review"); }
-    // The Billy replay (src/ui/billy-replay.js) sits between the summary and the card table, so Tab passes its
-    // visible controls before the Cards region. Every intervening stop must be a visible control inside the replay
-    // section; the Cards region (role=region, aria-labelledby=ledger-cards) must follow within a few Tabs; and
+    // Tab passes the visible Billy replay controls and the collapsed Even Fight review before the card table.
     // Shift+Tab must retrace the same stops back to the summary.
     const stop = `(()=>{const a=document.activeElement;if(!a||a===document.body)return {id:'BODY'};
       const t=(a.getAttribute('aria-label')||a.textContent||'').replace(/\\s+/g,' ').trim().slice(0,60);
       const id=a.matches('#camp-ledger > summary')?'summary':a.matches('[role=region][aria-labelledby=ledger-cards]')?'cards-region':
         a.tagName.toLowerCase()+(a.dataset.billyLine?'[data-billy-line='+a.dataset.billyLine+']':a.dataset.billyStep?'[data-billy-step='+a.dataset.billyStep+']':'')+(a.getAttribute('role')?'[role='+a.getAttribute('role')+']':'')+' "'+t+'"';
-      return {id,inBilly:!!a.closest('#ledger-billy'),inLedger:!!a.closest('#camp-ledger'),visible:a.getClientRects().length>0&&getComputedStyle(a).visibility!=='hidden'}})()`;
+      return {id,inBilly:!!a.closest('#ledger-billy'),evenFightSummary:a.matches('#ledger-even-fight > summary'),
+        inLedger:!!a.closest('#camp-ledger'),visible:a.getClientRects().length>0&&getComputedStyle(a).visibility!=='hidden'}})()`;
     assert.equal((await evaluate(stop)).id, "summary", "focus on the ledger summary after Enter");
     const MAX_TABS = 8;
     const fwd = [];
@@ -163,14 +162,16 @@ try {
     const fwdIds = fwd.map((s) => s.id);
     assert.equal(fwdIds.at(-1), "cards-region", `Cards region not reached within ${MAX_TABS} Tabs: ${fwdIds}`);
     const between = fwd.slice(0, -1);
-    assert.ok(between.length > 0 && between.every((s) => s.inBilly && s.visible), `intervening stops must be visible Billy replay controls: ${JSON.stringify(between)}`);
+    assert.ok(between.length > 1 && between.slice(0, -1).every((s) => s.inBilly && s.visible)
+      && between.at(-1).evenFightSummary && between.at(-1).visible,
+      `expected visible Billy replay controls followed by the Even Fight summary: ${JSON.stringify(between)}`);
     assert.ok(fwd.every((s) => s.inLedger), `focus left the ledger: ${fwdIds}`);
     const rev = [];
     for (let i = 0; i < fwd.length; i += 1) { await key("Tab", "Tab", 9, true); rev.push((await evaluate(stop)).id); }
     assert.deepEqual(rev, [...between.map((s) => s.id).reverse(), "summary"], `Shift+Tab does not retrace to the summary: ${rev}`);
     await key("Enter", "Enter", 13);
     await wait(`!document.getElementById('camp-ledger').open`);
-    check(`${width}px: Tab passes ${between.length} visible Billy replay controls to the Cards region; Shift+Tab retraces to the summary; Enter closes the ledger`,
+    check(`${width}px: Tab passes ${between.length - 1} visible Billy replay controls and the Even Fight summary to Cards; Shift+Tab retraces; Enter closes the ledger`,
       {forward: fwdIds, reverse: rev});
     await evaluate(`document.querySelector('#camp-trail [data-duel=trail]').click()`);
     await wait(`!document.getElementById('showdown').hidden&&document.getElementById('showdown-camp').hidden`);
