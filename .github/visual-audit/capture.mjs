@@ -92,7 +92,7 @@ async function attempt(label, run) {
     console.log(`GAP ${surface} ${label}: ${message}`);
   }
 }
-const title = () => open();
+const title = () => open("?seed=0&menu=1");
 const enterCamp = async () => { await title(); await click("#menu-play"); await wait("#showdown-camp"); };
 const campRoom = target => `[data-camp-destination="${target}"]`;
 const board = "#showdown:not([hidden]) #sd-field";
@@ -238,6 +238,90 @@ async function duelControls() {
       await click(branch === "ride" ? '[data-base="wizard"][data-enemy]' : '[data-slot^="wizard-"][data-enemy]');
       await wait("#sd-boot-hill");
       await boardShot(branch === "ride" ? "Outrider · ride result" : "Outrider · fight result", `Ride or Fight → Outrider → ${branch === "ride" ? "Wizards’ Base" : "Skeleton"}`);
+    });
+  }
+}
+
+async function trailScreens() {
+  const src = path.resolve(source);
+  const {newSave, settle, choose, RIVALS, BOUNTIES, HUNTS} = await import(pathToFileURL(path.join(src,"src/game/showdown/progress.js")).href);
+  const {TRAIL} = await import(pathToFileURL(path.join(src,"src/game/showdown/trail.js")).href);
+  const {SAVE_KEY} = await import(pathToFileURL(path.join(src,"src/game/showdown/campaign-store.js")).href);
+  const claim = save => save.offer?.length ? choose(save, save.offer[0]) : save;
+  const restore = async (save, route) => {
+    await title();
+    await page.evaluate(([key,value]) => localStorage.setItem(key, JSON.stringify(value)), [SAVE_KEY, save]);
+    if (route) await open(route, null);
+    else await enterCamp();
+  };
+  let progress = newSave();
+  for (const {id,name} of TRAIL) {
+    await attempt(`Trail · ${name}`, async () => {
+      await restore(progress);
+      await shot(`Camp · ${name} unlocked`, `Camp → ${name} is the next Trail stop`);
+      await click("#camp-start-trail");
+      if (await first('#frontier-play [data-mode="campaign"]').count()) await click('#frontier-play [data-mode="campaign"]');
+      if (await first(`#frontier-play [data-stage="${id}"]:enabled`).count()) await click(`#frontier-play [data-stage="${id}"]:enabled`);
+      await boardShot(`Trail battlefield · ${name}`, `Camp → Play ${name}`);
+    });
+    const won = settle(progress, "trail", true).save;
+    if (id === "boot-hill") {
+      await attempt("Camp reward claim", async () => {
+        await restore(won);
+        await shot("Camp · choose a win reward", "Return to Camp after a Trail win", {expected:"#camp-claim [data-choose]"});
+        const option = first("#camp-claim [data-choose]");
+        const name = (await option.innerText()).trim().split("\n")[0];
+        await option.click();
+        await shot("Camp · reward claimed", `Camp → claim ${name}`);
+        await click("#camp-claim [data-build-reward]");
+        await shot("Deck builder · selected reward", "Camp → claimed reward → Build with card", {expected:"#showdown-builder"});
+      });
+    }
+    progress = claim(won);
+  }
+  await attempt("Trail completed and pack", async () => {
+    await restore(progress);
+    await shot("Camp · Trail complete", "Complete all six Trail stops");
+    await click("#camp-pack");
+    await shot("Camp · opened reward pack", "Camp → Open a pack");
+    await click("#camp-pack-done");
+    await shot("Camp · pack added to collection", "Camp → opened pack → Add to collection");
+  });
+  await attempt("Rivals unlocked", async () => {
+    await restore(progress);
+    await click(campRoom("camp-rivals-title"));
+    await shot("Rivals · unlocked", "Complete the Trail → Camp → Rivals");
+  });
+  for (const rival of RIVALS) {
+    const id = `rival:${rival.id}`;
+    await attempt(`Rival duel · ${rival.name}`, async () => {
+      await restore(progress);
+      await click(campRoom("camp-rivals-title")); await click(`#camp-rivals [data-duel=${JSON.stringify(id)}]`);
+      await boardShot(`Rival duel · ${rival.name}`, `Complete the Trail → Rivals → ${rival.name}`);
+    });
+    progress = claim(settle(progress, id, true).save);
+  }
+  for (const bounty of BOUNTIES) {
+    const id = `hunt:${bounty.id}`;
+    await attempt(`Wanted hunt · ${bounty.name}`, async () => {
+      await restore(progress, "?room=wanted");
+      await shot("Wanted · hunts unlocked", "Complete the Trail → Wanted");
+      const hunt = first(`[data-duel=${JSON.stringify(id)}]`);
+      await hunt.click();
+      await boardShot(`Wanted hunt · ${bounty.name}`, `Wanted → ${bounty.name}`);
+    });
+    for (let i=0;i<HUNTS;i++) progress = claim(settle(progress,id,true).save);
+  }
+  await attempt("Wanted captures", async () => {
+    await restore(progress, "?room=wanted");
+    await shot("Wanted · both captures earned", "Win the five hunts for each Wanted target → reopen Wanted",
+      {expected:"#room-for-camp-bounties-title[open]"});
+  });
+  for (const [control,label] of [['[data-duel="open"]',"Open range · Even match"],['[data-match="open"]',"Open range · best of three"]]) {
+    await attempt(label, async () => {
+      await restore(progress);
+      await click(campRoom("camp-open-title")); await click(control);
+      await boardShot(label, `Complete the Trail → Open range → ${label.split(" · ")[1]}`);
     });
   }
 }
@@ -623,7 +707,7 @@ async function draftWanted() {
 
 const tasks = {
   game:async()=>{await titleAndModes();await campScreens();await duelControls();},
-  saloon:saloonScreens, galleries:galleryScreens, support:supportScreens, mobile:mobileScreens,
+  trail:trailScreens, saloon:saloonScreens, galleries:galleryScreens, support:supportScreens, mobile:mobileScreens,
   "pr-276-arcs":draftArcs, "pr-274-frostcrown":draftFrostcrown, "pr-277-first-play":draftOpening,
   "pr-278-wanted":draftWanted, "pr-279-outrider":duelControls
 };

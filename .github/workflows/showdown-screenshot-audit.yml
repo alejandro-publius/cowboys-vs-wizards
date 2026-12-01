@@ -17,6 +17,7 @@ jobs:
       matrix:
         include:
           - {surface: game, revision: a150457013fedd9121a919738046557ee639999a}
+          - {surface: trail, revision: a150457013fedd9121a919738046557ee639999a}
           - {surface: saloon, revision: a150457013fedd9121a919738046557ee639999a}
           - {surface: galleries, revision: a150457013fedd9121a919738046557ee639999a}
           - {surface: support, revision: a150457013fedd9121a919738046557ee639999a}

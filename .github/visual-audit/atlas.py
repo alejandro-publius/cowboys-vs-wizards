@@ -19,6 +19,7 @@ gallery = out / "gallery"
 gallery.mkdir(parents=True, exist_ok=True)
 sections = {
     "game": "Title, Camp and battle",
+    "trail": "Trail battlefields, rewards and unlocks",
     "saloon": "Night Shift Saloon",
     "galleries": "Attacks and practice",
     "support": "Poker, replays and reference",
