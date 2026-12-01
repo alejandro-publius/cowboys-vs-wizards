@@ -210,15 +210,13 @@ try {
   await wait(playVisible);
   assert.match(await evaluate(`document.getElementById('menu-challenge').innerText.trim()`), /^Play$/i, "the title shows Play");
   assert.equal(await evaluate(`localStorage.length`), 0, "fresh Chrome profile has no saved data");
-  await tabTo("summary[data-title-more]");
-  await key("Enter");
-  const toTitle = await tabTo("#menu-outrider");
-  assert.equal((await axFocused())?.name, "Ride or Fight?", "Chrome names the focused challenge button");
+  const toTitle = await tabTo("#menu-challenge");
+  assert.equal((await axFocused())?.name, "Play Showdown", "Chrome names the focused primary action");
   await key("Enter");
   await wait(`!document.getElementById('showdown').hidden&&document.querySelector('#sd-field[data-battlefield="bone-fence"] canvas.sd-world')?.width>0`);
   await sleep(100);
   await listen();
-  const opened = await step("Enter on Ride or Fight?");
+  const opened = await step("Enter on Play");
   // The title control is hidden now. Its keyboard focus moves to the decision the instruction names, not to the page.
   const rider = await evaluate(`[...document.querySelectorAll('#sd-board [data-own]')].find((b)=>b.textContent.includes('Outrider'))?.dataset.slot??null`);
   assert.ok(rider, "the Outrider is a usable choice on the board");
@@ -226,7 +224,7 @@ try {
   const riderAx = opened.ax;
   assert.equal(riderAx?.role, "button", `Chrome reports a focused control after Ride or Fight?, not ${JSON.stringify(riderAx)}`);
   assert.match(riderAx.name, /\bOutrider\b.*Can attack/, "Chrome names the focused Outrider and says it can attack");
-  check("Tab and Enter on the title open Ride or Fight? with focus on the Outrider", {tabs: toTitle, focus: opened.focus.id, ax: riderAx});
+  check("Tab and Enter on Play skip the picker and focus the Outrider", {tabs: toTitle, focus: opened.focus.id, ax: riderAx});
 
   // 2. The challenge's legal choice: Enter on the Outrider focuses its first target; the Base describes the Ride.
   await key("Enter");
@@ -467,7 +465,7 @@ try {
     };
     phone.title = await firstScreen("#menu-challenge");
     assert.ok(phone.title.inView && phone.title.onTop && phone.title.captionFits, `${at}: Play is on the title's first screen: ${JSON.stringify(phone.title)}`);
-    await tap("#menu-challenge");
+    await tap("#menu-modes");
     await wait(`document.getElementById('frontier-play')?.open`);
     await tap('#frontier-play [data-mode="campaign"]');
     await wait(`!!document.querySelector('#frontier-play [data-stage="boot-hill"][data-state="current"]:not(:disabled)')`);

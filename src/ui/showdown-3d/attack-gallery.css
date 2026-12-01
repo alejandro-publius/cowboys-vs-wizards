@@ -77,11 +77,11 @@
 }
 
 /* Metalwork corners share the same stepped pixels at both panel and tile scales. */
-.ag-shell :is(.ag-heading, .ag-filters, .ag-inspector, .ag-art, .ag-footer, .ag-filter, .ag-tile, .ag-reel-tile) {
+.ag-shell :is(.ag-heading, .ag-filters, .ag-inspector, .ag-art, .ag-footer, .ag-filter, .ag-tile, .ag-reel-tile, .ag-arc-card) {
   position: relative;
 }
 
-.ag-shell :is(.ag-heading, .ag-filters, .ag-inspector, .ag-art, .ag-footer, .ag-filter, .ag-tile, .ag-reel-tile)::after {
+.ag-shell :is(.ag-heading, .ag-filters, .ag-inspector, .ag-art, .ag-footer, .ag-filter, .ag-tile, .ag-reel-tile, .ag-arc-card)::after {
   --ag-stud: calc(2 * var(--ag-pixel));
   --ag-mark: linear-gradient(var(--ag-corner) 0 0);
   position: absolute;
@@ -585,7 +585,7 @@
 
   .ag-filters {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 4px;
     padding: 2px 3px;
   }
@@ -594,7 +594,7 @@
     gap: 2px;
     height: 100%;
     padding-inline: 3px;
-    font-size: clamp(12px, 3.52vw, 17px);
+    font-size: clamp(11px, 3.2vw, 17px);
   }
 
   .ag-filter .ag-sprite { flex-basis: clamp(15px, 4.1vw, 24px); }

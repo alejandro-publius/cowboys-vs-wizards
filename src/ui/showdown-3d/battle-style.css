@@ -29,12 +29,11 @@
 
 #showdown.sd-diorama :is(header > .book-launch, header > .sd-open-gallery, header > .sd-open-attacks, #sd-home, #sd-restart:not([data-replay-choice]), .table-hand-rules > summary),
 #showdown.sd-diorama > header :is(.sd-combat-sound, #sd-listen),
-#showdown.sd-diorama #sd-zone-rails[data-board-zones] :is(summary, button),
-#showdown.sd-diorama #sd-actions #sd-end {
-  border: 1px solid var(--duel-copper);
+#showdown.sd-diorama #sd-zone-rails[data-board-zones] :is(summary, button) {
+  border: 1px solid transparent;
   border-radius: 0;
-  background: var(--showdown-metal);
-  box-shadow: var(--showdown-trim);
+  background: #201721b8;
+  box-shadow: none;
   color: var(--showdown-cream);
 }
 
@@ -53,9 +52,8 @@
 
 #showdown.sd-diorama > header .sd-open-attacks { width: var(--duel-attack-width); }
 #showdown.sd-diorama > header .sd-combat-sound[aria-pressed="true"] {
-  color: #241218;
-  background: var(--showdown-paper);
-  box-shadow: inset 0 0 0 2px #f9dfac88, 0 2px #211320b3;
+  color: var(--duel-gold);
+  box-shadow: inset 0 -2px var(--duel-gold);
 }
 
 #showdown.sd-diorama #sd-zone-rails[data-board-zones] [data-graveyard="wizard"] {
@@ -63,29 +61,42 @@
 }
 
 #showdown.sd-diorama #sd-actions #sd-end {
+  border: 1px solid var(--duel-copper);
+  border-radius: 0;
+  background: var(--showdown-metal);
+  box-shadow: var(--showdown-trim);
+  color: var(--showdown-cream);
   font: 400 clamp(15px, 1.6vw, 19px) / 1 var(--duel-type);
   text-transform: uppercase;
   padding: 4px 9px;
 }
 
-#showdown.sd-diorama :is(header > button, #sd-restart:not([data-replay-choice]), .table-hand-rules > summary, #sd-actions #sd-end, #sd-zone-rails[data-board-zones] :is(summary, button)):is(:hover, :focus-visible) {
+#showdown.sd-diorama :is(header > button, #sd-restart:not([data-replay-choice]), .table-hand-rules > summary, #sd-zone-rails[data-board-zones] :is(summary, button)):is(:hover, :focus-visible) {
+  color: #fff4d9;
+  background: #402b35;
+  box-shadow: inset 0 -2px var(--duel-gold);
+}
+#showdown.sd-diorama #sd-actions #sd-end:is(:hover, :focus-visible) {
   border-color: var(--duel-gold);
   background: linear-gradient(#573a3e, var(--duel-plum));
   color: #fff0c8;
 }
 
+#showdown.sd-diorama #sd-actions #sd-end[data-only-action]:enabled {
+  border-color: var(--duel-gold);
+  background: var(--showdown-brass);
+  color: #241218;
+  text-shadow: none;
+}
 #showdown.sd-diorama #sd-actions #sd-end:disabled {
   opacity: .58;
 }
 
 #showdown.sd-diorama .table-turn {
-  padding: 4px 9px;
-  border: 1px solid #b07a50;
-  box-shadow: inset 0 0 0 2px #f9dfac88, 0 2px 0 #211320b3;
-  background: var(--showdown-paper);
-  color: #2f1f27;
+  padding: 5px 10px;
+  color: #ffe4b1;
   font: 400 clamp(15px, 1.3vw, 20px) / 1.1 var(--duel-type);
-  text-shadow: none;
+  text-shadow: 0 1px 2px #130d18, 0 2px 5px #130d18;
   text-transform: uppercase;
 }
 
@@ -96,34 +107,133 @@
 
 #showdown.sd-diorama #sd-field .sd-world-labels > span[data-piece-label="1"]:not(:empty) {
   padding: 2px 5px;
-  border: 1px solid #996843;
-  border-radius: 1px;
-  background: #201621ed;
+  background: transparent;
+  color: #fff2d7;
   font: 400 clamp(13px, 1.2vw, 17px) / 1 var(--duel-type);
+  text-shadow: 0 -1px 2px #160e1a, 1px 1px 2px #160e1a, 0 2px 6px #160e1a;
 }
 
-#showdown.sd-diorama #sd-field .sd-world-labels > span[data-rune-label="1"]:not(:empty) {
-  border-color: #9b6ab2;
-  background: #2a1d38ed;
+#showdown.sd-diorama #sd-field .sd-world-labels > [data-base-health]:not(:empty) {
+  --orb-size: clamp(22px, 2.25vw, 32px);
+  --orb-rim: #efc682;
+  --orb-light: #5a4024;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--orb-size);
+  height: var(--orb-size);
+  padding: 0;
+  border: 1px solid var(--orb-rim);
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 18%, var(--orb-light), #17131d 74%);
+  box-shadow: inset 0 0 0 2px #211620, 0 2px 4px #100f17c7;
+  translate: -50% -12%;
+  color: #fff6dd;
+  font: 750 clamp(14px, 1.36vw, 20px)/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#showdown.sd-diorama #sd-field .sd-world-labels > [data-base-health="wizard"]:not(:empty) {
+  --orb-rim: #d0c0f4;
+  --orb-light: #534064;
+}
+#showdown.sd-diorama #sd-field .sd-world-labels > [data-base-health][data-fallen]:not(:empty) {
+  --orb-rim: #b9a9a4;
+  --orb-light: #3d323a;
+}
+.sd-diorama [data-base-health]::after {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  translate: -50%;
+  color: #fff0d7;
+  content: attr(data-base-name);
+  font: 650 clamp(10px, .9vw, 13px)/1 system-ui, sans-serif;
+  text-shadow: 0 1px 2px #160d15, 0 1px 4px #160d15, 0 -1px 2px #160d15;
+}
+.sd-diorama [data-base-health][data-ride-destination]::after {
+  content: "Ride past";
+  color: #ffe4a6;
+}
+#showdown.sd-diorama #sd-field .sd-world-labels > span[data-piece-selected]:not(:empty) {
+  color: #ffe098;
+}
+.sd-diorama :is([data-fight-destination], [data-rider-ready], [data-rider-aiming])::after {
+  color: #ffe0a0;
+  font: 750 clamp(10px, .9vw, 13px)/1 system-ui, sans-serif;
+}
+.sd-diorama [data-fight-destination]::after { content: " · Fight"; }
+.sd-diorama [data-rider-ready]::after { content: " · Select"; }
+.sd-diorama [data-rider-aiming]::after { content: " · Aiming"; }
+
+@media (orientation: landscape) and (max-height: 570px) {
+  .sd-diorama [data-rider-aiming]::after { content: none; }
+}
+
+.sd-diorama .table-ride-guide {
+  position: absolute;
+  z-index: 1;
+  width: 48px;
+  height: 36px;
+  translate: -50% -50%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px #21131a);
+  pointer-events: none;
+}
+.sd-diorama[data-opening-decision] .sd-world-labels {
+  z-index: 2;
 }
 
 #showdown.sd-diorama #sd-hand .sd-card.table-card-painted {
   border-radius: 3px;
 }
+#showdown.sd-diorama #sd-hand .table-card-title {
+  font-size: clamp(10px, 1vw, 15px);
+}
+#showdown.sd-diorama #sd-hand .table-card-stats {
+  font-size: clamp(10px, .9vw, 13px);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1000px) and (min-height: 570px) {
+  #showdown.sd-diorama #sd-hand:not(:has(.sd-card:nth-child(7))) .table-card-painted {
+    width: clamp(96px, 9.5vw, 142px);
+  }
+}
+@media (max-width: 480px) and (orientation: portrait) {
+  #showdown.sd-diorama #sd-hand:not(:has(.sd-card:nth-child(5))) .table-card-painted {
+    width: clamp(50px, 19vw, 88px);
+  }
+  /* Portrait turns the diorama upright. Keep the lower readout on its base, above the hand's forecast. */
+  #showdown.sd-diorama #sd-field .sd-world-labels > [data-base-health="cowboy"]:not(:empty) {
+    translate: -50% -335%;
+  }
+}
 
-#showdown.sd-diorama #sd-board button[data-enemy]:enabled::after {
-  --mark: linear-gradient(var(--duel-gold), var(--duel-gold));
+#showdown.sd-diorama > header,
+#showdown.sd-diorama #sd-zone-rails[data-board-zones] {
+  gap: 0;
+  box-shadow: 0 1px #a98059;
+}
+
+/* A gold caret marks keyboard focus, apart from the in-world selection spur. */
+#showdown.sd-diorama #sd-board :is(button.sd-slot, button.sd-base) {
+  outline: none;
+}
+#showdown.sd-diorama #sd-board :is(button.sd-slot, button.sd-base):focus-visible::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background:
-    var(--mark) left top / 8px 2px, var(--mark) left top / 2px 8px,
-    var(--mark) right top / 8px 2px, var(--mark) right top / 2px 8px,
-    var(--mark) left bottom / 8px 2px, var(--mark) left bottom / 2px 8px,
-    var(--mark) right bottom / 8px 2px, var(--mark) right bottom / 2px 8px;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 1px 0 var(--duel-ink));
+  left: 50%;
+  bottom: calc(100% + 1px);
+  width: 17px;
+  height: 11px;
+  translate: -50%;
+  background: #ffe3a0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
   pointer-events: none;
+}
+@media (forced-colors: active) {
+  #showdown.sd-diorama #sd-board :is(button.sd-slot, button.sd-base):focus-visible {
+    outline: 2px solid Highlight;
+  }
 }
 
 .table-forecast-note:not([hidden]), .table-compare:not([hidden]) {
@@ -131,11 +241,11 @@
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  border: 1px solid var(--duel-copper);
-  border-radius: 2px;
-  background: var(--duel-ink);
-  text-shadow: none;
+  border: 0;
+  background: transparent;
+  text-shadow: 0 1px 2px #150e18, 0 2px 5px #150e18;
 }
+.sd-diorama .table-selection { background: transparent; }
 
 .table-forecast-note:not([hidden]) {
   padding: 4px 8px;
@@ -151,13 +261,14 @@
   padding: 4px 9px;
   color: #ffe4b9;
   font: 400 15px/1.05 var(--duel-type);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: .26em;
   text-transform: uppercase;
 }
 
 .table-compare:is(:hover, :focus-visible) {
-  border-color: var(--duel-gold);
-  background: var(--duel-plum);
+  color: #fff6dd;
+  text-decoration-thickness: 2px;
 }
 
 .table-pick .ag-sprite {
