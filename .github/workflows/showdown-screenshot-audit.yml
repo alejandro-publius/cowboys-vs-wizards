@@ -16,16 +16,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {surface: game, revision: a150457013fedd9121a919738046557ee639999a}
-          - {surface: trail, revision: a150457013fedd9121a919738046557ee639999a}
-          - {surface: saloon, revision: a150457013fedd9121a919738046557ee639999a}
-          - {surface: galleries, revision: a150457013fedd9121a919738046557ee639999a}
+          - {surface: battle, revision: a150457013fedd9121a919738046557ee639999a}
           - {surface: support, revision: a150457013fedd9121a919738046557ee639999a}
-          - {surface: mobile, revision: a150457013fedd9121a919738046557ee639999a}
-          - {surface: pr-276-arcs, revision: f09d78d0fd396d5b44068df04f4df141eb4639ed}
           - {surface: pr-274-frostcrown, revision: ac02fc497a89856132391f066fcc8841b71a7f57}
           - {surface: pr-277-first-play, revision: ea9bf202afee57d37d9396c4e9464b9eee47cfe1}
-          - {surface: pr-278-wanted, revision: bba9a792554a24ab4b7ec36635eb7a964eb5663d}
           - {surface: pr-279-outrider, revision: f8047d53201f138601b52528ef7bc82534e9fb8b}
     steps:
       - uses: actions/checkout@v6
@@ -66,12 +60,22 @@ jobs:
     needs: capture
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v6
         with:
           sparse-checkout: .github/visual-audit
           persist-credentials: false
+      - name: Wait for the main screenshot pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run watch 46746389432 --repo "$GITHUB_REPOSITORY" --interval 12
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46746389432
+          pattern: Showdown-*
+          path: captured
       - uses: actions/download-artifact@v7
         with:
           pattern: Showdown-*

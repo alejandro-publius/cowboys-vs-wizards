@@ -50,7 +50,11 @@ async function use(size = desktop) {
     tab.setDefaultTimeout(2500);
     tab.setDefaultNavigationTimeout(15000);
     tab.on("pageerror", error => {
-      if (capture.browserErrors.length < 30) capture.browserErrors.push(String(error.message).slice(0, 200));
+      if (capture.browserErrors.length < 30) {
+        const message = String(error.message).slice(0, 200);
+        capture.browserErrors.push(message);
+        console.log(`BROWSER ${surface} ${message}`);
+      }
     });
     contexts.set(key, tab);
   }
@@ -60,7 +64,22 @@ async function use(size = desktop) {
 const visible = (selector, scope = page) => scope.locator(selector).filter({visible:true});
 const first = (selector, scope = page) => visible(selector, scope).first();
 const wait = (selector, scope = page) => first(selector, scope).waitFor({state:"visible", timeout:5500});
-const click = (selector, scope = page) => first(selector, scope).click();
+async function click(selector, scope = page) {
+  const target = first(selector, scope);
+  try {
+    await target.click({timeout:2100});
+  } catch (error) {
+    if (!await target.count() || !await target.isEnabled()) {
+      throw new Error(`${selector}: ${String(error.message).split("\n")[0]}`);
+    }
+    try {
+      await target.focus({timeout:4000});
+      await target.press("Enter", {timeout:4000});
+    } catch (keyboardError) {
+      throw new Error(`${selector}: ${String(keyboardError.message).split("\n")[0]}`);
+    }
+  }
+}
 const open = async (relative = "?seed=0", expected = "#title-screen") => {
   await page.goto(base + relative, {waitUntil:"domcontentloaded"});
   if (expected) await wait(expected);
@@ -77,7 +96,7 @@ async function shot(label, via, options = {}) {
   if (options.motion) await page.waitForTimeout(options.motion);
   const id = String(capture.screenshots.length + 1).padStart(3, "0");
   const file = `screenshots/${id}-${slug(label)}-${viewport.join("x")}.png`;
-  await page.screenshot({path:path.join(out, file), timeout:8000, fullPage:options.fullPage ?? false, caret:"hide"});
+  await page.screenshot({path:path.join(out, file), timeout:20000, fullPage:options.fullPage ?? false, caret:"hide"});
   capture.screenshots.push({label, via, file, viewport:viewport.join("×"), route:page.url().slice(base.length)});
   await save();
   console.log(`CAPTURE ${surface} ${id} ${label}`);
@@ -96,7 +115,16 @@ const title = () => open("?seed=0&menu=1");
 const enterCamp = async () => { await title(); await click("#menu-play"); await wait("#showdown-camp"); };
 const campRoom = target => `[data-camp-destination="${target}"]`;
 const board = "#showdown:not([hidden]) #sd-field";
-const boardShot = (label, via) => shot(label, via, {expected:board, motion:170});
+const boardShot = async (label, via) => {
+  await wait(board);
+  await page.waitForFunction(() => document.querySelector("#sd-field canvas.sd-world")?.width > 0, null, {timeout:13000});
+  await shot(label, via, {motion:200});
+};
+const chooseOutrider = async () => {
+  await wait('#sd-field canvas.sd-world');
+  await click('[data-slot^="cowboy-"]:enabled:has-text("Outrider")');
+  await wait('[data-base="wizard"][data-enemy]');
+};
 const saloon = async (review = false) => {
   if (review) await open("?saloon=review", '.outpost-saloon[open] [data-saloon-page="home"]');
   else { await title(); await click("#menu-saloon"); }
@@ -233,13 +261,43 @@ async function duelControls() {
     await attempt(`Ride or Fight · ${branch}`, async () => {
       await open("?outrider=case-e", board);
       await boardShot("Ride or Fight · opening", "Ride or Fight challenge");
-      await click('#sd-board [data-slot^="cowboy-"][data-own]:enabled');
+      await chooseOutrider();
       await boardShot("Outrider · target forecast", "Ride or Fight → select Outrider");
+      if (branch === "ride") {
+        for (const [control, label] of [[".table-compare","Compare targets"], [".table-hand-rules > summary","Hand rules"]]) {
+          if (await first(control).count()) {
+            await click(control);
+            await shot(`Outrider · ${label}`, `Outrider selected → ${label}`);
+            await esc();
+          }
+        }
+      }
       await click(branch === "ride" ? '[data-base="wizard"][data-enemy]' : '[data-slot^="wizard-"][data-enemy]');
       await wait("#sd-boot-hill");
       await boardShot(branch === "ride" ? "Outrider · ride result" : "Outrider · fight result", `Ride or Fight → Outrider → ${branch === "ride" ? "Wizards’ Base" : "Skeleton"}`);
     });
   }
+}
+
+async function battleRecovery() {
+  await attempt("Boot Hill · guided first turn", async () => {
+    // This documented direct route gives the same playable Boot Hill board as the Campaign ticket.
+    await open("?board=1&seed=0", board);
+    await boardShot("Boot Hill · opening hand", "Open Boot Hill at /?board=1&seed=0");
+    const hand = '#sd-hand [data-card][data-frame="troop"]:enabled';
+    await click(hand);
+    await boardShot("Boot Hill · troop selected", "Boot Hill → select a troop");
+    const summon = "#sd-board [data-slot].sd-can:enabled";
+    await click(summon);
+    await boardShot("Boot Hill · troop summoned", "Select troop → choose an open slot");
+    if (await first("#sd-end:enabled").count()) {
+      await click("#sd-end:enabled");
+      await boardShot("Boot Hill · end turn", "Boot Hill → End turn");
+    }
+    const zones = "#sd-zone-rails [data-board-zone-details] > summary";
+    if (await first(zones).count()) await afterClicks([[zones, "Boot Hill · Board zones"]], "Boot Hill");
+  });
+  await duelControls();
 }
 
 async function trailScreens() {
@@ -595,9 +653,12 @@ async function supportScreens() {
     await shot("Showdown rules reference", "Open /showdown/");
     const headings = await page.locator("main h2, body > section h2").evaluateAll(nodes => nodes.map(n=>n.textContent.trim()).filter(Boolean));
     for (const name of [...new Set(headings)].slice(0, 18)) {
-      await first("h2").waitFor();
-      await page.getByRole("heading", {name, exact:true}).first().scrollIntoViewIfNeeded();
-      await shot(`Rules reference · ${name}`, `/showdown/ → ${name}`);
+      await attempt(`Rules reference · ${name}`, async () => {
+        const heading = page.getByRole("heading", {name, exact:true}).filter({visible:true}).first();
+        if (!await heading.count()) return;
+        await heading.scrollIntoViewIfNeeded();
+        await shot(`Rules reference · ${name}`, `/showdown/ → ${name}`);
+      });
     }
   });
   await attempt("Illustrated compatibility route", async () => {
@@ -622,7 +683,7 @@ async function mobileScreens() {
       ["Journal",async()=>{await saloon();await saloonPick("journal");}],
       ["Wanted",async()=>{await saloon();await click("[data-saloon-wanted]");await wait("#room-for-camp-bounties-title[open]");}],
       ["Frontier Atlas",async()=>{await enterCamp();await click(campRoom("frontier-atlas"));}],
-      ["Attacks",attacks],["Outrider forecast",async()=>{await open("?outrider=case-e",board);await click('#sd-board [data-slot^="cowboy-"][data-own]:enabled');}]
+      ["Attacks",attacks],["Outrider forecast",async()=>{await open("?outrider=case-e",board);await chooseOutrider();}]
     ]) {
       await attempt(`${label} · ${place}`, async () => {
         await navigate(); await shot(`${label} · ${place}`, `Open ${place} at ${size.join("×")}`, {motion:140});
@@ -671,7 +732,11 @@ async function draftFrostcrown() {
   for (const size of [desktop, landscape]) {
     await use(size);
     await attempt("Frostcrown Divide · playable preview", async () => {
-      await open("?arc-preview=frostcrown-divide&seed=0", board);
+      await open("?arc-preview=frostcrown-divide&seed=0", "#showdown:not([hidden])");
+      if (await first("#sd-ready").count()) {
+        await shot("Frostcrown Divide · hotseat handoff", "Draft #274 → playtest link");
+        await click("#sd-ready");
+      }
       const id = await first("#sd-field").getAttribute("data-battlefield");
       if (!id?.includes("frostcrown")) throw new Error(`The draft did not reach Frostcrown (painted battlefield: ${id}).`);
       await boardShot("Frostcrown Divide · playable battlefield", "Draft #274 → Frostcrown Divide preview");
@@ -685,7 +750,7 @@ async function draftOpening() {
     await attempt("First Play opens Ride or Fight", async () => {
       await title(); await shot("First Play draft · title", "Open draft #277");
       await click("#menu-challenge"); await boardShot("First Play · Ride or Fight", "Title → Play");
-      await click('#sd-board [data-slot^="cowboy-"][data-own]:enabled');
+      await chooseOutrider();
       await boardShot("First Play · ride or fight targets", "Title → Play → Outrider");
       await click('[data-base="wizard"][data-enemy]');
       await wait("#sd-boot-hill"); await boardShot("First Play · ride result", "Title → Play → Outrider → Wizards’ Base");
@@ -707,7 +772,7 @@ async function draftWanted() {
 
 const tasks = {
   game:async()=>{await titleAndModes();await campScreens();await duelControls();},
-  trail:trailScreens, saloon:saloonScreens, galleries:galleryScreens, support:supportScreens, mobile:mobileScreens,
+  battle:battleRecovery, trail:trailScreens, saloon:saloonScreens, galleries:galleryScreens, support:supportScreens, mobile:mobileScreens,
   "pr-276-arcs":draftArcs, "pr-274-frostcrown":draftFrostcrown, "pr-277-first-play":draftOpening,
   "pr-278-wanted":draftWanted, "pr-279-outrider":duelControls
 };
