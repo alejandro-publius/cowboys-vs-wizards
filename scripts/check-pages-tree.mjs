@@ -998,7 +998,10 @@ async function browserChecks() {
       bases: [...document.querySelectorAll('[data-base-health]')].map((orb) => [orb.dataset.baseHealth, Number(orb.textContent)]),
       fight: document.querySelector('[data-fight-destination]')?.textContent,
       ride: document.querySelector('[data-ride-destination]')?.dataset.baseHealth,
-      guide: document.querySelector('.table-ride-guide')?.checkVisibility(),
+      guide: (() => {
+        const arrow = document.querySelector('.table-ride-guide');
+        return arrow?.checkVisibility() && arrow.offsetWidth <= 32 && arrow.offsetHeight <= 24;
+      })(),
       aiming: document.querySelector('[data-rider-aiming]')?.textContent,
       selectionOutline: getComputedStyle(document.querySelector('#sd-board .sd-pick')).outlineStyle,
     })`);
@@ -1006,7 +1009,7 @@ async function browserChecks() {
       bases: [["cowboy", 5], ["wizard", 4]], fight: "Skeleton", ride: "wizard", guide: true,
       aiming: "Outrider", selectionOutline: "none",
     });
-    check("The illustrated board marks the two legal Outrider choices and displays both Base totals", boardGuide);
+    check("The illustrated board marks both Outrider choices with a compact ride arrow and both Base totals", boardGuide);
     const inspectHand = ".table-hand-rules > summary";
     assert.ok(await visibleWithoutScroll(inspectHand), "the hand inspector is reachable while aiming");
     await activateByKey(inspectHand);

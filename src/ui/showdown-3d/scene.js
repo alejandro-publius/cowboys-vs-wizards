@@ -45,6 +45,35 @@ function soundToggle() {
   button.setAttribute("aria-label", "Combat sound");
   return combatAudio.bindToggle(button);
 }
+
+function makeRideGuide() {
+  const pixels = [
+    "......##....",
+    "......#h#...",
+    "......#hh#..",
+    "#######hgg#.",
+    "#hhgggggggg#",
+    "#ggbbbbbbg#.",
+    "#######bb#..",
+    "......#b#...",
+    "......##....",
+  ];
+  const palette = { "#": "#2c1c23", h: "#ffedbd", g: "#ffc561", b: "#a66c32" };
+  const arrow = document.createElement("canvas");
+  arrow.width = pixels[0].length;
+  arrow.height = pixels.length;
+  const ink = arrow.getContext("2d");
+  if (!ink) return null;
+  for (const [y, row] of pixels.entries()) {
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] === ".") continue;
+      ink.fillStyle = palette[row[x]];
+      ink.fillRect(x, y, 1, 1);
+    }
+  }
+  return arrow;
+}
+
 const solid = (color) => new T.MeshStandardMaterial({ color, roughness: 0.88, flatShading: true });
 const flat = (color) => new T.MeshBasicMaterial({ color });
 const meshes = {
@@ -212,8 +241,7 @@ function build(host, canvas, screen, closeup = false) {
   scene.add(moves);
   const held = new Map();
   const labelLayer = host.querySelector(".sd-world-labels");
-  const rideGuide = closeup ? null : document.createElement("canvas");
-  const guideInk = rideGuide?.getContext("2d");
+  const rideGuide = closeup ? null : makeRideGuide();
   if (rideGuide) {
     rideGuide.className = "table-ride-guide";
     rideGuide.hidden = true;
@@ -342,42 +370,22 @@ function build(host, canvas, screen, closeup = false) {
     return marker;
   }
   function aimGuide(source, target, obstacle) {
-    if (!guideInk) return;
+    if (!rideGuide) return;
     rideGuide.hidden = true;
     if (!target) return;
     const x = parseFloat(source.style.left), y = parseFloat(source.style.top);
     const dx = parseFloat(target.style.left) - x, dy = parseFloat(target.style.top) - y;
     const length = Math.hypot(dx, dy);
     if (length < 80) return;
-    const trim = Math.min(0.23, 38 / length);
-    const endX = x + dx * (1 - trim), endY = y + dy * (1 - trim);
+    const lead = Math.min(84, length * 0.28);
+    // Place the cue on the side of the ride line clear of the Fight target.
     const cross = obstacle && (dx * (parseFloat(obstacle.style.top) - y) - dy * (parseFloat(obstacle.style.left) - x));
-    const offset = (cross > 0 ? -1 : 1) * Math.min(95, length * 0.22);
-    const bendX = x + dx * 0.58 - dy * offset / length;
-    const bendY = y + dy * 0.58 + dx * offset / length;
-    const density = Math.min(2, window.devicePixelRatio || 1);
-    const inkWidth = Math.round(width * density), inkHeight = Math.round(height * density);
-    if (rideGuide.width !== inkWidth) rideGuide.width = inkWidth;
-    if (rideGuide.height !== inkHeight) rideGuide.height = inkHeight;
-    guideInk.setTransform(density, 0, 0, density, 0, 0);
-    guideInk.clearRect(0, 0, width, height);
-    guideInk.lineWidth = 2.5;
-    guideInk.lineCap = "round";
-    guideInk.strokeStyle = "#ffdda4";
-    guideInk.shadowColor = "#24131a";
-    guideInk.shadowBlur = 3;
-    guideInk.setLineDash([6, 5]);
-    guideInk.beginPath();
-    guideInk.moveTo(x + dx * trim, y + dy * trim);
-    guideInk.quadraticCurveTo(bendX, bendY, endX, endY);
-    guideInk.stroke();
-    guideInk.setLineDash([]);
-    const angle = Math.atan2(endY - bendY, endX - bendX);
-    guideInk.beginPath();
-    guideInk.moveTo(endX - 8 * Math.cos(angle - 0.62), endY - 8 * Math.sin(angle - 0.62));
-    guideInk.lineTo(endX, endY);
-    guideInk.lineTo(endX - 8 * Math.cos(angle + 0.62), endY - 8 * Math.sin(angle + 0.62));
-    guideInk.stroke();
+    const offset = obstacle ? (cross > 0 ? -14 : 14) : 0;
+    const forwardX = (dx * lead - dy * offset) / length;
+    const forwardY = (dy * lead + dx * offset) / length;
+    rideGuide.style.left = Math.round(x + forwardX) + "px";
+    rideGuide.style.top = Math.round(y + forwardY) + "px";
+    rideGuide.style.rotate = Math.atan2(dy - forwardY, dx - forwardX) + "rad";
     rideGuide.hidden = false;
   }
   function arrange() {
