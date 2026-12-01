@@ -24,6 +24,15 @@ Use `review` in place of `report` for JSON. The same commands accept a saved pro
 2. Choose a small gameplay change or a single attack preview. Check the named interactions on a few fixed positions. Compare both opening seats when the change can affect turn order. Review visual timing against the actual hit, counterattack and orb events.
 3. Run large local bot batches after the candidate stabilizes and the proposed rule changes have cleared the targeted checks. This drafting and review flow runs zero duels. The existing Node simulator is the tool for a later balance pass.
 
+To record a review against a specific draft and its referenced game data, first generate its digest.
+
+```sh
+node scripts/review-showdown-update.mjs digest tasks/showdown-updates/rail-yard.json
+node scripts/review-showdown-update.mjs check-approval tasks/showdown-updates/rail-yard.json decision.json
+```
+
+Keep the four digest fields in the decision JSON and add `reviewer` and `decision`. The check passes when the reviewer has recorded `"decision": "approved"` and both the draft and its referenced shipped data still match. It checks the supplied record and grants no deployment permission. The [preflight evidence](../evidence/kiro-high-roi-implementations.md) shows how to run the targeted combat and player-report checks.
+
 ## Worked example
 
 [Rail Yard proposal](../../tasks/showdown-updates/rail-yard.json) and [developer report](../evidence/showdown-rail-yard-proposal.md). It shows how extra prevention could stall a Guard matchup, how a spell might clear the charge for a troop, and how a slower game could affect traps. The draft stays in the proposal folder while the team decides which rule and visual checks to try.

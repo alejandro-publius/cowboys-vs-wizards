@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {DECKS, EFFECTS, KEYWORDS, TYPES} from "../src/game/showdown/cards.js";
 import {BOUNTIES, RIVALS} from "../src/game/showdown/progress.js";
@@ -129,6 +130,59 @@ function report(reviewed) {
   return lines.join("\n");
 }
 
+const shipped = {
+  region: Object.fromEntries(TRAIL.map((entry) => [entry.id, entry])),
+  outlaw: Object.fromEntries(BOUNTIES.map((entry) => [entry.id, entry])),
+  card: TYPES,
+  attack: Object.fromEntries(ATTACK_MOVES.map((entry) => [entry.id, entry])),
+};
+
+function canonical(value) {
+  if (Array.isArray(value)) return "[" + value.map((item) => canonical(item ?? null)).join(",") + "]";
+  if (value && typeof value === "object") {
+    return "{" + Object.keys(value).sort().filter((key) => value[key] !== undefined && typeof value[key] !== "function")
+      .map((key) => JSON.stringify(key) + ":" + canonical(value[key])).join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
+
+const sha256 = (value) => createHash("sha256").update(canonical(value)).digest("hex");
+
+// Approval fingerprints: the validated proposal, and only the shipped data it references or exposes.
+function fingerprints(reviewed) {
+  const proposal = {id: reviewed.id, title: reviewed.title, replayChecks: reviewed.replayChecks,
+    changes: reviewed.changes.map(({kind, title, idea, reference}) => ({kind, title, idea, reference: reference.id})),
+    impacts: reviewed.impacts};
+  const cardIds = [...new Set([...reviewed.affectedCards.map(({id}) => id),
+    ...reviewed.changes.filter(({kind}) => kind === "card").map(({reference}) => reference.id)])].sort();
+  const snapshot = {
+    references: reviewed.changes.map(({kind, reference}) => ({kind, id: reference.id, data: shipped[kind][reference.id]})),
+    cards: cardIds.map((id) => {
+      const {keys = []} = TYPES[id];
+      return {card: TYPES[id], ...exposure(id), keywordRules: Object.fromEntries(keys.map((key) => [key, KEYWORDS[key]]))};
+    }),
+  };
+  const proposalSha256 = sha256(proposal);
+  const snapshotSha256 = sha256(snapshot);
+  return {proposalId: reviewed.id, proposalSha256, snapshotSha256,
+    approvalDigest: sha256({proposalSha256, snapshotSha256})};
+}
+
+function checkApproval(reviewed, record) {
+  const current = fingerprints(reviewed);
+  const problems = [];
+  if (!record || typeof record !== "object" || Array.isArray(record)) throw new Error("Decision record must be a JSON object.");
+  if (record.decision !== "approved") problems.push("Decision is " + JSON.stringify(record.decision ?? null) + ", not \"approved\".");
+  if (typeof record.reviewer !== "string" || !record.reviewer.trim()) problems.push("Decision record names no reviewer.");
+  for (const key of ["proposalId", "proposalSha256", "snapshotSha256", "approvalDigest"]) {
+    if (record[key] !== current[key]) {
+      problems.push(key + " mismatch" + (key === "snapshotSha256" ? " (shipped reference, card or deck data changed)" :
+        key === "proposalSha256" ? " (draft changed since review)" : "") + ".");
+    }
+  }
+  return {approved: problems.length === 0, deployPermission: false, current, problems};
+}
+
 function readProposal(path) {
   const source = readFileSync(path, "utf8");
   if (!path.endsWith(".jsonl")) return JSON.parse(source);
@@ -142,11 +196,19 @@ function readProposal(path) {
 
 try {
   const [command, input, ...rest] = process.argv.slice(2);
-  if (rest.length || !input || !["brief", "review", "report"].includes(command)) {
-    throw new Error("Usage: node scripts/review-showdown-update.mjs brief <request> | review <proposal.json|draft.jsonl> | report <proposal.json|draft.jsonl>");
+  const arity = command === "check-approval" ? 1 : 0;
+  if (rest.length !== arity || !input || !["brief", "review", "report", "digest", "check-approval"].includes(command)) {
+    throw new Error("Usage: node scripts/review-showdown-update.mjs brief <request> | review <proposal.json|draft.jsonl> | report <proposal.json|draft.jsonl>" +
+      " | digest <proposal.json|draft.jsonl> | check-approval <proposal.json|draft.jsonl> <decision.json>");
   }
   if (command === "brief") {
     console.log(prompt(input));
+  } else if (command === "digest") {
+    console.log(JSON.stringify(fingerprints(review(readProposal(input))), null, 2));
+  } else if (command === "check-approval") {
+    const result = checkApproval(review(readProposal(input)), JSON.parse(readFileSync(rest[0], "utf8")));
+    console.log(JSON.stringify(result, null, 2));
+    if (!result.approved) process.exitCode = 2;
   } else {
     const reviewed = review(readProposal(input));
     console.log(command === "report" ? report(reviewed) : JSON.stringify(reviewed, null, 2));
