@@ -1,0 +1,1 @@
+Read only receipt-specimen.txt in the current scratch workspace. Respond with exactly its one line. Make no changes and run no commands.

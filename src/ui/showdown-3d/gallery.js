@@ -7,6 +7,7 @@ import { PixelRenderer } from "./graphics/pixel-renderer.js";
 import { attackExample, attackPreviews } from "./attack-preview.js";
 import { mountAttackGallery } from "./attack-gallery.js";
 import { presentationBeats } from "./event-positions.js";
+import { showdownPace } from "./pace.js";
 import { replayCards } from "./replay-cards.js";
 import { bindBattleHud } from "./battle-hud.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "./spell-studies.js";
@@ -332,13 +333,14 @@ export function mountGallery(title, duel, makeAttackStage, soundToggle) {
     canvas.hidden = still.hidden = angle.closest("label").hidden = true;
     playPortraits(id, example, snapshot.pieces, reduced, complete);
   }
+  const reelGap = () => showdownPace(location.search, window.matchMedia("(prefers-reduced-motion: reduce)").matches).reelGap;
   function playReel(entries, index) {
     if (!playingReel || !dialog.open) return;
     if (index === entries.length) return stopReel();
     const [id, mode] = entries[index];
     select(id, true);
     watch(id, mode, () => {
-      if (playingReel) reelTimer = window.setTimeout(() => playReel(entries, index + 1), 460);
+      if (playingReel) reelTimer = window.setTimeout(() => playReel(entries, index + 1), reelGap());
     });
   }
   function setMoves(id) {
@@ -467,7 +469,7 @@ export function mountGallery(title, duel, makeAttackStage, soundToggle) {
       heading.textContent = isReel ? `${index + 1} of ${entries.length} · ${move.label}` : move.label;
       watch(move.cardId, move.mode, () => {
         if (!dialog.open) return;
-        if (index + 1 < entries.length) reelTimer = window.setTimeout(() => play(index + 1), 460);
+        if (index + 1 < entries.length) reelTimer = window.setTimeout(() => play(index + 1), reelGap());
         else repeat.disabled = false;
       });
     };

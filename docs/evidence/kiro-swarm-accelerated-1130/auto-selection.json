@@ -1,0 +1,13 @@
+{
+  "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "client": "Kiro CLI 3.8.0 V3",
+  "sessionId": "sess_8400f1b0-5362-45db-ab9b-f1809556f9ff",
+  "nativeSelectedModel": "auto",
+  "readback": {
+    "side": "cowboy",
+    "stars": 5,
+    "attack": 2,
+    "health": 4,
+    "copies": 3
+  }
+}

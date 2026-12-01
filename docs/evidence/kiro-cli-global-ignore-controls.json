@@ -1,0 +1,41 @@
+{
+  "schema": "kiro-cli-global-ignore-controls/1",
+  "datePacific": "2026-11-30",
+  "trackerItem": "K-019",
+  "app": "Kiro CLI 3.8.0 V3",
+  "model": "claude-opus-5.5",
+  "rule": {
+    "profileFile": "settings/kiroignore",
+    "pattern": "dummy.txt",
+    "scope": "Isolated Kiro profile and synthetic fixtures"
+  },
+  "globalRule": {
+    "session": "sess_0edd0409-ba0e-4532-9397-7734353de346",
+    "visibleRead": "completed",
+    "syntheticRead": "failed",
+    "deniedByIgnoreRule": true,
+    "fixtureOnly": true
+  },
+  "withoutRule": {
+    "session": "sess_929b8f86-2c29-431a-b6be-d504e0145a26",
+    "visibleRead": "completed",
+    "syntheticRead": "completed",
+    "deniedByIgnoreRule": false,
+    "fixtureOnly": true
+  },
+  "workspaceFileRootPattern": {
+    "session": "sess_87021346-ad26-4145-a6dd-09cc7bee047e",
+    "visibleRead": "completed",
+    "syntheticRead": "completed",
+    "deniedByIgnoreRule": false,
+    "fixtureOnly": true
+  },
+  "workspaceFileBasenamePattern": {
+    "session": "sess_b69a9491-70c0-4fe7-be37-f365ca83d7f6",
+    "visibleRead": "completed",
+    "syntheticRead": "completed",
+    "deniedByIgnoreRule": false,
+    "fixtureOnly": true
+  },
+  "scopeLimits": "Direct native Read File only. Two workspace-file controls returned the synthetic fixture. The test session did not expose native Grep or Glob."
+}

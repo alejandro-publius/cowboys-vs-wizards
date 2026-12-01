@@ -1,0 +1,305 @@
+{
+  "schema": "showdown-deck-readability-fix/1",
+  "recordedDatePacific": "2026-11-30",
+  "author": "Kiro CLI (claude-opus-5.5), session sess_63fd4acd-cc06-46fc-8d16-1388cfab9fb2: CSS fix, harness and run",
+  "base": "f5e83b7d05fd1e2b68c6ddf75e66124574ee37c4",
+  "scope": "Headless Chrome geometry, computed style and keyboard checks. Human and physical device tests are pending.",
+  "change": {
+    "src/ui/showdown-3d/outpost.css": [
+      "#builder-rows grid track minmax(min(215px, 46%), 1fr) -> minmax(min(215px, 100%), 1fr): below about 470px of row width the illustrated cards go to one column instead of two squeezed ones; 3 columns stay at 768 and 1280",
+      ".builder-stepper columns 38px -> 44px and button min-height 40px -> 44px (the 460px media rule already used 44px)"
+    ],
+    "src/ui/showdown.css": [
+      "#builder-problems font-size max(1rem, 16px) for both the graybox and illustrated builder"
+    ]
+  },
+  "tradeOff": "At 390px the builder stacks one card per row. Vertical scroll height grew from 1041px to 2201px.",
+  "checks": {
+    "geometryAndInputChecks": 104,
+    "views": 8,
+    "failedBefore": 14,
+    "failedAfter": 0,
+    "existing": [
+      {
+        "command": "node --test tests/match/showdown-modes.test.js",
+        "exit": 0,
+        "result": "15 pass, 0 fail"
+      },
+      {
+        "command": "node scripts/build-graybox.mjs",
+        "exit": 0
+      },
+      {
+        "command": "node scripts/browser-showdown-modes-check.mjs dist/cowboys-vs-wizards-board-duel.html <worker>/modes-check",
+        "exit": 0,
+        "result": "23 checks passed"
+      },
+      {
+        "command": "node scripts/browser-showdown-deck-check.mjs dist/cowboys-vs-wizards-board-duel.html <worker>/deck-check",
+        "exit": 0,
+        "result": "6 checks passed (keyboard Cancel keeps the save byte-identical, keyboard Save + reload, edited deck dealt)"
+      },
+      {
+        "command": "node scripts/browser-showdown-deck-check.mjs dist/cowboys-vs-wizards-showdown-3d.html <worker>/deck-check-3d",
+        "exit": 0,
+        "result": "6 checks passed on the illustrated build"
+      }
+    ]
+  },
+  "builds": {
+    "before": {
+      "rootSha256": "25e96a68661d26d6c93d612a7754ba4266ac157b66cdd2bdbb5a73d34cebcfbe",
+      "threeDSha256": "25e96a68661d26d6c93d612a7754ba4266ac157b66cdd2bdbb5a73d34cebcfbe",
+      "grayboxSha256": "c7de3b18a4c2951aafafc23853af6f8c1aae576feecb745247421349fce0451e",
+      "threeDIdenticalToRoot": true
+    },
+    "after": {
+      "rootSha256": "b6f2299bd48afaf1d3a7cfbc24ea18f8dd9578ef9e62194dc17375f6bcee6a4d",
+      "threeDSha256": "b6f2299bd48afaf1d3a7cfbc24ea18f8dd9578ef9e62194dc17375f6bcee6a4d",
+      "grayboxSha256": "7c0c62bc309406e5edead052171b8d071dd49cbafa2bb3f468fd7df8b7104bc2",
+      "threeDIdenticalToRoot": true
+    },
+    "chrome": {
+      "path": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "version": "Chrome/158.0.8127.89",
+      "profileInsideWorkerDir": true
+    }
+  },
+  "redGreen": [
+    {
+      "route": "/",
+      "viewport": "320x700",
+      "before": {
+        "columns": 2,
+        "minArtW": 102.6,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 15,
+        "scrollWidth": 320,
+        "failed": [
+          "R1 card art >= 150px",
+          "R4.2 deck status font >= 16px"
+        ]
+      },
+      "after": {
+        "columns": 1,
+        "minArtW": 251.5,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 16,
+        "scrollWidth": 320,
+        "failed": []
+      }
+    },
+    {
+      "route": "/",
+      "viewport": "390x844",
+      "before": {
+        "columns": 2,
+        "minArtW": 134.1,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 15,
+        "scrollWidth": 390,
+        "failed": [
+          "R1 card art >= 150px",
+          "R4.2 deck status font >= 16px"
+        ]
+      },
+      "after": {
+        "columns": 1,
+        "minArtW": 314.5,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 16,
+        "scrollWidth": 390,
+        "failed": []
+      }
+    },
+    {
+      "route": "/",
+      "viewport": "768x1024",
+      "before": {
+        "columns": 3,
+        "minArtW": 177.7,
+        "minStepper": {
+          "w": 44,
+          "h": 40
+        },
+        "statusFontPx": 15,
+        "scrollWidth": 768,
+        "failed": [
+          "R3.1 stepper >= 44x44",
+          "R4.2 deck status font >= 16px",
+          "no horizontally clipped or off-screen content"
+        ]
+      },
+      "after": {
+        "columns": 3,
+        "minArtW": 177.7,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 16,
+        "scrollWidth": 768,
+        "failed": []
+      }
+    },
+    {
+      "route": "/",
+      "viewport": "1280x800",
+      "before": {
+        "columns": 3,
+        "minArtW": 317.1,
+        "minStepper": {
+          "w": 44,
+          "h": 40
+        },
+        "statusFontPx": 15,
+        "scrollWidth": 1280,
+        "failed": [
+          "R3.1 stepper >= 44x44",
+          "R4.2 deck status font >= 16px",
+          "no horizontally clipped or off-screen content"
+        ]
+      },
+      "after": {
+        "columns": 3,
+        "minArtW": 317.1,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 16,
+        "scrollWidth": 1280,
+        "failed": []
+      }
+    },
+    {
+      "route": "/graybox/",
+      "viewport": "320x700",
+      "before": {
+        "columns": 1,
+        "minArtW": null,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 15,
+        "scrollWidth": 320,
+        "failed": [
+          "R4.2 deck status font >= 16px"
+        ]
+      },
+      "after": {
+        "columns": 1,
+        "minArtW": null,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 16,
+        "scrollWidth": 320,
+        "failed": []
+      }
+    },
+    {
+      "route": "/graybox/",
+      "viewport": "390x844",
+      "before": {
+        "columns": 1,
+        "minArtW": null,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 15,
+        "scrollWidth": 390,
+        "failed": [
+          "R4.2 deck status font >= 16px"
+        ]
+      },
+      "after": {
+        "columns": 1,
+        "minArtW": null,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 16,
+        "scrollWidth": 390,
+        "failed": []
+      }
+    },
+    {
+      "route": "/graybox/",
+      "viewport": "768x1024",
+      "before": {
+        "columns": 1,
+        "minArtW": null,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 15,
+        "scrollWidth": 768,
+        "failed": [
+          "R4.2 deck status font >= 16px"
+        ]
+      },
+      "after": {
+        "columns": 1,
+        "minArtW": null,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 16,
+        "scrollWidth": 768,
+        "failed": []
+      }
+    },
+    {
+      "route": "/graybox/",
+      "viewport": "1280x800",
+      "before": {
+        "columns": 1,
+        "minArtW": null,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 15,
+        "scrollWidth": 1280,
+        "failed": [
+          "R4.2 deck status font >= 16px"
+        ]
+      },
+      "after": {
+        "columns": 1,
+        "minArtW": null,
+        "minStepper": {
+          "w": 44,
+          "h": 44
+        },
+        "statusFontPx": 16,
+        "scrollWidth": 1280,
+        "failed": []
+      }
+    }
+  ],
+  "harnessSha256": "fe1e97edbf45c89213a17d7cdc628c08da8f26d85ec4f4c544126d6644001026",
+  "sourceFiles": {
+    "src/ui/showdown-3d/outpost.css": "491f70d09225760f7c34fbee61ad78647ef41b908fdab4ec11959801e1dce017",
+    "src/ui/showdown.css": "445ca2b3b38b27043c92abf51335b624a3008c4dc32332436646d591f48d2cbf"
+  }
+}

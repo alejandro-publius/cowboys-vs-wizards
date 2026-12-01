@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "model": "claude-opus-5.5",
+  "kiroSession": "sess_514f8653-67f4-494a-8e25-da3ff4f9e280",
+  "nodeVersion": "26.0.0",
+  "historicalInputCommit": "eedab9385931e093e156fdb7885c470eb2ec64eb",
+  "strictHistoricalReplay": true,
+  "suites": [
+    {
+      "name": "tests/game/frontier-kit-seeded-rng.test.js",
+      "passed": 12
+    },
+    {
+      "name": "tests/game/dec4-frontier-kit.test.js",
+      "passed": 10
+    },
+    {
+      "name": "tests/game/frontier-balance-gate.test.js",
+      "passed": 6
+    },
+    {
+      "name": "experiments/boot-hill-poker/engine.test.mjs",
+      "passed": 11
+    }
+  ],
+  "totalPassed": 39,
+  "skipped": 0,
+  "independentCoordinatorRunPassed": 39,
+  "poker": {
+    "standard": {
+      "exit": 0,
+      "tuneCowboyWins": 500,
+      "holdoutCowboyWins": 500
+    },
+    "standPat": {
+      "exit": 2,
+      "tuneCowboyWins": 295,
+      "holdoutCowboyWins": 308
+    },
+    "gamesPerCohortPerArm": 1000
+  },
+  "claim": "Both games reuse the seeded generator and paired cohort audit. Their game rules and user interfaces stay separate."
+}

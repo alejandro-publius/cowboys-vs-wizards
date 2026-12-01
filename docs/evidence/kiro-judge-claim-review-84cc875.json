@@ -1,0 +1,103 @@
+{
+  "schema": "a018-judge-evidence-review/1",
+  "candidate": "84cc8755f0e3e6cd07d61dede2aa4fac3eabbf95",
+  "reviewer": {
+    "app": "Kiro CLI",
+    "session": "sess_189e5f8f-6210-47a3-ac97-c2d9391f9e03",
+    "model": "claude-opus-5.5",
+    "date": "2026-11-30 America/Los_Angeles",
+    "mode": "read-only except this file; no Git, deploy, external action or entrant reflection"
+  },
+  "inputIdentity": {
+    "author": "Codex",
+    "method": "Verify the reviewed snapshot hashes against the files staged from the pinned Git candidate before editing the packet.",
+    "inputsSha256Prefix": {
+      "AGENTS.md": "ad13185d77be3aea",
+      "docs/submission/devpost-packet.md": "1f2f4331433f3bc2",
+      "docs/submission/kiro-brag-sheet.md": "099c204a7a25a048",
+      "docs/kiro-brag-sheet.md": "10c8637492da0592",
+      "docs/JUDGE-GUIDE.md": "bb7c4894a6792710",
+      "docs/evidence/kiro-provenance-index-1130.md": "8fdccfaccad52891",
+      "docs/evidence/billy-seat-audit/kiro-run.json": "c69465d24cb0bc5d"
+    }
+  },
+  "checksRunThisSession": [
+    {
+      "command": "node scripts/billy-balance-gate.mjs --arm baseline",
+      "exit": 2,
+      "output": "100000 duels match result.json (protocol 19505748..., CSV 94716782...). NSB-1 RED Cowboy 59.792%; NSB-2 PASS 9.412 pp"
+    },
+    {
+      "command": "node scripts/billy-balance-gate.mjs --arm candidate",
+      "exit": 0,
+      "output": "NSB-1 PASS Cowboy 51.92%; NSB-2 PASS 8.136 pp (limit 10.412). Ready for Fable/Alex review only"
+    },
+    {
+      "check": "Arithmetic from docs/evidence/billy-seat-audit/result.json",
+      "result": "Cowboy 29896/50000=59.792% -> 25960/50000=51.920%; first-to-act 29706/50000=59.412% -> 29068/50000=58.136%. Matches packet."
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": "Potential Impact",
+      "bestExample": "Scout the Graveyard Dragon from Wanted (?room=wanted) and take the Ranger's turn",
+      "author": "Not recorded for the Wanted scouting room. The underlying seed-3 turn-5 position came from a Kiro CLI worker (Claude Opus 5.5) on kiro/graywave-overnight-turn, 2026-11-19 (showdown-turn-k095.md).",
+      "independentCheck": "Kiro CLI 3.8.0 session sess_1f7dcec5-2100-4f90-91f7-5b6028d8c7d9: check-pages-tree.mjs --browser on 26027dfa9a6393ff50df576fa64202a023cdd2b5, 44 tests, 0 browser errors, both Wanted reward paths at 390px (showdown-book-wanted-26027df.json). Whether this session is independent of the author is unknown.",
+      "coordinatorCheck": "None found for the Wanted room.",
+      "gaps": [
+        "First-time player test outstanding (disclosed)",
+        "Replay-motion probe timed out (disclosed in the evidence map)"
+      ]
+    },
+    {
+      "criterion": "Technological Implementation",
+      "bestExample": "kiro-contest-run.md#balance-run and billy-seat-audit",
+      "author": "See headline: Kiro CLI proposal, Kiro CLI recorder session sess_80b77245...",
+      "independentCheck": "wf_27f8bf0bb063c889 (showdown-seat-auditor); this session's gate rerun",
+      "measured": "See headline",
+      "gaps": "See headline gaps"
+    },
+    {
+      "criterion": "Design",
+      "bestExample": "The same Dragon as poster, opponent and earned deck card (README#from-a-wanted-poster-to-your-deck)",
+      "author": "Fable 5.2 designed the rules, cards, bosses and art direction (packet 'Who did what'). The implementer of the Wanted-to-deck journey is not named in the README, gallery or PROJECT-STATUS. Gallery captures at 79c1d0d40d7575967059fecf9b7ef3551a563e4d were taken by an unnamed 'runner'.",
+      "independentCheck": "The same Kiro CLI 3.8.0 run at 26027df: extended journey saved a legal 16-card deck with both captures and reloaded it.",
+      "gaps": [
+        "Capture author is not named",
+        "Illustration source and asset provenance are marked OWNER in the packet",
+        "No human design review is recorded"
+      ]
+    },
+    {
+      "criterion": "Innovation / Idea",
+      "bestExample": "Saloon's recorded Dragon deal / ?turn=dragon-c5: choose a target, reveal outcomes, take over the Ranger's turn",
+      "author": "Kiro CLI workers (Claude Opus 5.5): seed 3 on kiro/graywave-overnight-turn (2026-11-19); seed 70 on kiro/showdown-sprint-paired from 2fcf39b (2026-11-20). The search ran Kiro CLI over 64 held-out seeds (K-080/K-082, rival-README.md). Fable designed the game and owns the wording.",
+      "independentCheck": "Scripts only, no human. PR 165 records 606 tests and 29 HTTP browser checks; the runner was not verified here. The Crew browser handoff was blocked (K-076).",
+      "historicalScope": "Recorded against 96adf60 (November 20). The packet's History section labels it a November 20 draft.",
+      "gaps": [
+        "Bot lines, not human results (disclosed)"
+      ]
+    },
+    {
+      "criterion": "Presentation",
+      "bestExample": "JUDGE-GUIDE.md and the 1:20 November 26 cut",
+      "author": "Codex recorded the November 26 demo (packet). Narration is Kokoro am_michael TTS. Footage is from the public game at b69ca6204d2fce52aa588e227279a49249605014. JUDGE-GUIDE author not recorded.",
+      "independentCheck": "None found",
+      "gaps": [
+        "Public YouTube URL pending (disclosed)",
+        "The 0:38 chapter's 'A separate reviewer used this spec' inherits the headline spec gap"
+      ]
+    }
+  ],
+  "keyAttributions": {
+    "recordedSeatAudit": "Kiro CLI sess_80b77245-2802-4723-8ea0-d34651c4851e recorded the 100,000 duels. Workflow wf_27f8bf0bb063c889 independently verified all four commands.",
+    "workflowStill": "Native wf_87723b3404bba1fc still shows reset through proposal. The separate completed local run provided the recorded review.",
+    "freshSeedHoldout": "Codex measured the 10,000-game sample. Kiro ran the full replay verifier.",
+    "referee": "Claude Code classified alternate-action disagreements in the Python referee check."
+  },
+  "openGates": [
+    "Final submission candidate approval and final claim reconciliation",
+    "First-time player observations",
+    "Public narrated demo"
+  ]
+}

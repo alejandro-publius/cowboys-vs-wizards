@@ -1,12 +1,10 @@
 # Kiroween submission packet: Showdown
 
-Draft for Alex’s review. The pitch and Built With tags below are ready to paste into Devpost. [Play the Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Judge walkthrough](../JUDGE-GUIDE.md) · [Watch the gameplay trailer](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Demo transcript and captions](judge-demo-narration.md)
+Draft for Alex’s review. The pitch and Built With tags below are ready to paste into Devpost. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Judge walkthrough](../JUDGE-GUIDE.md) · [Watch the gameplay trailer](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Demo transcript and captions](judge-demo-narration.md)
 
 ## Pitch
 
-In Cowboys vs. Wizards, the Graveyard Dragon can burn your whole line. Win its fifth bounty hunt and you can put that same monster in your deck. This haunted Western card game starts at Boot Hill with 16 cards and a six-stop Trail. Even a first-time visitor can walk into the Night Shift Saloon, take the Ranger’s place on a recorded hunt and decide whom to shoot. [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
-
-At another Saloon table, Kiro CLI proposed taking an attack point from Billy. A separate reviewer used a written Kiro spec to check it. Across 100,000 held-out bot duels, the Cowboys’ win rate moved from 59.792% to 51.920%. The Saloon lets players try the proposal while the Trail keeps Billy’s original attack. Other game makers can rerun the same balance check with `node scripts/billy-balance-gate.mjs --arm candidate`. [Kiro spec](../../.kiro/specs/night-shift-balance-contract/requirements.md) · [Recorded workflow](../evidence/kiro-night-shift-native.png) · [Audit and reproduction steps](../evidence/billy-seat-audit/README.md)
+In Cowboys vs. Wizards, your Outrider can shoot the Skeleton blocking the road or ride past it to hit the Wizard Base. If you ride, the Skeleton lives to fight again. Start with a 16-card deck at Boot Hill and fight through six Trail battlefields. When the Graveyard Dragon burns your whole line, learn its moves and come back with a better deck. Win five hunts against it and you can play the Dragon yourself. [Try Ride or Fight?](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e) · [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
 
 ## What a judge can try
 
@@ -15,7 +13,7 @@ At another Saloon table, Kiro CLI proposed taking an attack point from Billy. A 
 | Potential impact | A first-time strategy player can [scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) and try their own move before putting a career win on the line. The [build notes](../PROJECT-STATUS.md#current-build) track the outstanding first-time player test. |
 | Technological implementation | Follow one [recorded Kiro review](../evidence/kiro-contest-run.md#balance-run) from a proposed card edit to a reviewer’s decision. The [paired-seed audit](../evidence/billy-seat-audit/README.md) lets another developer repeat the larger experiment. |
 | Design | The same Dragon appears as a bounty poster, an opponent and an earned deck card. [See the hunt and deck on real screens](../../README.md#from-a-wanted-poster-to-your-deck). |
-| Innovation / idea | Choose a target in the Saloon’s recorded Dragon deal, reveal what happened to each choice, then [take over the Ranger’s turn](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5). |
+| Innovation / idea | Take the Ranger’s turn in a recorded Dragon hunt. Try a different target and see how the choice changes the fight. [Play the turn](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5). |
 | Presentation | The [judge walkthrough](../JUDGE-GUIDE.md) opens on a playable choice and links to the original Kiro evidence. The public video link is still pending. |
 
 ## Built With
@@ -24,7 +22,13 @@ Kiro, JavaScript, Node.js, Three.js, Python, fast-check, GitHub Actions, GitHub 
 
 Kiro features used here include CLI Workflows, separate preparer and reviewer agents, specs, hooks, scoped steering, a Power with MCP tools, and a scheduled Kiro Crew run. [Feature-by-feature evidence](#how-kiro-was-used-on-showdown) · [Tracked Kiro project files](../../.kiro/)
 
-## The Kiro balance decision
+## How we built it with Kiro
+
+Kiro helps us test routes through the game, reproduce bugs, and review balance proposals before they reach players. In one review, Kiro CLI proposed taking an attack point from Billy. A separate reviewer measured the change against the written balance contract on matching deals. The Trail still uses Billy’s current card while the proposal awaits a design decision. [Balance contract](../../.kiro/specs/night-shift-balance-contract/requirements.md) · [Workflow proposal still](../evidence/kiro-night-shift-native.png) · [Audit and reproduction steps](../evidence/billy-seat-audit/README.md)
+
+<a id="the-kiro-balance-decision"></a>
+
+### Billy’s proposed balance change
 
 | | Billy 2 attack (current card) | Billy 1 attack (proposal) |
 | --- | --- | --- |
@@ -40,7 +44,7 @@ The two versions share the first 29 events of the recorded deal. All of these re
 - Proposal: Kiro CLI proposed three one-number changes in an isolated worktree. The reviewer passed only Billy, with Cowboy wins of 60.75% → 50.25% on tuning seeds and 59.00% → 51.00% on holdout seeds ([Kiro run](../evidence/kiro-contest-run.md#balance-run)).
 - Written gate: NSB-1 and NSB-2 in the [balance contract spec](../../.kiro/specs/night-shift-balance-contract/requirements.md). The balancing agent never edits that file. The economist review still has findings E1 and E3 open.
 - Review and replay: a separate reviewer step decides. The audit Workflow `wf_27f8bf0bb063c889` completed. A read-only Kiro CLI review checked the replay ([seat audit](../evidence/billy-seat-audit/README.md) · [Billy replay](../evidence/billy-replay.md)). On November 26 we reran the gate for both arms. It re-derived the totals from all 100,000 recorded duels and verified both audit digests. The current card missed the faction target (exit 2). The proposal passed both requirements (exit 0). [Gate and recorded results](../evidence/billy-seat-audit/README.md)
-- Control: in native Workflow `wf_3e26f2fcd93c25a1`, Kiro chose its own card six times and the reviewer rejected all six.
+- Control: in native Workflow `wf_3e26f2fcd93c25a1`, Kiro chose its own card six times and the reviewer rejected all six. The workflow then ended at its configured attempt limit.
 
 ## What has been played, by whom
 
@@ -56,9 +60,9 @@ The current 1:20 review cut follows Billy’s shot and the turn-nine choice. It 
 
 ## Project
 
-The retro title opens Campaign and Even Fight through Play. It also links to Attacks, Camp, and the Night Shift Saloon. In the Saloon, the performers replay Kiro’s recorded shift while the rules engine runs the player’s choices in the browser. On turn nine, attacking the Headless Horseman costs the Cowboys the duel. Taking cover from the same position wins it. The developers can also witness an active Kiro shift on their own computer. [Play the Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Local live feed](../evidence/kiro-saloon-live-witness.md)
+Play opens Campaign and Even Fight. Win Trail duels to earn cards in Camp, unlock Wanted hunts, or challenge someone in a local two-player match. The character book and Attacks gallery let you study a move before using it. Wins, rewards, and decks share a browser save. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Lightweight Camp](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
 
-Camp holds the Trail, rivals, two Wanted bounties, packs, the 16-card deck builder and local two-player games. Wins, rewards and decks share a browser save. Ride or Fight? lets a player try a second tactical decision with the Outrider. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Lightweight Camp](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
+The recorded Saloon review is a development exhibit. Try Billy’s proposed attack and then take over a losing deal against the Headless Horseman. The developer live feed runs on a local witness build. [Recorded review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Local live feed](../evidence/kiro-saloon-live-witness.md)
 
 ## Who did what
 
@@ -84,7 +88,7 @@ The evidence files linked below are authoritative. The [judge write-up](kiro-bra
 
 **Saloon: recorded vs. live.** Public builds replay only the checked-in recording. Live mode is opt-in: `?saloon=live` on a loopback HTTP page served by `scripts/night-shift-saloon.mjs`. In one native session, nine `fs_write` events reached the screen. At a 3,000 ms poll they took 154–2,818 ms, and at 1,000 ms they took 298–827 ms. The run used one machine, headless Chrome and an undeployed candidate. The 2-second target has no approved source ([live witness](../evidence/kiro-saloon-live-witness.md)).
 
-**Workflows.** `wf_87723b3404bba1fc` covered the balance run; its [still](../evidence/kiro-night-shift-native.png) was rendered from the CLI stream. `wf_3e26f2fcd93c25a1` ran the six-attempt control. `wf_27f8bf0bb063c889` ran the audit. Earlier, `independent-release-review` passed on its pinned revision and refused a mismatched one ([native release review](../evidence/showdown-native-release-workflow.md)).
+**Workflows.** The [still from `wf_87723b3404bba1fc`](../evidence/kiro-night-shift-native.png) shows reset, preparation and proposal. The separately completed local run supplied the [numeric review](../evidence/kiro-contest-run.md#balance-run). `wf_3e26f2fcd93c25a1` ran the six-attempt control. `wf_27f8bf0bb063c889` ran the audit. Earlier, `independent-release-review` passed on its pinned revision and refused a mismatched one ([native release review](../evidence/showdown-native-release-workflow.md)).
 
 ## Implementation
 

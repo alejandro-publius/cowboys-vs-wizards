@@ -1,0 +1,19 @@
+{
+  "name": "singularity-capture-receipt-review",
+  "description": "Bind one captured Showdown attack to its browser build, decoded clip and cue receipt. Refuse a different build.",
+  "inputs": {},
+  "steps": [
+    {
+      "type": "step",
+      "id": "capture-intake",
+      "agent": "wf-coder",
+      "prompt": "Run exactly /opt/homebrew/bin/python3 .artifacts/reel-check/verify.py produce in the workflow workspace. It writes the disposable handoff file for the pinned capture. Leave tracked files alone. On success state source and handoff digest and signal success to parent."
+    },
+    {
+      "type": "step",
+      "id": "review-and-refuse",
+      "agent": "wf-coder",
+      "prompt": "Upstream result: {{previous.output}}. Read .artifacts/reel-check/handoff.json. Then run exactly /opt/homebrew/bin/python3 .artifacts/reel-check/verify.py review. It recomputes identities, runs a deliberate wrong-build control and decodes frame count. Report both verdicts, the card and target, and expected/observed orb timing. No visual approval. On both expected outcomes signal success to parent."
+    }
+  ]
+}

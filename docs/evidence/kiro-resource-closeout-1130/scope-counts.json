@@ -1,0 +1,21 @@
+{
+  "source": "1dd92a17cff76d7c71ff9582fa0368d12625c4ae",
+  "trace": {
+    "specs": 54,
+    "clauses": 859,
+    "proven": 561,
+    "orphans": 298,
+    "duplicates": 0,
+    "problems": 0,
+    "unresolved": 0
+  },
+  "command": "node scripts/trace.mjs --json",
+  "openRule": "CARD-WIZARD-HELLFIRE-04",
+  "cardClauseSubset": {
+    "total": 443,
+    "linked": 442,
+    "unlinked": [
+      "CARD-WIZARD-HELLFIRE-04"
+    ]
+  }
+}
