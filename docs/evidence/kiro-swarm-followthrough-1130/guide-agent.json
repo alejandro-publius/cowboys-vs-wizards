@@ -1,0 +1,12 @@
+{
+  "kiroVersion": "3.8.0",
+  "harness": "v2",
+  "model": "claude-opus-5.5",
+  "slashCommand": "/guide",
+  "modeObserved": "kiro_guide",
+  "question": "Which CLI command lists available agents for selecting Showdown reviewers?",
+  "introspectionSteps": 1,
+  "answer": "kiro-cli agent list",
+  "indexedSource": "commands/agent.md",
+  "coordinatorVerifiedCommandInCliHelp": true
+}

@@ -1,0 +1,157 @@
+{
+  "date": "2026-11-30",
+  "timeZone": "America/Los_Angeles",
+  "client": "Kiro CLI 3.8.0 V3",
+  "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "workflowId": "wf_bb0b4ebf747e36d6",
+  "status": "completed",
+  "inputs": {
+    "card": "cowboy-billy",
+    "proposal": "review existing"
+  },
+  "steps": [
+    {
+      "nodeId": "author-proposal",
+      "sessionId": "sess_4896bb14-36f0-4e8e-a73a-862039c1e5c6",
+      "modelId": "claude-opus-5.5",
+      "effortLevel": "low",
+      "status": "completed",
+      "completionSignal": "success"
+    },
+    {
+      "nodeId": "review-spec",
+      "sessionId": "sess_8bf85e57-2a34-46e4-9ef3-ab14fa4d1e1d",
+      "modelId": "claude-opus-5.5",
+      "effortLevel": "low",
+      "status": "completed",
+      "completionSignal": "success"
+    },
+    {
+      "nodeId": "register-check",
+      "sessionId": "sess_c200bf77-479b-4d02-b72a-86c7d81413c8",
+      "modelId": "claude-opus-5.5",
+      "effortLevel": "low",
+      "status": "completed",
+      "completionSignal": "success"
+    },
+    {
+      "nodeId": "balance-sample",
+      "sessionId": "sess_5eec1eaa-b2c1-4062-8e2f-feb95bb7726c",
+      "modelId": "claude-opus-5.5",
+      "effortLevel": "low",
+      "status": "completed",
+      "completionSignal": "success"
+    }
+  ],
+  "credits": [
+    {
+      "usage": 2.953194690878939,
+      "unit": "credit",
+      "unitPlural": "credits"
+    }
+  ],
+  "gate": {
+    "passed": true,
+    "checks": [
+      "fast-check G1,G2,G3,G4 seed 23820 x60",
+      "scripts/verify-duel.mjs",
+      "scripts/showdown-smoke.mjs --from 0 --count 8 --json"
+    ]
+  },
+  "independentCheck": {
+    "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+    "card": "cowboy-billy",
+    "proposal": "review existing",
+    "before": null,
+    "after": null
+  },
+  "independentSample": {
+    "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+    "card": "cowboy-billy",
+    "proposal": "review existing",
+    "before": null,
+    "after": null,
+    "baseline": {
+      "results": {
+        "games": 200,
+        "cowboy": 125,
+        "wizard": 75,
+        "draw": 0,
+        "first": 113,
+        "second": 87
+      },
+      "byOpener": {
+        "cowboy": {
+          "games": 100,
+          "cowboy": 69,
+          "wizard": 31,
+          "draw": 0
+        },
+        "wizard": {
+          "games": 100,
+          "cowboy": 56,
+          "wizard": 44,
+          "draw": 0
+        }
+      },
+      "card": {
+        "side": "cowboy",
+        "name": "Billy",
+        "kind": "troop",
+        "showdownOnly": false,
+        "copies": 2,
+        "status": "observed",
+        "gamesPlayed": 130,
+        "plays": 165,
+        "engineStats": {
+          "stars": 5,
+          "attack": 2,
+          "health": 4
+        }
+      },
+      "recordsSha256": "c63067b2d63ea525fd8a6e33bd97d6ad0c5f72d292a02eede4c0ee5f571e70f5"
+    },
+    "candidate": {
+      "results": {
+        "games": 200,
+        "cowboy": 125,
+        "wizard": 75,
+        "draw": 0,
+        "first": 113,
+        "second": 87
+      },
+      "byOpener": {
+        "cowboy": {
+          "games": 100,
+          "cowboy": 69,
+          "wizard": 31,
+          "draw": 0
+        },
+        "wizard": {
+          "games": 100,
+          "cowboy": 56,
+          "wizard": 44,
+          "draw": 0
+        }
+      },
+      "card": {
+        "side": "cowboy",
+        "name": "Billy",
+        "kind": "troop",
+        "showdownOnly": false,
+        "copies": 2,
+        "status": "observed",
+        "gamesPlayed": 130,
+        "plays": 165,
+        "engineStats": {
+          "stars": 5,
+          "attack": 2,
+          "health": 4
+        }
+      },
+      "recordsSha256": "c63067b2d63ea525fd8a6e33bd97d6ad0c5f72d292a02eede4c0ee5f571e70f5"
+    },
+    "winnerChanges": {},
+    "measured": false
+  }
+}

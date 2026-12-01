@@ -1,5 +1,7 @@
 // Run after node scripts/build-graybox.mjs --diorama, with playwright-core and Chromium installed.
-// npx -p playwright-core@1.64.1 node tests/match/character-book-replay.browser.mjs [built HTML]
+// npx -p playwright-core@1.64.1 node tests/match/character-book-replay.browser.mjs [built HTML | http(s) URL]
+// The current route is / of the staged Pages tree (node scripts/stage-pages.mjs; dist/web/index.html,
+// byte-identical to dist/cowboys-vs-wizards-showdown-3d.html), e.g. served at http://127.0.0.1:<port>/.
 import assert from "node:assert/strict";
 import {existsSync} from "node:fs";
 import {createRequire} from "node:module";
@@ -10,7 +12,8 @@ import {checkTitleArt} from "../../scripts/check-title-art.mjs";
 const bin = process.env.PATH.split(path.delimiter).find(dir => existsSync(path.join(dir, "playwright-core")));
 const require = createRequire(bin ? path.join(bin, "..", "package.json") : import.meta.url);
 const {chromium} = require("playwright-core");
-const site = pathToFileURL(path.resolve(process.argv[2] ?? "dist/cowboys-vs-wizards-showdown-3d.html"));
+const target = process.argv[2] ?? "dist/cowboys-vs-wizards-showdown-3d.html";
+const site = /^https?:\/\//.test(target) ? new URL(target) : pathToFileURL(path.resolve(target));
 const browser = await chromium.launch({executablePath: process.env.CHROME_PATH, args: ["--enable-unsafe-swiftshader"]});
 
 async function checkPracticeFallback(page, book, noWebGL) {
@@ -73,6 +76,20 @@ async function checkReplay(viewport, {reduced = false, noWebGL = false, loseWebG
     const billy = book.locator('[data-id="cowboy-mounted-billy"]');
     await billy.click();
     const watch = book.locator(".book-watch");
+    // Record every state of the replay canvas in the page. A slow software-GL frame can delay the
+    // driver past the whole motion, so the motion is read from this log, never from one late poll.
+    const replayWorld = page.locator(".sd-gallery .sd-attack-world");
+    assert.equal(await replayWorld.count(), 1);
+    await replayWorld.evaluate(world => {
+      world.motionLog = [];
+      const result = world.closest(".sd-gallery").querySelector(".sd-attack-result");
+      const note = () => world.motionLog.push({mode: world.dataset.previewMode ?? null, motion: world.dataset.motion ?? null,
+        hidden: world.hidden, result: result.textContent});
+      new MutationObserver(note).observe(world, {attributes: true, attributeFilter: ["data-motion", "data-preview-mode", "hidden"]});
+      new MutationObserver(note).observe(result, {childList: true, characterData: true, subtree: true});
+    });
+    const armMotion = () => replayWorld.evaluate(world => { world.motionLog = []; });
+    await armMotion();
     if (noWebGL) await page.locator(".sd-replay-cards").evaluate(cards => {
       cards.targetStates = [];
       // Record each visible target change so a slow browser driver cannot miss the contact frame.
@@ -112,10 +129,28 @@ async function checkReplay(viewport, {reduced = false, noWebGL = false, loseWebG
         assert.match(await cards.innerText(), /Mounted Billy/);
         assert.match(await cards.innerText(), mode === "ride" ? /Base/i : /Skeleton/);
         assert.match(await cards.innerText(), mode === "ride" ? /4\s*orbs?/i : /defeated/i);
+        await result.filter({hasText: expected}).waitFor();
+        const log = await world.evaluate(el => el.motionLog.splice(0));
+        assert.deepEqual(log.filter(entry => entry.motion), [], "the still replay never starts canvas motion");
       } else {
-        await dialog.locator(`.sd-attack-world[data-preview-mode="${mode}"][data-motion]`).waitFor();
+        await result.filter({hasText: expected}).waitFor();
+        const log = await world.evaluate(el => el.motionLog.splice(0));
+        const moving = log.filter(entry => entry.motion);
+        assert.ok(moving.length > 0, `the ${mode} replay starts canvas motion: ${JSON.stringify(log)}`);
+        assert.ok(moving.every(entry => entry.mode === mode && !entry.hidden && entry.result === "Mounted Billy vs. " +
+          (mode === "ride" ? "Wizard Base" : "Skeleton")), `the visible ${mode} motion names its matchup: ${JSON.stringify(moving)}`);
+        // Beats are timed, so a slow frame may skip the short burial beat; the shot or ride always leads.
+        const beats = mode === "ride" ? ["ride"] : ["gun", "burial"];
+        const seen = moving.map(entry => entry.motion).filter((kind, i, kinds) => kind !== kinds[i - 1]);
+        assert.ok(seen[0] === beats[0] && seen.every((kind, i) => i === 0 || beats.indexOf(kind) > beats.indexOf(seen[i - 1])),
+          `Mounted Billy's ${mode} plays its own beats in order: ${seen.join(", ")}`);
+        const settled = log.findLastIndex(entry => entry.motion);
+        assert.ok(log.slice(settled + 1).some(entry => !entry.motion && entry.result === expected),
+          `the outcome appears after the motion returns: ${JSON.stringify(log)}`);
+        assert.equal(await world.evaluate(el => !el.hidden && !el.dataset.motion && el.dataset.previewMode), mode,
+          "the canvas rests on the final board");
+        assert.equal(await cards.isVisible(), false);
       }
-      await result.filter({hasText: expected}).waitFor();
       assert.equal(await result.innerText(), expected);
       for (const frame of [dialog, dialog.locator(".sd-gallery-main")]) {
         assert.ok(await frame.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1),
@@ -132,8 +167,10 @@ async function checkReplay(viewport, {reduced = false, noWebGL = false, loseWebG
     }
     await checkMove("attack", "Skeleton defeated");
     assert.match(await again.innerText(), /replay/i);
+    await armMotion();
     await again.click();
     await checkMove("attack", "Skeleton defeated");
+    await armMotion();
     await ride.click();
     await checkMove("ride", "Wizard Base 5 → 4");
     if (reduced || noWebGL) await dialog.getByRole("button", {name: /back to book/i}).click();
@@ -141,6 +178,10 @@ async function checkReplay(viewport, {reduced = false, noWebGL = false, loseWebG
     await dialog.waitFor({state: "hidden"});
     assert.equal(await watch.evaluate(button => button === document.activeElement), true);
     assert.equal(await billy.getAttribute("aria-pressed"), "true");
+    assert.equal(await book.locator(".book-entry h3").innerText(), "Mounted Billy");
+    assert.ok(await book.locator('.book-hero [data-face="cowboy-mounted-billy"] .sd-card-art').evaluate(art =>
+      art.getBoundingClientRect().height > 0 && getComputedStyle(art).backgroundImage.startsWith('url("data:image/webp;')),
+      "the book returns to Mounted Billy's painted portrait");
     if (noWebGL || loseWebGL) await checkPracticeFallback(page, book, noWebGL);
     await page.keyboard.press("Escape");
     assert.equal(await launch.evaluate(button => button === document.activeElement), true);

@@ -2,7 +2,7 @@
 
 [![The illustrated Showdown title screen. A cowboy and a wizard face off under a pixel-art marquee.](docs/media/showdown-readme-title.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/)
 
-A haunted Western card duel you can play in your browser. Ride a six-stop Trail, build a 16-card deck, and bring the bosses you defeat back as playable cards.
+A haunted Western card duel you can play in your browser. Break the Wizard Base before yours falls. Fight a defender head-on or ride past it to strike the Base. Win on the six-stop Trail, build a 16-card deck, and bring defeated bosses back as playable cards.
 
 <a id="play-showdown"></a>
 
@@ -12,10 +12,9 @@ A haunted Western card duel you can play in your browser. Ride a six-stop Trail,
 
 | Start here | What you can play |
 | --- | --- |
-| [Ride or Fight?](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e) | Decide whether to fight the Skeleton or ride past it to hit the Wizard Base. Replay the turn to try the other choice. |
 | [Boot Hill campaign](https://alejandro-publius.github.io/cowboys-vs-wizards/?board=1) | Clear the Trail, earn cards, and build your deck in Camp. Your progress saves in the browser. |
 | [Even Fight](https://alejandro-publius.github.io/cowboys-vs-wizards/?even-fight=1) | Pick a battlefield and duel the Wizard, or [pass the screen](https://alejandro-publius.github.io/cowboys-vs-wizards/?even-fight=two) for local two-player. |
-| [Night Shift Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play) | Browse the character book, scout the Wanted board, or play [Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) at the back table. |
+| [Ride or Fight?](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e) | Decide whether to fight the Skeleton or ride past it to hit the Wizard Base. Replay the turn to try the other choice. |
 
 [Rules and cards](prototypes/showdown/RULEBOOK.md) · [Lightweight version](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
 
@@ -41,7 +40,7 @@ Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After y
   <img src="docs/media/frontier-dragon-capture.webp" alt="Scout the Graveyard Dragon from Wanted, win five hunts to earn the Captured Dragon, then add the card to your deck.">
 </picture>
 
-[Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5) · [Hunt and deck screenshots](docs/submission/devpost-gallery.md)
+[Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5) · [Character book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play) · [Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) · [Hunt and deck screenshots](docs/submission/devpost-gallery.md)
 
 <details>
 <summary>See the six Trail battlefields</summary>
@@ -51,8 +50,14 @@ Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After y
 </details>
 
 <a id="how-kiro-reviews-a-card-change"></a>
+<a id="inside-the-night-shift"></a>
 
-## Inside the Night Shift
+## How we built it with Kiro
+
+Kiro helps the developers write specs, reproduce bugs, propose updates, and verify builds. Its Rail Yard draft maps how a new battlefield, outlaw, card, and attack could affect 11 existing cards. In a separate 100,000-duel audit on matching deals, a proposed Billy change moved the Cowboys’ bot win rate from 59.792% to 51.920%. Billy’s Trail card still has 2 attack while the proposal awaits a design decision. [Rail Yard review](docs/evidence/showdown-rail-yard-proposal.md) · [Balance audit](docs/evidence/billy-seat-audit/README.md) · [Kiro brag sheet](docs/submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-updates)
+
+<details>
+<summary>Night Shift development workflows and recorded test replays</summary>
 
 Kiro’s Cautious Sheriff and Reckless Wizard each wrote a playbook. The referee played eight deals from both starting seats. The map follows that recorded arena match, the card forge that produced Dusty Pete, and the balance and release reviews.
 
@@ -85,6 +90,8 @@ At the Saloon, fire Billy’s **current two-damage shot** and watch Bone Wall fa
 A separate Python referee agreed with the JavaScript engine at all **5,086 played positions** in 100 recorded duels. Its alternate-move audit classifies the disagreements, including the open empty-board Hellfire ruling. [Independent referee report](docs/evidence/claude-referee-legal-branches.md)
 
 [Native Kiro CLI record](docs/evidence/kiro-night-shift-native.png) · [Observed Kiro usage](docs/KIRO_USAGE.md)
+
+</details>
 
 ## Local build
 

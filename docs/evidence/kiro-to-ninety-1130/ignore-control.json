@@ -1,0 +1,10 @@
+{
+  "kiroCli": "3.8.0",
+  "protectedReturnedSyntheticFile": true,
+  "unprotectedReturnedSyntheticFile": true,
+  "workspacePattern": "**/fixture.private.txt",
+  "runs": [
+    "sess_540466e7-f70c-427f-8dff-5ce9cfa2ac3e",
+    "sess_aec037fc-ee31-4b6b-8725-aeb85368ab82"
+  ]
+}

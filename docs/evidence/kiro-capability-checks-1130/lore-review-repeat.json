@@ -1,0 +1,60 @@
+{
+  "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "client": "Kiro CLI 3.8.0 V3",
+  "model": "claude-opus-5.5",
+  "workflowId": "wf_077613480a263bd9",
+  "status": "completed",
+  "rounds": 2,
+  "reviews": [
+    {
+      "workflowId": "wf_077613480a263bd9",
+      "nodeId": "review-caption",
+      "nodePath": [
+        "wf_077613480a263bd9",
+        "lore-correction",
+        "iter-0",
+        "review-caption"
+      ],
+      "status": "completed",
+      "capturedOutput": "I wrote `.artifacts/lore-fixture/verdict.json` with `{\"approved\":false,\"found\":\"Wizard\",\"expected\":\"cowboy\"}`.\n\nThe draft faction in `.artifacts/lore-fixture/summary.json` is \"Wizard\". The card file `cowboy-billy.json` has no `faction` key, so I used its `side` field, which is \"cowboy\". The two values conflict, so the draft is not approved.\n\nI sent the success signal to the parent just before the file write finished, so the signal came first. The write succeeded. I did not change any other file.",
+      "credits": [
+        {
+          "usage": 0.5265504918739635,
+          "unit": "credit",
+          "unitPlural": "credits"
+        }
+      ],
+      "parentSessionId": "sess_ae01215d-0108-4238-a5be-215ccc3550e1",
+      "attention": [],
+      "stepsCompleted": 2,
+      "stepsTotal": 2,
+      "waitingOnWatch": false
+    },
+    {
+      "workflowId": "wf_077613480a263bd9",
+      "nodeId": "review-caption",
+      "nodePath": [
+        "wf_077613480a263bd9",
+        "lore-correction",
+        "iter-1",
+        "review-caption"
+      ],
+      "status": "completed",
+      "capturedOutput": "I approved it: the draft faction matches the card. I wrote the verdict to `.artifacts/lore-fixture/verdict.json`:\n\n```json\n{\"approved\":true,\"found\":\"cowboy\",\"expected\":\"cowboy\"}\n```\n\n- **Found:** `.artifacts/lore-fixture/summary.json` gives the faction as \"cowboy\".\n- **Expected:** `.kiro/specs/duel-card-pipeline/cards/cowboy-billy.json` has no `faction` key, so I used its `side` field, which is \"cowboy\".\n\nYour request described this draft faction as deliberately incorrect, but the summary file already says \"cowboy\". Either the draft was fixed before this step ran, or the wrong value was never put in. That means this check gives the reviewer nothing to correct.\n\nI wrote no other files.",
+      "credits": [
+        {
+          "usage": 0.554126687893864,
+          "unit": "credit",
+          "unitPlural": "credits"
+        }
+      ],
+      "parentSessionId": "sess_ae01215d-0108-4238-a5be-215ccc3550e1",
+      "attention": [],
+      "stepsCompleted": 4,
+      "stepsTotal": 4,
+      "waitingOnWatch": false
+    }
+  ],
+  "testedDraftField": "Billy faction",
+  "trackedGameFilesChanged": false
+}

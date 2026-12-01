@@ -1,0 +1,80 @@
+{
+  "schema": "showdown-book-motion-recheck/1",
+  "datePacific": "2026-11-30",
+  "baseline": {
+    "claimedSha": "84cc8755f0e3e6cd07d61dede2aa4fac3eabbf95",
+    "snapshot": ".artifacts/kiro-checkoffs-1130/replay (no own .git; inside the parent checkout)",
+    "shaVerified": false,
+    "note": "The object 84cc8755 is not in the parent repository, so git could not confirm the snapshot. Git commands here resolve to the parent checkout (HEAD 1a7a7326a056, branch codex/showdown-retired-actor-guard). The build label therefore reads 1a7a7326a056, not the candidate, and the build printed 'fatal: current working directory is untracked' and 'Saloon duel table unavailable: the pinned Billy rules could not be verified'. The snapshot's files under test are byte-identical to the parent checkout's (cmp)."
+  },
+  "repairCommit": "d53c3ce04c756516c983cfa08db0b2e39bd777ff",
+  "author": "Kiro CLI, claude-opus-5.5, session sess_1eaf6788-2143-4f25-a561-eaa4288d5970",
+  "reproducedFailures": {
+    "motionTimeout": {
+      "reproduced": true,
+      "browser": "headless shell, unmodified test, file URL of dist/web/index.html",
+      "failure": "locator.waitFor timed out on .sd-gallery.book-replay[open] .sd-attack-world[data-preview-mode=\"attack\"][data-motion] at 375x667 WebGL",
+      "logSha256": "f6858a29aeed32f29b557bf11dcf72d2d2acf1f4a082ec1d97e9f3dde0480f71",
+      "diagnosis": "Test race, not a motion regression. An in-page MutationObserver installed before Watch measured data-motion=\"gun\" from 294 ms to 3911 ms page time, then data-motion removed and the result 'Skeleton defeated'. reduced-motion was false; no page errors. Under SwiftShader the click and the first poll returned after the motion had ended, and data-motion is never set again at rest, so the poll could never succeed. Native Chrome passed the same WebGL phase at both viewports."
+    },
+    "noWebGLReturn": {
+      "reproduced": true,
+      "browsers": "native Chrome (unmodified test) and headless shell (after the motion fix)",
+      "failure": "locator.click timed out on 'Back to book' (#sd-home) at 375x667 no-WebGL practice: '.sd-open-gallery intercepts pointer events'",
+      "logSha256": {
+        "nativeChromeUnmodified": "517936d0d027fa05752c83eeccb89178528e70179e4c26e746c4df65296c703c",
+        "headlessShellAfterTestFix": "0d4b315465e30bb438932669512840cccfca7030616ac0331a63839e480c861e"
+      },
+      "measured": "Without .sd-diorama the header holds 7 text buttons in a nowrap flex row: header 452 px wide, #sd-home x=384..467 on a 375 px viewport, document scrollWidth 467.",
+      "diagnosis": "Real fallback regression. The header Play (.frontier-play-launch, 5dd316b 2026-11-29) and Attacks (.sd-open-attacks, 91d6c97 2026-11-28) buttons were added after the test's last change (52e1fb1 2026-11-27), pushing Back to book off a 375 px screen when WebGL is unavailable."
+    }
+  },
+  "patch": {
+    "filesSha256": {
+      "tests/match/character-book-replay.browser.mjs": "158ce047139623fb72d9917745939e5656d807046528043cab7681a5d7b5d7c2",
+      "src/ui/showdown-3d/table.css": "c20b7ad0501f5141ec6dd7a8cedd488f119359f006c834f2e529746a37b2c395"
+    },
+    "productionChange": "Wrap the text controls on narrow fallback boards so Back to book remains reachable.",
+    "motionTestChange": "Observe replay canvas state changes from inside the browser and require the correct matchup, ordered motion and settled outcome. Check return to the painted portrait, focus, no-WebGL and reduced-motion modes."
+  },
+  "kiroBrowserResults": {
+    "finalHeadlessShellRoot": "pass: 375x667 WebGL, 740x375 WebGL (lose WebGL then practice), 375x667 no WebGL, 740x375 reduced motion",
+    "finalHeadlessShell3d": "pass, same four",
+    "finalNativeChromeRoot": "pass, same four (an earlier native run with the CSS repair but before the beat-order relaxation also passed)",
+    "finalLogSha256": "9a68433367188ae67737afa63b033d89bbad374d596180e4be964dba21b3de1a (identical output for all three final runs)",
+    "characterBookUnit": "3 pass, 0 fail",
+    "exitCode": 0
+  },
+  "independentVerification": {
+    "author": "Codex",
+    "buildManifest": {
+      "version": 1,
+      "commit": "d53c3ce04c756516c983cfa08db0b2e39bd777ff",
+      "builtAt": "2026-12-01T04:35:44.192Z",
+      "indexHtmlSha256": "b1817b04c573f23c51474e04e0270ac54227f279a8d76225dec9f2ad859cdb58"
+    },
+    "chromeModes": [
+      "ok 375\u00d7667 WebGL",
+      "ok 740\u00d7375 WebGL",
+      "ok 375\u00d7667 no WebGL",
+      "ok 740\u00d7375 reduced motion"
+    ],
+    "focusedCommand": "node tests/match/character-book-replay.browser.mjs http://127.0.0.1:47632/",
+    "unitTests": {
+      "passed": 36,
+      "failed": 0,
+      "command": "node --test tests/match/character-book.test.js tests/match/showdown-book-practice.test.js"
+    },
+    "stagedPages": {
+      "checksPassed": 44,
+      "pageErrors": 0,
+      "reportSha256": "15557a4166ab3a6e519d6f679d4f2c29d70b1135ae57ee3583c499057f300ebd",
+      "command": "node scripts/check-pages-tree.mjs --commit d53c3ce04c756516c983cfa08db0b2e39bd777ff --browser",
+      "scope": "The pinned staged Pages tree, including all painted book cards, both fifth Wanted captures, deck replacement, and the Saloon replays."
+    }
+  },
+  "openGates": [
+    "First-time reader feedback",
+    "Submission candidate selection"
+  ]
+}

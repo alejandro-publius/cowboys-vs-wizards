@@ -1,0 +1,98 @@
+{
+  "schema": "kiro-showdown-fast-replay-pace/1",
+  "datePacific": "2026-11-30",
+  "trackerItem": "K-088",
+  "base": "1d30373bee809e01d9284eae5c44bf0e58729643",
+  "implementationCommit": "99ae9dc684b1925995f3b6887e5c992a32c772d2",
+  "author": "Kiro CLI, claude-opus-5.5, session sess_3310d7c1-8f5a-48f5-86a5-9abefcf57877",
+  "workerExit": 0,
+  "sourceFiles": {
+    "src/ui/showdown-3d/pace.js": "4427fa5d0c55e51aa176589bb33a116bfbf4eeea447360666473717e5f04757d",
+    "src/ui/showdown-3d/scene.js": "35491f1b55266e6284dcb58a48a2a57640abf0d8fc9296509f1448a9dd40ce75",
+    "src/ui/showdown-3d/gallery.js": "00ef696eb79892d1d7fd93373123f89200fcd86c318366c47acbd2a0a23e611f",
+    "tests/match/showdown-pace.test.js": "ca99189c0d7abf20561c34c13e2ab20369a0163cac09ed82d0421e0ce179b3a0"
+  },
+  "feature": {
+    "optIn": "?pace=fast",
+    "replayIntroMs": [
+      550,
+      150
+    ],
+    "galleryEntryGapMs": [
+      460,
+      120
+    ],
+    "scope": "Illustrated attack closeups and reels. Default pace, reduced motion, the Last Call intro, combat beats, and live match playback keep their existing timing."
+  },
+  "kiroMeasurements": {
+    "unit": "ms, from rAF samples in one run each; includes frame jitter and first-use compile on the first entry",
+    "pureModel19TroopReel": {
+      "default": 64350,
+      "fast": 50630,
+      "saved": 13720,
+      "beatTimelinesIdentical": true
+    },
+    "browserReel": {
+      "entryMotionSpan (intro + beats)": {
+        "cowboy-sheriff": {
+          "default": 2752,
+          "fast": 2347,
+          "delta": 405
+        },
+        "cowboy-billy": {
+          "default": 4262,
+          "fast": 3851,
+          "delta": 411
+        },
+        "cowboy-mounted-billy": {
+          "default": 2414,
+          "fast": 2014,
+          "delta": 400
+        }
+      },
+      "expectedIntroDelta": 400,
+      "gapBetweenEntries (motion off -> next motion on)": {
+        "default": [
+          822,
+          469,
+          786
+        ],
+        "fast": [
+          149,
+          135,
+          206
+        ],
+        "expectedDefault": 460,
+        "expectedFast": 120
+      },
+      "firstThreeEntriesStartToFourthStart": {
+        "default": 11672,
+        "fast": 8834
+      },
+      "entryOrder": "identical: sheriff, billy, mounted-billy, captured-dragon in both"
+    },
+    "reducedMotion": {
+      "default": "entry starts at 160, 657, 1173, 1727, 2212, 2694, 3166, 3638, 4116 (about 490 apart)",
+      "fast": "entry starts at 254, 758, 1273, 1835, 2317, 2802, 3287, 3769, 4256 (about 490 apart)",
+      "conclusion": "?pace=fast does not change reduced-motion pacing; no motion phase ran in either."
+    },
+    "matchPlayback": "not measured in a browser; unchanged by construction (intro stays 0 for closeup=false) and asserted by the source-wiring test."
+  },
+  "independentVerification": {
+    "author": "Codex",
+    "stagedTree": {
+      "version": 1,
+      "commit": "99ae9dc684b1925995f3b6887e5c992a32c772d2",
+      "builtAt": "2026-12-01T04:56:40.873Z",
+      "indexHtmlSha256": "8580cc1261aaebf4fe6f2440480131a916a57142a13e982c0108e62f6d7f85aa"
+    },
+    "focusedTestsPassed": 34,
+    "chromeModes": [
+      "ok 375\u00d7667 WebGL",
+      "ok 740\u00d7375 WebGL",
+      "ok 375\u00d7667 no WebGL",
+      "ok 740\u00d7375 reduced motion"
+    ]
+  },
+  "open": "Human pacing assessment and match timing are tracked separately under A-041."
+}

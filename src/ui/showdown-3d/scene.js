@@ -5,6 +5,7 @@ import { PixelRenderer } from "./graphics/pixel-renderer.js";
 import { disposeBoard, makeBoard } from "./board.js";
 import { battlefield } from "./battlefields.js";
 import { presentationBeats } from "./event-positions.js";
+import { replayIntro, showdownPace } from "./pace.js";
 import { createCombatEffects } from "./combat-effects.js";
 import { moveForBattleBeat } from "./attack-gallery-data.js";
 import { attackSprite } from "./attack-gallery.js";
@@ -548,7 +549,7 @@ function build(host, canvas, screen, closeup = false) {
     }
     const run = epoch;
     const initial = performance.now();
-    const intro = closeup ? 550 : 0;
+    const intro = closeup ? replayIntro(showdownPace(location.search, REDUCED.matches), beats) : 0;
     const lastCall = closeup && beats[0].kind === "last-call";
     if (lastCall) fx.stageLastCall(beats[0]);
     let index = 0,
