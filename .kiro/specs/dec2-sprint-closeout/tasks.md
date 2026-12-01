@@ -6,10 +6,11 @@
   - [x] Recheck the currently served commit and alias against the successful Pages CI digest. The [public build identity receipt](../../../docs/evidence/kiro-to-ninety-1130/public-pages-identity.json) covers `0bb9ca3`.
   - Record the approved commit and the staged `dist/web/build.json`. Run the saved independent release review on that commit. Verify the deployed commit and HTML digest, including `/3d/`, using `scripts/verify-build-identity.mjs`.
   - Evidence requires the native workflow ID, its terminal results, and a signed-out check of the served Pages build. Use the [native release review instructions](../../../docs/evidence/showdown-native-release-workflow.md).
-- [ ] 2. Verify the installed Power for the final candidate (DSC-1, DSC-2, DSC-3)
+- [ ] 2. Verify the game update workflow and installed Power (DSC-1, DSC-2, DSC-3, DSC-5)
   - [x] Preflight Orb Duel Review 1.7.0 in isolated Kiro CLI profiles on `732bf6a`. The [native tool receipts](../../../docs/evidence/showdown-installed-power/preflight-732bf6a.json) show `pass` for the matching 15-action replay and `stale` for the historical control.
   - Bind the installed Orb Duel Review to the selected checkout. Run the matching replay and a deliberately stale control. Capture the installed version, candidate commit, engine fingerprint, tool verdicts, and the independent replay result.
   - Use the [installed Power evidence](../../../docs/evidence/showdown-installed-power.md) to distinguish earlier proofs from the candidate run.
+  - For a balance proposal or new Wanted opponent, record the player-facing goal. Compare the changed matchups on matching seeds, run targeted regressions, and ask the design owner to decide what ships. Use larger holdouts when a change is broad, uncertain, or close to a gate. Keep the audit in the development evidence and write patch notes in game terms.
 - [ ] 3. Close native workflow and Crew retry evidence (DSC-1, DSC-2)
   - [x] Observe a native lore workflow reject an incorrect caption, revise it and stop after the second reviewer approves. [Two-round receipt](../../../docs/evidence/kiro-capability-checks-1130/lore-review-repeat.json).
   - [x] Run an isolated measurable Summoning Circle proposal on `732bf6a` and independently reproduce it. The [Billy attack 2→3 receipt](../../../docs/evidence/kiro-resource-closeout-1130/billy-counterfactual.json) records 200 matching deals and 30 net additional Cowboy wins.
@@ -30,9 +31,13 @@
   - [x] Independently review the pinned Singularity clip in a two-step native workflow. [The receipt](../../../docs/evidence/kiro-resource-closeout-1130/singularity-capture-review.json) records the orb change at frame 137 and refusal of the wrong build label.
   - Record the tested build, actual first-time-player observations, and physical iPhone Safari results. Use the existing [device record](../../../docs/evidence/human-device-check.md).
   - Capture the final walkthrough on the chosen build with captions and evidence of the actual Kiro workflow. Keep approval and public playback verification open until observed.
-- [ ] 6. Close the submission packet (DSC-1, DSC-3, DSC-4)
+- [ ] 6. Close the game-first submission packet (DSC-1, DSC-3, DSC-4, DSC-6)
   - [x] Reconcile the 14 scorecard metrics and audit task links on pinned `1dd92a1`. The [reconciliation](../../../docs/evidence/kiro-swarm-accelerated-1130/scorecard-reconciliation.json) keeps unmet targets and open task boxes visible.
   - [x] Reverify shared seeded deals and paired review across Showdown and Boot Hill Poker on `732bf6a`. [39 focused tests](../../../docs/evidence/kiro-swarm-followthrough-1130/frontier-kit-verified.json) passed with zero skips.
   - [x] Link the [native Kiro author and reviewer index](../../../docs/evidence/kiro-provenance-index-1130.md) from the build log.
-  - Record Alex’s confirmed category and align the README and [Devpost packet](../../../docs/submission/devpost-packet.md). Reconcile attributions, claims and public links against their receipts.
+  - Record Alex’s confirmed category. Keep the README, [Devpost pitch](../../../docs/submission/devpost-packet.md#pitch), and final video focused on winning a duel and what that win unlocks. Link the separate development evidence for Kiro proposals, regression checks, and release decisions.
+  - Review the title entry for the development exhibit with Alex. Keep the character book and Wanted bounties available through ordinary game navigation. Reconcile attributions, claims, and public links against their receipts.
   - Verify the approved public video and final game and repo links signed out. Record Alex’s approval before submission.
+- [ ] 7. Test play by ear and turn usable player reports into regressions (DSC-1, DSC-4, DSC-5)
+  - Use the Blind Duelist idea as a developer test role. Follow the [play-by-ear spec](../showdown-play-by-ear/requirements.md) for keyboard input, announcements, and public board information. When a reader tries playing by ear, capture what they can do through the result and what blocks them.
+  - For a reproducible player report, record the build and public game events, add a failing case, then verify the fix on the same deal. Keep private hand information and personal data out of reports. Describe the player-visible fix in the patch notes.
