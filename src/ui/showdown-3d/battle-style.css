@@ -292,7 +292,13 @@
   #showdown.sd-diorama[data-contest-challenge] #sd-zone-rails[data-board-zones] {
     top: max(104px, calc(var(--duel-header-bottom, 50px) + 5px));
   }
+  #showdown.sd-diorama[data-contest-challenge] #sd-lesson {
+    top: max(154px, calc(var(--duel-header-bottom, 50px) + 54px));
+  }
   #showdown.sd-diorama .sd-move-badge:not(:empty) {
     top: max(105px, calc(var(--duel-header-bottom, 50px) + 62px));
+  }
+  #showdown.sd-diorama[data-contest-challenge] .sd-move-badge:not(:empty) {
+    top: max(220px, calc(var(--duel-header-bottom, 50px) + 120px));
   }
 }
