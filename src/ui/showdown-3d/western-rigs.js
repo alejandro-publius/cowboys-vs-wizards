@@ -52,6 +52,10 @@ function person(b, x, y, z, s, scout = false, apron = false, armed = !scout && !
       b.anchor("muzzle", x + 0.337 * s, y + 1.467 * s, z + 0.16 * s);
     }, [x + 0.215 * s, y + 1.02 * s, z]);
   }
+  if (armed && !scout) {
+    part("box", teal, -0.28, 1.16, -0.07, 0.43, 0.13, 0.08, -0.18, 0.20);
+    part("box", 0x38766e, -0.43, 1.06, -0.09, 0.24, 0.09, 0.065, 0, 0.52);
+  }
   if (scout) part("box", 0xb4a083, 0.133, 0.68, -0.202, 0.45, 0.53, 0.062, -0.35, 0.59);
 }
 function horse(b, gray) {
@@ -93,19 +97,22 @@ export const ART = {
   "cowboy-mounted-billy"(b) {
     horse(b, false);
     b.group("rider", () => person(b, -0.048, 0.854, 0.01, 0.73));
-    b.box(brass, 0.322, 1.535, 0.076, 0.639, 0.036, 0.037, 0, 0, -0.45);
+    b.box(brass, 0.492, 1.488, 0.15, 0.78, 0.074, 0.059, 0, 0, -0.41);
+    b.box(teal, -0.47, 0.92, 0.27, 0.65, 0.28, 0.07, 0, 0, 0.39);
   },
   "cowboy-outrider"(b) {
     horse(b, true);
     b.group("rider", () => {
       person(b, 0.299, 0.77, 0, 0.72, true, false, true);
       b.piece("box", 0x9a805e, -0.065, 1.359, 0.018, 0.572, 0.187, 0.249, 0, 0, 0.34);
+      // The taller end of the existing scouting roll shows outside the rider.
+      b.piece("round", 0xb9976a, -0.40, 1.51, -0.075, 0.255, 0.79, 0.255, 0, 0, 0.54);
     });
   },
   "cowboy-covered-wagon"(b) {
     b.box(brown, 0, 0.5, 0, 1.99, 0.33, 0.948);
     b.box(0xa47a55, 0, 0.695, -0.083, 1.84, 0.31, 0.94);
-    b.piece("round", cream, -0.19, 0.827, 0, 1.27, 1.65, 1.35, 0, 0, Math.PI / 2);
+    b.piece("round", cream, -0.19, 0.91, 0, 1.5, 1.65, 1.35, 0, 0, Math.PI / 2);
     b.box(brown, -0.18, 0.536, 0, 1.69, 0.51, 1.34);
     for (const z of [-0.584, 0.587]) {
       for (const x of [-0.63, 0.55]) {
@@ -139,7 +146,8 @@ export const ART = {
       }, [0, 0.824, 0]);
       b.anchor("muzzle", 0.8, 0.824, 0);
     }, [-0.128, 0.824, 0]);
-    b.box(brass, -0.108, 1.049, -0.025, 0.182, 0.436, 0.211, 0, 0, -0.19);
+    b.box(brass, -0.108, 1.11, -0.025, 0.23, 0.57, 0.23, 0, 0, -0.19);
+    b.box(iron, -0.071, 1.42, -0.025, 0.30, 0.10, 0.26, 0, 0, -0.19);
     person(b, -0.647, 0.009, 0.191, 0.81, false, true);
     person(b, 0.43, 0.017, -0.565, 0.81, true, true);
   },

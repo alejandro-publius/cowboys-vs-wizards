@@ -119,8 +119,8 @@ export const ART = {
       b.box(0x765b87, x - 0.026, y - 0.11, -0.083, w * 0.48, 0.24, 0.037, 0.21, 0, angle);
     }
     // rust pauldron on left shoulder
-    b.piece("orb", C.rust, -0.3, 1.17, 0, 0.28, 0.18, 0.28, 0, 0, 0.3);
-    b.piece("ring", 0x6e3218, -0.3, 1.13, 0, 0.3, 0.05, 0.3, 0, 0, 0.3);
+    b.piece("orb", C.rust, -0.37, 1.17, 0, 0.42, 0.22, 0.3, 0, 0, 0.3);
+    b.piece("ring", 0x6e3218, -0.37, 1.13, 0, 0.42, 0.06, 0.31, 0, 0, 0.3);
     for (const x of [-0.375, -0.308, -0.25]) b.piece("gem", 0xac7f61, x, 1.194, 0.131, 0.057, 0.057, 0.034);
     limb(b, "box", 0x766453, -0.241, 1.151, 0.029, 0.792, 0.181, 0.07, 0.037);
     b.box(C.iron, -0.085, 0.938, 0.205, 0.113, 0.086, 0.051, 0, 0, -0.41);
@@ -249,8 +249,8 @@ export const ART = {
     // big head, large ears, horns, lime eyes, grin
     b.piece("orb", C.magenta, 0, 1.06, 0.02, 0.42, 0.36, 0.34);
     for (const s of [-1, 1]) {
-      b.piece("cone", C.magenta, s * 0.34, 1.12, 0, 0.16, 0.4, 0.06, 0, 0, -s * 1.2);
-      b.piece("cone", C.magentaD, s * 0.33, 1.12, 0.02, 0.08, 0.26, 0.04, 0, 0, -s * 1.2);
+      b.piece("cone", C.magenta, s * 0.42, 1.14, 0, 0.185, 0.53, 0.09, 0, 0, -s * 1.06);
+      b.piece("cone", C.magentaD, s * 0.40, 1.14, 0.04, 0.1, 0.37, 0.05, 0, 0, -s * 1.06);
       b.piece("cone", C.dark, s * 0.1, 1.28, 0, 0.08, 0.22, 0.08, 0, 0, -s * 0.35);
     }
     for (const s of [-1, 1]) glow(b, "gem", C.lime, s * 0.09, 1.09, 0.17, 0.11, 0.08, 0.06);
@@ -263,13 +263,13 @@ export const ART = {
       [
         [0.1, 0.56],
         [0.4, 0.42],
-        [0.62, 0.56],
-        [0.66, 0.84],
+        [0.67, 0.56],
+        [0.76, 0.84],
       ],
       -0.1,
-      0.05,
+      0.068,
     );
-    b.piece("cone", C.magentaD, 0.66, 0.94, -0.1, 0.18, 0.2, 0.04);
+    b.piece("cone", C.magentaD, 0.78, 0.94, -0.1, 0.21, 0.21, 0.075, 0, 0, -0.2);
   },
 
   "wizard-bone-wall"(b) {
@@ -308,7 +308,10 @@ export const ART = {
       b.box(C.iron, 0, y, 0.25, 2.3, 0.07, 0.05);
       for (const x of [-1.0, -0.4, 0.2, 0.8]) b.piece("orb", 0x8a9099, x, y, 0.28, 0.06, 0.06, 0.04);
     }
-    for (const x of [-1.12, 1.12]) b.box(C.iron, x, 0.7, 0, 0.08, 1.2, 0.58);
+    for (const x of [-1.03, 1.03]) {
+      b.box(C.iron, x, 0.83, 0, 0.15, 1.46, 0.58);
+      b.piece("cone", C.bone, x, 1.66, 0, 0.34, 0.41, 0.36, 0, 0, -Math.sign(x) * 0.13);
+    }
   },
 
   "wizard-jack-o-lantern"(b) {
@@ -327,10 +330,12 @@ export const ART = {
     );
     b.piece("round", C.twig, 0, 0.78, 0, 0.08, 0.66, 0.08);
     for (const s of [-1, 0, 1]) limb(b, "box", C.twig, 0, 0.5, s * 0.14, 1.06, 0.04 * s, 0.04);
-    limb(b, "box", C.twig, -0.6, 0.98, 0.6, 1.02, 0.02, 0.06);
-    for (const s of [-1, 1])
-      for (const a of [-0.25, 0, 0.25])
-        limb(b, "box", C.twig, s * 0.6, 1.0, s * 0.74, 1.0 + a * 0.6 + 0.04, 0.02, 0.03);
+    limb(b, "box", C.twig, -0.62, 0.98, 0.63, 1.02, 0.02, 0.105);
+    for (const s of [-1, 1]) {
+      limb(b, "box", C.twig, s * 0.59, 1.0, s * 0.74, 1.19, 0.02, 0.082);
+      for (const a of [-0.25, 0.25])
+        limb(b, "box", C.twig, s * 0.74, 1.19, s * 0.87, 1.24 + a * 0.46, 0.02, 0.05);
+    }
     // green carved pumpkin head with lobes
     b.piece("orb", C.pump, 0, 1.34, 0, 0.6, 0.44, 0.52);
     for (const s of [-1, 1]) b.piece("orb", C.pumpD, s * 0.17, 1.34, 0, 0.3, 0.42, 0.5);

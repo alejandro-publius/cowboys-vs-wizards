@@ -4,7 +4,11 @@ import {DECKS, EFFECTS, KEYWORDS, TYPES} from "../src/game/showdown/cards.js";
 import {BOUNTIES, RIVALS} from "../src/game/showdown/progress.js";
 import {deckAfter, TRAIL} from "../src/game/showdown/trail.js";
 import {ATTACK_MOVES} from "../src/ui/showdown-3d/attack-gallery-data.js";
+import {measureRoster} from "./showdown-silhouettes.mjs";
 
+const draftSchema = "showdown-update/2";
+let roster;
+const silhouettes = () => (roster ??= measureRoster());
 const references = {
   region: Object.fromEntries(TRAIL.map(({id, name}) => [id, name])),
   outlaw: Object.fromEntries(BOUNTIES.map(({id, name}) => [id, name])),
@@ -28,6 +32,19 @@ function requireList(value, label) {
   return value;
 }
 
+function reviewSilhouette(value, reference) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Character changes need a silhouette plan.");
+  const compare = [...new Set(requireList(value.compare, "Silhouette competitors"))];
+  if (compare.length !== 2 || compare.some(id => !Object.hasOwn(TYPES, id) || TYPES[id].kind !== "troop")) {
+    throw new Error("Compare against two distinct current troops.");
+  }
+  if (TYPES[reference]?.kind === "troop" && !compare.includes(reference)) {
+    throw new Error("Include the proposal's referenced troop in its silhouette comparison.");
+  }
+  return {compare, cue: requireText(value.cue, "Silhouette cue"),
+    phoneCheck: requireText(value.phoneCheck, "Phone silhouette check")};
+}
+
 function exposure(id) {
   const {name, side, kind, effect, tag, keys} = TYPES[id];
   return {
@@ -44,6 +61,8 @@ function exposure(id) {
 }
 
 function review(proposal) {
+  const schema = proposal?.schema;
+  if (schema !== undefined && schema !== draftSchema) throw new Error("Unknown proposal schema: " + schema);
   const id = requireText(proposal?.id, "id");
   if (!/^[a-z][a-z0-9-]*$/.test(id)) throw new Error("id must be a lowercase slug.");
   const title = requireText(proposal.title, "title");
@@ -53,8 +72,11 @@ function review(proposal) {
     if (typeof reference !== "string" || !Object.hasOwn(references[kind], reference)) {
       throw new Error("Unknown " + kind + " reference: " + reference);
     }
+    const needsSilhouette = schema === draftSchema && (kind === "outlaw" || (kind === "card" && TYPES[reference].kind === "troop"));
+    const silhouette = needsSilhouette || change.silhouette !== undefined
+      ? reviewSilhouette(change.silhouette, reference) : undefined;
     return {kind, title: requireText(change.title, "Change title"), idea: requireText(change.idea, "Change idea"),
-      reference: {id: reference, label: references[kind][reference]}};
+      reference: {id: reference, label: references[kind][reference]}, ...(silhouette && {silhouette})};
   });
   const impacts = requireList(proposal.impacts, "impacts").map((impact) => {
     const {direction} = impact ?? {};
@@ -90,7 +112,8 @@ function prompt(request) {
     "Spells and traps follow their own rules. Scout draws a card; Ride can hit the Base. Neither grants access to a particular target.",
     "Propose one bounded mechanic at a time. Keep visual attack concepts tied to the proposed combat events and existing art constraints.",
     requireText(request, "Update request"),
-    'Return {"id":"slug","title":"...","changes":[{"kind":"region|outlaw|card|attack","title":"...","idea":"...","reference":"existing-id"}],"impacts":[{"direction":"may-gain|may-lose|uncertain","cards":["existing-card-id"],"reason":"...","check":"..."}],"replayChecks":["..."]}.',
+    'Return {"schema":"showdown-update/2","id":"slug","title":"...","changes":[{"kind":"region|outlaw|card|attack","title":"...","idea":"...","reference":"existing-id"}],"impacts":[{"direction":"may-gain|may-lose|uncertain","cards":["existing-card-id"],"reason":"...","check":"..."}],"replayChecks":["..."]}.',
+    'For an outlaw or a troop card include "silhouette":{"compare":["current-troop-id","other-troop-id"],"cue":"The distinctive outer shape or gap","phoneCheck":"What a person must see in solid black at phone board scale"} in the change. For a troop card, include its reference in compare. Pick actual near neighbors. Propose one clear shape from the existing art direction and do not claim the new shape has been rendered.',
     "Explain a plausible drawback, the decks or cards with counterplay, and how to check each hypothesis.",
     "Where rules could change the meta, compare both opening seats and name the matchup that could get worse.",
     "For an attack proposal, require replay checks for telegraph, impact timing, orb changes and fallback.",
@@ -102,6 +125,8 @@ function prompt(request) {
     "Current card rules:",
     ...Object.entries(TYPES).map(([id, {side, kind, keys, effect, tag}]) =>
       [id, side, kind, tag, keys?.join(", "), EFFECTS[effect]?.text].filter(Boolean).join(" | ")),
+    "Nearest current silhouettes at phone board scale (shape overlap in percent, larger means closer):",
+    ...silhouettes().map(({id, nearest}) => id + ": " + nearest.phone.map(({id, overlap}) => id + " " + overlap + "%").join(", ")),
   ];
   return lines.join("\n");
 }
@@ -127,6 +152,15 @@ function report(reviewed) {
   if (reviewed.replayChecks.length) {
     lines.push("", "## Replay checks", "", ...reviewed.replayChecks.map((check) => "- " + check));
   }
+  const characterChanges = reviewed.changes.filter(change => change.silhouette);
+  if (characterChanges.length) {
+    lines.push("", "## Planned silhouette checks", "",
+      "Render the implemented troop in solid black alongside both comparisons at desktop and phone board scale. A developer checks the planned feature before shipping.");
+    for (const {title, silhouette: {compare, cue, phoneCheck}} of characterChanges) {
+      lines.push("- **" + title + "** against " + compare.map(id => TYPES[id].name).join(" and ") +
+        ". " + cue + " Phone check: " + phoneCheck);
+    }
+  }
   return lines.join("\n");
 }
 
@@ -151,7 +185,8 @@ const sha256 = (value) => createHash("sha256").update(canonical(value)).digest("
 // Approval fingerprints: the validated proposal, and only the shipped data it references or exposes.
 function fingerprints(reviewed) {
   const proposal = {id: reviewed.id, title: reviewed.title, replayChecks: reviewed.replayChecks,
-    changes: reviewed.changes.map(({kind, title, idea, reference}) => ({kind, title, idea, reference: reference.id})),
+    changes: reviewed.changes.map(({kind, title, idea, reference, silhouette}) =>
+      ({kind, title, idea, reference: reference.id, ...(silhouette && {silhouette})})),
     impacts: reviewed.impacts};
   const cardIds = [...new Set([...reviewed.affectedCards.map(({id}) => id),
     ...reviewed.changes.filter(({kind}) => kind === "card").map(({reference}) => reference.id)])].sort();
@@ -162,6 +197,10 @@ function fingerprints(reviewed) {
       return {card: TYPES[id], ...exposure(id), keywordRules: Object.fromEntries(keys.map((key) => [key, KEYWORDS[key]]))};
     }),
   };
+  const comparisonIds = new Set(reviewed.changes.flatMap(change => change.silhouette?.compare ?? []));
+  if (comparisonIds.size) {
+    snapshot.silhouettes = silhouettes().filter(({id}) => comparisonIds.has(id)).map(({id, masks}) => ({id, masks}));
+  }
   const proposalSha256 = sha256(proposal);
   const snapshotSha256 = sha256(snapshot);
   return {proposalId: reviewed.id, proposalSha256, snapshotSha256,

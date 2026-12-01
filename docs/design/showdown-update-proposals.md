@@ -18,6 +18,14 @@ node scripts/review-showdown-update.mjs report "$draft_dir/proposal.jsonl"
 
 Use `review` in place of `report` for JSON. The same commands accept a saved proposal JSON file. Each change names a comparable existing region, outlaw, card or attack. Each balance hypothesis names current card IDs, a possible gain or drawback, and a way to check it. Attack proposals include replay checks.
 
+## Review character silhouettes
+
+Kiro's `showdown-update/2` brief includes the closest silhouettes from the current roster at phone scale. For each Wanted outlaw or troop-card change, the draft names two existing troops to compare, a recognizable outline or gap, and what to look for at phone board size. A troop-card draft includes its referenced troop in those two comparisons. The report labels these checks as planned until a developer has a model to review.
+
+After implementing a candidate, run `node scripts/showdown-silhouettes.mjs --out .artifacts/showdown-silhouettes`. Compare the candidate with both named troops in solid black at desktop and phone sizes, and check it in an actual replay for prop alignment and clarity during motion. If updating an existing troop, pass the earlier run's `roster.json` with `--before` to see both versions in the contact sheet. The [full roster pass](../evidence/showdown-roster-silhouettes.md) is the first example.
+
+The draft digest includes its silhouette plan and the masks of the two shipped comparisons. Changes to the plan or those silhouettes require a fresh draft decision. A rendered candidate still needs visual review before shipping.
+
 ## Approve a change before testing it at scale
 
 1. Review the player decision the proposal adds and the matchups it could make worse. The local report shows current deck exposure. Effects on win rates, play rates and turn length are hypotheses until measured.

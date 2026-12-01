@@ -54,20 +54,21 @@ const chain = (b, hex, x, yTop, yBot, z) => {
 export const ART = {
   "wizard-lantern-wraith": function (b) {
     wraithCore(b, 0x746186, 0x43384e, 0x897697);
-    bar(b, 0x746186, 0.22, 1.08, 0.62, 1.02, 0.12, 0.16); // reaching sleeve
+    bar(b, 0x746186, 0.22, 1.08, 0.88, 1.15, 0.12, 0.16); // reaching sleeve
     b.piece("cone", 0x746186, -0.32, 0.86, 0.12, 0.2, 0.42, 0.16, 0, 0, 0.25); // other sleeve
-    b.piece("orb", 0xb9c2b0, 0.66, 1.0, 0.14, 0.09, 0.09, 0.09); // bony fingers
+    b.piece("orb", 0xb9c2b0, 0.92, 1.13, 0.14, 0.11, 0.11, 0.11); // bony fingers
+    const x = 0.93;
     b.group("lantern-chain", () => {
-      chain(b, 0x8a8f96, 0.68, 0.97, 0.66, 0.16);
+      chain(b, 0x8a8f96, x, 1.1, 0.83, 0.16);
       // green lantern
-      b.piece("ring", 0x3c3f46, 0.68, 0.65, 0.16, 0.12, 0.12, 0.12, PI / 2);
-      b.piece("cone", 0x2a2d33, 0.68, 0.58, 0.16, 0.24, 0.12, 0.24);
-      glow(b, "orb", 0x5cff7a, 0.68, 0.42, 0.16, 0.2, 0.24, 0.2);
-      for (const s of [-1, 1]) b.piece("box", 0x2a2d33, 0.68 + s * 0.1, 0.42, 0.16, 0.025, 0.28, 0.025);
-      b.piece("box", 0x2a2d33, 0.68, 0.27, 0.16, 0.24, 0.05, 0.24);
-      b.anchor("lantern-flame", 0.68, 0.42, 0.16);
-    }, [0.68, 0.97, 0.16]);
-    for (const x of [-0.06, 0.06]) glow(b, "orb", 0x8be593, x, 1.28, 0.273, 0.066, 0.051, 0.063);
+      b.piece("ring", 0x3c3f46, x, 0.81, 0.16, 0.15, 0.15, 0.14, PI / 2);
+      b.piece("cone", 0x2a2d33, x, 0.73, 0.16, 0.31, 0.14, 0.28);
+      glow(b, "orb", 0x5cff7a, x, 0.54, 0.16, 0.24, 0.29, 0.23);
+      for (const s of [-1, 1]) b.piece("box", 0x2a2d33, x + s * 0.13, 0.54, 0.16, 0.033, 0.32, 0.03);
+      b.piece("box", 0x2a2d33, x, 0.36, 0.16, 0.31, 0.06, 0.28);
+      b.anchor("lantern-flame", x, 0.54, 0.16);
+    }, [x, 1.1, 0.16]);
+    for (const eye of [-0.06, 0.06]) glow(b, "orb", 0x8be593, eye, 1.28, 0.273, 0.066, 0.051, 0.063);
   },
 
   "cowboy-captured-wraith": function (b) {
@@ -77,7 +78,8 @@ export const ART = {
     bar(b, 0x8d98a8, 0.3, 1.05, 0.06, 0.82, 0.24, 0.15);
     b.piece("orb", 0xd8d2c4, 0, 0.78, 0.3, 0.14, 0.1, 0.1); // pale hands
     for (const y of [0.8, 0.86]) b.piece("ring", 0xb08447, 0, y, 0.27, 0.3, 0.07, 0.3);
-    bar(b, 0xb08447, 0.05, 0.76, 0.55, 0.02, 0.3, 0.035, "round"); // lead rope to ground
+    bar(b, 0xb08447, -0.05, 0.76, -0.59, 0.5, 0.3, 0.056, "round");
+    b.piece("ring", 0xb08447, -0.64, 0.41, 0.3, 0.49, 0.44, 0.105, PI / 2, 0, -0.26);
     // warm brass railroad lantern hung from the bound wrists
     b.group("lantern-chain", () => {
       b.piece("ring", 0xc8962e, 0, 0.66, 0.32, 0.12, 0.12, 0.12, PI / 2); // bail handle
@@ -108,7 +110,7 @@ export const ART = {
         b.group(s < 0 ? "raven-left-wing" : "raven-right-wing", () => {
           // raised glossy wings
           b.piece("box", gloss, s * 0.42, 1.0, -0.04, 0.6, 0.3, 0.05, 0, 0, s * 0.55);
-          b.piece("box", sheen, s * 0.72, 1.24, -0.06, 0.36, 0.18, 0.04, 0, 0, s * 0.9);
+          b.piece("box", sheen, s * 0.76, 1.30, -0.06, 0.43, 0.2, 0.05, 0, 0, s * 0.94);
           for (let i = 0; i < 3; i++)
             b.piece("cone", gloss, s * (0.55 + i * 0.12), 0.82 + i * 0.08, -0.04,
               0.08, 0.26, 0.04, 0, 0, s * (2.4 - i * 0.2));
@@ -156,7 +158,8 @@ export const ART = {
     b.group("rider", () => {
       for (const s of [-1, 1]) bar(b, robe, -0.05, 0.92, 0.12, 0.6, s * 0.18, 0.1); // legs
       b.piece("box", robe, -0.05, 1.2, 0, 0.3, 0.5, 0.26); // torso
-      b.piece("box", 0x150c1e, -0.2, 1.05, 0, 0.08, 0.6, 0.4, 0, 0, 0.15); // cape
+      b.piece("box", 0x150c1e, -0.39, 1.12, -0.06, 0.73, 0.23, 0.41, 0, 0, 0.33); // streaming cape
+      b.piece("box", 0x150c1e, -0.77, 0.99, -0.06, 0.36, 0.14, 0.33, 0, 0, 0.49);
       b.piece("cone", robe, -0.05, 1.5, 0, 0.36, 0.16, 0.32, PI); // flared high collar
       glow(b, "cone", fire, -0.05, 1.6, 0, 0.24, 0.28, 0.2); // neck flame
       glow(b, "cone", 0xb8ff9a, -0.05, 1.72, 0.02, 0.08, 0.16, 0.08, 0, 0, 0.2);

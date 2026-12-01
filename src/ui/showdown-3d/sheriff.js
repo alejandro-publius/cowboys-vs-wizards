@@ -132,9 +132,9 @@ function brimGeometry() {
       y = p.getY(i),
       z = p.getZ(i);
     const rn = Math.hypot(x, z);
-    const curl = 0.12 * z * z * rn * rn;
+    const curl = 0.19 * z * z * rn * rn;
     const dip = -0.035 * Math.max(0, x) * rn;
-    p.setXYZ(i, x * 0.44, y + curl + dip, z * 0.52);
+    p.setXYZ(i, x * 0.46, y + curl + dip, z * 0.61);
   }
   g.computeVertexNormals();
   return g;
