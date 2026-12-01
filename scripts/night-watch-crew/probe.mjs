@@ -57,7 +57,7 @@ function connect(url) {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url);
     const waiting = new Map();
-    let next = 0;
+    let next = 0, closed = null;
     ws.addEventListener("message", ({data}) => {
       const m = JSON.parse(data);
       const entry = m.id !== undefined && waiting.get(m.id);
@@ -66,8 +66,17 @@ function connect(url) {
       m.error ? entry.reject(new Error(`${entry.method}: ${m.error.message}`)) : entry.resolve(m.result);
     });
     ws.addEventListener("error", () => reject(new Error("DevTools WebSocket error")));
+    // Chrome going away closes the socket without replies. Fail requests in flight and any sent later,
+    // so runCase settles and the worker writes its receipt instead of Node exiting 13 with none.
+    ws.addEventListener("close", ({code}) => {
+      closed = `DevTools WebSocket closed (code ${code})`;
+      reject(new Error(closed));
+      for (const entry of waiting.values()) entry.reject(new Error(`${entry.method}: ${closed}`));
+      waiting.clear();
+    });
     ws.addEventListener("open", () => resolve({
       send(method, params = {}, sessionId) {
+        if (closed) return Promise.reject(new Error(`${method}: ${closed}`));
         const id = ++next;
         ws.send(JSON.stringify({id, method, params, ...(sessionId ? {sessionId} : {})}));
         return new Promise((ok, fail) => waiting.set(id, {resolve: ok, reject: fail, method}));

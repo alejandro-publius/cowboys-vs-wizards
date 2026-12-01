@@ -1,7 +1,9 @@
 // KNA-05: the conductor's receipt check retains valid results and lists only stale items for rerun.
-// Pure data and git reads; no browser. Run: node --test scripts/night-watch-crew/receipts.test.mjs
+// Data and git reads, plus one worker run against stub-chrome.mjs; no real browser. That run builds
+// the candidate graybox, so it needs npm ci. Run: node --test scripts/night-watch-crew/receipts.test.mjs
 import assert from "node:assert/strict";
-import {mkdtemp, writeFile} from "node:fs/promises";
+import {spawnSync} from "node:child_process";
+import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {test} from "node:test";
@@ -92,4 +94,25 @@ test("a receipt on the right revision still needs the observed interaction", () 
   assert.equal(decision.complete, false);
   assert.deepEqual(decision.blocked, ["candidate"]);
   assert.match(decision.items.candidate.reasons[0], /measured cancel interaction/);
+});
+
+// Both native replacement workers ended with Node exit 13 at night-watch-crew.mjs:156 and no receipt.
+// A browser that goes away during a DevTools command must still leave a receipt the check can act on.
+test("a worker whose browser exits mid-command writes an error receipt instead of exiting 13", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "nw-crew-stub-"));
+  try {
+    const quote = (s) => `'${s.replaceAll("'", "'\\''")}'`;
+    const chrome = path.join(dir, "chrome");
+    await writeFile(chrome, `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(path.join(here, "stub-chrome.mjs"))} "$@"\n`, {mode: 0o755});
+    const out = path.join(dir, "candidate.receipt.json");
+    // TMPDIR keeps the worker's build and browser profile inside dir, even if the worker dies.
+    const run = spawnSync(process.execPath, [path.join(here, "night-watch-crew.mjs"), "work", "--order", orderFile, "--item", "candidate", "--out", out],
+      {encoding: "utf8", env: {...process.env, CHROME: chrome, TMPDIR: dir}, timeout: 60000});
+    assert.equal(run.status, 1, `worker exit ${run.status ?? run.signal}: ${run.stderr.trim()}`);
+    const bytes = await readFile(out, "utf8");
+    assert.match(JSON.parse(bytes).observation.error, /^Target\.createTarget: DevTools WebSocket closed/);
+    assert.deepEqual(decide(receipt("baseline"), bytes).rerun, ["candidate"]);
+  } finally {
+    await rm(dir, {recursive: true, force: true});
+  }
 });
