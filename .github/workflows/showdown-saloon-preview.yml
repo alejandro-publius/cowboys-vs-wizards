@@ -22,6 +22,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci --no-audit --no-fund
+      - name: Fetch the pinned Billy replay rules
+        run: git fetch --no-tags --depth=1 https://github.com/alejandro-publius/cowboys-vs-wizards.git eedab9385931e093e156fdb7885c470eb2ec64eb
       - run: node scripts/build-graybox.mjs --diorama --contest
       - name: Check and capture the Saloon on desktop and phones
         run: |

@@ -85,7 +85,7 @@ try {
       await click(`${station("home")} .book-details > summary`);
       await shown(`${station("home")} .book-details[open] .book-notes`).waitFor();
       await click(`${station("home")} .book-details[open] > summary`);
-      const wizard = page.getByRole("button",{name:"Wizards",exact:true}).filter({visible:true}).first();
+      const wizard = shown(`${station("home")} .book-tabs button[data-side="wizard"]`);
       await wizard.click();
       assert.equal(await wizard.getAttribute("aria-pressed"),"true");
     });
