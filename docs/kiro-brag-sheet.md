@@ -4,6 +4,9 @@
 
 ## November 30 Showdown evidence
 
+- **Kiro addressed the narrow-screen deck measurements.** The illustrated deck now shows larger card art and meets the 44 px control-size target. Kiro passed 104 Chrome checks across both builds and four viewport sizes. [Red and green runs](evidence/kiro-deck-readability-fix.json)
+- **A native file deletion triggered the project hook.** Kiro loaded the scoped delete tool, removed a disposable file and observed the project event. [Native receipt](evidence/kiro-cli-post-file-delete.json)
+
 - **Kiro Crew reviewed the release preview through the CLI.** Its own headless browser checked Play, opened Camp and Build Deck, read the card controls, and saved the desktop view on `49870ab`. [Native browser receipt](evidence/kiro-crew-headless-49870ab.json) · [Deck screenshot](evidence/kiro-crew-deck-49870ab.png)
 
 - **Kiro completed a native release spec.** Three checks tied the staged build, the handbook regressions, and the submission links to one commit. [Task receipts](evidence/kiro-cli-release-spec-49870ab.json)

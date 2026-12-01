@@ -27,8 +27,10 @@
   - [x] Verify native global steering, fresh-session Memory recall, cloud resume, and a Kiro IDE checkpoint restore. [Capability evidence](../../../docs/evidence/kiro-to-ninety-1130/README.md).
   - [x] Run all three technical release checks in a native spec on `49870ab`. The [session evidence](../../../docs/evidence/kiro-cli-release-spec-49870ab.json) records all three completion states, both task phases, and exact test counts.
   - For each configured lifecycle phase, attach a native dispatch receipt naming the client and the actual action. Keep IDE, CLI and manual fixtures labelled. Use the updated receipt table in [PR #263](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/263).
-  - Keep file deletion open until a real file-tool deletion produces a `PostFileDelete` receipt. Link the exact-revision verifier and the shell guard’s demonstrated outcomes.
+  - [x] Verify native `PostFileDelete` through a scoped `delete_file` action on a disposable file. [Native dispatch and the shell control](../../../docs/evidence/kiro-cli-post-file-delete.json).
+  - Link the exact-revision verifier and the shell guard’s demonstrated outcomes.
 - [ ] 5. Capture first-duel and device evidence (DSC-1, DSC-3, DSC-4)
+  - [x] Pass eight automated deck views after the card art, control-size and deck summary fixes. [104 Chrome checks](../../../docs/evidence/kiro-deck-readability-fix.json).
   - [x] Independently review the pinned Singularity clip in a two-step native workflow. [The receipt](../../../docs/evidence/kiro-resource-closeout-1130/singularity-capture-review.json) records the orb change at frame 137 and refusal of the wrong build label.
   - Record the tested build, actual first-time-player observations, and physical iPhone Safari results. Use the existing [device record](../../../docs/evidence/human-device-check.md).
   - Capture the final walkthrough on the chosen build with captions and evidence of the actual Kiro workflow. Keep approval and public playback verification open until observed.

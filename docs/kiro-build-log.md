@@ -4,6 +4,14 @@ The [November 30 provenance index](evidence/kiro-provenance-index-1130.md) binds
 
 Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles. This file records work as it happens and supplies evidence for the Kiroween submission. Codex prepared this initial log and the accompanying steering file. Kiro activity starts when a Kiro session actually performs and records work.
 
+## November 30 · Deck readability and maintenance checks
+
+Kiro CLI enlarged the illustrated deck cards on narrow screens and brought the deck controls up to 44 × 44 px. All 104 checks passed across eight headless Chrome views. [Before and after measurements](evidence/kiro-deck-readability-fix.json)
+
+The scoped Kiro CLI file tool dispatched `PostFileDelete` and the Showdown hook wrote its project records. The shell control produced a tool event only. [Native receipts](evidence/kiro-cli-post-file-delete.json)
+
+Kiro verified all 24 tracked agent profiles. The tracker now cites the recorded Night Watch scheduler run, the persistent Bot check-in, and the Focus and Firebase checks. [Maintenance checks](evidence/kiro-cli-maintenance-checks.md)
+
 ## November 30 · Kiro CLI release preflight
 
 Kiro wrote a fresh-profile keyboard harness that won Boot Hill in eight turns. The same harness measured a 134.1 px card image at the 390 px viewport and a 40 px-tall desktop deck control, both below the earlier spec targets. A separate Kiro session reproduced the empty-board Hellfire disagreement and left the rule decision open. [Follow-up checks](evidence/kiro-cli-release-followup-49870ab.json)
