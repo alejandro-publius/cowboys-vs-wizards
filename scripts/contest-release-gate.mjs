@@ -12,6 +12,12 @@
 //   node scripts/contest-release-gate.mjs completion PreToolUse gate: refuses a success send_message without a fresh stamp
 //   node scripts/contest-release-gate.mjs tasks-edit PreToolUse gate: refuses a file edit that introduces a [x] in
 //                                                    .kiro/specs/**/tasks.md without a fresh stamp (runs no checks)
+//   node scripts/contest-release-gate.mjs tasks-shell-pre   PreToolUse (matcher shell): snapshots every spec tasks.md and
+//                                                    whether the stamp is fresh, keyed by session and tool input; never blocks
+//   node scripts/contest-release-gate.mjs tasks-shell-post  PostToolUse (matcher shell): exit 2 with a warning when the
+//                                                    paired command checked a task [x] without a fresh stamp before it ran.
+//                                                    It cannot undo the command and never rewrites tasks.md; it writes
+//                                                    .artifacts/kiro/contest-gates/tasks-shell-report.json instead
 //   node scripts/contest-release-gate.mjs status     prints the stamp and whether it matches the tree
 // Exit 0: pass or nothing to do. Exit 2: failed checks or a refused tool call; the concise reason is on
 // stderr. Exit 1: usage error, missing dependency, or a failure already reported for this unchanged tree.
@@ -21,7 +27,7 @@
 // Night Shift saloon journal (scripts/saloon-hooks.mjs observeGate); that never changes the outcome.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,6 +36,8 @@ const stampDir = `${root}.artifacts/kiro/contest-gates/`;
 const STAMP = `${stampDir}stamp.json`;
 const ATTEMPTS = `${stampDir}stop-attempts.json`;
 const TASK_START = `${stampDir}task-start.json`;
+const SHELL_PAIRS = `${stampDir}shell-pairs/`;
+const SHELL_REPORT = `${stampDir}tasks-shell-report.json`;
 const STOP_RETRIES = 2;
 export const FAST_RUNS = 15;
 export const RELEASE_RUNS = 60;
@@ -335,6 +343,111 @@ export function guardFileEdit({ raw = "", event, fresh, read = () => null, cwd =
   return refuse(`${rel} would mark a task [x] but ${stampProblem(readJson(STAMP)).split("\n")[0]}. Status markers ([-], [~]) and notes stay editable`);
 }
 
+// ---------------------------------------------------------------- tasks.md shell guard
+// Kiro runs matcher "shell" hooks before (PreToolUse) and after (PostToolUse) an execute_bash call.
+// Neither event carries an invocation id, so a Pre and its Post are paired by session id, cwd, tool
+// name and command. Pre snapshots every spec tasks.md and whether the stamp was
+// fresh; Post compares. A PostToolUse hook cannot undo the command, so it only warns, exits 2 and
+// records a report; it never rewrites tasks.md. With no unique pair it makes no claim.
+
+// A pending Pre older than this is abandoned (its Post never arrived). Longer than the 30-minute
+// execute_bash maximum, short enough that a stale entry rarely collides with a later identical call.
+export const SHELL_PAIR_TTL_MS = 35 * 60 * 1000;
+
+// The pair key, or null when the event lacks a session id or a command (no pair can be established).
+export function shellPairKey(event) {
+  if (!event || typeof event !== "object") return null;
+  const session = text(event.session_id ?? event.sessionId);
+  const input = event.tool_input ?? event.toolInput;
+  const command = text(input?.command);
+  if (!session || !command) return null;
+  const tool = String(event.tool_name ?? event.toolName ?? "");
+  return createHash("sha256").update([session, String(event.cwd ?? ""), tool, command].join("\0")).digest("hex");
+}
+
+// [{path, items}] for each tasks.md (keyed by relative path) where `after` marks a task [x] that
+// `before` did not. A tasks.md new in `after` is compared against an empty file.
+export function newlyChecked(before, after) {
+  const changed = [];
+  for (const path of Object.keys(after).sort()) {
+    const old = before[path] ?? "";
+    if (!introducesCompletion(old, after[path])) continue;
+    const was = itemsOf(old);
+    const wasChecked = new Set(was.checked);
+    const items = itemsOf(after[path]).checked.filter((label) => was.open.has(label) || !wasChecked.has(label));
+    changed.push({ path, items });
+  }
+  return changed;
+}
+
+// PreToolUse. Never blocks. `store` is {get(key), set(key, record), remove(key)}.
+export function shellPre({ event, snapshot, fresh, store, now = Date.now() }) {
+  const key = shellPairKey(event);
+  if (!key) return { key: null, note: "contest gate: shell call has no session id or command; its tasks.md changes cannot be paired" };
+  const pending = store.get(key);
+  if (pending && now - pending.at < SHELL_PAIR_TTL_MS) {
+    // An identical call is already in flight: its Post and this one cannot be told apart.
+    store.set(key, { ...pending, count: pending.count + 1, ambiguous: true });
+    return { key, note: "contest gate: identical shell call already pending; neither will be attributed" };
+  }
+  const tasks = snapshot();
+  store.set(key, { at: now, count: 1, ambiguous: false, fresh: Boolean(fresh()), tasks });
+  return { key, note: null };
+}
+
+// PostToolUse. {code, message, report}: code 2 with a report when the paired call checked a task [x]
+// and the stamp was not fresh before it ran; 0 otherwise.
+export function shellPost({ event, snapshot, store, now = Date.now() }) {
+  const key = shellPairKey(event);
+  const pending = key ? store.get(key) : null;
+  if (!pending || now - pending.at >= SHELL_PAIR_TTL_MS) {
+    if (key && pending) store.remove(key);
+    return { code: 0, message: "contest gate: no matching pre-call snapshot for this shell call; no tasks.md change is attributed to it", report: null };
+  }
+  if (pending.count > 1) store.set(key, { ...pending, count: pending.count - 1 });
+  else store.remove(key);
+  if (pending.ambiguous) return { code: 0, message: "contest gate: concurrent identical shell calls; no tasks.md change is attributed to this one", report: null };
+  const changed = newlyChecked(pending.tasks, snapshot());
+  if (!changed.length) return { code: 0, message: null, report: null };
+  if (pending.fresh) return { code: 0, message: "contest gate: shell call marked tasks [x] with a fresh passing stamp", report: null };
+  const report = {
+    at: new Date(now).toISOString(),
+    session_id: event.session_id ?? event.sessionId,
+    stampBeforeCall: "not fresh",
+    changed,
+    note: "The command already ran. This hook cannot undo it and did not change any tasks.md.",
+    actions: [
+      `${RERUN}; when it passes, the [x] marks are backed by a fresh stamp.`,
+      "Or revert the listed [x] marks to [ ] with the str_replace tool.",
+      "Mark task checkboxes with the str_replace or fs_write tool, which is checked before the edit.",
+    ],
+  };
+  const lines = changed.map(({ path, items }) => `  ${path}: ${items.length ? items.map((item) => `[x] ${item}`).join("; ") : "more [x] items"}`);
+  return {
+    code: 2,
+    message: ["contest gate: a shell command marked spec tasks [x] without a fresh passing stamp before it ran:", ...lines,
+      `It already ran; tasks.md was not rewritten. ${report.actions.join(" ")}`].join("\n"),
+    report,
+  };
+}
+
+const tasksSnapshot = () => {
+  const out = {};
+  const dir = `${root}.kiro/specs`;
+  if (!existsSync(dir)) return out;
+  for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (entry.name !== "tasks.md" || !entry.isFile()) continue;
+    const path = resolve(entry.parentPath, entry.name);
+    out[relPath(path)] = readFileSync(path, "utf8");
+  }
+  return out;
+};
+const pairStore = {
+  get: (key) => readJson(`${SHELL_PAIRS}${key}.json`),
+  set: (key, record) => { mkdirSync(SHELL_PAIRS, { recursive: true }); writeFileSync(`${SHELL_PAIRS}${key}.json`, `${JSON.stringify(record)}\n`); },
+  remove: (key) => { try { unlinkSync(`${SHELL_PAIRS}${key}.json`); } catch { /* already gone */ } },
+};
+
 async function main() {
   const [mode, ...rest] = process.argv.slice(2);
   if (mode === "fast") {
@@ -423,7 +536,26 @@ async function main() {
     warn(verdict.reason);
     return 2;
   }
-  warn("usage: node scripts/contest-release-gate.mjs fast [paths...] | release | pre-task | post-task | stop | completion | tasks-edit | status");
+  if (mode === "tasks-shell-pre") {
+    // Never blocks the command: a failure here only means its Post finds no pair and claims nothing.
+    try {
+      const { note } = shellPre({ event: parse(readStdin()), snapshot: tasksSnapshot, fresh: () => stampState().fresh, store: pairStore });
+      if (note) say(note);
+    } catch (error) { say(`contest gate: shell snapshot failed (${error.message}); this call will not be attributed`); }
+    return 0;
+  }
+  if (mode === "tasks-shell-post") {
+    try {
+      const { code, message, report } = shellPost({ event: parse(readStdin()), snapshot: tasksSnapshot, store: pairStore });
+      if (report) writeJson(SHELL_REPORT, report);
+      if (message) (code ? warn : say)(message + (report ? `\nReport: ${relative(root, SHELL_REPORT)}` : ""));
+      return code;
+    } catch (error) {
+      warn(`contest gate: tasks.md shell audit could not complete (${error.message})`);
+      return 2;
+    }
+  }
+  warn("usage: node scripts/contest-release-gate.mjs fast [paths...] | release | pre-task | post-task | stop | completion | tasks-edit | tasks-shell-pre | tasks-shell-post | status");
   return 1;
 }
 

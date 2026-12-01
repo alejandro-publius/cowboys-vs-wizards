@@ -27,6 +27,24 @@
         "type": "command",
         "command": "node scripts/contest-release-gate.mjs tasks-edit"
       }
+    },
+    {
+      "name": "Snapshot spec tasks.md and the stamp before a shell command",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node scripts/contest-release-gate.mjs tasks-shell-pre"
+      }
+    },
+    {
+      "name": "Warn when a shell command marked a spec task [x] without a fresh passing stamp",
+      "trigger": "PostToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node scripts/contest-release-gate.mjs tasks-shell-post"
+      }
     }
   ]
 }
