@@ -10,7 +10,7 @@ Kiro CLI enlarged the illustrated deck cards on narrow screens and brought the d
 
 The scoped Kiro CLI file tool dispatched `PostFileDelete` and the Showdown hook wrote its project records. The shell control produced a tool event only. [Native receipts](evidence/kiro-cli-post-file-delete.json)
 
-Kiro verified all 24 tracked agent profiles. The tracker now cites the recorded Night Watch scheduler run, the persistent Bot check-in, and the Focus and Firebase checks. [Maintenance checks](evidence/kiro-cli-maintenance-checks.md)
+Kiro verified all 24 tracked agent profiles. The tracker now cites the recorded Night Watch scheduler run and the Focus and Firebase checks. The recurring maintenance Bot still needs a worker and heartbeat receipt. [Maintenance checks](evidence/kiro-cli-maintenance-checks.md)
 
 ## November 30 · Kiro CLI release preflight
 

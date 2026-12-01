@@ -5,10 +5,11 @@
 | Action | Result | Receipt |
 | --- | --- | --- |
 | A-008 Night Watch at 2 a.m. | The scheduler started job `62736a74` at 02:00:00 Pacific on November 20. Run `9d81f577a1b2` produced report `4195c6c07cda`. The installed dashboard later reloaded that same report and displayed 59.4% Cowboy wins and 57.1% first-player wins. | [Clock-time scheduler](night-shift/crew-scheduled-2026-11-20.json), [dashboard reload](nightwatch-authenticated-reload-4195c6c07cda.json) |
-| A-021 persistent Crew Bot | Overnight Rival had standing goal `g9c63562f`, a dedicated thread and its own memory. Its scheduled check-in `c5ed075046d2` recalled the seed-3 claim and seed-70 reversal. The separate Daily Goal Reminder returned 409. | [Bot setup](../../experiments/showdown-dragon-strategy/rival-crew-receipt.json), [scheduled check-in](showdown-rival-checkin.md) |
 | A-029 Agent Focus and Firebase | Native Agent Focus read both balance thresholds at `732bf6a` and restored the QA fixture. A Kiro CLI session loaded the Firebase Power and checked the staged Hosting directory through the Firebase MCP read tool. | [Focus receipt](kiro-to-ninety-1130/native-ide-checks.json), [Firebase preflight](kiro-firebase-hosting-preflight.json) |
 
 The review used the original scheduler, IDE and Firebase receipts. The dashboard reload was an independent later check on the recorded report.
+
+Overnight Rival recalled a saved goal in a scheduled trial. A-021 remains deferred pending a maintenance goal, a worker dispatch and a native heartbeat result. [Rival trial](showdown-rival-checkin.md)
 
 ## CLI agent config validation
 
