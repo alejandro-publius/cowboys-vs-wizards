@@ -4,6 +4,10 @@
 
 ## November 30 Showdown evidence
 
+- **Kiro completed a native release spec.** Three checks tied the staged build, the handbook regressions, and the submission links to one commit. [Task receipts](evidence/kiro-cli-release-spec-49870ab.json)
+- **Kiro verified a player bug report as a regression.** Back to Book worked on the fallback board. Restoring nowrap in the test context reproduced the blocked click. [Game update preflight](evidence/kiro-game-update-preflight-49870ab.json)
+- **Kiro refused a synthetic private read under an isolated global ignore rule.** The public peer remained readable and workspace-file behavior was recorded separately. [Direct-read controls](evidence/kiro-cli-global-ignore-controls.json)
+
 - **Kiro compared read-only release permission modes.** Approve for Me ran the manifest check in a disposable CLI workspace. Ask prompted on the same command. [Permission evidence](evidence/kiro-approve-for-me-manifest-control.json)
 - **Three installed Powers supported project checks.** Firebase read the staged Hosting configuration. Mintlify and Katalon supplied local guidance for a hypothetical docs mirror and the first-time reader charter. [Firebase preflight](evidence/kiro-firebase-hosting-preflight.json) · [Publisher Power receipts](evidence/kiro-third-party-powers-showdown.json)
 - **Attack replay pacing is opt-in.** Kiro shortened the pause before and between replays. The modeled troop reel saves 13.72 seconds, and four Chrome modes passed on the integrated build. [Pacing receipt](evidence/kiro-showdown-fast-replay-pace.json)

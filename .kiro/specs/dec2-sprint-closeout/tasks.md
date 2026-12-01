@@ -25,6 +25,7 @@
   - [x] Observe both compaction phases and both spec-task phases in native Kiro CLI 3.8.0 sessions. The [hook receipt table](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/e7a6f5cd1cd07db068ae78ac96d5c33f79859863/docs/evidence/kiro-trigger-receipts.md) records the client and the action.
   - [x] Complete one native bounded goal with an independent red-to-green assertion. The [V2 receipt](../../../docs/evidence/kiro-swarm-followthrough-1130/bounded-goal.json) records one of two iterations and 0.58 credits.
   - [x] Verify native global steering, fresh-session Memory recall, cloud resume, and a Kiro IDE checkpoint restore. [Capability evidence](../../../docs/evidence/kiro-to-ninety-1130/README.md).
+  - [x] Run all three technical release checks in a native spec on `49870ab`. The [session evidence](../../../docs/evidence/kiro-cli-release-spec-49870ab.json) records all three completion states, both task phases, and exact test counts.
   - For each configured lifecycle phase, attach a native dispatch receipt naming the client and the actual action. Keep IDE, CLI and manual fixtures labelled. Use the updated receipt table in [PR #263](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/263).
   - Keep file deletion open until a real file-tool deletion produces a `PostFileDelete` receipt. Link the exact-revision verifier and the shell guard’s demonstrated outcomes.
 - [ ] 5. Capture first-duel and device evidence (DSC-1, DSC-3, DSC-4)
@@ -40,4 +41,5 @@
   - Verify the approved public video and final game and repo links signed out. Record Alex’s approval before submission.
 - [ ] 7. Test play by ear and turn usable player reports into regressions (DSC-1, DSC-4, DSC-5)
   - Use the Blind Duelist idea as a developer test role. Follow the [play-by-ear spec](../showdown-play-by-ear/requirements.md) for keyboard input, announcements, and public board information. When a reader tries playing by ear, capture what they can do through the result and what blocks them.
+  - [x] Exercise the report-to-regression flow on the earlier Back to Book issue with headless Chrome on `49870ab`. The [passing and failing controls](../../../docs/evidence/kiro-game-update-preflight-49870ab.json) and draft patch note are recorded. First-time players and physical-device verification remain open.
   - For a reproducible player report, record the build and public game events, add a failing case, then verify the fix on the same deal. Keep private hand information and personal data out of reports. Describe the player-visible fix in the patch notes.

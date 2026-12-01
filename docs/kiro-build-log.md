@@ -4,6 +4,14 @@ The [November 30 provenance index](evidence/kiro-provenance-index-1130.md) binds
 
 Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles. This file records work as it happens and supplies evidence for the Kiroween submission. Codex prepared this initial log and the accompanying steering file. Kiro activity starts when a Kiro session actually performs and records work.
 
+## November 30 · Kiro CLI release preflight
+
+Kiro completed three native spec tasks on `49870ab`. It matched the staged root and `/3d/` digests, ran 36 handbook and practice tests, and passed six documentation link checks. The spec recorded its task states and execution history. [Native spec receipt](evidence/kiro-cli-release-spec-49870ab.json)
+
+A Kiro worker turned the earlier Back to Book issue into a verified regression case and a one-line player patch note. The staged fallback passed and a test-only nowrap rule reproduced the click timeout in headless Chrome. Another worker rechecked both Billy balance gates from the saved audit. [Game update preflight](evidence/kiro-game-update-preflight-49870ab.json)
+
+The isolated Kiro CLI profile's global ignore rule refused the synthetic private fixture. The workspace-file controls returned it. [Direct-read controls](evidence/kiro-cli-global-ignore-controls.json)
+
 ## November 30 · Book replay and installed tools
 
 Kiro CLI verified [workspace approval modes](evidence/kiro-approve-for-me-manifest-control.json), read a staged [Firebase Hosting fixture](evidence/kiro-firebase-hosting-preflight.json), and loaded two [third-party Powers](evidence/kiro-third-party-powers-showdown.json) against Showdown material. Kiro added [`?pace=fast`](evidence/kiro-showdown-fast-replay-pace.json) to shorten attack replay waits. The integrated build passed 34 focused Node tests and four Chrome replay modes.

@@ -50,6 +50,9 @@ The [judge walkthrough](../JUDGE-GUIDE.md) shows the current illustrated challen
 
 ### November 30 release checks
 
+- **The CLI tracked three release checks to completion.** Kiro pinned the staged build, matched both routes, and passed 36 handbook and practice tests plus six link checks. [Native spec receipt](../evidence/kiro-cli-release-spec-49870ab.json)
+- **A player report became a regression.** Kiro verified Back to Book on the no-WebGL board and reproduced the old click timeout with a test stylesheet. [Game update preflight](../evidence/kiro-game-update-preflight-49870ab.json)
+
 - **Four more Kiro capabilities verified in the CLI.** Approve for Me ran a bounded manifest check. The installed Powers supported a Firebase Hosting preflight and two publisher-guided reviews. Kiro also added an opt-in fast mode for attack replays and verified the existing replay order. [Permission control](../evidence/kiro-approve-for-me-manifest-control.json) · [Power receipts](../evidence/kiro-third-party-powers-showdown.json) · [Replay pace](../evidence/kiro-showdown-fast-replay-pace.json)
 
 - **Independent attribution check.** Kiro matched each judging criterion to a candidate receipt and reran both Billy gates. The baseline exited 2 and the proposal exited 0 against the same 100,000 recorded duels. The seat-audit recording and its replay review have separate Kiro IDs. [Claim review](../evidence/kiro-judge-claim-review-84cc875.json)
