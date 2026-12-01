@@ -70,16 +70,11 @@ function pawn(side, id) {
   const group = new T.Group();
   const { tile, line, dark, orb } = COLORS[side];
   mesh(group, "box", solid(dark), [0, 0.052, 0], [2.8, 0.105, 1.87]);
-  mesh(group, "box", solid(tile), [0, 0.112, 0], [2.61, 0.025, 1.7]);
+  const tileMaterial = solid(tile);
+  const tileColor = tileMaterial.color.clone();
+  const selectionColor = new T.Color(side === "cowboy" ? 0xffdc98 : 0xd9c6f4);
+  mesh(group, "box", tileMaterial, [0, 0.112, 0], [2.61, 0.025, 1.7]);
   const { model: miniature, rig } = makeBoardCardModel(id);
-  const border = new T.Group();
-  const rim = flat(0xe5c786);
-  group.add(border);
-  for (const side of [-1, 1]) {
-    mesh(border, "box", rim, [0, 0.126, side * 0.934], [2.79, 0.035, 0.042]);
-    mesh(border, "box", rim, [side * 1.398, 0.127, 0], [0.041, 0.034, 1.875]);
-  }
-  border.visible = false;
   const restScale = miniature.scale.x;
   miniature.position.set(0, 0.146, -0.07);
   group.add(miniature);
@@ -125,8 +120,7 @@ function pawn(side, id) {
     side,
     restY: 0.146,
     highlight(mode) {
-      border.visible = mode !== 0;
-      rim.color.setHex(mode === 2 ? 0xffebac : 0xd6b675);
+      tileMaterial.color.copy(tileColor).lerp(selectionColor, mode === 2 ? 0.74 : mode === 1 ? 0.30 : 0);
     },
     update(troop, fieldTag) {
       if (bonus) bonus.visible = fieldTag === cardOf(id).tag;
@@ -408,6 +402,9 @@ function build(host, canvas, screen, closeup = false) {
         if (btn) btn.dataset.previewSwap = temporary ? "1" : "";
         const word = troop ? cardOf(troop.cardId).name : "";
         const text = label(side + "snapshot" + slot, [x, 0.08, z + 1.3], word);
+        const selected = btn?.matches(".sd-pick, .sd-chosen");
+        text.toggleAttribute("data-piece-selected", Boolean(selected));
+        text.toggleAttribute("data-rider-aiming", Boolean(aimingRide && btn === source));
         const canFight = aimingRide && btn?.matches("button[data-enemy]:enabled");
         text.toggleAttribute("data-fight-destination", Boolean(canFight));
         if (canFight) fightTarget ??= btn;
@@ -423,7 +420,7 @@ function build(host, canvas, screen, closeup = false) {
         text.dataset.pieceLabel = "1";
         text.dataset.runeLabel = side === "wizard" ? "1" : "";
         pawnAt({ side, slot })?.highlight(
-          btn?.classList.contains("sd-pick") || btn?.classList.contains("sd-chosen")
+          selected
             ? 2
             : btn?.classList.contains("sd-can")
               ? 1

@@ -999,8 +999,13 @@ async function browserChecks() {
       fight: document.querySelector('[data-fight-destination]')?.textContent,
       ride: document.querySelector('[data-ride-destination]')?.dataset.baseHealth,
       guide: document.querySelector('.table-ride-guide')?.checkVisibility(),
+      aiming: document.querySelector('[data-rider-aiming]')?.textContent,
+      selectionOutline: getComputedStyle(document.querySelector('#sd-board .sd-pick')).outlineStyle,
     })`);
-    assert.deepEqual(boardGuide, {bases: [["cowboy", 5], ["wizard", 4]], fight: "Skeleton", ride: "wizard", guide: true});
+    assert.deepEqual(boardGuide, {
+      bases: [["cowboy", 5], ["wizard", 4]], fight: "Skeleton", ride: "wizard", guide: true,
+      aiming: "Outrider", selectionOutline: "none",
+    });
     check("The illustrated board marks the two legal Outrider choices and displays both Base totals", boardGuide);
     const inspectHand = ".table-hand-rules > summary";
     assert.ok(await visibleWithoutScroll(inspectHand), "the hand inspector is reachable while aiming");
