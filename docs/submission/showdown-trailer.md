@@ -2,6 +2,8 @@
 
 Watch the 1:38.32 film with optional English captions. The first 1:20.32 follows Showdown and Billy. The last 18 seconds show the same kit in the Replay Inspector, Boot Hill Poker and Switchyard Draft. [Watch the MP4](../media/showdown-trailer.mp4) · [Narration and captions](judge-demo-narration.md)
 
+The separate 21-second spot, [One Point](one-point/README.md), comes in landscape and portrait and has an editable production prompt.
+
 ## Shot list
 
 Times are elapsed minutes and seconds. Routes below start at the root of the filmed build. The game shots use its real controls. The two results screens use the game’s artwork and the measured outputs linked below.
