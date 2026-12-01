@@ -1,0 +1,14 @@
+# Showdown browser and release follow-up
+
+Claude Code ran the six assignments in separate checkouts at `232b524` on Opus 5.5 at max effort. A second usage-limit interruption stopped the workers. Codex reviewed their partial changes, finished the browser checks, and reran them locally. Only tests and documentation changed.
+
+| Assignment | Verified result |
+| --- | --- |
+| Play by ear | The illustrated Boot Hill duel finished with a Cowboy win in eight turns. The keyboard driver chose moves from Chrome’s focused accessibility node and the live regions. All eight checks passed. The three planted faults caught a missing ready cue, dropped focus, and a narration leak. Speech was recorded at the Web Speech interface. [Browser check](../../scripts/browser-showdown-play-by-ear-check.mjs) |
+| Phone first duel | Ten checks passed. Chrome touch emulation at 375 × 667 and 667 × 375 verified Play, Campaign, Boot Hill, summon, target, tribute, attack, and return. Four tested board targets at each size fell below 44 × 44 CSS pixels. The smallest measured 23 × 21 in portrait and 42 × 38 in landscape. Each accepted a centered tap. The report retains the dimensions. [Browser check](../../scripts/browser-showdown-first-match-check.mjs) |
+| Save transfer | Two fresh Chrome profiles transferred the Boot Hill win and the claimed Covered Wagon through Camp. The destination refused a truncated code before and after import and preserved the imported career after reload. The independent graybox run passed all seven browser checks and the 83 focused Node checks. [Claude Code’s two-build evidence](claude-campaign-save-restore.md) |
+| Character Book replays | The existing replay check passed at 375 × 667 and 740 × 375 with WebGL, in portrait without WebGL, and in landscape with reduced motion. This confirms the behavior covered by the existing check. The unfinished Claude draft for a separate visual-readability check stays outside this integration. [Browser check](../../tests/match/character-book-replay.browser.mjs) |
+| Release review | Claude Code reproduced the stale Ledger assertion and the wrong-revision and wrong-digest refusals. Codex updated the expected Ledger tab order to include the Even Fight summary. A clean detached run on `f388d6c71984887a3ad0aafbaa5764e9ae72f7ab` passed 486 Node tests and all six browser checks, including the Ledger check at 390 and 1,440 pixels. [Release command](../../scripts/showdown-release-review.mjs) |
+| Judge walkthrough | Claude Code delivered a 2:44 capture sheet with a Boot Hill win, reward, and the real Rail Yard developer review. The timing table and repository links were checked. Capture, narration and publication remain open. [Capture sheet](../submission/showdown-final-capture-sheet.md) |
+
+The mobile results come from emulated Chrome. Physical iPhone testing, VoiceOver use, visual readability sign-off, and public release verification remain open.
