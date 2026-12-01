@@ -22,6 +22,7 @@ import { createTableTransfers } from "./table-transfers.js";
 import { dressTable } from "./table-dressing.js";
 import { makeEmbers, makeFaeries } from "./embers.js";
 import { makeQuietRing } from "./gold-ward.js";
+import { makeSelectionSpur } from "./selection-spur.js";
 import { mountCharacterBook } from "./character-book.js";
 import { mountGallery as mountCardGallery } from "./gallery.js";
 export { bookPractice } from "../../match/showdown-book-practice.js";
@@ -45,6 +46,44 @@ function soundToggle() {
   button.setAttribute("aria-label", "Combat sound");
   return combatAudio.bindToggle(button);
 }
+
+function makeRideGuide() {
+  const pixels = [
+    "............##..........",
+    "............#h#.........",
+    "............#hh#........",
+    "............#hgh#.......",
+    "............#hgggh#.....",
+    "............#hggggh#....",
+    "#############hgggggh#...",
+    "#hhhhhhhhhhhgggggggghh#.",
+    "#gggggggggggggggggggggh#",
+    "#gggggggggggmmmmmmmmmgh#",
+    "#bbbbbbbbbbbmmmmmmmmmg#.",
+    "#############bmmmmmb#...",
+    "............#mmmbbb#....",
+    "............#mbbbb#.....",
+    "............#mbb#.......",
+    "............#mb#........",
+    "............#b#.........",
+    "............##..........",
+  ];
+  const palette = { "#": "#21131a", h: "#fff0bf", g: "#ffc55d", m: "#db923d", b: "#99592d" };
+  const arrow = document.createElement("canvas");
+  arrow.width = pixels[0].length;
+  arrow.height = pixels.length;
+  const ink = arrow.getContext("2d");
+  if (!ink) return null;
+  for (const [y, row] of pixels.entries()) {
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] === ".") continue;
+      ink.fillStyle = palette[row[x]];
+      ink.fillRect(x, y, 1, 1);
+    }
+  }
+  return arrow;
+}
+
 const solid = (color) => new T.MeshStandardMaterial({ color, roughness: 0.88, flatShading: true });
 const flat = (color) => new T.MeshBasicMaterial({ color });
 const meshes = {
@@ -71,16 +110,11 @@ function pawn(side, id) {
   const group = new T.Group();
   const { tile, line, dark, orb } = COLORS[side];
   mesh(group, "box", solid(dark), [0, 0.052, 0], [2.8, 0.105, 1.87]);
-  mesh(group, "box", solid(tile), [0, 0.112, 0], [2.61, 0.025, 1.7]);
+  const tileMaterial = solid(tile);
+  const tileColor = tileMaterial.color.clone();
+  const availableColor = new T.Color(side === "cowboy" ? 0xffdc98 : 0xd9c6f4);
+  mesh(group, "box", tileMaterial, [0, 0.112, 0], [2.61, 0.025, 1.7]);
   const { model: miniature, rig } = makeBoardCardModel(id);
-  const border = new T.Group();
-  const rim = flat(0xe5c786);
-  group.add(border);
-  for (const side of [-1, 1]) {
-    mesh(border, "box", rim, [0, 0.126, side * 0.934], [2.79, 0.035, 0.042]);
-    mesh(border, "box", rim, [side * 1.398, 0.127, 0], [0.041, 0.034, 1.875]);
-  }
-  border.visible = false;
   const restScale = miniature.scale.x;
   miniature.position.set(0, 0.146, -0.07);
   group.add(miniature);
@@ -116,6 +150,8 @@ function pawn(side, id) {
   group.traverse((node) => {
     if (node.isMesh && !node.isInstancedMesh) node.castShadow = node.receiveShadow = true;
   });
+  const spur = makeSelectionSpur();
+  group.add(spur);
   return {
     group,
     model: miniature,
@@ -125,9 +161,9 @@ function pawn(side, id) {
     id,
     side,
     restY: 0.146,
-    highlight(mode) {
-      border.visible = mode !== 0;
-      rim.color.setHex(mode === 2 ? 0xffebac : 0xd6b675);
+    highlight(selected, available) {
+      spur.visible = selected;
+      tileMaterial.color.copy(tileColor).lerp(availableColor, available ? 0.30 : 0);
     },
     update(troop, fieldTag) {
       if (bonus) bonus.visible = fieldTag === cardOf(id).tag;
@@ -215,6 +251,13 @@ function build(host, canvas, screen, closeup = false) {
   scene.add(moves);
   const held = new Map();
   const labelLayer = host.querySelector(".sd-world-labels");
+  const rideGuide = closeup ? null : makeRideGuide();
+  if (rideGuide) {
+    rideGuide.className = "table-ride-guide";
+    rideGuide.hidden = true;
+    rideGuide.setAttribute("aria-hidden", "true");
+    labelLayer.before(rideGuide);
+  }
   const moveBadge = closeup ? null : document.createElement("div");
   if (moveBadge) {
     moveBadge.className = "sd-move-badge";
@@ -283,7 +326,7 @@ function build(host, canvas, screen, closeup = false) {
     }
     const text = worldLabels.get(key);
     text.hidden = !word;
-    text.textContent = word;
+    if (text.textContent !== word) text.textContent = word;
     place(text, x, y, z);
     return text;
   }
@@ -318,15 +361,53 @@ function build(host, canvas, screen, closeup = false) {
     );
     return button;
   }
+  function showBaseHealth(side, x, z, health) {
+    const key = side + "base";
+    if (closeup) {
+      label(key, [x, 0.37, z + 1.63], health === 0 ? "Base fallen" : health + " ●");
+      return;
+    }
+    const previous = worldLabels.get(key)?.textContent;
+    const marker = label(key, [x, 0.37, z + 1.63], String(health));
+    marker.dataset.baseHealth = side;
+    marker.dataset.baseName = side === "cowboy" ? "Cowboy Base" : "Wizard Base";
+    marker.toggleAttribute("data-fallen", health === 0);
+    // The displayed health changes at the same contact beat as the tokens. Mark the loss there.
+    if (previous !== undefined && Number(previous) > health && !REDUCED.matches) {
+      marker.animate([{scale: 1.18, filter: "brightness(1.55)"}, {scale: 1, filter: "brightness(1)"}],
+        {duration: 210, easing: "ease-out"});
+    }
+    return marker;
+  }
+  function aimGuide(slot, target) {
+    if (!rideGuide) return;
+    rideGuide.hidden = !target;
+    if (!target) return;
+    const [x, , z] = zone("cowboy", "troop", slot);
+    const [oppositeX] = zone("wizard", "troop", slot);
+    // Center the cue in the first space ahead of the Outrider's pad, on the same row.
+    place(rideGuide, T.MathUtils.lerp(x, oppositeX, 1 / 3), 0.165, z);
+    const dx = parseFloat(target.style.left) - parseFloat(rideGuide.style.left);
+    const dy = parseFloat(target.style.top) - parseFloat(rideGuide.style.top);
+    rideGuide.style.rotate = Math.atan2(dy, dx) + "rad";
+  }
   function arrange() {
     if (!display || canvas.hidden) return;
+    const opening = !closeup && screen.hasAttribute("data-opening-decision");
+    const source = opening && host.querySelector('button.sd-pick[data-slot^="cowboy-"]');
+    const riderSlot = source ? Number(source.dataset.slot.split("-")[1]) : -1;
+    const rider = view.sides.cowboy.board[riderSlot];
+    const aimingRide = rider && typeOf(rider.cardId) === "cowboy-outrider";
+    let rideTarget;
     // Exactly the same native buttons continue to receive clicks, focus and screen-reader text.
     for (const side of SIDES) {
       const s = display.sides[side];
       const [bx, , bz] = zone(side, "base");
-      placeControl(`[data-base="${side}"]`, bx, 0.76, bz + 0.61, 3.04);
+      const base = placeControl(`[data-base="${side}"]`, bx, 0.76, bz + 0.61, 3.04);
       bases[side].update(s.base, s.baseMax);
-      label(side + "base", [bx, 0.37, bz + 1.63], s.base === 0 ? "Base fallen" : s.base + " ●");
+      const health = showBaseHealth(side, bx, bz, s.base);
+      if (aimingRide && base?.matches('button[data-enemy="base"]:enabled')) rideTarget = base;
+      health?.toggleAttribute("data-ride-destination", base != null && base === rideTarget);
       for (let slot = 0; slot < BOARD_SIZE; slot++) {
         const [x, , z] = zone(side, "troop", slot);
         const selector = `[data-slot="${side}-${slot}"]`;
@@ -336,7 +417,13 @@ function build(host, canvas, screen, closeup = false) {
         const temporary = troop?.cardId !== actual?.cardId;
         if (btn) btn.dataset.previewSwap = temporary ? "1" : "";
         const word = troop ? cardOf(troop.cardId).name : "";
-        label(side + "snapshot" + slot, [x, 0.08, z + 1.3], word);
+        const text = label(side + "snapshot" + slot, [x, 0.08, z + 1.3], word);
+        const selected = Boolean(btn?.matches(".sd-pick, .sd-chosen"));
+        text.toggleAttribute("data-piece-selected", selected);
+        text.toggleAttribute("data-rider-aiming", Boolean(aimingRide && btn === source));
+        const canFight = aimingRide && btn?.matches("button[data-enemy]:enabled");
+        text.toggleAttribute("data-fight-destination", Boolean(canFight));
+        text.toggleAttribute("data-rider-ready", Boolean(opening && troop && typeOf(troop.cardId) === "cowboy-outrider" && btn?.matches("button[data-own]:enabled")));
         if (closeup) {
           const orbs = side + "orbs" + slot;
           const dragon = troop && typeOf(troop.cardId).endsWith("-dragon");
@@ -345,16 +432,9 @@ function build(host, canvas, screen, closeup = false) {
           orbLabel.dataset.vortexOrbs = side;
           orbLabel.dataset.health = troop?.health ?? "";
         }
-        const text = worldLabels.get(side + "snapshot" + slot);
         text.dataset.pieceLabel = "1";
         text.dataset.runeLabel = side === "wizard" ? "1" : "";
-        pawnAt({ side, slot })?.highlight(
-          btn?.classList.contains("sd-pick") || btn?.classList.contains("sd-chosen")
-            ? 2
-            : btn?.classList.contains("sd-can")
-              ? 1
-              : 0,
-        );
+        pawnAt({ side, slot })?.highlight(selected, btn?.classList.contains("sd-can"));
       }
       for (const [at, count, title, glyph] of [
         ["deck", s.deckCount, "Deck", ""],
@@ -381,6 +461,7 @@ function build(host, canvas, screen, closeup = false) {
       trapNode.dataset.zoneCount = String(s.trapCount);
       trapNode.dataset.zoneMax = String(TRAP_SLOTS);
     }
+    aimGuide(riderSlot, rideTarget);
     const location = display.location?.cardId;
     if ((location ?? null) !== locationId) {
       locationId = location ?? null;
@@ -525,6 +606,7 @@ function build(host, canvas, screen, closeup = false) {
     canvas.hidden = true;
     labelLayer.replaceChildren();
     worldLabels.clear();
+    if (rideGuide) rideGuide.hidden = true;
   }
   function animate(trace, finished) {
     stop();

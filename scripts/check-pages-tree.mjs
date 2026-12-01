@@ -1018,6 +1018,22 @@ async function browserChecks() {
     })`);
     const firstPosition = await openingPosition();
     assert.ok(firstPosition.hand.length > 0, "the Outrider challenge has a hand to inspect");
+    const boardGuide = await evaluate(`({
+      bases: [...document.querySelectorAll('[data-base-health]')].map((orb) => [orb.dataset.baseHealth, Number(orb.textContent)]),
+      fight: document.querySelector('[data-fight-destination]')?.textContent,
+      ride: document.querySelector('[data-ride-destination]')?.dataset.baseHealth,
+      guide: (() => {
+        const arrow = document.querySelector('.table-ride-guide');
+        return arrow?.checkVisibility() && arrow.offsetWidth === 48 && arrow.offsetHeight === 36;
+      })(),
+      aiming: document.querySelector('[data-rider-aiming]')?.textContent,
+      selectionOutline: getComputedStyle(document.querySelector('#sd-board .sd-pick')).outlineStyle,
+    })`);
+    assert.deepEqual(boardGuide, {
+      bases: [["cowboy", 5], ["wizard", 4]], fight: "Skeleton", ride: "wizard", guide: true,
+      aiming: "Outrider", selectionOutline: "none",
+    });
+    check("The illustrated board shows the Ride past arrow, both Outrider choices, and both Base totals", boardGuide);
     const inspectHand = ".table-hand-rules > summary";
     assert.ok(await visibleWithoutScroll(inspectHand), "the hand inspector is reachable while aiming");
     await activateByKey(inspectHand);
