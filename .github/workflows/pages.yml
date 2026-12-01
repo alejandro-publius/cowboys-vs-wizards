@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       html_sha256: ${{ steps.identity.outputs.html_sha256 }}
@@ -42,24 +43,73 @@ jobs:
 
       # Stage the illustrated challenge at / and /3d/, plus the graybox and reference routes.
       - name: Stage the Pages tree
-        run: node scripts/stage-pages.mjs --commit "$GITHUB_SHA"
+        run: |
+          node scripts/stage-pages.mjs --commit "$GITHUB_SHA"
+          node scripts/pages-release.mjs record dist/web "$GITHUB_SHA" "$RUNNER_TEMP/before-checks.json"
 
-      # Node only: checks build.json, the /3d/ alias bytes and the exact staged file list. The Chrome half
-      # (--browser) runs in the pull request workflow and can also run locally.
-      - name: Check the staged tree before upload
-        run: node scripts/check-pages-tree.mjs --commit "$GITHUB_SHA"
+      - name: Play the staged release before upload
+        run: CHROME="$(command -v google-chrome)" node scripts/check-pages-tree.mjs --commit "$GITHUB_SHA" --browser
 
-      - name: Record SHA-256 of dist/web/index.html
+      - name: Rehearse the save upgrade and restore against the first parent of main
+        run: |
+          prior=$(git rev-parse HEAD^1)
+          source_dir="$RUNNER_TEMP/prior-source"
+          git clone --quiet --shared --no-checkout . "$source_dir"
+          git -C "$source_dir" checkout --quiet --detach "$prior"
+          (cd "$source_dir" && npm ci && node scripts/stage-pages.mjs --commit "$prior")
+          node scripts/pages-release.mjs pack "$source_dir/dist/web" "$prior" "$RUNNER_TEMP/prior-release"
+          CHROME="$(command -v google-chrome)" node scripts/rehearse-pages-recovery.mjs "$RUNNER_TEMP/prior-release" "$prior" dist/web "$GITHUB_SHA"
+
+      - name: Record the complete tested tree
         id: identity
         run: |
-          hash=$(sha256sum dist/web/index.html | cut -d' ' -f1)
-          echo "html_sha256=$hash" >> "$GITHUB_OUTPUT"
-          echo "dist/web/index.html sha256: $hash"
-          echo "dist/web/index.html sha256: \`$hash\`" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/pages-release.mjs record dist/web "$GITHUB_SHA" "$RUNNER_TEMP/showdown-pages.json"
+          cmp "$RUNNER_TEMP/before-checks.json" "$RUNNER_TEMP/showdown-pages.json"
 
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/web
+          include-hidden-files: true
+
+      - name: Read back the Pages delivery
+        uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/delivery
+          digest-mismatch: error
+
+      - name: Check the uploaded tar against the tested tree
+        run: |
+          node scripts/pages-release.mjs restore "$RUNNER_TEMP/delivery/artifact.tar" "$RUNNER_TEMP/showdown-pages.json" "$GITHUB_SHA" "$RUNNER_TEMP/verified-site"
+          cp "$RUNNER_TEMP/delivery/artifact.tar" "$RUNNER_TEMP/showdown-pages.tar"
+
+      - name: Retain the exact Pages tar for 30 days
+        id: recovery
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/showdown-pages.tar
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Retain its SHA-256 manifest for 30 days
+        id: manifest
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/showdown-pages.json
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Summarize the recovery receipt
+        env:
+          TAR_ID: ${{ steps.recovery.outputs.artifact-id }}
+          MANIFEST_ID: ${{ steps.manifest.outputs.artifact-id }}
+          HTML_SHA256: ${{ steps.identity.outputs.html_sha256 }}
+        run: |
+          echo "Release \`$GITHUB_SHA\` from run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
+          echo "Pages tar $TAR_ID and manifest $MANIFEST_ID (30 days)" >> "$GITHUB_STEP_SUMMARY"
+          echo "dist/web/index.html sha256: \`$HTML_SHA256\`" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     if: github.ref == 'refs/heads/main'
