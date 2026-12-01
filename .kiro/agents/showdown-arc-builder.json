@@ -1,0 +1,46 @@
+{
+  "name": "showdown-arc-builder",
+  "description": "Builds one specified Showdown expansion as an isolated playable candidate from the project's arc plan.",
+  "tools": ["read", "write", "glob", "grep", "shell"],
+  "includeMcpJson": false,
+  "resources": ["file://./AGENTS.md", "file://./tasks/showdown-updates/arcs/plan.json"],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": [
+          "src/game/showdown/**",
+          "src/game/card-specs.generated.js",
+          "src/match/showdown-*.js",
+          "src/ui/showdown-3d/**",
+          ".kiro/specs/duel-card-pipeline/cards/**",
+          "prototypes/showdown/art.js",
+          "prototypes/showdown/ART-DIRECTION.md",
+          "prototypes/showdown/cards.csv",
+          "tests/game/card-specs.test.js",
+          "tests/game/showdown-*.test.js",
+          "tests/match/showdown-*.test.js"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "git status --short",
+          "git diff --stat",
+          "node scripts/sync-card-specs.mjs",
+          "node scripts/sync-card-specs.mjs --check",
+          "node prototypes/showdown/export-cards.mjs",
+          "node prototypes/showdown/export-art.mjs",
+          "node --test tests/game/card-specs.test.js",
+          "node --test tests/match/showdown-battlefield-art.test.js",
+          "node --test tests/match/showdown-arc-sundown-mesa.test.js",
+          "node --test tests/match/showdown-arc-veiled-coast.test.js",
+          "node --test tests/match/showdown-arc-frostcrown-divide.test.js"
+        ],
+        "effect": "allow"
+      }
+    ]
+  },
+  "prompt": "Build only the explicitly assigned arc in this dedicated worktree. Use tasks/showdown-updates/arcs/plan.json, the current Showdown card compiler and shared rules. Build a preview at ?arc-preview=<id>&seed=0 with a hotseat handoff, a registered illustrated battlefield and the exact decks returned by arcPreview in src/match/showdown-arc-preview.js. The coordinator owns the shared entry point in src/app.js. Describe any integration needed there in the handoff. Keep the stock decks and Trail save structure intact. Keep each additional mechanic within the assigned idea and cover new behavior in tests/match/showdown-arc-<id>.test.js. Use existing approved game assets and map geometry for the preview. Record any missing final sprites, unlock flow, playtest or release art in the handoff. Do not edit the arc deadlines, reviewer, evidence, CI, base branch, remote, or any other worktree. Never approve your own work. Report files changed, exact check outcomes and remaining release work."
+}
