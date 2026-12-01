@@ -229,9 +229,10 @@ try {
   await click("#title-screen .sd-open-gallery");
   await wait(`document.querySelector('dialog.sd-gallery')?.open`);
   await click('.sd-gallery-menu [data-art="wizard-singularity"]');
-  await wait(`document.querySelector('.sd-gallery-info h3')?.textContent===${JSON.stringify(TYPES["wizard-singularity"].name)}&&document.querySelectorAll('.sd-gallery-moves [data-attack-mode]').length===2`);
+  await wait(`document.querySelector('.sd-gallery-info h3')?.textContent===${JSON.stringify(TYPES["wizard-singularity"].name)}`);
   const buttons = await evaluate(`[...document.querySelectorAll('.sd-gallery-moves [data-attack-mode]')].map(b=>[b.dataset.attackMode,b.textContent])`);
-  check("gallery opened from its Card gallery button and Singularity offers both previews", JSON.stringify(buttons.map((b) => b[0])) === '["sheriffs","graveyard"]', buttons);
+  check("gallery opened from its Card gallery button and Singularity offers the area and one-target previews",
+    JSON.stringify(buttons.map(([mode]) => mode)) === '["sheriffs","graveyard","targeted"]', buttons);
 
   const all = (list, n, count) => list.length === count && list.every((x) => x === n);
   const reducedNow = () => evaluate(`matchMedia("(prefers-reduced-motion: reduce)").matches`);
@@ -337,7 +338,7 @@ try {
       !stopped.phase && stopped.modelVisible && stopped.label === "Watch all troops", stopped);
     if (!stopped.phase) {
       await click('.sd-gallery-menu [data-art="wizard-singularity"]');
-      await wait('document.querySelectorAll(".sd-gallery-moves [data-attack-mode]").length === 2');
+      await wait('document.querySelector(".sd-gallery-moves [data-attack-mode=targeted]")');
       check("the gallery stays usable after stopping the reel", true);
     }
   }
