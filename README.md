@@ -54,7 +54,7 @@ Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After y
 
 ## How we built it with Kiro
 
-Kiro helps the developers write specs, reproduce bugs, propose balance changes, and verify builds. In a 100,000-duel audit on matching deals, a proposed Billy change moved the Cowboys’ bot win rate from 59.792% to 51.920%. Billy’s Trail card still has 2 attack while the proposal awaits a design decision. [Balance audit](docs/evidence/billy-seat-audit/README.md) · [Development evidence](docs/kiro-brag-sheet.md)
+Kiro helps the developers write specs, reproduce bugs, propose updates, and verify builds. Its Rail Yard draft maps how a new battlefield, outlaw, card, and attack could affect 11 existing cards. In a separate 100,000-duel audit on matching deals, a proposed Billy change moved the Cowboys’ bot win rate from 59.792% to 51.920%. Billy’s Trail card still has 2 attack while the proposal awaits a design decision. [Rail Yard review](docs/evidence/showdown-rail-yard-proposal.md) · [Balance audit](docs/evidence/billy-seat-audit/README.md) · [Kiro brag sheet](docs/submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-updates)
 
 <details>
 <summary>Night Shift development workflows and recorded test replays</summary>

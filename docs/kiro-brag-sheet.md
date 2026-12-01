@@ -4,6 +4,8 @@
 
 ## November 30 Showdown evidence
 
+- **100 of 122 Kiro implementations and checks verified.** The latest six entries cover the Rail Yard proposal review, full balance-receipt replay, native agent profile validation, attack cue preflight, player-report regression, and proposal approval checks. Four were built in parallel through Kiro CLI on Opus 5.5. Two had existing native receipts. [Judge summary](submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-updates) · [Commands and native run evidence](evidence/kiro-high-roi-implementations.md)
+
 - **Crew reran one stale candidate and verified the result on a timer.** The Conductor kept the valid baseline report, ran one replacement worker, and later reproduced both results through a scheduled agent. On Boot Hill, cancelling the attack rewrote the turn status once on the baseline and zero times on the candidate. [Native Crew receipts](evidence/kiro-crew-selective-retry-native.json)
 
 - **Kiro addressed the narrow-screen deck measurements.** The illustrated deck now shows larger card art and meets the 44 px control-size target. Kiro passed 104 Chrome checks across both builds and four viewport sizes. [Red and green runs](evidence/kiro-deck-readability-fix.json)
@@ -28,7 +30,7 @@
 - **Mounted Billy stays on the verified GLB.** Codex rendered both models from fixed cameras. Kiro rechecked six digests and both structural checks, then found that Blender shortened the clips when it resampled them from 30 to 24 fps. The frame-one silhouettes matched in both views. [Manifest and camera comparisons](evidence/showdown-mounted-billy-roundtrip.md)
 - **The release and its repair have separate evidence.** The live root and `/3d/` matched the CI digest for `0bb9ca3` at the time of the check. Kiro fixed the newer checkout's scorecard test and verified 1,463 tests in a shallow checkout. The coordinator independently passed all 17 focused tests on Node 22. The newer fix is pending deployment. [Live build](evidence/kiro-to-ninety-1130/public-pages-identity.json) · [CI repair](evidence/kiro-to-ninety-1130/pages-scorecard-recovery.json)
 
-Use the [capability tracker](https://chatgpt.com/library?file_id=libfile_fde3_f-53b84fb60ab481919c1b39eb82e00a9a_c938da7bdb20819184c509fd2d482d25&account_id=personal) for dated checkoffs and the [provenance index](evidence/kiro-provenance-index-1130.md) for the author and verifier of each result.
+The [provenance index](evidence/kiro-provenance-index-1130.md) records the author and verifier of the earlier runs. The [update preflight evidence](evidence/kiro-high-roi-implementations.md) records the six latest register entries and the four new Kiro sessions.
 
 Kiro’s staged Chrome run passed 44 checks, including the 30-card book and both Wanted rewards. Its extended journey kept both captures in a saved 16-card deck. Kiro later fixed the narrow-screen fallback and all four replay modes and all 44 staged Pages checks passed on the repaired build. First-time reader feedback remains open. [Book and Wanted evidence](evidence/showdown-book-wanted-26027df.json) · [Replay repair](evidence/showdown-book-motion-recheck.json)
 

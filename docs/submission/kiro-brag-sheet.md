@@ -46,6 +46,21 @@ The [judge walkthrough](../JUDGE-GUIDE.md) shows the current illustrated challen
 
 **Bear Trap tells you when it defeats an attacker.** Kiro IDE generated a native Bug Fix spec. A Kiro CLI worker fixed the combat log, and Codex checked all 80 games against the parent. Only the 12 fatal Bear Trap messages changed. [Requirements, red/green result and preservation check](../evidence/showdown-bear-trap.md).
 
+## How Kiro reviews Showdown updates
+
+The November 30 register reached **100 of 122 Kiro implementations and checks verified**. The latest six entries cover the work a developer does before changing Showdown. Kiro CLI on Claude Opus 5.5 built the four new checks in parallel. The two review and replay workflows already had receipts.
+
+| What the developer can do | Recorded result |
+| --- | --- |
+| Review a proposed battlefield, Wanted outlaw, card, and attack | The Rail Yard draft identifies 11 existing cards across troops, spells, and traps and explains who might gain or lose. The proposed effects on play and win rates are still hypotheses. [Rail Yard report](../evidence/showdown-rail-yard-proposal.md) |
+| Verify a balance receipt by replaying its matches | An earlier native Kiro run replayed all 1,000 games and caught a changed outcome even after the receipt’s hashes were regenerated. [Replay receipt](../evidence/kiro-cli-balance-canary-f5e83b7.json) |
+| Check agent profiles before handing out work | The native CLI validated all 24 tracked profiles. The check also caught malformed JSON and mismatched or duplicate agent names. [Profile evidence](../evidence/kiro-high-roi-implementations.md) |
+| Check combat cues before reviewing a clip | Five fixed positions matched the rules engine. The check caught four injected failures, including an extra counter after Cover and an orb changing before the hit. Visual playback is a separate review. [Cue evidence](../evidence/kiro-high-roi-implementations.md) |
+| Reproduce a player report on a seeded practice deal | The same Sheriff attack reproduced twice through the shipped game session. Wrong outcomes, stale rules, and illegal moves failed their controls. The report keeps hidden cards private. [Regression evidence](../evidence/kiro-high-roi-implementations.md) |
+| Confirm an approval still applies | The approval check passed for a matching draft and rejected a changed draft, changed referenced game data, and pending or declined decisions. Release authority stays with the team. [Approval workflow](../design/showdown-update-proposals.md#approve-a-change-before-testing-it-at-scale) |
+
+The new checks used fixed cases and synthetic controls. [Commands, session IDs, and attribution](../evidence/kiro-high-roi-implementations.md)
+
 ## Release evidence
 
 ### November 30 release checks

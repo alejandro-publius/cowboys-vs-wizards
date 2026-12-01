@@ -4,6 +4,10 @@ The [November 30 provenance index](evidence/kiro-provenance-index-1130.md) binds
 
 Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles. This file records work as it happens and supplies evidence for the Kiroween submission. Codex prepared this initial log and the accompanying steering file. Kiro activity starts when a Kiro session actually performs and records work.
 
+## November 30 · Showdown update preflight
+
+Kiro CLI 3.8.0 with Claude Opus 5.5 authored four checks in parallel for native agent profiles, combat cues, seeded player reports, and proposal approvals. Codex integrated the checks and verified the results. The register reached 100 of 122 after also recording the earlier Rail Yard proposal review and the 1,000-game balance replay. [Commands, outcomes, and native sessions](evidence/kiro-high-roi-implementations.md)
+
 ## November 30 · Deck readability and maintenance checks
 
 Kiro CLI enlarged the illustrated deck cards on narrow screens and brought the deck controls up to 44 × 44 px. All 104 checks passed across eight headless Chrome views. [Before and after measurements](evidence/kiro-deck-readability-fix.json)

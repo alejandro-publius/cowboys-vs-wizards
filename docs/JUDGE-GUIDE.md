@@ -34,6 +34,8 @@ Open the Saloon and use **Play** or **Step** at the bar to follow its recorded s
 
 ## Kiro features: what was actually recorded
 
+The [Kiro brag sheet](submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-updates) walks through how Kiro proposes a new Showdown update, checks its impact against shipped cards, and catches stale evidence before developers approve it.
+
 | Feature | Recorded | Not shown |
 | --- | --- | --- |
 | Specs | The [balance contract](../.kiro/specs/night-shift-balance-contract/requirements.md) (NSB-1 and NSB-2, plus economist and rules-lawyer reviews). The [Outrider gate](../.kiro/specs/outrider-gate/requirements.md) (G1–G7). The [Night Shift saloon](../.kiro/specs/night-shift-saloon/requirements.md) (five reviewer files). | No claim about whether these specs were written before the code. |
