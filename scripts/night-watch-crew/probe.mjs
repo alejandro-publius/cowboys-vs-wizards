@@ -34,46 +34,93 @@ export async function buildRevision(repo, commit, nodeModules) {
   return {dir, file: path.join(dir, BUILT), sha256: sha256(html), bytes: html.length, log: log.split("\n").at(-1)};
 }
 
+const OPEN_TIMEOUT_MS = 15000;
+const REQUEST_TIMEOUT_MS = 30000;
+
 async function launch() {
   const profile = await mkdtemp(path.join(os.tmpdir(), "nw-crew-chrome-"));
-  const child = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
-    "--no-default-browser-check", "--mute-audio", "--allow-file-access-from-files", "--disable-background-timer-throttling",
-    "--disable-renderer-backgrounding", "--window-size=1280,900", "about:blank"], {stdio: ["ignore", "ignore", "pipe"]});
-  let stderr = "";
-  const url = await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("no DevTools URL from Chrome in 30 s")), 30000);
-    child.stderr.on("data", (c) => { stderr += c; const m = stderr.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(timer); resolve(m[1]); } });
-    child.once("exit", (code) => { clearTimeout(timer); reject(new Error(`Chrome exited with ${code}`)); });
-  });
-  const version = execFileSync(CHROME, ["--version"], {encoding: "utf8"}).trim();
-  return {url, version, async close() {
-    if (child.exitCode === null) { const done = new Promise((r) => child.once("exit", r)); child.kill("SIGTERM"); await Promise.race([done, sleep(5000)]); }
-    if (child.exitCode === null) child.kill("SIGKILL");
+  let child = null;
+  const exitWatchers = new Set();
+  const stop = async () => {
+    if (child && child.exitCode === null && child.signalCode === null) {
+      const done = new Promise((r) => child.once("exit", r));
+      child.kill("SIGTERM");
+      await Promise.race([done, sleep(5000)]);
+      if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+    }
     await rm(profile, {recursive: true, force: true, maxRetries: 5});
-  }};
+  };
+  try {
+    child = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
+      "--no-default-browser-check", "--mute-audio", "--allow-file-access-from-files", "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding", "--window-size=1280,900", "about:blank"], {stdio: ["ignore", "ignore", "pipe"]});
+    child.once("exit", (code, signal) => { for (const fn of exitWatchers) fn(code, signal); });
+    let stderr = "";
+    const url = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("no DevTools URL from Chrome in 30 s")), 30000);
+      child.stderr.on("data", (c) => { stderr += c; const m = stderr.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(timer); resolve(m[1]); } });
+      child.once("error", (error) => { clearTimeout(timer); reject(new Error(`Chrome failed to start: ${error.message}`)); });
+      child.once("exit", (code, signal) => { clearTimeout(timer); reject(new Error(`Chrome exited with ${code ?? signal}`)); });
+    });
+    const version = execFileSync(CHROME, ["--version"], {encoding: "utf8", timeout: 15000}).trim();
+    return {url, version, close: stop,
+      // Calls fn(code, signal) if Chrome exits; immediately if it already has.
+      onExit(fn) {
+        if (child.exitCode !== null || child.signalCode !== null) fn(child.exitCode, child.signalCode);
+        else exitWatchers.add(fn);
+      }};
+  } catch (error) {
+    await stop();
+    throw error;
+  }
 }
 
+// Every request settles: with its result, its protocol error, a named rejection when the browser or the
+// DevTools connection ends first, or a named timeout. Nothing is left pending for the event loop to drop.
 function connect(url) {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url);
     const waiting = new Map();
-    let next = 0;
+    let next = 0, opened = false, ended = null;
+    const settle = (id) => { const entry = waiting.get(id); if (entry) { waiting.delete(id); clearTimeout(entry.timer); } return entry; };
+    const end = (reason) => {
+      if (ended) return;
+      ended = reason;
+      clearTimeout(openTimer);
+      if (!opened) reject(new Error(`DevTools connection failed: ${reason}`));
+      for (const id of [...waiting.keys()]) { const entry = settle(id); entry.reject(new Error(`${entry.method}: ${reason}`)); }
+      try { ws.close(); } catch {}
+    };
+    const openTimer = setTimeout(() => end(`DevTools WebSocket did not open in ${OPEN_TIMEOUT_MS / 1000} s`), OPEN_TIMEOUT_MS);
     ws.addEventListener("message", ({data}) => {
-      const m = JSON.parse(data);
-      const entry = m.id !== undefined && waiting.get(m.id);
+      let m;
+      try { m = JSON.parse(data); } catch { return; }
+      const entry = m.id !== undefined && settle(m.id);
       if (!entry) return;
-      waiting.delete(m.id);
       m.error ? entry.reject(new Error(`${entry.method}: ${m.error.message}`)) : entry.resolve(m.result);
     });
-    ws.addEventListener("error", () => reject(new Error("DevTools WebSocket error")));
-    ws.addEventListener("open", () => resolve({
-      send(method, params = {}, sessionId) {
-        const id = ++next;
-        ws.send(JSON.stringify({id, method, params, ...(sessionId ? {sessionId} : {})}));
-        return new Promise((ok, fail) => waiting.set(id, {resolve: ok, reject: fail, method}));
-      },
-      close: () => ws.close(),
-    }));
+    ws.addEventListener("error", () => end("DevTools WebSocket error"));
+    ws.addEventListener("close", ({code}) => end(`DevTools connection closed (code ${code})`));
+    ws.addEventListener("open", () => {
+      if (ended) return;
+      opened = true;
+      clearTimeout(openTimer);
+      resolve({
+        send(method, params = {}, sessionId) {
+          if (ended) return Promise.reject(new Error(`${method}: ${ended}`));
+          const id = ++next;
+          return new Promise((ok, fail) => {
+            const timer = setTimeout(() => { if (settle(id)) fail(new Error(`${method}: no DevTools reply in ${REQUEST_TIMEOUT_MS / 1000} s`)); }, REQUEST_TIMEOUT_MS);
+            waiting.set(id, {resolve: ok, reject: fail, method, timer});
+            try { ws.send(JSON.stringify({id, method, params, ...(sessionId ? {sessionId} : {})})); }
+            catch (error) { settle(id); fail(new Error(`${method}: ${error.message}`)); }
+          });
+        },
+        // Rejects pending and later requests with a named reason (for example, the browser exited).
+        abort: (reason) => end(reason),
+        close: () => end("DevTools connection closed by the harness"),
+      });
+    });
   });
 }
 
@@ -110,9 +157,11 @@ const READ = `(() => ({
 
 export async function runCase(htmlFile, route, {timeoutMs = 20000} = {}) {
   const chrome = await launch();
-  const cdp = await connect(chrome.url);
+  let cdp = null;
   const steps = [];
   try {
+    cdp = await connect(chrome.url);
+    chrome.onExit((code, signal) => cdp.abort(`Chrome exited with ${code ?? signal}`));
     const {targetId} = await cdp.send("Target.createTarget", {url: "about:blank"});
     const {sessionId} = await cdp.send("Target.attachToTarget", {targetId, flatten: true});
     const evaluate = async (expression) => {
@@ -165,7 +214,7 @@ export async function runCase(htmlFile, route, {timeoutMs = 20000} = {}) {
       repeatsTurnAnnouncement: counts.status > 0 && before.status === after.status,
     };
   } finally {
-    cdp.close();
+    cdp?.close();
     await chrome.close();
   }
 }
