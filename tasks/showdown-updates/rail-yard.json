@@ -1,0 +1,85 @@
+{
+  "id": "rail-yard-signal-cover",
+  "title": "Rail Yard: Signal Cover",
+  "changes": [
+    {
+      "kind": "region",
+      "title": "Rail Yard",
+      "idea": "Announce the signal bell in round 2. For both players in rounds 3 and 4, taking cover also gives the troop a one-orb prevention charge. An unused charge expires at the start of its owner's next turn or when the bell stops, whichever comes first. The first prototype would share one charge with Golden Ward. Review the first draft in Wanted and campaign rules, where a spell can target a troop in cover.",
+      "reference": "raven-roost"
+    },
+    {
+      "kind": "outlaw",
+      "title": "Yard Boss",
+      "idea": "Try a Yard Boss with Guard as a Wanted encounter on this battlefield. Its escort could press the Base while the boss asks the player to decide when to spend removal on the extra charge.",
+      "reference": "graveyard-dragon"
+    },
+    {
+      "kind": "card",
+      "title": "Coupling Chain",
+      "idea": "Test a Cowboy spell that stuns an enemy troop currently in cover. It uses Lasso's stun timing. Compare the conditional spell with Lasso before choosing deck slots or copy limits.",
+      "reference": "cowboy-lasso"
+    },
+    {
+      "kind": "attack",
+      "title": "Switch Shot",
+      "idea": "Show a signal flash before the Yard Boss's shot. The shot lands on the attack event. If the rules emit a counterattack, use the defender's own cue at that event.",
+      "reference": "twin-draw"
+    }
+  ],
+  "impacts": [
+    {
+      "direction": "may-gain",
+      "cards": [
+        "cowboy-covered-wagon",
+        "wizard-bone-wall"
+      ],
+      "reason": "Guard can already require opponents to deal with Covered Wagon or Bone Wall first. One extra orb of prevention could slow down Guard-heavy matchups.",
+      "check": "Compare turns to finish and attack actions needed to defeat the Guard against the same stock deck with the bell off and on."
+    },
+    {
+      "direction": "may-lose",
+      "cards": [
+        "wizard-hellfire",
+        "cowboy-deadeye",
+        "wizard-singularity"
+      ],
+      "reason": "A prevention charge could absorb the first orb of removal. Deadeye could also clear the charge before a troop attacks, giving a faster deck a route through Guard.",
+      "check": "Compare orbs removed by each spell. Replay a Deadeye-then-attack line against a covered Guard."
+    },
+    {
+      "direction": "may-lose",
+      "cards": [
+        "cowboy-mounted-billy",
+        "wizard-imp"
+      ],
+      "reason": "Guard can stop Ride from reaching the Base. Extra prevention could also absorb an Imp's Quickdraw hit and slow decks that rely on early damage.",
+      "check": "Compare resulting Base orbs and turns to finish with both opening orders in a Ride or Quickdraw deck against Guard."
+    },
+    {
+      "direction": "uncertain",
+      "cards": [
+        "cowboy-bear-trap",
+        "wizard-hex"
+      ],
+      "reason": "A stronger Take Cover option could discourage attacks and give Bear Trap and Hex fewer chances to spring. The proposed charge expires before the troop can attack on its next turn.",
+      "check": "Compare traps sprung per turn with the signal on and off. Replay an attack by a formerly covered troop after its charge has expired."
+    },
+    {
+      "direction": "uncertain",
+      "cards": [
+        "cowboy-lasso",
+        "wizard-golden-ward"
+      ],
+      "reason": "Stun can delay a troop's attack even after the signal ends. Sharing one charge with Golden Ward may leave less reason to play Ward during the signal.",
+      "check": "Compare Lasso and the conditional spell on the same turn. Test that Ward and signal cover do not grant two charges. Play each opening order."
+    }
+  ],
+  "replayChecks": [
+    "Show the signal telegraph in round 2 before the rule becomes active.",
+    "Line up the shot and any defender counterattack with their own combat events.",
+    "Show the correct orb count when a charge prevents damage.",
+    "When there is no counterattack event, fall back to the initial shot alone.",
+    "Check charge expiry at the next turn and when round 5 begins."
+  ]
+}

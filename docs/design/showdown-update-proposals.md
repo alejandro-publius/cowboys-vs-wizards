@@ -1,0 +1,31 @@
+# Showdown update proposals
+
+Kiro can draft a new region, Wanted outlaw, card or attack concept. The local reviewer checks the draft's existing references and pairs each proposed trade-off with the affected cards, their types and their appearances in shipped decks. The report includes replay checks for proposed attacks.
+
+## Draft and review an update
+
+From the repository root, generate a small brief from the current Showdown catalog. Kiro needs one model turn to draft the proposal.
+
+```sh
+brief="$(node scripts/review-showdown-update.mjs brief 'Pitch a new map region and a Wanted outlaw. Show trade-offs across troops, spells and traps.')"
+draft_dir="$(mktemp -d)"
+(
+  cd "$draft_dir"
+  kiro-cli chat --v3 --model claude-opus-5.5 --effort low --trust-tools '' --output-format stream-json "$brief" > proposal.jsonl
+)
+node scripts/review-showdown-update.mjs report "$draft_dir/proposal.jsonl"
+```
+
+Use `review` in place of `report` for JSON. The same commands accept a saved proposal JSON file. Each change names a comparable existing region, outlaw, card or attack. Each balance hypothesis names current card IDs, a possible gain or drawback, and a way to check it. Attack proposals include replay checks.
+
+## Approve a change before testing it at scale
+
+1. Review the player decision the proposal adds and the matchups it could make worse. The local report shows current deck exposure. Effects on win rates, play rates and turn length are hypotheses until measured.
+2. Choose a small gameplay change or a single attack preview. Check the named interactions on a few fixed positions. Compare both opening seats when the change can affect turn order. Review visual timing against the actual hit, counterattack and orb events.
+3. Run large local bot batches after the candidate stabilizes and the proposed rule changes have cleared the targeted checks. This drafting and review flow runs zero duels. The existing Node simulator is the tool for a later balance pass.
+
+## Worked example
+
+[Rail Yard proposal](../../tasks/showdown-updates/rail-yard.json) and [developer report](../evidence/showdown-rail-yard-proposal.md). It shows how extra prevention could stall a Guard matchup, how a spell might clear the charge for a troop, and how a slower game could affect traps. The draft stays in the proposal folder while the team decides which rule and visual checks to try.
+
+Kiro CLI 3.8.0 on Opus 5.5 drafted the region, outlaw, card and attack concepts. The two drafting calls used 0.719 credits in total. Codex checked the proposal against the current cover, trap and counterattack rules and edited the worked example. The final Kiro draft came from session `sess_7bf86200-1825-4930-b62f-5d74177ef3d7`.
