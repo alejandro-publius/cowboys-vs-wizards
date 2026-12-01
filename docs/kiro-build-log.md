@@ -1,5 +1,7 @@
 # Cowboys vs. Wizards — Kiro build log
 
+The [November 30 provenance index](evidence/kiro-provenance-index-1130.md) binds native Kiro runs to their cited commits, authors, and verification records. The [follow-up capability receipts](evidence/kiro-to-ninety-1130/README.md) cover local Memory, cloud continuity, and live Pages identity.
+
 Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles. This file records work as it happens and supplies evidence for the Kiroween submission. Codex prepared this initial log and the accompanying steering file. Kiro activity starts when a Kiro session actually performs and records work.
 
 ## November 20 · Showdown becomes the sole playable build

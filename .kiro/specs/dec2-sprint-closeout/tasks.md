@@ -3,6 +3,7 @@
 - [ ] 1. Pin and verify the release candidate (DSC-1, DSC-2, DSC-3)
   - [x] Run the native PR-readiness workflow against an authenticated green check snapshot and a wrong expected head. [The two verdicts](../../../docs/evidence/kiro-swarm-accelerated-1130/pr-readiness.json) record READY and HOLD.
   - [x] Verify the Pages checkout fix at PR #262 head `eb10c106`. The [GitHub CI job](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/runs/46551381444/job/142315347760) passed, including the staged Pages Chrome check.
+  - [x] Recheck the currently served commit and alias against the successful Pages CI digest. The [public build identity receipt](../../../docs/evidence/kiro-to-ninety-1130/public-pages-identity.json) covers `0bb9ca3`.
   - Record the approved commit and the staged `dist/web/build.json`. Run the saved independent release review on that commit. Verify the deployed commit and HTML digest, including `/3d/`, using `scripts/verify-build-identity.mjs`.
   - Evidence requires the native workflow ID, its terminal results, and a signed-out check of the served Pages build. Use the [native release review instructions](../../../docs/evidence/showdown-native-release-workflow.md).
 - [ ] 2. Verify the installed Power for the final candidate (DSC-1, DSC-2, DSC-3)
@@ -22,6 +23,7 @@
   - [x] Verify exact handoff continuity across guided compaction and a new Kiro CLI process. [Resumed fields](../../../docs/evidence/kiro-resource-closeout-1130/guided-compaction.json) preserve the open Hellfire ruling.
   - [x] Observe both compaction phases and both spec-task phases in native Kiro CLI 3.8.0 sessions. The [hook receipt table](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/e7a6f5cd1cd07db068ae78ac96d5c33f79859863/docs/evidence/kiro-trigger-receipts.md) records the client and the action.
   - [x] Complete one native bounded goal with an independent red-to-green assertion. The [V2 receipt](../../../docs/evidence/kiro-swarm-followthrough-1130/bounded-goal.json) records one of two iterations and 0.58 credits.
+  - [x] Verify native global steering, fresh-session Memory recall, cloud resume, and a Kiro IDE checkpoint restore. [Capability evidence](../../../docs/evidence/kiro-to-ninety-1130/README.md).
   - For each configured lifecycle phase, attach a native dispatch receipt naming the client and the actual action. Keep IDE, CLI and manual fixtures labelled. Use the updated receipt table in [PR #263](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/263).
   - Keep file deletion open until a real file-tool deletion produces a `PostFileDelete` receipt. Link the exact-revision verifier and the shell guard’s demonstrated outcomes.
 - [ ] 5. Capture first-duel and device evidence (DSC-1, DSC-3, DSC-4)
@@ -31,5 +33,6 @@
 - [ ] 6. Close the submission packet (DSC-1, DSC-3, DSC-4)
   - [x] Reconcile the 14 scorecard metrics and audit task links on pinned `1dd92a1`. The [reconciliation](../../../docs/evidence/kiro-swarm-accelerated-1130/scorecard-reconciliation.json) keeps unmet targets and open task boxes visible.
   - [x] Reverify shared seeded deals and paired review across Showdown and Boot Hill Poker on `732bf6a`. [39 focused tests](../../../docs/evidence/kiro-swarm-followthrough-1130/frontier-kit-verified.json) passed with zero skips.
+  - [x] Link the [native Kiro author and reviewer index](../../../docs/evidence/kiro-provenance-index-1130.md) from the build log.
   - Record Alex’s confirmed category and align the README and [Devpost packet](../../../docs/submission/devpost-packet.md). Reconcile attributions, claims and public links against their receipts.
   - Verify the approved public video and final game and repo links signed out. Record Alex’s approval before submission.

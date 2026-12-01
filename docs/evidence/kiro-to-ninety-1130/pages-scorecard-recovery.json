@@ -1,0 +1,26 @@
+{
+  "failingHostedRun": "https://github.com/alejandro-publius/cowboys-vs-wizards/actions/runs/46537664338",
+  "base": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "fixCommit": "e0ea816bd41f0ac0d24d9af9f8ff67fe60e3f5ba",
+  "changedFile": "tests/game/dec4-scorecard.test.js",
+  "cause": "Depth-one checkout lacks original fixture commit",
+  "kiroFullVerifier": {
+    "node": "26.0.0",
+    "passed": 1463,
+    "failed": 0,
+    "checkoutDepth": 1
+  },
+  "independentFocused": {
+    "node": "22.23.5",
+    "checkoutDepth": 1,
+    "before": {
+      "passed": 16,
+      "failed": 1
+    },
+    "after": {
+      "passed": 17,
+      "failed": 0
+    }
+  },
+  "deployed": false
+}
