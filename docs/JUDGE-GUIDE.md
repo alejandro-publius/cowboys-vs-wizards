@@ -4,6 +4,8 @@
 
 ## Play the frontier
 
+From a fresh save, **Play** opens Ride or Fight. Attack the Skeleton or ride past it to hit the Wizard Base, then replay the decision or continue to Boot Hill. Choose **Modes** to open Campaign or Even Fight directly. [Play the Outrider turn](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e)
+
 1. From the Night Shift Saloon, open **Wanted**. The posters name two bosses. Choose **Scout the Graveyard Dragon**. This works on a fresh save. [Open the Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Direct Wanted board](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
 2. Pick whom the Ranger should shoot. Reveal the recorded outcomes, switch to the second deal, or take the turn yourself. **Back to Wanted** returns you to the poster. Scouting leaves your career untouched.
 3. To earn the card, start at **Play → Campaign → Boot Hill** and clear the six-stop Trail. Win five real hunts against one boss. On the fifth victory, **Build with Captured Dragon** or **Build with Captured Wraith** opens that card in the deck builder. Choose what to replace before saving your 16. [Campaign and capture images](../README.md#from-a-wanted-poster-to-your-deck)
@@ -19,6 +21,8 @@ node scripts/browser-showdown-bounty-journey.mjs http://127.0.0.1:8000/
 ```
 
 ## Watch Kiro at work
+
+Open the **Replay Inspector** at the first move where Billy's two attack values change the outcome. Step both recordings together and inspect the public events on that move. The one-point attack is the candidate in this comparison. [Open Replay Inspector](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/)
 
 Open the Saloon and use **Play** or **Step** at the bar to follow its recorded shift. At the balance table you can try the proposed rule and take over a losing deal. The 1:20 narrated cut follows this separate experiment. [Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Narration and captions](submission/judge-demo-narration.md) · [How the reviewer works](../README.md#how-kiro-reviews-a-card-change)
 

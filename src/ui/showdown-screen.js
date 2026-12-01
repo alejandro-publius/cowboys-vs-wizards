@@ -190,12 +190,14 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   // best 3 plays a best of three. players 2: two people on one screen, starter decks, nothing saved.
   // seat "wizard" (solo): the human plays the Wizards. Its campaign, if any, comes with this start; without one the
   // Wizard seat settles nothing. The Cowboy seat keeps the mount's campaign unless another is passed.
-  function start(nextDuel, dealSeed, {players: seats = 1, best = 1, seat: side = "cowboy", campaign: own, lesson: rematch = null, fromWanted = false, fromBook = false} = {}) {
+  function start(nextDuel, dealSeed, {players: seats = 1, best = 1, seat: side = "cowboy", campaign: own, lesson: rematch = null,
+    fromWanted = false, fromBook = false, fromTitle = false} = {}) {
     const opener = document.activeElement; // the control that opened this duel, read before the deal
     [duel, players, seat] = [nextDuel, seats, seats === 1 ? side : "cowboy"];
     $("sd-home").toggleAttribute("data-return-wanted", fromWanted);
     $("sd-home").toggleAttribute("data-return-book", fromBook);
-    $("sd-home").textContent = fromBook ? "Back to book" : fromWanted ? "Back to Wanted" : "Back to camp";
+    $("sd-home").toggleAttribute("data-return-title", fromTitle);
+    $("sd-home").textContent = fromTitle ? "Back to title" : fromBook ? "Back to book" : fromWanted ? "Back to Wanted" : "Back to camp";
     $("sd-home").setAttribute("aria-label", $("sd-home").textContent);
     lesson = rematch && seats === 1 && seat === "cowboy" && best === 1 ? rematch : null;
     camp = lesson || fromBook || duel.kind === "even-fight" ? null : own ?? (seat === "cowboy" ? campaign : null);

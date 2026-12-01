@@ -361,7 +361,7 @@ async function browserChecks() {
       assert.deepEqual(await evaluate("[innerWidth, innerHeight]"), [width, height], "title viewport");
       await evaluate(`(${checkTitleArt})()`);
       for (const [selector, label] of [
-        ["#menu-challenge", "Play"], ["#menu-saloon", "Saloon"], ["#menu-play", "Camp"], ["nav .sd-open-attacks", "Attacks"],
+        ["#menu-challenge", "Play"], ["#menu-modes", "Modes"], ["#menu-saloon", "Saloon"], ["#menu-play", "Camp"], ["nav .sd-open-attacks", "Attacks"],
       ]) {
         const control = "#title-screen " + selector;
         assert.equal(await evaluate(`document.querySelector('${control}').innerText.trim().toLowerCase()`), label.toLowerCase());
@@ -375,12 +375,19 @@ async function browserChecks() {
     for (const [width, height] of [[375, 667], [740, 375], [1440, 900]]) {
       await checkOpeningAt(width, height);
       await pressSeen("#menu-challenge");
+      await waitForChallenge();
+      assert.ok(await evaluate("!document.querySelector('#frontier-play').open"), "Play on a fresh save skips the mode picker");
+      assert.equal(await evaluate("document.getElementById('sd-home').getAttribute('aria-label')"), "Back to title");
+      await pressSeen("#sd-home");
+      await waitForTitle();
+      assert.equal(await evaluate("document.activeElement.id"), "menu-challenge", "Back to title restores focus to Play");
+      await pressSeen("#menu-modes");
       await wait(`document.querySelector('#frontier-play[open] [data-mode="campaign"]')?.checkVisibility({opacityProperty:true})`);
       await pressSeen('#frontier-play [data-mode="campaign"]');
       await wait(`document.querySelector('#frontier-play [data-stage="boot-hill"]')?.checkVisibility({opacityProperty:true})`);
       await pressSeen('#frontier-play [data-stage="boot-hill"]');
       await waitForBootHill();
-      check(`${width} x ${height}: title, Campaign, and Boot Hill are playable from the first screen`);
+      check(`${width} x ${height}: Play opens Ride or Fight and returns to the title, and Modes opens Boot Hill`);
 
       await open("?outrider=case-e");
       await waitForChallenge();
@@ -978,7 +985,19 @@ async function browserChecks() {
     await open("?menu=1");
     await waitForTitle();
     assert.ok(axNamed(await axTree(), "button", /^Play Showdown$/, enabled), "the primary title button names the game");
+    const currentSave = await evaluate(storedCareer);
+    await evaluate(`localStorage.setItem(${JSON.stringify(SAVE_KEY)}, ${JSON.stringify(JSON.stringify(settle(newSave(), "trail", true).save))})`);
+    await open("?menu=1");
+    await waitForTitle();
+    assert.ok(await evaluate("document.querySelector('#menu-modes').hidden"), "a returning player needs one Modes opener");
     await activateByKey("#menu-challenge");
+    await wait("document.querySelector('#frontier-play')?.open");
+    check("Play on a returning career opens Campaign and Even Fight");
+    await evaluate(currentSave === null ? `localStorage.removeItem(${JSON.stringify(SAVE_KEY)})`
+      : `localStorage.setItem(${JSON.stringify(SAVE_KEY)}, ${JSON.stringify(currentSave)})`);
+    await open("?menu=1");
+    await waitForTitle();
+    await activateByKey(await evaluate("document.querySelector('#menu-modes').hidden") ? "#menu-challenge" : "#menu-modes");
     await wait("document.querySelector('#frontier-play')?.open");
     await activateByKey('#frontier-play [data-mode="campaign"]');
     await wait(`document.querySelector('#frontier-play [data-stage="boot-hill"]')?.checkVisibility()`);

@@ -51,6 +51,12 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   // (campaign.enter() in toCamp).
   const directBook = diorama && query.get("book") === "1";
   const campaign = createCampaign(storage, {deferImport: practice !== null || wizard || directRoom || directBook || evenFight !== null});
+  const hasOpening = contest && VERIFIED.some((entry) => entry.id === "case-e");
+  const startsWithOpening = () => hasOpening && campaign.trailDuel()?.battlefield === "boot-hill";
+  function updateTitleModes() {
+    const modes = node("menu-modes");
+    if (modes) modes.hidden = !startsWithOpening();
+  }
   // The Wizard preview's own save (cvw-showdown-wizard-preview-v1); creating it only reads that key.
   const preview = createWizardPreview(storage);
   // One line per finished solo game for the Camp's playtest report, under the prototype's key.
@@ -62,6 +68,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     if (shown !== campRoot) outpost?.close();
     if (shown !== screen) delete screen.dataset.contestChallenge;
     for (const el of [title, screen, campRoot, builderRoot, lessonRoot, room]) el.hidden = el !== shown;
+    if (shown === title) updateTitleModes();
     window.scrollTo(0, 0);
   };
   let last = null; // the Camp control that started the duel just left, so focus returns to it
@@ -129,6 +136,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   const startCampDuel = (id, {players = 1, best = 1} = {}) => {
     const duel = players === 2 ? twoPlayers() : id === "trail" ? campaign.trailDuel() : campaign.duel(id);
     if (!duel) return false;
+    back = null;
     delete screen.dataset.contestChallenge;
     last = players === 2 ? `[data-two="${best}"]` : best > 1 ? `[data-match="${id}"]` : `[data-duel="${id}"]`;
     showOnly(screen);
@@ -279,12 +287,14 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   const openOutrider = (id, from = null) => {
     const turn = outriderTurn(id, VERIFIED);
     if (!turn) return false;
-    // Focus returns to the control that opened it: the Camp entry or the Ledger link.
+    const fromTitle = from?.id === "menu-challenge";
+    if (fromTitle) back = () => { showOnly(title); from.focus(); };
+    // Camp and Ledger visits still return to their own controls.
     last = from?.closest("#ledger-outrider") ? `#ledger-outrider [data-outrider="${id}"]` : "#camp-outrider-turn";
     showOnly(screen);
     if (contest) screen.dataset.contestChallenge = "";
     const duel = contest ? {...turn.duel, name: "Ride or Fight?", lesson: "Choose the Outrider. Attack a troop, or ride past it to the Wizard Base."} : turn.duel;
-    showdown.start(duel, turn.seed);
+    showdown.start(duel, turn.seed, {fromTitle});
     return true;
   };
   campRoot.addEventListener("click", (event) => { const b = event.target.closest("button[data-outrider]"); if (b) openOutrider(b.dataset.outrider, b); });
@@ -295,7 +305,12 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     start.textContent = "Play";
     play.before(start);
     play.textContent = "Camp";
-    if (VERIFIED.some((entry) => entry.id === "case-e")) {
+    if (hasOpening) {
+      const modes = document.createElement("button");
+      modes.type = "button";
+      modes.id = "menu-modes";
+      modes.textContent = "Modes";
+      start.after(modes);
       const challenge = document.createElement("button");
       challenge.type = "button";
       challenge.id = "menu-outrider";
@@ -374,7 +389,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     saloon.setAttribute("aria-haspopup", "dialog");
     saloon.setAttribute("aria-controls", "room-for-night-shift-saloon");
     saloon.addEventListener("click", () => openSaloon());
-    (node("menu-challenge") ?? play).after(saloon);
+    (node("menu-modes") ?? node("menu-challenge") ?? play).after(saloon);
   }
   if (diorama) {
     const primary = node("menu-challenge") ?? play;
@@ -384,8 +399,8 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   const focusFlowDuel = () => {
     (screen.querySelector("#sd-curtain:not([hidden]) button, #sd-hand button:not(:disabled), #sd-end:not([hidden]):not(:disabled)"))?.focus({preventScroll: true});
   };
-  diorama?.mountPlayFlow(screen, {
-    titleLaunch: contest ? node("menu-challenge") : null,
+  const openPlayModes = diorama?.mountPlayFlow(screen, {
+    titleLaunch: node("menu-modes"),
     getTrail: () => {
       const {wins, offer} = campaign.progress();
       return {wins, offer, duel: campaign.trailDuel()};
@@ -396,11 +411,17 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
       else if (keyboard) focusFlowDuel();
     },
     onEvenFight: (id, field, keyboard) => {
+      back = null;
       openEvenFight(id, field);
       if (keyboard) focusFlowDuel();
     },
     onCamp: toCamp,
   });
+  node("menu-challenge")?.addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    if (!startsWithOpening() || !openOutrider("case-e", button)) openPlayModes(button);
+  });
+  updateTitleModes();
   const openBillyReplay = () => {
     outpost?.open("camp-collection-room");
     const ledger = node("camp-ledger");
