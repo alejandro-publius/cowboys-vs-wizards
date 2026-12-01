@@ -130,6 +130,8 @@ function queueItem(path, decisions) {
     silhouetteChecks: draft.changes.filter(({silhouette}) => silhouette).map(({title, silhouette}) =>
       ({change: title, compare: silhouette.compare, cue: silhouette.cue, phoneCheck: silhouette.phoneCheck})),
     replayChecks: draft.replayChecks,
+    presentationChecks: draft.changes.filter(({presentation}) => presentation).map(({title, presentation}) =>
+      ({change: title, ...presentation})),
     fingerprint,
     fileSha256: fileSha256(path),
   };
@@ -137,7 +139,7 @@ function queueItem(path, decisions) {
   if (records.length === 0) {
     return {...item, state: "awaiting decision", decision: null, problems: [],
       next: "Review with: node scripts/review-showdown-update.mjs report " + item.draft +
-        ". Then save the four fingerprint fields plus reviewer and decision as " + draft.id + ".decision.json."};
+        ". Then save every digest field plus reviewer and decision as " + draft.id + ".decision.json."};
   }
   if (records.length > 1) {
     return {...item, state: "invalid", decision: records.map(display),
@@ -174,6 +176,10 @@ function markdown(queue) {
       lines.push("- Silhouette: " + check.change + " vs " + check.compare.join(", ") + ". " + check.phoneCheck);
     }
     for (const check of item.replayChecks ?? []) lines.push("- Replay: " + check);
+    for (const check of item.presentationChecks ?? []) {
+      lines.push("- Bound presentation: " + check.change + " against `" + check.card + "` (" + check.mode + "). " + check.contact);
+    }
+    if (item.fingerprint?.presentationSha256) lines.push("- Presentation digest: `" + item.fingerprint.presentationSha256 + "`");
     for (const problem of item.problems) lines.push("- Problem: " + problem);
     lines.push("- Next: " + item.next, "");
   }

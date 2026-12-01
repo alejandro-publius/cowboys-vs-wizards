@@ -4,6 +4,8 @@ import {DECKS, EFFECTS, KEYWORDS, TYPES} from "../src/game/showdown/cards.js";
 import {BOUNTIES, RIVALS} from "../src/game/showdown/progress.js";
 import {deckAfter, TRAIL} from "../src/game/showdown/trail.js";
 import {ATTACK_MOVES} from "../src/ui/showdown-3d/attack-gallery-data.js";
+import {attackExample} from "../src/ui/showdown-3d/attack-preview.js";
+import {presentationBeats} from "../src/ui/showdown-3d/event-positions.js";
 import {measureRoster} from "./showdown-silhouettes.mjs";
 
 const draftSchema = "showdown-update/2";
@@ -45,6 +47,24 @@ function reviewSilhouette(value, reference) {
     phoneCheck: requireText(value.phoneCheck, "Phone silhouette check")};
 }
 
+// Optional on attack changes: names the live card and gallery mode whose current presentation the review saw.
+function reviewPresentation(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Attack presentation must be an object.");
+  const card = requireText(value.card, "Presentation card");
+  const mode = requireText(value.mode, "Presentation mode");
+  if (!Object.hasOwn(TYPES, card)) throw new Error("Unknown presentation card: " + card);
+  if (!attackExample(card, mode)) throw new Error("No gallery preview " + mode + " for " + card + ".");
+  return {card, mode, cue: requireText(value.cue, "Presentation cue"),
+    contact: requireText(value.contact, "Presentation contact change")};
+}
+
+// The shipped gallery fixture for one card and mode, turned into display beats by the shipped presenter:
+// each beat's kind, duration, contact time, source, targets, receivers and the orbs before and at contact.
+function presentationEvidence({card, mode}) {
+  const example = attackExample(card, mode);
+  return {card, mode, summary: example.summary, beats: presentationBeats(example.trace)};
+}
+
 function exposure(id) {
   const {name, side, kind, effect, tag, keys} = TYPES[id];
   return {
@@ -75,8 +95,11 @@ function review(proposal) {
     const needsSilhouette = schema === draftSchema && (kind === "outlaw" || (kind === "card" && TYPES[reference].kind === "troop"));
     const silhouette = needsSilhouette || change.silhouette !== undefined
       ? reviewSilhouette(change.silhouette, reference) : undefined;
+    if (change.presentation !== undefined && kind !== "attack") throw new Error("Only attack changes bind a presentation.");
+    const presentation = change.presentation !== undefined ? reviewPresentation(change.presentation) : undefined;
     return {kind, title: requireText(change.title, "Change title"), idea: requireText(change.idea, "Change idea"),
-      reference: {id: reference, label: references[kind][reference]}, ...(silhouette && {silhouette})};
+      reference: {id: reference, label: references[kind][reference]}, ...(silhouette && {silhouette}),
+      ...(presentation && {presentation})};
   });
   const impacts = requireList(proposal.impacts, "impacts").map((impact) => {
     const {direction} = impact ?? {};
@@ -117,6 +140,7 @@ function prompt(request) {
     "Explain a plausible drawback, the decks or cards with counterplay, and how to check each hypothesis.",
     "Where rules could change the meta, compare both opening seats and name the matchup that could get worse.",
     "For an attack proposal, require replay checks for telegraph, impact timing, orb changes and fallback.",
+    'An attack change may add "presentation":{"card":"current-card-id","mode":"gallery-mode","cue":"The readable cue before contact","contact":"The expected orb change at contact"} naming the live card and gallery mode to compare against.',
     "Separate observed facts from hypotheses. Keep the draft under 450 words.",
     "Current references by proposal kind:",
     ...Object.entries(references).map(([kind, values]) => kind + ": " + Object.keys(values).join(", ")),
@@ -153,6 +177,18 @@ function report(reviewed) {
     lines.push("", "## Replay checks", "", ...reviewed.replayChecks.map((check) => "- " + check));
   }
   const characterChanges = reviewed.changes.filter(change => change.silhouette);
+  const bound = reviewed.changes.filter(change => change.presentation);
+  if (bound.length) {
+    lines.push("", "## Bound attack presentation", "",
+      "The approval digest covers the shipped gallery fixture's beat timing, targets and contact orbs for each card and mode below. A change to any of them makes an earlier decision stale. Rendered pixels still need a human review.");
+    for (const {title, presentation} of bound) {
+      const beats = presentationEvidence(presentation).beats
+        .map(({kind, contact, duration, targets}) => kind + " contact " + contact + "/" + duration + " ms on " +
+          targets.map(({side, slot, at}) => side + " " + (at ?? "slot " + slot)).join(", "));
+      lines.push("- **" + title + "** against " + TYPES[presentation.card].name + " (" + presentation.mode + "). Cue: " +
+        presentation.cue + " At contact: " + presentation.contact + " Current beats: " + beats.join("; ") + ".");
+    }
+  }
   if (characterChanges.length) {
     lines.push("", "## Planned silhouette checks", "",
       "Render the implemented troop in solid black alongside both comparisons at desktop and phone board scale. A developer checks the planned feature before shipping.");
@@ -185,8 +221,8 @@ const sha256 = (value) => createHash("sha256").update(canonical(value)).digest("
 // Approval fingerprints: the validated proposal, and only the shipped data it references or exposes.
 function fingerprints(reviewed) {
   const proposal = {id: reviewed.id, title: reviewed.title, replayChecks: reviewed.replayChecks,
-    changes: reviewed.changes.map(({kind, title, idea, reference, silhouette}) =>
-      ({kind, title, idea, reference: reference.id, ...(silhouette && {silhouette})})),
+    changes: reviewed.changes.map(({kind, title, idea, reference, silhouette, presentation}) =>
+      ({kind, title, idea, reference: reference.id, ...(silhouette && {silhouette}), ...(presentation && {presentation})})),
     impacts: reviewed.impacts};
   const cardIds = [...new Set([...reviewed.affectedCards.map(({id}) => id),
     ...reviewed.changes.filter(({kind}) => kind === "card").map(({reference}) => reference.id)])].sort();
@@ -203,8 +239,15 @@ function fingerprints(reviewed) {
   }
   const proposalSha256 = sha256(proposal);
   const snapshotSha256 = sha256(snapshot);
-  return {proposalId: reviewed.id, proposalSha256, snapshotSha256,
-    approvalDigest: sha256({proposalSha256, snapshotSha256})};
+  const bound = reviewed.changes.filter(({presentation}) => presentation);
+  // Drafts without a bound presentation keep the original four fields and digest.
+  if (!bound.length) {
+    return {proposalId: reviewed.id, proposalSha256, snapshotSha256,
+      approvalDigest: sha256({proposalSha256, snapshotSha256})};
+  }
+  const presentationSha256 = sha256(bound.map(({presentation}) => presentationEvidence(presentation)));
+  return {proposalId: reviewed.id, proposalSha256, snapshotSha256, presentationSha256,
+    approvalDigest: sha256({proposalSha256, snapshotSha256, presentationSha256})};
 }
 
 function checkApproval(reviewed, record) {
@@ -213,10 +256,12 @@ function checkApproval(reviewed, record) {
   if (!record || typeof record !== "object" || Array.isArray(record)) throw new Error("Decision record must be a JSON object.");
   if (record.decision !== "approved") problems.push("Decision is " + JSON.stringify(record.decision ?? null) + ", not \"approved\".");
   if (typeof record.reviewer !== "string" || !record.reviewer.trim()) problems.push("Decision record names no reviewer.");
-  for (const key of ["proposalId", "proposalSha256", "snapshotSha256", "approvalDigest"]) {
+  for (const key of ["proposalId", "proposalSha256", "snapshotSha256", "presentationSha256", "approvalDigest"]) {
+    if (key === "presentationSha256" && current[key] === undefined && record[key] === undefined) continue;
     if (record[key] !== current[key]) {
       problems.push(key + " mismatch" + (key === "snapshotSha256" ? " (shipped reference, card or deck data changed)" :
-        key === "proposalSha256" ? " (draft changed since review)" : "") + ".");
+        key === "proposalSha256" ? " (draft changed since review)" :
+        key === "presentationSha256" ? " (bound attack timing, targets or contact orbs changed)" : "") + ".");
     }
   }
   return {approved: problems.length === 0, deployPermission: false, current, problems};

@@ -11,8 +11,11 @@
 // Any missing, extra, reordered or unmeasurable cue fails. Negative controls tamper with the
 // beats in data and must be caught, or the script fails.
 //
+// A separate case reviews the single-target Singularity replay (see reviewSingularity below).
+//
 // Usage: node scripts/check-showdown-attack-cues.mjs [--json]
 import { applyAction, createShowdown, legalActions, opponent } from "../src/game/showdown/rules.js";
+import { TYPES } from "../src/game/showdown/cards.js";
 import { viewFor } from "../src/game/showdown/contract.js";
 import { presentEvent } from "../src/game/showdown/presenter.js";
 import { attackExample } from "../src/ui/showdown-3d/attack-preview.js";
@@ -184,6 +187,101 @@ const CONTROLS = [
   } },
 ];
 
+// Single-target Singularity, checked on its own (it is a spell, not an attack cue).
+// Fixture: the gallery's "Watch one target" replay, a legal engine spell action (the Wizard
+// casts Singularity at the Sheriff in slot 0). The expectation comes from the engine event and
+// the presenter's own sentence; the replay timeline is walked the way scene.js plays it
+// (beats back to back, `pre` before `contact`, `hit` from `contact` on).
+// Reviewed timing for the "vortex" beat, src/ui/showdown-3d/event-positions.js `timings.vortex`.
+// A deliberate retime must update this pin with its own review.
+const VORTEX_TIMING = { duration: 1790, contact: 1150 };
+
+function singularityTargeted() {
+  const example = attackExample("wizard-singularity", "targeted");
+  return { example, step: example?.trace?.[0] };
+}
+
+// Orbs shown for one card at playTime ms, as scene.js frame() would synchronize them.
+function shownAt(beats, cardId, playTime) {
+  let edge = 0;
+  for (const beat of beats) {
+    if (playTime < edge + beat.duration) return orbsOf(playTime - edge >= beat.contact ? beat.hit : beat.pre, cardId);
+    edge += beat.duration;
+  }
+  return null;
+}
+
+export function reviewSingularity(step, beats) {
+  const findings = [];
+  const spells = step.events.filter((e) => e.type === "spell");
+  if (spells.length !== 1 || step.events.length !== 1) return { findings: [`expected exactly one engine spell event, got ${JSON.stringify(step.events.map((e) => e.type))}`] };
+  const e = spells[0];
+  if (e.areaVortex) findings.push("engine event is an area preview, not a single-target cast");
+  const sentence = presentEvent(e);
+  const name = TYPES[e.target.replace(/-\d+$/, "")]?.name;
+  if (!name || !sentence.includes(`hit ${name}`) || !sentence.includes(`${e.left} orb`)) findings.push(`presenter sentence does not name ${name} with ${e.left} orbs: ${sentence}`);
+  const foe = opponent(e.side);
+  const slot = step.before.sides[foe].board.findIndex((t) => t?.cardId === e.target);
+  const startOrbs = orbsOf(step.before, e.target);
+  const casterSlot = step.before.sides[e.side].board.findIndex((t) => t?.cardId?.startsWith("wizard-wizard"));
+  if (slot < 0 || casterSlot < 0) findings.push("fixture is unmeasurable: no target or caster on the before-view");
+  if (!(e.left < startOrbs)) findings.push(`engine event removes no orb (${startOrbs} -> ${e.left})`);
+  if (orbsOf(step.after, e.target) !== e.left) findings.push(`engine after-view has ${orbsOf(step.after, e.target)} orbs, event says ${e.left}`);
+
+  // Exactly one cue for this cast: a single-target vortex from the caster onto the event's target.
+  const cues = beats.map((b, index) => ({ b, index })).filter(({ b }) => b.cardId === e.cardId && b.type === "spell" && b.kind !== "play");
+  if (cues.length !== 1) return { findings: [...findings, `expected one Singularity cue, presenter shows ${cues.length}`] };
+  const { b: cue, index } = cues[0];
+  if (cue.kind !== "vortex") findings.push(`cue kind ${cue.kind}, expected vortex (area-vortex is the separate area preview)`);
+  if (cue.targets?.length !== 1 || cue.targets[0].side !== foe || cue.targets[0].slot !== slot)
+    findings.push(`cue targets ${JSON.stringify(cue.targets)}, engine target ${e.target} is ${foe} slot ${slot}`);
+  if (cue.from?.side !== e.side || cue.from?.slot !== casterSlot) findings.push(`cue starts at ${JSON.stringify(cue.from)}, caster is ${e.side} slot ${casterSlot}`);
+  if (cue.duration !== VORTEX_TIMING.duration || cue.contact !== VORTEX_TIMING.contact)
+    findings.push(`cue timing ${cue.duration}/${cue.contact} ms, reviewed ${VORTEX_TIMING.duration}/${VORTEX_TIMING.contact} ms`);
+  if (orbsOf(cue.pre, e.target) !== startOrbs || orbsOf(cue.hit, e.target) !== e.left)
+    findings.push(`cue orbs ${orbsOf(cue.pre, e.target)} -> ${orbsOf(cue.hit, e.target)}, engine ${startOrbs} -> ${e.left}`);
+
+  // Timeline: the target must show its engine before-value until the cue's contact, then e.left.
+  const cueStart = beats.slice(0, index).reduce((sum, b) => sum + b.duration, 0);
+  const expectedAt = cueStart + VORTEX_TIMING.contact;
+  const total = beats.reduce((sum, b) => sum + b.duration, 0);
+  let changedAt = null;
+  for (let t = 0; t < total; t++) {
+    const shown = shownAt(beats, e.target, t);
+    if (changedAt === null && shown !== startOrbs) {
+      changedAt = t;
+      if (shown !== e.left) findings.push(`at ${t} ms ${e.target} shows ${shown} orbs, engine leaves ${e.left}`);
+    } else if (changedAt !== null && shown !== e.left) { findings.push(`at ${t} ms ${e.target} shows ${shown} orbs after its first change, engine leaves ${e.left}`); break; }
+  }
+  if (changedAt !== expectedAt) findings.push(`orb leaves ${e.target} at ${changedAt} ms, expected Singularity contact at ${expectedAt} ms (beat ${index} start ${cueStart} + ${VORTEX_TIMING.contact})`);
+  return { findings, cue: { index, kind: cue.kind, from: cue.from, targets: cue.targets, startMs: cueStart, contactMs: changedAt, orbs: [startOrbs, e.left] } };
+}
+
+const SINGULARITY_CONTROLS = [
+  { name: "singularity-orb-on-play-beat", tamper: (beats, e) => {
+    findTroop(beats.find((b) => b.kind === "play").hit, e.target).health = e.left;
+  } },
+  { name: "singularity-early-contact", tamper: (beats) => { beats.find((b) => b.kind === "vortex").contact = 300; } },
+  { name: "singularity-wrong-target", tamper: (beats) => {
+    const cue = beats.find((b) => b.kind === "vortex");
+    cue.targets = [{ ...cue.targets[0], slot: cue.targets[0].slot + 1 }];
+  } },
+  { name: "singularity-area-preview-kind", tamper: (beats) => { beats.find((b) => b.kind === "vortex").kind = "area-vortex"; } },
+];
+
+function runSingularity() {
+  const { step } = singularityTargeted();
+  if (!step) return { pass: false, findings: ["targeted Singularity fixture produced no trace"], negatives: [] };
+  const { findings, cue } = reviewSingularity(step, presentationBeats([step]));
+  const negatives = SINGULARITY_CONTROLS.map(({ name, tamper }) => {
+    const beats = presentationBeats([step]);
+    tamper(beats, step.events[0]);
+    const result = reviewSingularity(step, beats);
+    return { name, fixture: "singularity-targeted", caught: result.findings.length > 0, findings: result.findings };
+  });
+  return { pass: findings.length === 0, findings, cue, negatives };
+}
+
 function run() {
   const examples = Object.fromEntries(FIXTURES.map(({ name, build }) => [name, build()]));
   const positives = FIXTURES.map(({ name }) => {
@@ -199,15 +297,18 @@ function run() {
     const { findings } = reviewCues(step, beats);
     return { name, fixture, caught: findings.length > 0, findings };
   });
+  const singularity = runSingularity();
   const flags = [
     ...positives.filter((p) => !p.pass).map((p) => `positive fixture failed: ${p.name}`),
     ...negatives.filter((n) => !n.caught).map((n) => `negative control not caught: ${n.name}`),
+    ...(singularity.pass ? [] : ["positive fixture failed: singularity-targeted"]),
+    ...singularity.negatives.filter((n) => !n.caught).map((n) => `negative control not caught: ${n.name}`),
   ];
   // Fixture coverage itself must hold: at least one counter and one no-counter attack.
   const roles = positives.flatMap((p) => p.cues.map((c) => c.role));
   if (!roles.includes("counter")) flags.push("coverage: no fixture shows a counter cue");
   if (!positives.find((p) => p.name === "sheriff-into-cover")?.cues.some((c) => c.role === "attack")) flags.push("coverage: cover fixture has no attack cue");
-  return { pass: flags.length === 0, positives, negatives, flags };
+  return { pass: flags.length === 0, positives, negatives, singularity, flags };
 }
 
 let report;
@@ -223,6 +324,12 @@ else {
     for (const f of p.findings) console.log(`  ${f}`);
   }
   for (const n of report.negatives) console.log(`${n.caught ? "CAUGHT" : "MISSED"} control ${n.name}: ${n.findings[0] ?? "no finding"}`);
+  const s = report.singularity;
+  if (s) {
+    console.log(`${s.pass ? "PASS" : "FAIL"} singularity-targeted: ${s.cue ? `${s.cue.kind} beat ${s.cue.index} -> ${JSON.stringify(s.cue.targets)} orbs ${s.cue.orbs.join("->")} @${s.cue.contactMs}ms (beat start ${s.cue.startMs}ms)` : "no cue"}`);
+    for (const f of s.findings) console.log(`  ${f}`);
+    for (const n of s.negatives) console.log(`${n.caught ? "CAUGHT" : "MISSED"} control ${n.name}: ${n.findings[0] ?? "no finding"}`);
+  }
   for (const f of report.flags) console.log(`FLAG ${f}`);
   console.log(report.pass ? "attack cues: pass" : "attack cues: FAIL");
 }

@@ -25,7 +25,7 @@ Use only these. `<draft>` is a proposal `.json` or a Kiro CLI stream-json `.json
 | Brief for a new draft | `node scripts/review-showdown-update.mjs brief '<request>'` | Prompt text built from the current catalog. Prints only; drafts nothing. |
 | Validate | `node scripts/review-showdown-update.mjs review <draft>` | JSON: references, impacts, deck exposure. Exit 1 with a message if invalid. |
 | Developer report | `node scripts/review-showdown-update.mjs report <draft>` | Markdown report. Always says zero bot duels run. |
-| Approval fingerprint | `node scripts/review-showdown-update.mjs digest <draft>` | `proposalId`, `proposalSha256`, `snapshotSha256`, `approvalDigest`. |
+| Approval fingerprint | `node scripts/review-showdown-update.mjs digest <draft>` | `proposalId`, `proposalSha256`, `snapshotSha256`, `approvalDigest`; plus `presentationSha256` when an attack change binds a `presentation` card and gallery mode. |
 | Approval check | `node scripts/review-showdown-update.mjs check-approval <draft> <decision.json>` | Exit 0 only for `"decision": "approved"`, a named `reviewer` and matching digests; exit 2 otherwise. Always `deployPermission: false`. |
 | Silhouette sheet | `node scripts/showdown-silhouettes.mjs --out .artifacts/showdown-silhouettes [--before <roster.json>]` | Run only after a troop or outlaw candidate has a model. Before that, silhouette checks stay "planned". |
 | Implemented candidate | `node scripts/check-showdown-proposal-silhouettes.mjs --proposal <draft> --candidate <troop-id>` | Exact-duplicate check, contact sheet and pinned mask evidence. Visual approval stays with the developer. |

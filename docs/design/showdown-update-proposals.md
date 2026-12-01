@@ -47,7 +47,9 @@ node scripts/review-showdown-update.mjs digest tasks/showdown-updates/rail-yard.
 node scripts/review-showdown-update.mjs check-approval tasks/showdown-updates/rail-yard.json decision.json
 ```
 
-Keep the four digest fields in the decision JSON and add `reviewer` and `decision`. The check passes when the reviewer has recorded `"decision": "approved"` and both the draft and its referenced shipped data still match. It checks the supplied record and grants no deployment permission. The [preflight evidence](../evidence/kiro-high-roi-implementations.md) shows how to run the targeted combat and player-report checks.
+An attack change can also bind the presentation the reviewer compared against. Add `"presentation": {"card": "wizard-wizard", "mode": "attack", "cue": "...", "contact": "..."}` with a current card and one of its gallery modes. The digest then gains `presentationSha256`, computed from that gallery fixture's display beats: kind, duration, contact time, source, targets and the orbs before and at contact. A later change to that timing or targeting makes the decision stale. Drafts without `presentation`, such as Rail Yard, keep the same four fields and digest. The binding covers engine-derived timing data, not rendered pixels.
+
+Keep every digest field in the decision JSON and add `reviewer` and `decision`. The check passes when the reviewer has recorded `"decision": "approved"` and both the draft and its referenced shipped data still match. It checks the supplied record and grants no deployment permission. The [preflight evidence](../evidence/kiro-high-roi-implementations.md) shows how to run the targeted combat and player-report checks.
 
 ## Pick up the next draft
 

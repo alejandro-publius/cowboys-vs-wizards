@@ -2,7 +2,7 @@
 
 ## 1. What the milestone gives us
 
-The December 1 register, workbook version 53, has **108 verified capabilities out of 130 listed**. The appendix lists all 130 tracked entries. Reaching 130 verified against this register means closing these exact 22 rows, including the human, publication, and optional integration work. Adding 22 genuinely new checks while those rows stay open instead produces 130 verified out of 152. Track whichever outcome actually occurs.
+The December 1 version 53 workbook recorded **108 verified capabilities out of 130 listed**. This document preserves that baseline inventory. The closeout since then proved K-025 with a real IDE hook, bringing verification to **109 of the same 130**. Use the tracker for current status. [K-025 witness](../evidence/kiro-native-ide-hook-130.md)
 
 | Already verified | Count | What it contributes |
 | --- | ---: | --- |
@@ -27,7 +27,7 @@ The practical destination is a Showdown team that can take an update from a play
 | 2 | K-006 Deck builder readability | Repeat the existing narrow-screen save, cancel, and reload flow on a physical device with a first-time player. Record legibility, focus, errors, and whether the selected deck reaches a real duel. | Player and device owner |
 | 3 | K-007 Trap-zone spec | Confirm the remaining card identity and copy decisions, then attach the named requirement-to-engine and actual illustrated browser evidence for set, reveal, and privacy. | Design owner and Kiro |
 | 4 | K-008 Spec correctness | Decide the seed-109 empty-board Hellfire rule. Apply it to the current spec, engine and independent referee, then replay the named test and update the requirement map. | Alex/Fable, then Kiro |
-| 5 | K-025 Native IDE hook execution | Trigger the relevant hook in the real IDE and capture actual dispatch and a negative or skipped control. | Kiro IDE user |
+| 5 | K-025 Native IDE hook execution | Verified after the baseline. A matching IDE save triggered the command and an unrelated save produced no receipt. | Completed |
 | 6 | K-030 Enterprise MCP governance | When a team actually needs it, show an allowed service works and an unapproved service is denied under the real org policy. | Org admin, optional |
 | 7 | K-046 Remote OAuth MCP | When there is a real remote service to connect, observe consent and a scoped successful tool call, plus a refused or revoked case. | Service owner, optional |
 | 8 | K-047 Power/MCP publication | From a clean account, install the authorized published package from the named channel and run a minimal real check. Keep local installation evidence separate. | Package owner, optional |
@@ -46,7 +46,7 @@ The practical destination is a Showdown team that can take an update from a play
 | 21 | K-113 Shared .kiro configuration in VS Code | Open the pinned repository in the Kiro extension and capture it reading the actual spec and identifying the two configured balance thresholds. | IDE user |
 | 22 | K-114 Judge Dev Container | Reopen it from a fresh interactive Kiro IDE session, record the SHA, then observe the intended reject exit 2 and accept exit 0. | IDE user |
 
-The latest isolated Kiro batch has reviewable work on the Singularity contact check, VFX proposal identity, trap browser activity, and Toll Conjurer. Read those actual receipts before starting the same assignments. They have yet to change version 53 of the tracker. [Current workflow receipts](../evidence/kiro-deep-capabilities.md) · [Hellfire decision packet](../evidence/showdown-hellfire-decision-packet.md) · [Judge capture sheet](../submission/showdown-final-capture-sheet.md)
+The Singularity contact check and the optional attack presentation digest are now integrated. Illustrated Bear Trap browser evidence also exists. It supports the current game and leaves the older lane prototype's owner decision open. [Contact check](../evidence/kiro-singularity-contact-1854a80.md) · [Approval digest](../evidence/kiro-vfx-review-identity.md) · [Trap evidence](../evidence/kiro-trap-browser-1854a80.md) · [Hellfire decision packet](../evidence/showdown-hellfire-decision-packet.md) · [Judge capture sheet](../submission/showdown-final-capture-sheet.md)
 
 ## 3. What to build from the 130
 
