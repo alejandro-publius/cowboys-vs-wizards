@@ -191,12 +191,16 @@ export const ART = {
     limb(b, "cone", C.robe, -0.22, 1.05, -0.4, 0.92, 0.08, 0.18);
     b.piece("orb", C.skin, 0.45, 0.88, 0.06, 0.1, 0.1, 0.1);
     b.piece("orb", C.skin, -0.42, 0.9, 0.12, 0.1, 0.1, 0.1);
-    // gem staff
-    b.piece("round", C.wood, 0.46, 0.86, 0.06, 0.06, 1.72, 0.06);
-    for (const s of [-1, 1]) limb(b, "box", C.wood, 0.46, 1.66, 0.46 + s * 0.08, 1.8, 0.06, 0.03);
-    glow(b, "gem", C.cyan, 0.46, 1.8, 0.06, 0.16, 0.24, 0.16);
-    b.group("staff-tip", () => {}, [0.46, 1.8, 0.06]);
-    b.group("staff-foot", () => {}, [0.46, 0, 0.06]);
+    // Keep the fork clear of the hat so the staff reads at board scale.
+    const staffZ = 0.06;
+    const crystal = [0.738, 1.714, staffZ];
+    b.piece("round", C.wood, 0.46, 0.44, staffZ, 0.072, 0.88, 0.072);
+    limb(b, "round", C.wood, 0.46, 0.87, 0.738, 1.52, staffZ, 0.075);
+    chain(b, "box", C.wood, [[0.738, 1.52], [0.547, 1.66], [0.51, 1.92]], staffZ, 0.075);
+    chain(b, "box", C.wood, [[0.738, 1.52], [0.938, 1.67], [0.986, 1.96]], staffZ, 0.075);
+    glow(b, "gem", C.cyan, ...crystal, 0.16, 0.24, 0.16);
+    b.anchor("staff-tip", ...crystal);
+    b.anchor("staff-foot", 0.46, 0, staffZ);
     // off-hand magic
     glow(b, "orb", C.pink, -0.46, 1.06, 0.18, 0.2, 0.2, 0.2);
     [
