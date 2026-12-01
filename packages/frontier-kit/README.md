@@ -6,11 +6,11 @@ Showdown and Boot Hill Poker share two dependency-free modules. Each game owns i
 
 With Node 22.18+ and npm, install the tarball in your game's directory with `npm install ./frontier-kit-0.1.0.tgz`. The package includes the seeded generator, paired-cohort API, TypeScript declarations and `frontier-balance` CLI. The CLI reads the balance policy bundled with that version. [Package API and packing instructions](API.md)
 
-The examples and recorded checks below use a Showdown source checkout. Switchyard Draft installs the tarball and includes a workflow for running its passing and failing simulations from its own repository. [Standalone consumer](../../examples/frontier-kit-consumer/)
+The examples and recorded checks below use a Showdown source checkout. Switchyard Draft installs the tarball and includes a workflow for running its passing and failing simulations from its own repository. [Standalone consumer](https://github.com/alejandro-publius/cowboys-vs-wizards/tree/main/examples/frontier-kit-consumer)
 
 ## Try it first: Lantern Race
 
-[Lantern Race](examples/lantern-race/) is a 60-line rules demo made for this README. It is not a game route and shares no rules with Showdown or Poker. Two lamplighters, `sun` and `moon`, take turns drawing one seeded die and race to light 8 lanterns. A 1 lights nothing, 2–5 light one lantern and a 6 lights two. Sun's Kindle power lets a 1 light a lantern while Sun is behind. Moon has no power in the **biased** baseline, so Sun wins more often. The deliberate fix, **eclipse**, gives Moon a power: a 6 also snuffs one of Sun's lanterns once Sun has 5 or more.
+[Lantern Race](https://github.com/alejandro-publius/cowboys-vs-wizards/tree/25dfcf2afef3c03a2046ad8e79cd6f1e6aa9abf2/packages/frontier-kit/examples/lantern-race) is a 60-line rules demo made for this README. It is not a game route and shares no rules with Showdown or Poker. Two lamplighters, `sun` and `moon`, take turns drawing one seeded die and race to light 8 lanterns. A 1 lights nothing, 2–5 light one lantern and a 6 lights two. Sun's Kindle power lets a 1 light a lantern while Sun is behind. Moon has no power in the **biased** baseline, so Sun wins more often. The deliberate fix, **eclipse**, gives Moon a power: a 6 also snuffs one of Sun's lanterns once Sun has 5 or more.
 
 With Node 22.18+ and no install step, run this from the repository root:
 
@@ -40,7 +40,7 @@ node packages/frontier-kit/balance-gate.mjs $ex/plan.json .artifacts/pairs.json;
 
 ## Connect an existing simulator
 
-The gate needs one function from your simulator: play one complete game for a seed and an opening side, under one version of your rules, and return `{winner, endTurn}`. Copy [record-pairs.mjs](examples/lantern-race/record-pairs.mjs) and replace `playLanternRace` with that function. Then:
+The gate needs one function from your simulator: play one complete game for a seed and an opening side, under one version of your rules, and return `{winner, endTurn}`. Copy [record-pairs.mjs](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/25dfcf2afef3c03a2046ad8e79cd6f1e6aa9abf2/packages/frontier-kit/examples/lantern-race/record-pairs.mjs) and replace `playLanternRace` with that function. Then:
 
 1. **Make each game a pure function of (seed, opener, rules version).** Seed every random source from `seed`, for example with `mulberry32(seed)` from `seeded-rng.js`. Do not read the clock, global state or a shared generator. Run the baseline and the candidate on the same seed so they see the same draws where their rules agree. Then the changed-winner count shows what your change did.
 2. **Put the two versions side by side.** Pass rules as data, such as Lantern Race's `VARIANTS`, or load two builds. The baseline is the version you ship now. The candidate is your change.
@@ -68,7 +68,7 @@ When tune passes and holdout fails, inspect which check changed and how close th
 Commit a seed plan before tuning. Have your simulator emit one JSON file for the chosen baseline and candidate on every run. The gate needs two inputs.
 
 - **Plan** — `{"sides":["red","blue"],"tune":{"firstSeed":1,"deals":500},"holdout":{"firstSeed":501,"deals":500}}`. Choose distinct lowercase side names and disjoint seed ranges.
-- **Evidence** — an object with `tune` and `holdout` arrays. For each seed in ascending order, record both openers in the plan's side order. One row looks like `{"seed":1,"first":"red","baseline":{"winner":"blue","endTurn":4},"candidate":{"winner":"red","endTurn":5}}`. Use a side name or an explicit draw (`"draw"` or `null`) and a positive whole ending turn. The kit's `onPair` callback emits this shape. Each input file can be up to 64 MiB. [Poker producer](../../experiments/boot-hill-poker/balance-evidence.mjs)
+- **Evidence** — an object with `tune` and `holdout` arrays. For each seed in ascending order, record both openers in the plan's side order. One row looks like `{"seed":1,"first":"red","baseline":{"winner":"blue","endTurn":4},"candidate":{"winner":"red","endTurn":5}}`. Use a side name or an explicit draw (`"draw"` or `null`) and a positive whole ending turn. The kit's `onPair` callback emits this shape. Each input file can be up to 64 MiB. [Poker producer](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/25dfcf2afef3c03a2046ad8e79cd6f1e6aa9abf2/experiments/boot-hill-poker/balance-evidence.mjs)
 
 From the caller's working directory, run Node 22.18+ against a checkout containing the gate. No package install is required.
 
@@ -76,7 +76,7 @@ From the caller's working directory, run Node 22.18+ against a checkout containi
 node /path/to/cowboys-vs-wizards/packages/frontier-kit/balance-gate.mjs ci/plan.json pairs.json
 ```
 
-For GitHub Actions, run the same check after your simulation. This example assumes your simulator writes the paired evidence to stdout. Replace the producer path and pin the Action to the full SHA of a published revision containing it. The Action reads the two files and needs no secret or write permission. [Runnable Boot Hill workflow](../../.github/workflows/balance-gate-demo.yml)
+For GitHub Actions, run the same check after your simulation. This example assumes your simulator writes the paired evidence to stdout. Replace the producer path and pin the Action to the full SHA of a published revision containing it. The Action reads the two files and needs no secret or write permission. [Runnable Boot Hill workflow](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/25dfcf2afef3c03a2046ad8e79cd6f1e6aa9abf2/.github/workflows/balance-gate-demo.yml)
 
 ```yaml
 on: pull_request
@@ -99,13 +99,13 @@ jobs:
           evidence: ${{ runner.temp }}/pairs.json
 ```
 
-Exit **0** means both candidate side win shares are within 45–55% and opening-seat skew grew by at most 1 percentage point versus baseline, separately on tune and holdout. All games count in the denominator. Exit **2** reports a measured rejection. Both print JSON with counts and shares per arm, changed winners and each cohort's checks. Exit **1** reports invalid inputs on stderr, including missing, duplicated or out-of-order pairs. The Action reads the thresholds from its pinned [Night Shift contract](../../.kiro/specs/night-shift-balance-contract/requirements.md). The caller supplies the simulator and the evidence of which versions it ran.
+Exit **0** means both candidate side win shares are within 45–55% and opening-seat skew grew by at most 1 percentage point versus baseline, separately on tune and holdout. All games count in the denominator. Exit **2** reports a measured rejection. Both print JSON with counts and shares per arm, changed winners and each cohort's checks. Exit **1** reports invalid inputs on stderr, including missing, duplicated or out-of-order pairs. The Action reads the thresholds from its pinned [Night Shift contract](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/25dfcf2afef3c03a2046ad8e79cd6f1e6aa9abf2/.kiro/specs/night-shift-balance-contract/requirements.md). The caller supplies the simulator and the evidence of which versions it ran.
 
 ### Import the Kiro Power
 
 On November 27, Kiro CLI 3.5.0 installed the Power in a fresh profile. From a checkout containing the Power, run `kiro-cli powers install "$PWD/.kiro/powers/balance-gate"`.
 
-In Kiro IDE, open **Powers → Add Custom Power → Import power from a folder**, select `.kiro/powers/balance-gate` in the checkout, then click **Install**. Once this directory is public, use **Import power from a repository URL** (called **Import power from GitHub** in earlier versions) and paste its GitHub directory URL. With a game workspace open, ask “Run the paired balance gate on ci/plan.json and pairs.json. Which cohort and rule explain the verdict?” The Power contains the input contract and CLI instructions. [Power directory](../../.kiro/powers/balance-gate/) · [Kiro installation guide](https://kiro.dev/docs/powers/installation/)
+In Kiro IDE, open **Powers → Add Custom Power → Import power from a folder**, select `.kiro/powers/balance-gate` in the checkout, then click **Install**. Once this directory is public, use **Import power from a repository URL** (called **Import power from GitHub** in earlier versions) and paste its GitHub directory URL. With a game workspace open, ask “Run the paired balance gate on ci/plan.json and pairs.json. Which cohort and rule explain the verdict?” The Power contains the input contract and CLI instructions. [Power directory](https://github.com/alejandro-publius/cowboys-vs-wizards/tree/25dfcf2afef3c03a2046ad8e79cd6f1e6aa9abf2/.kiro/powers/balance-gate) · [Kiro installation guide](https://kiro.dev/docs/powers/installation/)
 
 ### Reproduce the Poker controls
 
@@ -128,7 +128,7 @@ Codex CLI measured these controls on November 27, 2026. Each cohort contains 1,0
 | Tune 1–500 | 295 | 500 | 49.5% → 48.8% | 291 |
 | Holdout 501–1,000 | 308 | 500 | 47.1% → 48.6% | 274 |
 
-GitHub ran the published Action by SHA and verified exits 0, 2 and 1. PR #245 records the successful Kiro CLI 3.5.0 installation after an earlier attempt returned `Operation not permitted`. Native Power activation during the November 29 replay was outside its scope. [Hosted Action](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/runs/46261871175/job/141343159745) · [Installation report](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/245) · [Two-game replay](../../docs/evidence/frontier-kit-two-games.md)
+GitHub ran the published Action by SHA and verified exits 0, 2 and 1. PR #245 records the successful Kiro CLI 3.5.0 installation after an earlier attempt returned `Operation not permitted`. Native Power activation during the November 29 replay was outside its scope. [Hosted Action](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/runs/46261871175/job/141343159745) · [Installation report](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/245) · [Two-game replay](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/25dfcf2afef3c03a2046ad8e79cd6f1e6aa9abf2/docs/evidence/frontier-kit-two-games.md)
 
 ## What is shared
 
