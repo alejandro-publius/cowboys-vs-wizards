@@ -4,7 +4,7 @@ Ask three to five people who have never seen Showdown to play for fifteen minute
 
 ## Set up
 
-1. Record the date, device, browser and commit from the [live build manifest](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json). Open the [published game](https://alejandro-publius.github.io/cowboys-vs-wizards/) and start at Camp for the Trail session.
+1. Record the date, device, browser and commit from the [live build manifest](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json). From the [published title](https://alejandro-publius.github.io/cowboys-vs-wizards/), choose **Modes → Campaign** to open Camp before handing the game to the player. On a fresh save, **Play** opens the separate Outrider decision.
 2. Give each player a fresh browser profile or a new private session after closing the previous private window. This keeps each session’s progress separate and preserves existing saves.
 3. Run one player at a time, out of sight of the others. Ask before recording. For an offline prototype session, build `dist/showdown.html` with `node prototypes/showdown/build.mjs` and record the exact local commit and route.
 
