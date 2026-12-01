@@ -75,9 +75,20 @@ test("pack from clean inputs, install offline in a separate Git game and repack 
   const policyFile = join(installed, "dist", requirements);
   writeFileSync(policyFile, readFileSync(policyFile, "utf8").replace("45% to 55%", "0% to 100%"));
   writeFileSync(join(consumer, "copper.json"), execFileSync(process.execPath, ["record.mjs", "copper"], options));
-  const wider = JSON.parse(npm(["run", "--silent", "balance", "--", "plan.json", "copper.json"]));
+  const report = npm(["run", "--silent", "balance", "--", "plan.json", "copper.json"]);
+  const wider = JSON.parse(report);
   assert.deepEqual(wider.policy.band, [0, 100]);
   assert.equal(wider.verdict, "PASS");
+  // A reviewer in this repository reproduces the receipt from its own files and the thresholds the gate applied.
+  assert.deepEqual(wider.receipt, {
+    planSha256: digest(join(consumer, "plan.json")),
+    evidenceSha256: digest(join(consumer, "copper.json")),
+    policySha256: createHash("sha256").update('{"band":[0,100],"seatTolerancePp":1}').digest("hex"),
+  });
+  // The policy check documented in API.md, run beside the carried report.
+  writeFileSync(join(consumer, "report.json"), report);
+  const policyCheck = 'require("node:crypto").createHash("sha256").update(JSON.stringify(require("./report.json").policy)).digest("hex")';
+  assert.equal(execFileSync(process.execPath, ["-p", policyCheck], options).trim(), wider.receipt.policySha256);
 
   const filename = "frontier-kit-0.1.0.tgz";
   const archive = join(vendor, filename);

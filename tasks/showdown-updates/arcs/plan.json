@@ -1,0 +1,41 @@
+[
+  {
+    "id": "sundown-mesa",
+    "numeral": "I",
+    "name": "Sundown Mesa",
+    "readyBy": null,
+    "releaseDate": null,
+    "battlefield": "Sandstone spires and an abandoned claim office. Stage it on the shared Showdown pads.",
+    "cards": [
+      {"id": "cowboy-mesa-scout", "kind": "troop", "name": "Mesa Scout", "replaces": "cowboy-ranger", "idea": "A lower-cost Scout with a signal mirror and spyglass."},
+      {"id": "wizard-faultline-mason", "kind": "troop", "name": "Faultline Mason", "replaces": "wizard-bone-wall", "idea": "Guard, a heavy stone maul and a Ground Fissures attack cue."},
+      {"id": "cowboy-canyon-hideout", "kind": "location", "name": "Canyon Hideout", "replaces": "cowboy-deadeye", "idea": "Boost the attack of Outlaws on both sides."}
+    ]
+  },
+  {
+    "id": "veiled-coast",
+    "numeral": "II",
+    "name": "The Veiled Coast",
+    "readyBy": null,
+    "releaseDate": null,
+    "battlefield": "Lighthouse causeway among rocky headlands. Keep the playable pads visible through the fog.",
+    "cards": [
+      {"id": "cowboy-wreck-diver", "kind": "troop", "name": "Wreck Diver", "replaces": "cowboy-dynamiter", "idea": "Last Stand with a salvage-line snap."},
+      {"id": "wizard-tidecaller", "kind": "troop", "name": "Tidecaller", "replaces": "wizard-dragon", "idea": "Sweep with the Blue Water Wave cue."},
+      {"id": "cowboy-foghorn", "kind": "trap", "name": "Foghorn", "replaces": "cowboy-bear-trap", "idea": "Prototype cancelling an attack aimed at your Base. Check that a troop attack leaves the trap armed."}
+    ]
+  },
+  {
+    "id": "frostcrown-divide",
+    "numeral": "III",
+    "name": "Frostcrown Divide",
+    "readyBy": "2027-01-15",
+    "releaseDate": null,
+    "battlefield": "Snowed-in rail switchyard, red signal lamps and a distant lit tunnel. Keep rails and scenery outside the shared combat pads.",
+    "cards": [
+      {"id": "cowboy-switchman", "kind": "troop", "name": "Switchman", "replaces": "cowboy-dynamiter", "idea": "Quickdraw. Telegraph the hit with a red lantern and thrown switch."},
+      {"id": "wizard-whiteout-conductor", "kind": "troop", "name": "Whiteout Conductor", "replaces": "wizard-wizard", "idea": "Raise. Bring the last Undead back on arrival. Use Frostbreak as the visual reference."},
+      {"id": "cowboy-boiler-plate", "kind": "gear", "name": "Boiler Plate", "replaces": "cowboy-deadeye", "idea": "Give the wearer extra health orbs using the existing gear rules."}
+    ]
+  }
+]

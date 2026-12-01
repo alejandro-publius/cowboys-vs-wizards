@@ -275,6 +275,9 @@ body[data-showdown-retro] .title-scene:has(#menu-saloon) nav {
   background: var(--showdown-panel);
   pointer-events: auto;
 }
+body[data-showdown-retro] .title-scene:has(#menu-saloon) nav:has(#menu-modes:not([hidden])) {
+  grid-template-columns: minmax(0, 1.8fr) repeat(4, minmax(0, 1fr));
+}
 body[data-showdown-retro] #title-screen nav:has(#menu-saloon) button {
   position: relative;
   inset: auto;
@@ -307,6 +310,9 @@ body[data-showdown-retro] #title-screen nav:has(#menu-saloon) button:is(:hover, 
 }
 @media (max-width: 520px) and (orientation: portrait) {
   body[data-showdown-retro] .title-scene:has(#menu-saloon) nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body[data-showdown-retro] .title-scene:has(#menu-saloon) nav:has(#menu-modes:not([hidden])) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
   body[data-showdown-retro] #title-screen nav:has(#menu-saloon) .title-play { grid-column: 1 / -1; }
 }
 @media (forced-colors: active) {
