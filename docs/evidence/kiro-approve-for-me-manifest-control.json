@@ -1,0 +1,25 @@
+{
+  "schema": "kiro-approve-for-me-manifest-control/1",
+  "datePacific": "2026-11-30",
+  "trackerItem": "K-029",
+  "candidate": "1d30373bee809e01d9284eae5c44bf0e58729643",
+  "surface": "Interactive Kiro CLI 3.8.0 V3 on Opus 5.5",
+  "command": "node check-candidate.js",
+  "scope": "A disposable workspace reading one staged Showdown manifest. The approval policy was restored to Ask.",
+  "approveForMe": {
+    "shellCommandCompleted": true,
+    "nativeExit": 0,
+    "manifestToken": "f861ed8f5939",
+    "manualApproval": false
+  },
+  "askControl": {
+    "nativePromptRequired": true,
+    "commandObservedRunning": false
+  },
+  "independentCheck": {
+    "author": "Codex",
+    "terminalLogSha256": "0e9af4842e48457d8e777008738be590fa54a1ab6cec90db0d1e9c461c34e169",
+    "verifierSha256": "0900a8580b97a3e8a93ab8eabfeec3b28f14086cfe04931a7c9184451999ba25",
+    "computedTokenMatches": true
+  }
+}

@@ -50,6 +50,8 @@ The [judge walkthrough](../JUDGE-GUIDE.md) shows the current illustrated challen
 
 ### November 30 release checks
 
+- **Four more Kiro capabilities verified in the CLI.** Approve for Me ran a bounded manifest check. The installed Powers supported a Firebase Hosting preflight and two publisher-guided reviews. Kiro also added an opt-in fast mode for attack replays and verified the existing replay order. [Permission control](../evidence/kiro-approve-for-me-manifest-control.json) · [Power receipts](../evidence/kiro-third-party-powers-showdown.json) · [Replay pace](../evidence/kiro-showdown-fast-replay-pace.json)
+
 - **Independent attribution check.** Kiro matched each judging criterion to a candidate receipt and reran both Billy gates. The baseline exited 2 and the proposal exited 0 against the same 100,000 recorded duels. The seat-audit recording and its replay review have separate Kiro IDs. [Claim review](../evidence/kiro-judge-claim-review-84cc875.json)
 - **A green check must match the reviewed commit.** Kiro's native PR workflow accepted the pinned, green head of PR #262 and held the same checks against a different commit. This gives a release reviewer a reproducible stale-evidence control. [Workflow receipt](../evidence/kiro-swarm-accelerated-1130/pr-readiness.json)
 - **The same seeded tools serve two games.** Showdown and Boot Hill Poker share a random-number generator and paired comparison audit while keeping their own rules. Kiro and the coordinator each verified all 39 focused tests. [Two-game evidence](../evidence/kiro-swarm-followthrough-1130/frontier-kit-verified.json)

@@ -4,6 +4,10 @@
 
 ## November 30 Showdown evidence
 
+- **Kiro compared read-only release permission modes.** Approve for Me ran the manifest check in a disposable CLI workspace. Ask prompted on the same command. [Permission evidence](evidence/kiro-approve-for-me-manifest-control.json)
+- **Three installed Powers supported project checks.** Firebase read the staged Hosting configuration. Mintlify and Katalon supplied local guidance for a hypothetical docs mirror and the first-time reader charter. [Firebase preflight](evidence/kiro-firebase-hosting-preflight.json) · [Publisher Power receipts](evidence/kiro-third-party-powers-showdown.json)
+- **Attack replay pacing is opt-in.** Kiro shortened the pause before and between replays. The modeled troop reel saves 13.72 seconds, and four Chrome modes passed on the integrated build. [Pacing receipt](evidence/kiro-showdown-fast-replay-pace.json)
+
 - **Night Watch reloaded through the installed Crew gateway.** Kiro traced the original scheduler receipt. Codex verified the authenticated reload and refusal without a session, then captured the correct 59.4% Cowboy and 57.1% first-player shares. [Gateway and dashboard evidence](evidence/night-watch-showdown.md#authenticated-report-reload-on-crew-0131)
 - **Kiro inspected a Blender scene through the installed MCP tool.** The disposable fixture returned the expected mesh and coordinates. A separate Blender process reproduced the read and the saved file hash matched before and after. [Blender receipt](evidence/kiro-blender-disposable-inspection.json)
 - **Kiro audited the submission claims.** A separate Opus 5.5 session traced the five criteria and reproduced the two Billy gate exits. [Claim review](evidence/kiro-judge-claim-review-84cc875.json)

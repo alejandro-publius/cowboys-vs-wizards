@@ -6,6 +6,8 @@ Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles.
 
 ## November 30 · Book replay and installed tools
 
+Kiro CLI verified [workspace approval modes](evidence/kiro-approve-for-me-manifest-control.json), read a staged [Firebase Hosting fixture](evidence/kiro-firebase-hosting-preflight.json), and loaded two [third-party Powers](evidence/kiro-third-party-powers-showdown.json) against Showdown material. Kiro added [`?pace=fast`](evidence/kiro-showdown-fast-replay-pace.json) to shorten attack replay waits. The integrated build passed 34 focused Node tests and four Chrome replay modes.
+
 Kiro distinguished a late test poll from a real fallback bug. On a 375-pixel view without WebGL, the attack gallery intercepted Back to Book. Kiro wrapped the header controls and recorded the motion transitions directly in the browser. Codex rebuilt the repair and passed four Chrome modes, including no WebGL and reduced motion. The staged Pages suite passed all 44 checks with zero page errors. [Replay evidence](evidence/showdown-book-motion-recheck.json)
 
 Kiro inspected a disposable Blender scene with the installed MCP tool, and Codex independently matched the object and unchanged file digest. A separate worker traced the Night Watch scheduler receipt. Codex verified the installed dashboard reload and captured the two win shares. [Blender receipt](evidence/kiro-blender-disposable-inspection.json) · [Crew receipt](evidence/nightwatch-authenticated-reload-4195c6c07cda.json)

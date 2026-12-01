@@ -1,0 +1,29 @@
+{
+  "schema": "kiro-third-party-powers-showdown/1",
+  "datePacific": "2026-11-30",
+  "candidate": "1d30373bee809e01d9284eae5c44bf0e58729643",
+  "trackerItem": "K-045",
+  "installedAndApplied": [
+    {
+      "surface": "Kiro CLI V3 over stdio",
+      "model": "claude-opus-5.5",
+      "session": "sess_57708688-9d1d-468c-beb2-f2fb4a3e6c08",
+      "resource": "plugin::mintlify::skill::mintlify",
+      "toolCallId": "toolu_bdrk_01LcpYMX53zDBHqvS5Hn8ALT",
+      "source": "https://github.com/mintlify/kiro-power/tree/a11f4e113b870cec2db80e64b3e7151a16ad06c4",
+      "version": "1.0.17",
+      "application": "Evaluated the judge guide links for a potential dedicated docs mirror. The original game and GitHub evidence destinations need to remain external links. An imported section can use an in-page anchor when its heading survives. GitHub Pages remains the current destination."
+    },
+    {
+      "surface": "Kiro CLI V3 over stdio",
+      "model": "claude-opus-5.5",
+      "session": "sess_3e02fb4c-97c9-4a2c-9d13-d10267be6502",
+      "resource": "plugin::katalon-true-platform::skill::exploratory-charter",
+      "toolCallId": "toolu_bdrk_01YAohrm5knzwy9zUCdgmsmL",
+      "source": "https://github.com/katalon-labs/true-skills/tree/0f71d817c01186fc62d1600519a204be31eef704",
+      "version": "0.6.0",
+      "application": "Used the publisher\u2019s installed charter template and the pinned browser receipt to draft a 15-minute first-time-reader check. Observe an unprompted replay and return to the same card. Separate an unclear action from a reproducible control failure. A blocked return on any supported path is a technical release blocker.",
+      "scope": "Local charter draft. Human observation, Katalon account workflows and optional reference documents were outside this check."
+    }
+  ]
+}
