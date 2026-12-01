@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
-import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {appendFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
-import {tmpdir} from "node:os";
+import {devNull, tmpdir} from "node:os";
 import {join} from "node:path";
 import test from "node:test";
 
@@ -16,15 +17,43 @@ function fixture(t, requirements, source) {
   writeFileSync(join(spec, "requirements.md"), "# Control\n\n## Requirements\n" + requirements + "\n");
   writeFileSync(join(root, "control.test.mjs"), 'import test from "node:test";\nimport assert from "node:assert/strict";\n' + source);
   writeFileSync(join(root, "check.mjs"), `import {review} from ${JSON.stringify(verifier)};
-    const r = await review(process.argv[2], process.cwd()); console.log(JSON.stringify(r)); process.exitCode = r.passed ? 0 : 1;`);
-  return (name = "control") => {
+    const r = await review(process.argv[2], process.cwd(), {expectSha: process.argv[3]}); console.log(JSON.stringify(r)); process.exitCode = r.passed ? 0 : 1;`);
+  const check = (name = "control", expectSha) => {
     const env = {...process.env};
     delete env.NODE_TEST_CONTEXT;
-    const result = spawnSync(process.execPath, ["check.mjs", name], {cwd: root, env, encoding: "utf8", timeout: 20000});
+    const args = ["check.mjs", name, ...(expectSha ? [expectSha] : [])];
+    const result = spawnSync(process.execPath, args, {cwd: root, env, encoding: "utf8", timeout: 20000});
     assert.ifError(result.error);
     return {exit: result.status, report: result.stdout.trim() && JSON.parse(result.stdout), stderr: result.stderr};
   };
+  check.root = root;
+  return check;
 }
+
+// A local repository in the fixture. Isolated from the user's global and system Git settings.
+function git(root, ...args) {
+  const env = {...process.env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1"};
+  for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"]) delete env[name];
+  const result = spawnSync("git", ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+    "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", ...args], {cwd: root, env, encoding: "utf8"});
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout.trim();
+}
+
+function commitAll(root, message) {
+  git(root, "add", "-A");
+  git(root, "commit", "-q", "--no-verify", "-m", message);
+  return git(root, "rev-parse", "HEAD");
+}
+
+function gitFixture(t, source) {
+  const check = fixture(t, requirement, source);
+  git(check.root, "init", "-q");
+  return {check, root: check.root, head: commitAll(check.root, "fixture")};
+}
+
+const digest = (root, path) => createHash("sha256").update(readFileSync(join(root, path))).digest("hex");
+const revisionIssues = (report) => report.issues.filter((i) => i.kind.startsWith("revision-"));
 
 const requirement = "- REV-1: The checker SHALL verify the declared result.";
 
@@ -73,4 +102,76 @@ test("SAC-2: the Kiro completion hook blocks an unsupported success and lets the
   assert.equal(refused.status, 2);
   assert.match(refused.stderr, /Spec handoff refused.*Unknown spec/);
   assert.equal(handoff("error").status, 0);
+});
+
+const script = fileURLToPath(verifier);
+
+test("SAC-4: records HEAD and the on-disk digests of the spec and linked test file for a Git root only", (t) => {
+  const plain = fixture(t, requirement, 'test("REV-1: result", () => assert.ok(true));')();
+  assert.equal(plain.exit, 0, plain.stderr);
+  assert.equal("revision" in plain.report, false);
+
+  const {check, root, head} = gitFixture(t, 'test("REV-1: result", () => assert.ok(true));');
+  const result = check();
+  assert.equal(result.exit, 0, result.stderr);
+  assert.deepEqual(Object.keys(result.report), ["spec", "passed", "clauses", "issues", "revision"]);
+  assert.deepEqual(result.report.revision, {head, files: [
+    {path: ".kiro/specs/control/requirements.md", sha256: digest(root, ".kiro/specs/control/requirements.md")},
+    {path: "control.test.mjs", sha256: digest(root, "control.test.mjs")},
+  ]});
+  const exact = check("control", head);
+  assert.equal(exact.exit, 0, exact.stderr);
+  assert.deepEqual(exact.report.issues, []);
+  assert.equal(exact.report.revision.expected, head);
+});
+
+test("SAC-5: --expect-sha fails closed on a missing or wrong commit, uncommitted or staged bytes and a non-Git root", (t) => {
+  const {check, root, head} = gitFixture(t, 'test("REV-1: result", () => assert.ok(true));');
+  const missing = check("control", "0".repeat(40));
+  assert.equal(missing.exit, 1);
+  assert.match(revisionIssues(missing.report)[0].reason, /not in this repository/);
+
+  const marker = join(root, "dirty-test-ran");
+  appendFileSync(join(root, "control.test.mjs"),
+    '\nimport {writeFileSync} from "node:fs"; writeFileSync("dirty-test-ran", "ran");\n');
+  const dirty = check("control", head);
+  assert.equal(dirty.exit, 1);
+  assert.equal(existsSync(marker), false, "unverified tests never run in exact mode");
+  assert.deepEqual(revisionIssues(dirty.report).map((i) => [i.at, i.reason]),
+    [["control.test.mjs", "working-tree bytes differ from the expected commit"]]);
+  git(root, "add", "control.test.mjs");
+  assert.equal(check("control", head).exit, 1, "a staged index entry is not the named commit");
+
+  const next = commitAll(root, "edit");
+  const stale = check("control", head);
+  assert.equal(stale.exit, 1);
+  assert.ok(revisionIssues(stale.report).some((i) => i.reason === "HEAD is not the expected commit" && i.head === next));
+  assert.equal(check("control", next).exit, 0);
+
+  const plain = fixture(t, requirement, 'test("REV-1: result", () => assert.ok(true));')("control", head);
+  assert.equal(plain.exit, 1);
+  assert.equal(revisionIssues(plain.report)[0].kind, "revision-unavailable");
+});
+
+test("SAC-5: --expect-sha rechecks identity after a linked test rewrites its own file", (t) => {
+  const {check, head} = gitFixture(t, [
+    'import {appendFileSync} from "node:fs";',
+    'test("REV-1: result", () => appendFileSync(new URL(import.meta.url), "\\n// written by the test\\n"));',
+  ].join("\n"));
+  const result = check("control", head);
+  assert.equal(result.exit, 1);
+  assert.equal(result.report.clauses[0].passed, true);
+  assert.deepEqual(revisionIssues(result.report).map((i) => [i.kind, i.at]), [["revision-changed", "control.test.mjs"]]);
+});
+
+test("SAC-5: an invalid or missing --expect-sha value is a usage error with exit 2", () => {
+  const env = {...process.env};
+  delete env.NODE_TEST_CONTEXT;
+  for (const args of [["spec-acceptance", "--expect-sha"], ["spec-acceptance", "--expect-sha", "abc123"],
+    ["spec-acceptance", "--expect-sha", "g".repeat(40)], ["spec-acceptance", "--expect-sha=" + "a".repeat(39)],
+    ["spec-acceptance", "extra"], []]) {
+    const result = spawnSync(process.execPath, [script, ...args], {env, encoding: "utf8", timeout: 20000});
+    assert.equal(result.status, 2, args.join(" "));
+    assert.match(result.stderr, /Usage: node scripts\/spec-acceptance\.mjs/);
+  }
 });

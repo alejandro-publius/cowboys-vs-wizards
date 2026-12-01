@@ -1,12 +1,67 @@
-import {relative, resolve} from "node:path";
+import {spawnSync} from "node:child_process";
+import {createHash} from "node:crypto";
+import {readFileSync, realpathSync} from "node:fs";
+import {join, relative, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {run} from "node:test";
 import {collect, trace} from "./trace.mjs";
 
 const checkout = fileURLToPath(new URL("../", import.meta.url));
+const FULL_SHA = /^[0-9a-f]{40}$/i;
+const USAGE = "Usage: node scripts/spec-acceptance.mjs SPEC-DIRECTORY-NAME [--expect-sha FULL-40-HEX-COMMIT]";
 
-export async function review(spec, root = checkout) {
-  const index = trace(collect(root));
+// Git output as bytes, or null when the command fails. The root alone selects the repository.
+function git(root, args) {
+  const env = {...process.env, GIT_OPTIONAL_LOCKS: "0"};
+  for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_CEILING_DIRECTORIES"]) delete env[name];
+  const result = spawnSync("git", args, {cwd: root, env, maxBuffer: 1 << 28});
+  return result.error || result.status !== 0 ? null : result.stdout;
+}
+
+function isGitRoot(root) {
+  const top = git(root, ["rev-parse", "--show-toplevel"])?.toString().trim();
+  try { return Boolean(top) && realpathSync(top) === realpathSync(root); } catch { return false; }
+}
+
+const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+// HEAD and the SHA-256 of the bytes on disk now. Never the index, a status line or a filename.
+function snapshot(root, paths) {
+  const head = git(root, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"])?.toString().trim() || null;
+  const files = paths.map((path) => {
+    let bytes = null;
+    try { bytes = readFileSync(join(root, path)); } catch {}
+    return {path, sha256: bytes && sha256(bytes), text: bytes?.toString("utf8")};
+  });
+  return {head, files};
+}
+
+const publicRevision = ({head, files}) => ({head, files: files.map(({path, sha256}) => ({path, sha256}))});
+
+// Issues when the snapshot is not exactly the named commit: HEAD and every input's committed blob.
+function exactIssues(root, expected, snap, read) {
+  const issues = [];
+  if (git(root, ["rev-parse", "--verify", "--quiet", `${expected}^{commit}`])?.toString().trim() !== expected) {
+    issues.push({kind: "revision-mismatch", expected, reason: `commit ${expected} is not in this repository`});
+    return issues;
+  }
+  if (snap.head !== expected) issues.push({kind: "revision-mismatch", expected, head: snap.head, reason: "HEAD is not the expected commit"});
+  for (const file of snap.files) {
+    if (file.text !== read.get(file.path)) issues.push({kind: "revision-mismatch", expected, at: file.path, reason: "file changed while the spec was read"});
+    const blob = git(root, ["cat-file", "blob", `${expected}:${file.path}`]);
+    if (!blob) issues.push({kind: "revision-mismatch", expected, at: file.path, reason: "file is not in the expected commit"});
+    else if (sha256(blob) !== file.sha256) issues.push({kind: "revision-mismatch", expected, at: file.path, reason: "working-tree bytes differ from the expected commit", sha256: file.sha256, committed: sha256(blob)});
+  }
+  return issues;
+}
+
+export async function review(spec, root = checkout, {expectSha} = {}) {
+  if (expectSha !== undefined && (typeof expectSha !== "string" || !FULL_SHA.test(expectSha))) {
+    throw new Error("--expect-sha needs a full 40-hex commit SHA");
+  }
+  const expected = expectSha?.toLowerCase();
+  const collected = collect(root);
+  const index = trace(collected);
   const specs = index.specs.filter((entry) => entry.spec === spec);
   if (!specs.length) throw new Error(`Unknown spec: ${spec}`);
   const sources = specs.map((entry) => entry.file + ":");
@@ -20,8 +75,21 @@ export async function review(spec, root = checkout) {
     issues.push({kind: "rejected-reference", ...reference});
   }
   const files = new Set(clauses.flatMap((clause) => clause.refs.map((ref) => ref.at.slice(0, ref.at.lastIndexOf(":")))));
+
+  // Revision binding (SAC-4, SAC-5): only for the top level of a Git work tree.
+  const gitRoot = isGitRoot(root);
+  const inputs = [...specs.map((entry) => entry.file), ...[...files].sort()];
+  const before = gitRoot ? snapshot(root, inputs) : null;
+  if (expected && !gitRoot) {
+    issues.push({kind: "revision-unavailable", expected, reason: "--expect-sha needs the top level of a Git work tree as the review root"});
+  } else if (expected) {
+    const read = new Map([...collected.specs, ...collected.tests].map(({path, text}) => [path, text]));
+    issues.push(...exactIssues(root, expected, before, read));
+  }
+
   const observations = new Map();
-  if (files.size) {
+  // Exact-mode provenance must be valid before any linked test code runs.
+  if (files.size && (!expected || !issues.length)) {
     let completed = false;
     for await (const {type, data} of run({files: [...files].map((f) => resolve(root, f)), cwd: root})) {
       if (type === "test:summary" && !data.file) completed = data.success;
@@ -35,19 +103,47 @@ export async function review(spec, root = checkout) {
       if (outcome === "failed") issues.push({kind: "failed-test", at, title: data.name, reason: data.details?.error?.message});
     }
     if (!completed) issues.push({kind: "runner-did-not-pass"});
+    // Tests can write files or move HEAD, so the checked identity must still hold afterwards.
+    if (expected && gitRoot) {
+      const after = snapshot(root, inputs);
+      if (after.head !== before.head) issues.push({kind: "revision-changed", expected, head: after.head, reason: "HEAD moved while tests ran"});
+      after.files.forEach((file, k) => {
+        if (file.sha256 !== before.files[k].sha256) issues.push({kind: "revision-changed", expected, at: file.path, reason: "file changed while tests ran"});
+      });
+    }
   }
   const results = clauses.map(({key, at, refs}) => {
     const checks = refs.map(({at, title}) => ({at, title, outcomes: observations.get(JSON.stringify([at, title])) ?? ["unobserved"]}));
     const passed = checks.length > 0 && checks.every((check) => check.outcomes.every((o) => o === "passed"));
     return {id: key, at, passed, checks};
   });
-  return {spec, passed: !issues.length && results.length > 0 && results.every((r) => r.passed), clauses: results, issues};
+  const revision = before && {...publicRevision(before), ...(expected && {expected})};
+  return {
+    spec, passed: !issues.length && results.length > 0 && results.every((r) => r.passed), clauses: results, issues,
+    ...(revision && {revision}),
+  };
+}
+
+export function parseArgs(argv) {
+  let spec, expectSha;
+  for (let k = 0; k < argv.length; k++) {
+    const arg = argv[k];
+    if (arg === "--expect-sha" || arg.startsWith("--expect-sha=")) {
+      const value = arg === "--expect-sha" ? argv[++k] : arg.slice("--expect-sha=".length);
+      if (expectSha !== undefined) throw new Error(`--expect-sha given twice\n${USAGE}`);
+      if (value === undefined || !FULL_SHA.test(value)) throw new Error(`--expect-sha needs a full 40-hex commit SHA\n${USAGE}`);
+      expectSha = value.toLowerCase();
+    } else if (spec === undefined && !arg.startsWith("--")) spec = arg;
+    else throw new Error(USAGE);
+  }
+  if (spec === undefined) throw new Error(USAGE);
+  return {spec, expectSha};
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    if (process.argv.length !== 3) throw new Error("Usage: node scripts/spec-acceptance.mjs SPEC-DIRECTORY-NAME");
-    const report = await review(process.argv[2]);
+    const {spec, expectSha} = parseArgs(process.argv.slice(2));
+    const report = await review(spec, checkout, {expectSha});
     console.log(JSON.stringify(report, null, 2));
     process.exitCode = report.passed ? 0 : 1;
   } catch (error) {
