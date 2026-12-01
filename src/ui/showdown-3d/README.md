@@ -2,8 +2,8 @@
 
 Build the illustrated release with `npm ci` and `npm run build -- --diorama --contest`.
 Open `dist/cowboys-vs-wizards-showdown-3d.html` for the retro title. **Play**
-opens Campaign and Even Fight, followed by the battlefield picker. **Attacks**
-opens the replay gallery. Use `?board=1` to open the available Trail duel directly
+opens the Outrider’s Ride or Fight decision on a fresh career. **Modes** opens
+Campaign and Even Fight. **Attacks** opens the replay and Update Arcs galleries. Use `?board=1` to open the available Trail duel directly
 and add `&seed=0` for a reproducible deal. Recorded positions such as
 `?turn=dragon-c5` and `?outrider=case-e` retain their own entry points.
 
@@ -62,8 +62,8 @@ engine. It also built the initial wizard and wraith miniatures and the
 spell, trap, gear and Location models, which were checked and refined
 against Fable's briefs.
 
-The preview is opt-in at build time. The standard and hosted builds keep
-the graybox presentation.
+GitHub Pages serves the illustrated build at the site root and at `/3d/`.
+The lightweight build opens Camp at `/graybox/`. The [staging script](../../../scripts/stage-pages.mjs) assembles all three routes.
 
 ## Cowboy attack replays
 
