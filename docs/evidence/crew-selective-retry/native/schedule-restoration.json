@@ -1,0 +1,29 @@
+{
+  "originalGateway": "stopped",
+  "pausedBeforeGatewayStart": true,
+  "trialCrewPausedBeforeShutdown": true,
+  "finalGateway": "stopped",
+  "originalJobEnabled": true,
+  "finalJobEnabled": true,
+  "originalJobRunsDuringTrial": 0,
+  "checkedOriginalFields": {
+    "id": true,
+    "name": true,
+    "enabled": true,
+    "user_paused": true,
+    "auto_paused": true,
+    "last_run_ts": true,
+    "run_generation": true,
+    "last_result_stamp": true
+  },
+  "originalDefinitionSha256": "308c6696697dbb8dc39e9fb48453da3664237d3575ddc715e0bc4f4e43705442",
+  "restoredDefinitionSha256": "9b67598e9058476eade653fe9f2841bbfbb9ef4dbdf3625d6da93a3be88c9a30",
+  "wholeDefinitionUnchanged": false,
+  "oneShotCreated": false,
+  "verifiedEpoch": 1795955374.469428,
+  "onlyChangedField": "user_pause_generation",
+  "previousPauseGeneration": null,
+  "currentPauseGeneration": 2,
+  "originalDefinitionWithPauseGenerationRestoredSha256": "308c6696697dbb8dc39e9fb48453da3664237d3575ddc715e0bc4f4e43705442",
+  "allOtherJobFieldsUnchanged": true
+}

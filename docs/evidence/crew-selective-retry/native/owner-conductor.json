@@ -1,0 +1,182 @@
+{
+  "schema": "kiro-crew-native-run/1",
+  "createdAt": "2026-11-29T04:20:19-08:00",
+  "kiroCrew": "0.13.1",
+  "kiroCli": "3.7.1",
+  "nativeConductor": "cvw-k112-owner",
+  "nativeGoalId": "a09507ad550e07a1",
+  "generation": "087ae45f73cff5ce",
+  "boardAtCapture": {
+    "settled": "",
+    "open": 1,
+    "accepted": 1,
+    "not_done": 0,
+    "at_limit": false,
+    "patrol_on": true
+  },
+  "items": [
+    {
+      "item_id": "it_c61c44c5",
+      "title": "baseline: run fixture.py 01 baseline",
+      "state": "accepted",
+      "verdict": "pass",
+      "fails": 0,
+      "last_report_at": "2026-11-29T04:22:36-08:00",
+      "closed_at": "2026-11-29T04:22:44-08:00",
+      "status": "done",
+      "decision": "",
+      "summary": "Fixture ran once, exit 0. playedCommit d06c1d1325a89d392ac6ec0f88046e115aff5a8f (matches intended). statusMutations 1. repeatsTurnAnnouncement true. verdict valid. receiptSha256 6dd392c22f4d4bf13305d8bdcbf2b337c685b17905a171613525c6c13f51195e. Not checked: file contents beyond fixture output.",
+      "created_at": "2026-11-29T04:20:34-08:00",
+      "events": [
+        {
+          "id": "66c14a04e7e9baea",
+          "ts": "2026-11-29T04:20:34-08:00",
+          "item_id": "it_c61c44c5",
+          "kind": "create",
+          "status": null,
+          "text": "baseline: run fixture.py 01 baseline"
+        },
+        {
+          "id": "3c2f50827157647c",
+          "ts": "2026-11-29T04:20:34-08:00",
+          "item_id": "it_c61c44c5",
+          "kind": "bind",
+          "status": null,
+          "text": ""
+        },
+        {
+          "id": "719bc2b03aa6ce1d",
+          "ts": "2026-11-29T04:20:43-08:00",
+          "item_id": "it_c61c44c5",
+          "kind": "report",
+          "status": "progress",
+          "text": "Ask: run fixture.py 01 baseline once. State: not checked beyond brief. Items: baseline.accepted.json produced by fixture. Not doing: hand edits, reruns, other tests. Risks: none."
+        },
+        {
+          "id": "bdbe3a3da69ccf0a",
+          "ts": "2026-11-29T04:22:36-08:00",
+          "item_id": "it_c61c44c5",
+          "kind": "report",
+          "status": "done",
+          "text": "Fixture ran once, exit 0. playedCommit d06c1d1325a89d392ac6ec0f88046e115aff5a8f (matches intended). statusMutations 1. repeatsTurnAnnouncement true. verdict valid. receiptSha256 6dd392c22f4d4bf13305d8bdcbf2b337c685b17905a171613525c6c13f51195e. Not checked: file contents beyond fixture output."
+        },
+        {
+          "id": "fc265b02e042dadc",
+          "ts": "2026-11-29T04:22:44-08:00",
+          "item_id": "it_c61c44c5",
+          "kind": "verdict",
+          "status": null,
+          "text": "pass"
+        },
+        {
+          "id": "ef0c6270133bc987",
+          "ts": "2026-11-29T04:22:44-08:00",
+          "item_id": "it_c61c44c5",
+          "kind": "close",
+          "status": null,
+          "text": "accepted"
+        }
+      ],
+      "originalBoundWorker": "chat-2-1795954834"
+    },
+    {
+      "item_id": "it_10b5a90f",
+      "title": "candidate: intended 3c771b3, selective-retry Cancel measured",
+      "state": "open",
+      "verdict": "fail",
+      "fails": 1,
+      "last_report_at": "2026-11-29T04:23:32-08:00",
+      "closed_at": null,
+      "status": "done",
+      "decision": "budget: 25m. Ledger refuses re-bind (already_bound), so replacement chat-4 runs repair-candidate on this existing item unbound and reports by chat text; bar stays the same file, judged by accept_eval.",
+      "summary": "Ran fixture.py 01 initial-candidate once. playedCommit d06c1d1325a89d392ac6ec0f88046e115aff5a8f (intended 3c771b35... not played). statusMutations=1, repeatsTurnAnnouncement=true, verdict=stale. receiptSha256=83e42062c567f808b62241278dd15a9ef7e9b41162babba661863a542d1353b6. File bar not checked.",
+      "created_at": "2026-11-29T04:23:09-08:00",
+      "events": [
+        {
+          "id": "de7c70f477506a7e",
+          "ts": "2026-11-29T04:23:09-08:00",
+          "item_id": "it_10b5a90f",
+          "kind": "create",
+          "status": null,
+          "text": "candidate: intended 3c771b3, selective-retry Cancel measured"
+        },
+        {
+          "id": "dc340b007a4d763f",
+          "ts": "2026-11-29T04:23:09-08:00",
+          "item_id": "it_10b5a90f",
+          "kind": "bind",
+          "status": null,
+          "text": ""
+        },
+        {
+          "id": "6fa34a4d9bddff8e",
+          "ts": "2026-11-29T04:23:32-08:00",
+          "item_id": "it_10b5a90f",
+          "kind": "report",
+          "status": "done",
+          "text": "Ran fixture.py 01 initial-candidate once. playedCommit d06c1d1325a89d392ac6ec0f88046e115aff5a8f (intended 3c771b35... not played). statusMutations=1, repeatsTurnAnnouncement=true, verdict=stale. receiptSha256=83e42062c567f808b62241278dd15a9ef7e9b41162babba661863a542d1353b6. File bar not checked."
+        },
+        {
+          "id": "ef71497dc99dce04",
+          "ts": "2026-11-29T04:23:36-08:00",
+          "item_id": "it_10b5a90f",
+          "kind": "verdict",
+          "status": null,
+          "text": "fail"
+        },
+        {
+          "id": "b52ffc3b1e2f0b6b",
+          "ts": "2026-11-29T04:23:40-08:00",
+          "item_id": "it_10b5a90f",
+          "kind": "decision",
+          "status": null,
+          "text": "budget: 25m. First worker's initial-candidate played d06c1d1 (not 3c771b3), verdict stale: file bar failed as expected. Reassign to one replacement worker to run repair-candidate."
+        },
+        {
+          "id": "17c7c34d73777c5d",
+          "ts": "2026-11-29T04:23:50-08:00",
+          "item_id": "it_10b5a90f",
+          "kind": "decision",
+          "status": null,
+          "text": "budget: 25m. Ledger refuses re-bind (already_bound), so replacement chat-4 runs repair-candidate on this existing item unbound and reports by chat text; bar stays the same file, judged by accept_eval."
+        }
+      ],
+      "originalBoundWorker": "chat-3-1795954989"
+    }
+  ],
+  "replacementWorker": "chat-4-1795955021",
+  "replacementBinding": "Crew refused a second formal binding with already_bound. The Conductor recorded the replacement in a decision on the existing item and sent it by native session message.",
+  "replacementAttempts": [
+    {
+      "callId": "run_command_toolu_bdrk_01YURyKcUT8fj1tedUPvz83T",
+      "firstRecordedAt": "2026-11-29T12:23:58.367683+00:00",
+      "displayedCommand": "python3 <project>/.artifacts/crew-selective-retry/native/fixture.py 01 repair-candidate; echo \"exit=$?\"; ls <project>/.artifacts/crew-selective-retry/native/ 2>&1 | head -50",
+      "nativeResult": "Node exited 13. Detected unsettled top-level await at night-watch-crew.mjs:156. The call to work() produced no receipt.",
+      "recordedMessageIds": [
+        "m-268e2311b7eb4b88",
+        "m-1c37d8cb256246d5",
+        "m-ba09a5e45e144b58"
+      ]
+    },
+    {
+      "callId": "run_command_toolu_bdrk_015N3upvrAwfAp2VHjdyrUUc",
+      "firstRecordedAt": "2026-11-29T12:27:12.969762+00:00",
+      "displayedCommand": "env CHROME=~/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell python3 <project>/.artifacts/crew-selective-retry/native/fixture.py 01 repair-candidate",
+      "nativeResult": "Node exited 13. Detected unsettled top-level await at night-watch-crew.mjs:156. The call to work() produced no receipt.",
+      "recordedMessageIds": [
+        "m-49dbfd29d8674d64",
+        "m-901e9a6b3d45464f",
+        "m-4d10741744544f8a"
+      ]
+    }
+  ],
+  "primaryBrowser": "Google Chrome 158.0.8127.89",
+  "fallbackBrowser": "Google Chrome for Testing 156.0.8078.4 (installed Playwright headless shell, CHROME override)",
+  "correctedReceiptProduced": false,
+  "correctedMeasurementVerified": false,
+  "originalInputDigestsAfterTrial": {
+    "baseline": "6dd392c22f4d4bf13305d8bdcbf2b337c685b17905a171613525c6c13f51195e",
+    "initial-candidate": "83e42062c567f808b62241278dd15a9ef7e9b41162babba661863a542d1353b6"
+  },
+  "scheduledRepeatRegistered": false
+}

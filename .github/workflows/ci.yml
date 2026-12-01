@@ -57,3 +57,6 @@ jobs:
       - name: Night Watch unit tests
         working-directory: apps/night-watch/backend
         run: python3 -m unittest test_night_watch
+
+      - name: Night Watch Crew receipt checks
+        run: node --test scripts/night-watch-crew/receipts.test.mjs

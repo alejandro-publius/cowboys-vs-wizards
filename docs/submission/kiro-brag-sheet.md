@@ -96,6 +96,10 @@ The two-position release passed 606 repository tests and 29 HTTP browser checks.
 
 The combined release candidate for [#163](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/163) passed **601 repository tests**. Chrome exercised the Dragon turn over HTTP (18 checks), the Camp Ledger (12), and reward focus by keyboard (7). The merged build was verified at the public game entry. [Browser checks](../evidence/overnight-check-repair.md) · [Deployed build identity](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json).
 
+## Night Watch worker reassignment
+
+Kiro CLI built a worker that plays a real interaction on an assigned Showdown revision. In the November 30 native run, Crew kept the valid baseline and replaced a single candidate that had played the wrong build. A scheduled agent reproduced both results. Cancelling target selection rewrote the turn status once on the baseline and zero times on the corrected build. [Crew decisions, scheduled repeat and reproduction](../evidence/crew-selective-retry/README.md).
+
 ## Reproducible checks by revision
 
 The table below records the earlier audit at `4d52642`, before the site switched to Showdown. The newer public replay and Night Shift checks are documented in [PR 162](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/162) and [PR 163](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/163).
