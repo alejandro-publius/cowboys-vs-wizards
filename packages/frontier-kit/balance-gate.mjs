@@ -1,5 +1,6 @@
+#!/usr/bin/env node
 import { readFileSync, statSync } from 'node:fs';
-import { inBand, loadBalanceContract } from '../../scripts/showdown-balance-contract.mjs';
+import { inBand, loadBalanceContract } from './contract/reader.mjs';
 import { measurePairedCohort } from './index.js';
 
 const cohorts = ['tune', 'holdout'];
@@ -51,7 +52,7 @@ function checkCohort({ firstSeed, deals }, rows, sides, policy) {
 }
 
 function run(args) {
-  if (args.length !== 2) throw new Error('Usage: node balance-gate.mjs PLAN.json EVIDENCE.json');
+  if (args.length !== 2) throw new Error('Usage: frontier-balance PLAN.json EVIDENCE.json');
   const plan = readInput(args[0], ['sides', ...cohorts]);
   const evidence = readInput(args[1], cohorts);
   const policy = loadBalanceContract();

@@ -1,0 +1,17 @@
+{
+  "name": "switchyard-draft",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node check.mjs",
+    "balance": "frontier-balance"
+  },
+  "dependencies": {
+    "frontier-kit": "file:vendor/frontier-kit-0.1.0.tgz"
+  }
+}

@@ -1,0 +1,39 @@
+name: Switchyard Draft
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: game
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Get the Frontier Kit package inputs
+        uses: actions/checkout@v6
+        with:
+          repository: alejandro-publius/cowboys-vs-wizards
+          ref: ${{ vars.FRONTIER_KIT_REF || 'main' }}
+          path: producer
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /packages/frontier-kit/
+            /src/game/frontier-kit/seeded-rng.js
+            /scripts/showdown-balance-contract.mjs
+            /.kiro/specs/night-shift-balance-contract/requirements.md
+            /LICENSE
+      - name: Install the tarball and run the balance controls
+        working-directory: game
+        run: |
+          mkdir -p vendor
+          npm pack ../producer/packages/frontier-kit --pack-destination vendor
+          npm install --offline --ignore-scripts --no-package-lock --no-audit --no-fund
+          npm test
