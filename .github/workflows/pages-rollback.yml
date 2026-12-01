@@ -1,0 +1,113 @@
+name: Roll back GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful Deploy to GitHub Pages run ID
+        required: true
+        type: string
+      expected_commit:
+        description: Full 40-character commit of the release to restore
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      html_sha256: ${{ steps.restore.outputs.html_sha256 }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Authenticate the source run and both artifact digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run_id }}
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+        run: node scripts/pages-release-origin.mjs "$SOURCE_RUN" "$EXPECTED_COMMIT" "$RUNNER_TEMP/prior-release"
+
+      - name: Restore every verified file into an empty directory
+        id: restore
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+        run: >-
+          node scripts/pages-release.mjs restore "$RUNNER_TEMP/prior-release/artifact.tar"
+          "$RUNNER_TEMP/prior-release/manifest.json" "$EXPECTED_COMMIT" "$RUNNER_TEMP/verified-site"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/verified-site
+          include-hidden-files: true
+
+      - name: Read back the prepared rollback delivery
+        uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/delivery
+          digest-mismatch: error
+
+      - name: Check the delivery against the retained release manifest
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+        run: >-
+          node scripts/pages-release.mjs restore "$RUNNER_TEMP/delivery/artifact.tar"
+          "$RUNNER_TEMP/prior-release/manifest.json" "$EXPECTED_COMMIT" "$RUNNER_TEMP/verified-delivery"
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  verify-live:
+    if: github.ref == 'refs/heads/main'
+    needs: [verify, deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Check the restored live commit, index.html and /3d/ alias
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          EXPECTED_HTML_SHA256: ${{ needs.verify.outputs.html_sha256 }}
+        run: >-
+          node scripts/verify-build-identity.mjs
+          --url "$PAGE_URL" --commit "$EXPECTED_COMMIT" --html-sha256 "$EXPECTED_HTML_SHA256" --alias 3d/
+          --attempts 8 --delay-ms 5000 --timeout-ms 10000
