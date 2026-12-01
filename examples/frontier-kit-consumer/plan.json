@@ -1,0 +1,5 @@
+{
+  "sides": ["copper", "slate"],
+  "tune": {"firstSeed": 0, "deals": 100},
+  "holdout": {"firstSeed": 1000, "deals": 100}
+}

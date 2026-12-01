@@ -2,6 +2,12 @@
 
 Showdown and Boot Hill Poker share two dependency-free modules. Each game owns its rules. The optional Node CLI and GitHub Action below review paired outcomes from any deterministic two-sided game.
 
+## Install Frontier Kit 0.1.0
+
+With Node 22.18+ and npm, install the tarball in your game's directory with `npm install ./frontier-kit-0.1.0.tgz`. The package includes the seeded generator, paired-cohort API, TypeScript declarations and `frontier-balance` CLI. The CLI reads the balance policy bundled with that version. [Package API and packing instructions](API.md)
+
+The examples and recorded checks below use a Showdown source checkout. Switchyard Draft installs the tarball and includes a workflow for running its passing and failing simulations from its own repository. [Standalone consumer](../../examples/frontier-kit-consumer/)
+
 ## Try it first: Lantern Race
 
 [Lantern Race](examples/lantern-race/) is a 60-line rules demo made for this README. It is not a game route and shares no rules with Showdown or Poker. Two lamplighters, `sun` and `moon`, take turns drawing one seeded die and race to light 8 lanterns. A 1 lights nothing, 2–5 light one lantern and a 6 lights two. Sun's Kindle power lets a 1 light a lantern while Sun is behind. Moon has no power in the **biased** baseline, so Sun wins more often. The deliberate fix, **eclipse**, gives Moon a power: a 6 also snuffs one of Sun's lanterns once Sun has 5 or more.
@@ -156,6 +162,7 @@ The Showdown pages bundle the generator. Poker’s import map resolves the publi
 
 ## Checks
 
+- `node --test tests/game/frontier-kit-package.test.js` builds a clean tarball, installs it offline in an independent Git repository, runs Switchyard Draft and verifies a source-free repack.
 - `node --test tests/game/frontier-kit-seeded-rng.test.js tests/game/dec4-frontier-kit.test.js` checks the real entry points, an independent BigInt oracle across 4,096 seeds, old deals, 120 Showdown duel outcomes, and 1,000 mirrored Poker outcomes. The recorded inputs predate the move to the shared generator.
 - `node scripts/check-pages-tree.mjs --browser` checks the staged module graph, follows the saloon link, and compares Poker’s shuffled deck and dealt state against Node for numeric and text seeds. Stage with a commit identity before running it.
 - To compare Showdown before and after a build change, record complete public duels with `scripts/referee/browser-transcripts.mjs --source public` on the original commit, then run `scripts/referee/browser.mjs --cohort --transcripts <file>` on the staged page.

@@ -1,0 +1,48 @@
+{
+  "name": "frontier-kit",
+  "version": "0.1.0",
+  "description": "Seeded games, paired cohorts and a command-line balance gate.",
+  "license": "MIT",
+  "type": "module",
+  "types": "./index.d.ts",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./index.js": {
+      "types": "./index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./seeded-rng": {
+      "types": "./seeded-rng.d.ts",
+      "default": "./dist/seeded-rng.js"
+    },
+    "./seeded-rng.js": {
+      "types": "./seeded-rng.d.ts",
+      "default": "./dist/seeded-rng.js"
+    }
+  },
+  "bin": {
+    "frontier-balance": "./dist/balance-gate.mjs"
+  },
+  "scripts": {
+    "prepack": "node prepack.mjs"
+  },
+  "files": [
+    "API.md",
+    "index.d.ts",
+    "seeded-rng.d.ts",
+    "prepack.mjs",
+    "dist/index.js",
+    "dist/paired-cohort.js",
+    "dist/seeded-rng.js",
+    "dist/balance-gate.mjs",
+    "dist/contract/reader.mjs",
+    "dist/.kiro/specs/night-shift-balance-contract/requirements.md",
+    "dist/LICENSE"
+  ]
+}

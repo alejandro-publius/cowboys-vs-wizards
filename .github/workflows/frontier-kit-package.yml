@@ -1,0 +1,49 @@
+name: Frontier Kit package
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/frontier-kit-package.yml'
+      - 'packages/frontier-kit/**'
+      - 'examples/frontier-kit-consumer/**'
+      - 'tests/game/frontier-kit-package.test.js'
+      - 'src/game/frontier-kit/seeded-rng.js'
+      - 'scripts/showdown-balance-contract.mjs'
+      - '.kiro/specs/night-shift-balance-contract/requirements.md'
+      - 'LICENSE'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/frontier-kit-package.yml'
+      - 'packages/frontier-kit/**'
+      - 'examples/frontier-kit-consumer/**'
+      - 'tests/game/frontier-kit-package.test.js'
+      - 'src/game/frontier-kit/seeded-rng.js'
+      - 'scripts/showdown-balance-contract.mjs'
+      - '.kiro/specs/night-shift-balance-contract/requirements.md'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Pack, install offline, play Switchyard Draft and verify the repack
+        env:
+          FRONTIER_KIT_ARTIFACT_DIR: ${{ runner.temp }}/verified-kit
+        run: node --test tests/game/frontier-kit-package.test.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontier-kit-0.1.0
+          path: ${{ runner.temp }}/verified-kit/frontier-kit-0.1.0.tgz
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,9 @@
+{
+  "dist/index.js": "index.js",
+  "dist/paired-cohort.js": "paired-cohort.js",
+  "dist/seeded-rng.js": "../../src/game/frontier-kit/seeded-rng.js",
+  "dist/balance-gate.mjs": "balance-gate.mjs",
+  "dist/contract/reader.mjs": "../../scripts/showdown-balance-contract.mjs",
+  "dist/.kiro/specs/night-shift-balance-contract/requirements.md": "../../.kiro/specs/night-shift-balance-contract/requirements.md",
+  "dist/LICENSE": "../../LICENSE"
+}
