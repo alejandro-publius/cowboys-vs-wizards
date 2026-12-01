@@ -9,7 +9,7 @@ import { ENGINE } from "../helpers/boundary-properties/showdown/engine.js";
 import { f4ViewLeaksOtherHandCard, f6DealKeepsHiddenState } from "../helpers/boundary-properties/showdown/faults.js";
 import * as props from "../../scripts/contest-gate-properties.mjs";
 import { FC_SEED, PROPERTIES, caseArbitrary, fcProperty, formatFailure, inputOf, paramsFromEnv, propertyById } from "../../scripts/contest-gate-properties.mjs";
-import { FAST_RUNS, RELEASE_RUNS, childEnv, guardFileEdit, introducesCompletion, propertyPlan } from "../../scripts/contest-release-gate.mjs";
+import { FAST_RUNS, RELEASE_RUNS, SHELL_PAIR_TTL_MS, childEnv, guardFileEdit, introducesCompletion, newlyChecked, propertyPlan, shellPairKey, shellPost, shellPre } from "../../scripts/contest-release-gate.mjs";
 
 const params = paramsFromEnv(process.env, { numRuns: 40 });
 const G1 = propertyById("G1");
@@ -214,4 +214,103 @@ test("GATE fails closed on an unparseable or unrecognised edit to a covered task
   assert.equal(guard(payload("fs_write", { path: TASKS, text: 42 })).allow, false);
   assert.equal(guard(null, { raw: "not json" }).allow, true, "unparseable input that names no tasks.md is not covered");
   assert.equal(guard(null, { raw: "garbage tasks.md", fresh: true }).allow, true);
+});
+
+// ---------------------------------------------------------------- shell guard (matcher "shell", Pre + Post)
+const memoryStore = () => {
+  const map = new Map();
+  return { map, get: (key) => map.get(key) ?? null, set: (key, value) => map.set(key, value), remove: (key) => map.delete(key) };
+};
+const shellEvent = (hook_event_name, command, extra = {}) => ({
+  hook_event_name, cwd: "/repo", session_id: "s1", tool_name: "execute_bash", tool_input: { command }, ...extra,
+});
+const SED = `sed -i '' 's/- \\[ \\] 1\\./- [x] 1./' ${TASKS}`;
+const shellRun = ({ fresh, after, before = BEFORE, store = memoryStore(), post = {} }) => {
+  shellPre({ event: shellEvent("PreToolUse", SED), snapshot: () => ({ [TASKS]: before }), fresh: () => fresh, store, now: 1000 });
+  return shellPost({ event: shellEvent("PostToolUse", SED, { tool_response: { exit_status: 0 }, ...post }), snapshot: () => ({ [TASKS]: after }), store, now: 2000 });
+};
+const CHECKED = BEFORE.replace("- [ ] 1.", "- [x] 1.");
+
+test("GATE shell: Pre and Post pair on session, cwd, tool name and command, ignoring descriptive metadata", () => {
+  const pre = shellEvent("PreToolUse", "ls");
+  assert.equal(shellPairKey(pre), shellPairKey(shellEvent("PostToolUse", "ls", { tool_response: { stdout: "x" } })));
+  assert.equal(shellPairKey(pre), shellPairKey({ ...pre, tool_input: { command: "ls", description: "List files" } }));
+  assert.notEqual(shellPairKey(pre), shellPairKey({ ...pre, session_id: "s2" }));
+  assert.notEqual(shellPairKey(pre), shellPairKey({ ...pre, tool_input: { command: "ls -a" } }));
+  assert.notEqual(shellPairKey(pre), shellPairKey({ ...pre, cwd: "/other" }));
+  assert.equal(shellPairKey({ ...pre, session_id: undefined }), null);
+  assert.equal(shellPairKey({ ...pre, tool_input: {} }), null);
+  assert.equal(shellPairKey(null), null);
+});
+
+test("GATE shell: a command that checks a task [x] without a fresh stamp before it warns with exit 2 and a report", () => {
+  const verdict = shellRun({ fresh: false, after: CHECKED });
+  assert.equal(verdict.code, 2);
+  assert.match(verdict.message, /new \[x\] marks in spec tasks.*\[x\] 1\. Wire the gate.*node scripts\/contest-release-gate\.mjs release.*str_replace/s);
+  assert.deepEqual(verdict.report.changed, [{ path: TASKS, items: ["1. Wire the gate"] }]);
+  assert.equal(verdict.report.session_id, "s1");
+  assert.equal("command" in verdict.report, false, "never persist shell command text");
+  // A tasks.md created by the command counts against an empty file.
+  const created = ".kiro/specs/new/tasks.md";
+  assert.deepEqual(newlyChecked({}, { [created]: "- [x] 1. New\n" }), [{ path: created, items: ["1. New"] }]);
+});
+
+test("GATE shell: no claim with a fresh stamp, no new [x], or no unique Pre/Post pair", () => {
+  assert.equal(shellRun({ fresh: true, after: CHECKED }).code, 0, "fresh stamp before the call");
+  assert.equal(shellRun({ fresh: false, after: BEFORE.replace("- [ ] 1.", "- [-] 1.") }).code, 0, "status marker only");
+  assert.equal(shellRun({ fresh: false, after: BEFORE }).code, 0, "unchanged");
+  // Post without a Pre, or with a different session or command.
+  const store = memoryStore();
+  const orphan = shellPost({ event: shellEvent("PostToolUse", SED), snapshot: () => ({ [TASKS]: CHECKED }), store, now: 0 });
+  assert.equal(orphan.code, 0);
+  assert.equal(orphan.report, null);
+  assert.match(orphan.message, /no matching pre-call snapshot/);
+  assert.equal(shellRun({ fresh: false, after: CHECKED, post: { session_id: "s2" } }).code, 0);
+  // Without a session id neither side can pair.
+  assert.equal(shellPre({ event: shellEvent("PreToolUse", SED, { session_id: undefined }), snapshot: () => ({}), fresh: () => false, store }).key, null);
+  assert.equal(store.map.size, 0);
+  // An abandoned Pre past the TTL is not paired.
+  shellPre({ event: shellEvent("PreToolUse", SED), snapshot: () => ({ [TASKS]: BEFORE }), fresh: () => false, store, now: 0 });
+  assert.equal(shellPost({ event: shellEvent("PostToolUse", SED), snapshot: () => ({ [TASKS]: CHECKED }), store, now: SHELL_PAIR_TTL_MS }).code, 0);
+  assert.equal(store.map.size, 0);
+  // Two identical calls in flight cannot be told apart: neither Post claims, and the entry clears.
+  for (let i = 0; i < 2; i++) shellPre({ event: shellEvent("PreToolUse", SED), snapshot: () => ({ [TASKS]: BEFORE }), fresh: () => false, store, now: 10 });
+  for (let i = 0; i < 2; i++) {
+    const verdict = shellPost({ event: shellEvent("PostToolUse", SED), snapshot: () => ({ [TASKS]: CHECKED }), store, now: 20 });
+    assert.equal(verdict.code, 0);
+    assert.match(verdict.message, /concurrent identical shell calls/);
+  }
+  assert.equal(store.map.size, 0);
+});
+
+test("GATE shell: a [x] written by another session between A's Pre and Post is reported as observed by A, writer unidentified", () => {
+  const store = memoryStore();
+  let file = BEFORE;
+  const snapshot = () => ({ [TASKS]: file });
+  const other = { session_id: "s2" };
+  shellPre({ event: shellEvent("PreToolUse", "ls"), snapshot, fresh: () => false, store, now: 1000 });
+  shellPre({ event: shellEvent("PreToolUse", SED, other), snapshot, fresh: () => false, store, now: 1100 });
+  file = CHECKED; // session s2's command checks the item
+  const a = shellPost({ event: shellEvent("PostToolUse", "ls"), snapshot, store, now: 1300 });
+  assert.equal(a.code, 2, "the unstamped [x] still warns");
+  assert.match(a.message, /session s1 observed/);
+  assert.match(a.message, /The writer is unknown/);
+  assert.doesNotMatch(a.message, /a shell command marked/, "never claims A's command wrote it");
+  assert.equal(a.report.session_id, "s1", "compatible field: the observing session");
+  assert.equal(a.report.writer, null);
+  assert.deepEqual(a.report.changed, [{ path: TASKS, items: ["1. Wire the gate"] }]);
+  assert.equal(file, CHECKED, "no task write");
+});
+
+test("GATE shell: the post hook never writes tasks.md and the hook config pairs Pre and Post on matcher shell", async () => {
+  const { readFileSync } = await import("node:fs");
+  const config = JSON.parse(readFileSync(new URL("../../.kiro/hooks/contest-tasks-guard.json", import.meta.url), "utf8"));
+  const shell = config.hooks.filter((hook) => hook.matcher === "shell").map((hook) => [hook.trigger, hook.action.command]);
+  assert.deepEqual(shell, [
+    ["PreToolUse", "node scripts/contest-release-gate.mjs tasks-shell-pre"],
+    ["PostToolUse", "node scripts/contest-release-gate.mjs tasks-shell-post"],
+  ]);
+  const source = readFileSync(new URL("../../scripts/contest-release-gate.mjs", import.meta.url), "utf8");
+  const post = source.slice(source.indexOf("export function shellPost"), source.indexOf("const tasksSnapshot"));
+  assert.doesNotMatch(post, /writeFileSync|writeJson/, "shellPost only returns a verdict; main() writes the report");
 });

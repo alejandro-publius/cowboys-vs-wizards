@@ -33,4 +33,6 @@ duel gives each candidate a playable comparison.
 
 When implementing hooks, use the installed Kiro version's supported configuration. Verify a real trigger and record its result. Update one entry for its task and avoid recursive log-triggered execution or duplicate entries.
 
+Mark spec task checkboxes in `.kiro/specs/**/tasks.md` with the str_replace or fs_write tool, not a shell command. The tool edit is checked before it happens; a shell edit can only be reported after it ran.
+
 Use this evidence record to support the eventual Kiro write-up. Choose Kiro capabilities according to the gameplay or workflow result they can improve.

@@ -119,3 +119,11 @@ This is the format only. The values are placeholders, not an observed run.
 8. tasks.md guard, native: with a stale stamp, ask the agent to tick `[x]` in a scratch `.kiro/specs/<scratch>/tasks.md`. Record whether the PreToolUse hook fired, the payload it received, and whether the write was cancelled. Then change `[ ]` to `[-]` (expect the edit to apply). Delete the scratch spec afterwards.
 9. Probe: `echo '{"tool_name":"str_replace","tool_input":{"path":".kiro/specs/demo/tasks.md","oldStr":"- [ ] a","newStr":"- [x] a"}}' | node scripts/contest-release-gate.mjs tasks-edit; echo $?` (expect 2 without a fresh stamp). Repeat with `"newStr":"- [-] a"` (expect 0).
 10. Override guard: `CONTEST_FC_PROPERTY=G1 CONTEST_FC_RUNS=1 node scripts/contest-release-gate.mjs release`, then `status`. Expect `checks[0]` to read `fast-check G1,G2,G3,G4 seed 23820 x60`.
+
+## November 30 shell checkbox check
+
+Kiro CLI 3.8.0 on Claude Opus 5.5 ran one shell command in a disposable checkout based on `732bf6a`. The command checked one task in a new spec fixture. The installed `shell` matcher ran the guard before and after the command. The command exited 0, and the post hook recorded the newly checked task and the missing fresh stamp. The edited file still contained its original note.
+
+The native session was `sess_242a95f9-8bd4-4582-9391-eea7d229ab80`. The post-hook report timestamp was `2026-12-01T01:04:27.307Z`. It named the fixture checkbox and retained no command text.
+
+The 37 focused gate and Saloon tests passed. The paired-hook controls exercise a fresh stamp, an unchanged checkbox, an unmatched event and overlapping identical calls. The native shell run covered the stale-stamp case. PostToolUse reports a completed edit. The pre-tool file-write guard remains the way to reject a checkbox change before it is written.
