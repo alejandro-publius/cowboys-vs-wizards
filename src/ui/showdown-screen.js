@@ -22,6 +22,7 @@ import {FACTION, movesOf, railHtml, raiseTarget, sheetHtml} from "./showdown-zon
 import {boardZonesHtml} from "./showdown-board-zones.js";
 import {FRAMES as FRAME} from "./card-frames.js";
 import {lessonSetup} from "./wizard-lesson.js";
+import {createListen, listenLines} from "./showdown-listen.js";
 
 const name = (cardId) => cardOf(cardId).name;
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -58,7 +59,7 @@ export function face(type, extra = "", evenFight = false) {
 }
 
 const TEMPLATE = `
-  <header><h1>Showdown</h1><button id="sd-home" type="button">Back to camp</button></header>
+  <header><h1>Showdown</h1><button id="sd-home" type="button">Back to camp</button><button id="sd-listen" type="button" hidden>Listen</button></header>
   <section id="sd-curtain" aria-label="Pass the screen" hidden>
     <p id="sd-curtain-text"></p>
     <button type="button" id="sd-ready">I'm ready</button>
@@ -155,6 +156,16 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   const graveyardDialog = $("sd-graveyard-sheet");
   const cues = createCuePlayer(root, cueOptions);
   const boardPresentation = mountBoard?.(root);
+  // Listen mode (showdown-listen.js): off until the player presses Listen; hidden where Web Speech is missing.
+  const listen = createListen();
+  $("sd-listen").hidden = !listen.available;
+  const listenLabel = () => { $("sd-listen").textContent = listen.on ? "Stop listening" : "Listen"; };
+  const mayListen = () => !curtain && !root.hidden && root.isConnected && document.visibilityState !== "hidden";
+  const statusText = () => $("sd-status").textContent.trim();
+  // Leaving the duel turns Listen off, so a later duel stays silent until the player asks again.
+  const stopListening = () => { listen.stop(); listenLabel(); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") listen.cancel(); });
+  globalThis.addEventListener?.("pagehide", stopListening);
   const solo = () => players === 1;
   // A Wizard lesson reviews one single solo game of the Cowboy seat against the ordinary bot: not a game of a best of
   // three, two players, the Wizard seat, or a lesson rematch (whose Wizard may not be the ordinary one).
@@ -234,9 +245,11 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     cues.clear();
     boardPresentation?.clear();
     boardPresentation?.setBattlefield?.(current.battlefield);
+    listen.cancel();
     const batch = record(session.opening, null);
     finish(() => {
       render();
+      listen.say(listenLines(session.opening), mayListen());
       // An experiment turn opens on its decision: its replayed history is in the log, not played as cues.
       cues.play(duel.prefix ? [] : batch);
     });
@@ -262,6 +275,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
       playbackIdle = !canAnimate;
       const activeRun = run;
       render(trace[0]?.before);
+      // A handoff curtain cancels speech instead (mayListen is false under it).
+      listen.say([...listenLines(events), ...(session.view().result ? [statusText()] : [])], mayListen());
       cues.play(batch);
       if (canAnimate) {
         boardPresentation.animate(trace, () => {
@@ -502,6 +517,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     // The scripted Ride or Fight? opening fits on one phone screen. The card zones open with an ordinary duel.
     $("sd-zones").hidden = curtain || "contestChallenge" in root.dataset;
     if (curtain) {
+      listen.cancel();
       closeSheet(false);
       boardPresentation?.clear();
       for (const id of ["sd-board", "sd-hand", "sd-result", "sd-prompt", "sd-feedback", "sd-status", "sd-location",
@@ -673,6 +689,11 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
 
   root.addEventListener("click", (event) => {
     const b = event.target.closest("button");
+    if (b?.id === "sd-listen" && !b.disabled) {
+      if (listen.on) stopListening();
+      else if (listen.start(`Listen is on. ${mayListen() ? statusText() : ""}`.trim())) listenLabel();
+      return;
+    }
     if (!b || b.disabled || !session || settling) return;
     const [key, before, keyboard] = [keyOf(b), pick, event.detail === 0];
     const d = b.dataset;
@@ -700,7 +721,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
         if (rider) { rider.focus(); return; }
       }
     }
-    else if (b.id === "sd-ready" && curtain) { curtain = false; render(); }
+    else if (b.id === "sd-ready" && curtain) { curtain = false; render(); listen.say([statusText()], mayListen()); }
     else if (d.choose && camp?.progress().offer?.includes(d.choose)) {
       const claim = () => {
         if (root.hidden || !root.contains(b)) return;
@@ -713,6 +734,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
       else claim();
     }
     else if (d.openCaptureBook && d.openCaptureBook === outcome?.earned?.captured && camp === campaign && onOpenCaptureBook) {
+      stopListening();
       return onOpenCaptureBook(d.openCaptureBook, b);
     }
     else if ((b.hasAttribute("data-build-reward") || b.hasAttribute("data-build-capture")) && camp === campaign && onBuildReward) {
@@ -720,23 +742,24 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
       if (!reward) return;
       cues.clear();
       boardPresentation?.clear();
+      stopListening();
       onBuildReward(reward);
     }
     else if (b.id === "sd-again" && outcome) again();
     else if (b.id === "sd-review" && outcome && setup) {
       const view = session.view();
-      cues.clear(); boardPresentation?.clear();
+      cues.clear(); boardPresentation?.clear(); stopListening();
       onReview({seed, setup, cowboyActions: structuredClone(cowboyActions), expected: {result: view.result, turn: view.turn}});
     }
     else if (b.id === "sd-boot-hill" && onBootHill) {
-      cues.clear(); boardPresentation?.clear();
+      cues.clear(); boardPresentation?.clear(); listen.cancel();
       if (onBootHill() !== false && keyboard) {
         usable("#sd-hand button", "#sd-board [data-own]", "#sd-end", "#sd-result button", "#sd-home")?.focus();
         return;
       }
     }
-    else if (b.id === "sd-lesson-back") { cues.clear(); boardPresentation?.clear(); onLessonBack(); }
-    else if (b.id === "sd-home" || b.id === "sd-camp") { cues.clear(); boardPresentation?.clear(); onHome(); }
+    else if (b.id === "sd-lesson-back") { cues.clear(); boardPresentation?.clear(); stopListening(); onLessonBack(); }
+    else if (b.id === "sd-home" || b.id === "sd-camp") { cues.clear(); boardPresentation?.clear(); stopListening(); onHome(); }
     else return; // An inspector or book owns its own focus.
     if (pickStarted(before)) origin = key;
     if (keyboard) refocus(key, before);
