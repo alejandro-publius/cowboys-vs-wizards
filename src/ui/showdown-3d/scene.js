@@ -369,32 +369,26 @@ function build(host, canvas, screen, closeup = false) {
     }
     return marker;
   }
-  function aimGuide(source, target, obstacle) {
+  function aimGuide(slot, target) {
     if (!rideGuide) return;
-    rideGuide.hidden = true;
+    rideGuide.hidden = !target;
     if (!target) return;
-    const x = parseFloat(source.style.left), y = parseFloat(source.style.top);
-    const dx = parseFloat(target.style.left) - x, dy = parseFloat(target.style.top) - y;
-    const length = Math.hypot(dx, dy);
-    if (length < 80) return;
-    const lead = Math.min(84, length * 0.28);
-    // Place the cue on the side of the ride line clear of the Fight target.
-    const cross = obstacle && (dx * (parseFloat(obstacle.style.top) - y) - dy * (parseFloat(obstacle.style.left) - x));
-    const offset = obstacle ? (cross > 0 ? -14 : 14) : 0;
-    const forwardX = (dx * lead - dy * offset) / length;
-    const forwardY = (dy * lead + dx * offset) / length;
-    rideGuide.style.left = Math.round(x + forwardX) + "px";
-    rideGuide.style.top = Math.round(y + forwardY) + "px";
-    rideGuide.style.rotate = Math.atan2(dy - forwardY, dx - forwardX) + "rad";
-    rideGuide.hidden = false;
+    const [x, , z] = zone("cowboy", "troop", slot);
+    const [oppositeX] = zone("wizard", "troop", slot);
+    // Center the cue in the first space ahead of the Outrider's pad, on the same row.
+    place(rideGuide, T.MathUtils.lerp(x, oppositeX, 1 / 3), 0.165, z);
+    const dx = parseFloat(target.style.left) - parseFloat(rideGuide.style.left);
+    const dy = parseFloat(target.style.top) - parseFloat(rideGuide.style.top);
+    rideGuide.style.rotate = Math.atan2(dy, dx) + "rad";
   }
   function arrange() {
     if (!display || canvas.hidden) return;
     const opening = !closeup && screen.hasAttribute("data-opening-decision");
     const source = opening && host.querySelector('button.sd-pick[data-slot^="cowboy-"]');
-    const rider = source && view.sides.cowboy.board[Number(source.dataset.slot.split("-")[1])];
+    const riderSlot = source ? Number(source.dataset.slot.split("-")[1]) : -1;
+    const rider = view.sides.cowboy.board[riderSlot];
     const aimingRide = rider && typeOf(rider.cardId) === "cowboy-outrider";
-    let rideTarget, fightTarget;
+    let rideTarget;
     // Exactly the same native buttons continue to receive clicks, focus and screen-reader text.
     for (const side of SIDES) {
       const s = display.sides[side];
@@ -419,7 +413,6 @@ function build(host, canvas, screen, closeup = false) {
         text.toggleAttribute("data-rider-aiming", Boolean(aimingRide && btn === source));
         const canFight = aimingRide && btn?.matches("button[data-enemy]:enabled");
         text.toggleAttribute("data-fight-destination", Boolean(canFight));
-        if (canFight) fightTarget ??= btn;
         text.toggleAttribute("data-rider-ready", Boolean(opening && troop && typeOf(troop.cardId) === "cowboy-outrider" && btn?.matches("button[data-own]:enabled")));
         if (closeup) {
           const orbs = side + "orbs" + slot;
@@ -458,7 +451,7 @@ function build(host, canvas, screen, closeup = false) {
       trapNode.dataset.zoneCount = String(s.trapCount);
       trapNode.dataset.zoneMax = String(TRAP_SLOTS);
     }
-    aimGuide(source, rideTarget, fightTarget);
+    aimGuide(riderSlot, rideTarget);
     const location = display.location?.cardId;
     if ((location ?? null) !== locationId) {
       locationId = location ?? null;

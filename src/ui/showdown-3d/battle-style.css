@@ -165,11 +165,15 @@
 .sd-diorama [data-rider-ready]::after { content: " · Select"; }
 .sd-diorama [data-rider-aiming]::after { content: " · Aiming"; }
 
+@media (orientation: landscape) and (max-height: 570px) {
+  .sd-diorama [data-rider-aiming]::after { content: none; }
+}
+
 .sd-diorama .table-ride-guide {
   position: absolute;
   z-index: 1;
-  width: 24px;
-  height: 18px;
+  width: 48px;
+  height: 36px;
   translate: -50% -50%;
   image-rendering: pixelated;
   pointer-events: none;
