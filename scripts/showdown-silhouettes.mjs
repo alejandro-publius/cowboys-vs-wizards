@@ -63,7 +63,7 @@ function silhouette(model, {viewport, crop: [width, height]}) {
   return rows;
 }
 
-function overlap(a, b) {
+export function overlap(a, b) {
   let shared = 0, marked = 0;
   for (let y = 0; y < a.length; y++) for (let x = 0; x < a[y].length; x++) {
     if (a[y][x] === "1" || b[y][x] === "1") marked++;
@@ -95,8 +95,8 @@ export function measureRoster() {
   });
 }
 
-const escape = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-function graphic(rows, label) {
+export const escape = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+export function graphic(rows, label) {
   const parts = [];
   rows.forEach((row, y) => {
     for (const run of row.matchAll(/1+/g)) parts.push(`M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`);

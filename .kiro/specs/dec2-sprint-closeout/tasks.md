@@ -7,6 +7,10 @@
   - Record the approved commit and the staged `dist/web/build.json`. Run the saved independent release review on that commit. Verify the deployed commit and HTML digest, including `/3d/`, using `scripts/verify-build-identity.mjs`.
   - Evidence requires the native workflow ID, its terminal results, and a signed-out check of the served Pages build. Use the [native release review instructions](../../../docs/evidence/showdown-native-release-workflow.md).
 - [ ] 2. Verify the game update workflow and installed Power (DSC-1, DSC-2, DSC-3, DSC-5)
+  - [x] Validate an implemented troop against its proposal's two silhouette comparisons. The gate passed the stand-in control and rejected a comparison ID and identical masks. [December 1 receipts](../../../docs/evidence/kiro-deep-capabilities.md)
+  - [x] Reopen a draft queue and reproduce the four decision states. [Rail Yard queue controls](../../../docs/evidence/kiro-deep-capabilities.md)
+  - [x] Verify that the native CLI loads the proposal-review Skill for relevant requests and skips it for an unrelated request. [Three native probes](../../../docs/evidence/kiro-deep-capabilities.md)
+  - [x] Install the expanded Balance Gate Power in a disposable profile and reproduce its external-designer tutorial through the real Frontier Kit CLI. [Installation and gate results](../../../docs/evidence/kiro-deep-capabilities.md)
   - [x] Preflight Orb Duel Review 1.7.0 in isolated Kiro CLI profiles on `732bf6a`. The [native tool receipts](../../../docs/evidence/showdown-installed-power/preflight-732bf6a.json) show `pass` for the matching 15-action replay and `stale` for the historical control.
   - Bind the installed Orb Duel Review to the selected checkout. Run the matching replay and a deliberately stale control. Capture the installed version, candidate commit, engine fingerprint, tool verdicts, and the independent replay result.
   - Use the [installed Power evidence](../../../docs/evidence/showdown-installed-power.md) to distinguish earlier proofs from the candidate run.
@@ -42,6 +46,8 @@
   - Review the title entry for the development exhibit with Alex. Keep the character book and Wanted bounties available through ordinary game navigation. Reconcile attributions, claims, and public links against their receipts.
   - Verify the approved public video and final game and repo links signed out. Record Alex’s approval before submission.
 - [ ] 7. Test play by ear and turn usable player reports into regressions (DSC-1, DSC-4, DSC-5)
+  - [x] Reproduce the empty-board Hellfire disagreement and document both possible rulings. [Decision packet](../../../docs/evidence/showdown-hellfire-decision-packet.md)
+  - [x] Reproduce opt-in narration and handoff privacy at desktop and phone sizes with a reusable recorded-speech check. [Browser controls](../../../docs/evidence/kiro-deep-capabilities.md)
   - Use the Blind Duelist idea as a developer test role. Follow the [play-by-ear spec](../showdown-play-by-ear/requirements.md) for keyboard input, announcements, and public board information. When a reader tries playing by ear, capture what they can do through the result and what blocks them.
   - [x] Exercise the report-to-regression flow on the earlier Back to Book issue with headless Chrome on `49870ab`. The [passing and failing controls](../../../docs/evidence/kiro-game-update-preflight-49870ab.json) and draft patch note are recorded. First-time players and physical-device verification remain open.
   - For a reproducible player report, record the build and public game events, add a failing case, then verify the fix on the same deal. Keep private hand information and personal data out of reports. Describe the player-visible fix in the patch notes.

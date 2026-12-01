@@ -61,6 +61,8 @@ The November 30 register reached **100 of 122 Kiro implementations and checks ve
 
 The new checks used fixed cases and synthetic controls. [Commands, session IDs, and attribution](../evidence/kiro-high-roi-implementations.md)
 
+On December 1 the register reached **108 of 130 verified**. Six parallel Opus 5.5 sessions extended Showdown’s development workflow. Drafts now have a queue that flags stale approval, an automatically loaded review Skill, and a rendered desktop and phone silhouette check. The new Listen replay check caught three planted narration failures, and the installable Balance Gate Power has a tutorial other game designers can run against their own replay files. [Native sessions and passing and failing controls](../evidence/kiro-deep-capabilities.md)
+
 ## Release evidence
 
 ### November 30 release checks

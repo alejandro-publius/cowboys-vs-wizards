@@ -4,6 +4,10 @@ The [November 30 provenance index](evidence/kiro-provenance-index-1130.md) binds
 
 Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles. This file records work as it happens and supplies evidence for the Kiroween submission. Codex prepared this initial log and the accompanying steering file. Kiro activity starts when a Kiro session actually performs and records work.
 
+## December 1 · Proposal checks and Listen replay
+
+Six parallel Kiro CLI sessions on Claude Opus 5.5 built a proposal silhouette gate, a weekly review queue, an expanded Balance Gate Power tutorial, a native proposal-review Skill, and a repeatable Listen-mode browser check. Another session reproduced the two Hellfire rulings for a design decision. The register reached 108 of 130 verified after adding these checks and three earlier results. [Native sessions, controls, and commands](evidence/kiro-deep-capabilities.md)
+
 ## November 30 · Submission polish
 
 Four native CLI sessions also advanced the submission with an opt-in Listen mode, the Lantern Race Frontier Kit example, a phone-sized gallery probe, and a captioned review video. The combined 1:51 review cut uses the project’s earlier gameplay and Saloon footage. [Commands and run evidence](evidence/kiro-submission-polish.md)

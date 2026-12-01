@@ -26,6 +26,14 @@ After implementing a candidate, run `node scripts/showdown-silhouettes.mjs --out
 
 The draft digest includes its silhouette plan and the masks of the two shipped comparisons. Changes to the plan or those silhouettes require a fresh draft decision. A rendered candidate still needs visual review before shipping.
 
+For a candidate with a registered troop model, run the mechanical check against the two comparisons named in the draft.
+
+```sh
+node scripts/check-showdown-proposal-silhouettes.mjs --proposal draft.json --candidate candidate-troop-id
+```
+
+The command writes a contact sheet and a JSON receipt with the checkout SHA, working-tree state, draft digest and mask hashes. It refuses exact duplicate masks. The overlap percentages help developers choose what to inspect. Use `--change` with a zero-based index when the proposal has more than one silhouette plan.
+
 ## Approve a change before testing it at scale
 
 1. Review the player decision the proposal adds and the matchups it could make worse. The local report shows current deck exposure. Effects on win rates, play rates and turn length are hypotheses until measured.
@@ -40,6 +48,14 @@ node scripts/review-showdown-update.mjs check-approval tasks/showdown-updates/ra
 ```
 
 Keep the four digest fields in the decision JSON and add `reviewer` and `decision`. The check passes when the reviewer has recorded `"decision": "approved"` and both the draft and its referenced shipped data still match. It checks the supplied record and grants no deployment permission. The [preflight evidence](../evidence/kiro-high-roi-implementations.md) shows how to run the targeted combat and player-report checks.
+
+## Pick up the next draft
+
+```sh
+node scripts/showdown-update-queue.mjs tasks/showdown-updates --format md
+```
+
+The queue carries forward affected cards, silhouette comparisons, replay checks and the state of each decision. Put `*.decision.json` records alongside their drafts, or pass `--decisions <directory>`. The [Showdown update-review skill](../../.kiro/skills/showdown-update-review/SKILL.md) gives Kiro the same review steps and leads with what the player would notice.
 
 ## Worked example
 
