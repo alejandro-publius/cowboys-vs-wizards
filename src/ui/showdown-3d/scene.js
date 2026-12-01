@@ -48,17 +48,26 @@ function soundToggle() {
 
 function makeRideGuide() {
   const pixels = [
-    "......##....",
-    "......#h#...",
-    "......#hh#..",
-    "#######hgg#.",
-    "#hhgggggggg#",
-    "#ggbbbbbbg#.",
-    "#######bb#..",
-    "......#b#...",
-    "......##....",
+    "............##..........",
+    "............#h#.........",
+    "............#hh#........",
+    "............#hgh#.......",
+    "............#hgggh#.....",
+    "............#hggggh#....",
+    "#############hgggggh#...",
+    "#hhhhhhhhhhhgggggggghh#.",
+    "#gggggggggggggggggggggh#",
+    "#gggggggggggmmmmmmmmmgh#",
+    "#bbbbbbbbbbbmmmmmmmmmg#.",
+    "#############bmmmmmb#...",
+    "............#mmmbbb#....",
+    "............#mbbbb#.....",
+    "............#mbb#.......",
+    "............#mb#........",
+    "............#b#.........",
+    "............##..........",
   ];
-  const palette = { "#": "#2c1c23", h: "#ffedbd", g: "#ffc561", b: "#a66c32" };
+  const palette = { "#": "#21131a", h: "#fff0bf", g: "#ffc55d", m: "#db923d", b: "#99592d" };
   const arrow = document.createElement("canvas");
   arrow.width = pixels[0].length;
   arrow.height = pixels.length;
