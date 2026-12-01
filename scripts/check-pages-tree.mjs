@@ -1334,6 +1334,19 @@ async function browserChecks() {
     clean();
     await send("Emulation.setDeviceMetricsOverride", {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
     check(`740 x 375 keyboard: after the Fight, Tab reaches Continue to Boot Hill on screen (y ${keyed.top}-${keyed.bottom}, scroll ${keyed.scrollY}); Boot Hill keeps its control row and Enter plays the focused card`);
+
+    // Wider landscape phones (up to 960 x 480) get the same compact layout, so the duel starts with the hand in view.
+    for (const [width, height] of [[844, 390], [932, 430]]) {
+      await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: true});
+      await open("?practice=0");
+      await wait("document.querySelector('#sd-hand [data-card]:not(:disabled)')?.checkVisibility() && !document.querySelector('#showdown .sd-world')?.dataset.motion");
+      for (const selector of ["#sd-end", "#sd-hand [data-card]:not(:disabled)"]) {
+        assert.ok(await firstScreen(selector), `${width} x ${height}: ${selector} is on top and reachable before scrolling`);
+      }
+    }
+    clean();
+    await send("Emulation.setDeviceMetricsOverride", {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
+    check("844 x 390 and 932 x 430: End turn and a playable hand card are on the first screen, as at 740 x 375");
   } finally {
     cdp?.close();
     if (child.exitCode === null) {

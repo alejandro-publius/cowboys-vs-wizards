@@ -126,6 +126,7 @@ export function blockedReason(view, seat, cardId) {
   if (view.castUsed) return "One spell, gear or location a turn. Use a ready troop or press End turn.";
   return card.kind === "location" ? "That haunted ground is already in play. Play another card if you can, or press End turn."
     : card.kind === "gear" ? "No troop to carry this gear. Summon one if you can, or press End turn."
+    : card.effect === "ward" ? "No troop of yours to ward. Summon one if you can, or press End turn."
     : "No enemy troop this spell can hit. Hold it and press End turn.";
 }
 
