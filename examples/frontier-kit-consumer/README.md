@@ -25,3 +25,7 @@ npm run --silent balance -- plan.json pairs.json
 ## Run as a separate repository
 
 Copy this directory, including its hidden workflow, to the new repository root. On push, pull request or manual dispatch, the workflow packs Frontier Kit from its public source into `vendor/` and runs the same offline install and tests. It uses the producer's `main` by default. Set the repository variable `FRONTIER_KIT_REF` to the full commit that supplies the package to pin subsequent runs. The game itself imports only its installed dependency. [Consumer workflow](.github/workflows/check.yml)
+
+## Try a rule from your game
+
+Keep the original rule and one proposed change. Run both on the same seeds with both starting seats, then pass the paired outcomes to the CLI. To share a field test, include the game, the rule, the number of held-out games, the verdict and what you decided. A short quote is optional. [Paired-outcome format](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/packages/frontier-kit/API.md) · [Share a field test](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/new?title=Frontier%20Kit%20field%20test&body=Game%20or%20repository%3A%0ARule%20tested%3A%0AHeld-out%20games%3A%0AGate%20output%20or%20link%3A%0ADecision%3A%0AOptional%20words%20you%20give%20permission%20to%20quote%3A)

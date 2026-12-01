@@ -1,5 +1,15 @@
 # Showdown judge demo narration
 
+## December 1 opening for solo designers
+
+The revised Billy review cut runs **1:20.32** at 25 fps. The opening uses the original Saloon footage and the same stock English voice. The final line lands at **0:14.73**. At 0:16.54 the existing narration resumes with the bots playing on. [English captions for this cut](frontier-kit-demo.en.srt)
+
+> I built Frontier Kit for solo card-game designers like me. Kiro is my R&D team. It proposed cutting Billy’s attack. In 100,000 bot duels, Cowboy wins fell from 59.8% to 51.9%. I decide what ships.
+
+Kiro proposed taking one point off Billy’s attack. Codex measured the two versions on 25,000 held-out seeds with both starting factions. The live Trail card still deals two damage. [Kiro’s run](../evidence/kiro-contest-run.md) · [Paired audit and gate](../evidence/billy-seat-audit/README.md)
+
+## November 26 cut
+
 The November 26 cut runs 1 minute 20 seconds. The screen recordings show the public game on `b69ca62`. The Kiro chapter displays the archived native workflow record, then lines 19 and 20 of the tracked spec. The soundtrack is English narration using Kokoro’s stock `am_michael` voice. The review copy includes burned-in captions and an English subtitle track. [Uploadable English captions](night-shift-demo.en.srt) · [Voice model](https://huggingface.co/hexgrad/Kokoro-82M)
 
 ## November 26 transcript

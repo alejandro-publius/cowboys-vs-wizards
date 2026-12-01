@@ -1,5 +1,9 @@
 # Cowboys vs. Wizards: Showdown
 
+I built **Frontier Kit** for solo card-game designers like me. **Kiro is my R&D team.** It proposed cutting Billy’s attack from two to one. Across **100,000 bot duels**, Cowboys won **59.8%** with the original Billy and **51.9%** with the proposal. I can replay the same shot both ways and decide what ships. [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Inspect the paired results](docs/evidence/billy-seat-audit/README.md)
+
+Even a dedicated design team revisits balance after release. Wizards of the Coast banned three cards from Magic’s Standard format on August 10, 2026 to slow play and make room for more strategies. If you design a two-sided game, try the same check on Switchyard Draft, then plug in your own rules. [Wizards’ announcement](https://magic.wizards.com/en/news/announcements/banned-and-restricted-august-10-2026) · [Run the standalone example](examples/frontier-kit-consumer/README.md) · [Connect your game](packages/frontier-kit/API.md)
+
 [![The illustrated Showdown title screen. A cowboy and a wizard face off under a pixel-art marquee.](docs/media/showdown-readme-title.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/)
 
 A haunted Western card duel you can play in your browser. Break the Wizard Base before yours falls. Fight a defender head-on or ride past it to strike the Base. Win on the six-stop Trail, build a 16-card deck, and bring defeated bosses back as playable cards.
