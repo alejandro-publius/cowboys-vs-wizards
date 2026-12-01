@@ -256,6 +256,15 @@
   outline-offset: -1px;
   border-radius: 5px;
 }
+@media (pointer: coarse) {
+  .sd-diorama #sd-board :is(button.sd-slot, button.sd-base):is(.cowboy, .wizard, [data-slot]):enabled {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .sd-diorama #sd-board :is(button.sd-slot, button.sd-base):is(.cowboy, .wizard, [data-slot]):disabled {
+    pointer-events: none;
+  }
+}
 .sd-diorama #sd-board :is(button.sd-slot, button.sd-base) > *,
 .sd-diorama #sd-board button:is(:hover, :focus-visible) > .sd-world-detail {
   opacity: 0;

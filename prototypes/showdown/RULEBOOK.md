@@ -101,6 +101,7 @@ Instead of attacking, a troop may take cover, even on the turn it arrives. Until
 - **Sweep.** The other troops lose their orb after the fight is settled, and they do not hit back. Sweep does not fire on a direct attack on the Base. Damage from Sweep never reaches a Base.
 - **Last Stand** fires in a fight, whether its troop attacked or was attacked. It does not fire for a tribute, a spell, a trap or Sweep. If both troops fall, it does nothing.
 - **Ghostly** stops spells that choose a target. Hellfire chooses none, so it still burns a Ghostly troop. Traps and attacks are not spells.
+- **Hellfire.** You may cast it only if there is an enemy troop it can hit. In standard Showdown, it hits troops in cover and Ghostly troops. In Even Fight, only troops outside cover can be hit.
 - **Cover and Last Stand.** A troop in cover that is defeated still makes its Last Stand.
 - **Bear Trap and gear.** A troop the trap defeats takes its gear to the graveyard.
 - **Stun.** Stunning a troop that is already stunned is not allowed.

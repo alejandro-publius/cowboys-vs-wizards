@@ -10,7 +10,7 @@ import {basename, isAbsolute, join, relative, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {inputPaths, messageDecision, READ_TOOLS, SHELL_TOOLS, shellDecision, workspacePath, WRITE_TOOLS} from "./card-forge.mjs";
 import {RARITY, TYPES} from "../src/game/showdown/cards.js";
-import {BOUNTIES, DECK_SIZE, HUNTS} from "../src/game/showdown/progress.js";
+import {BOUNTIES, DECK_SIZE, HUNTS, RIVALS, choose, migrate, owned, pool, settle} from "../src/game/showdown/progress.js";
 import {createShowdown, playTurn} from "../src/game/showdown/rules.js";
 import {TRAIL, deckAfter} from "../src/game/showdown/trail.js";
 
@@ -232,6 +232,42 @@ export function simulateBountyHunts(bounty, {seeds = 24, cowboyDeck = deckAfter(
   return {stages, problems};
 }
 
+function rewardCompatibility(type) {
+  const {name, rarity} = TYPES[type];
+  const [label, limit] = RARITY[rarity];
+  const copyLimit = Number.isFinite(limit) ? limit : null;
+  const risks = [];
+  if (rarity !== "legendary") {
+    risks.push(`RULEBOOK.md §12 specifies a Legendary capture. ${name} is ${label}.`);
+  }
+
+  // A completed legacy Trail gives us the guaranteed collection before optional rewards.
+  let save = migrate({wins: TRAIL.length});
+  const trailCopies = owned(save, type);
+  let poolUnlock = pool(save).includes(type) ? "at Trail completion" : null;
+  for (const rival of RIVALS) {
+    if (save.offer) save = choose(save, save.offer[0]);
+    save = settle(save, `rival:${rival.id}`, true).save;
+    if (rival.reward.includes(type)) {
+      risks.push(`An early capture would bypass the first win against ${rival.name} (${rival.id}) that unlocks ${name}.`);
+    }
+    if (!poolUnlock && pool(save).includes(type)) poolUnlock = `after beating ${rival.name} (${rival.id})`;
+  }
+  if (poolUnlock) {
+    const guaranteed = trailCopies > 0 ? ` The collection already holds ${trailCopies} of ${limit} copies before any optional rewards.` : "";
+    risks.push(`${name} is eligible for win offers and packs ${poolUnlock}.${guaranteed}`);
+  }
+
+  const shared = BOUNTIES.filter((bounty) => bounty.reward === type).map((bounty) => bounty.id);
+  if (shared.length) risks.push(`${name} is already a shipped capture reward (${shared.join(", ")}).`);
+  if (rarity === "basic") {
+    risks.push(`Basic cards are already owned without a limit. Hunt ${HUNTS} would add ${name} to the collection, and migrate() rejects Basic collection entries and returns a fresh save.`);
+  } else if (copyLimit !== null && (poolUnlock || owned(save, type) + shared.length >= copyLimit)) {
+    risks.push(`At the copy limit of ${copyLimit}, settle() still adds one on hunt ${HUNTS}. migrate() rejects the resulting count of ${copyLimit + 1} and returns a fresh save.`);
+  }
+  return {rarity, copyLimit, risks, scope: "Advisory only, even with an empty risk list. Gameplay approval and release are separate decisions."};
+}
+
 export function verifyBountyPackage(packageDir, {root = ROOT, seeds = 24} = {}) {
   const absDir = resolve(root, packageDir);
   const relDir = relative(root, absDir);
@@ -275,6 +311,7 @@ export function verifyBountyPackage(packageDir, {root = ROOT, seeds = 24} = {}) 
     bountyId: bounty.id,
     boss: bounty.boss,
     reward: bounty.reward,
+    rewardCompatibility: rewardCompatibility(bounty.reward),
     problems: sim.problems,
     stages: sim.stages,
   };

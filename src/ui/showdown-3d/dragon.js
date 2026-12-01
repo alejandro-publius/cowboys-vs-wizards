@@ -136,15 +136,15 @@ function makeLeg(M, back) {
   return g;
 }
 
-function makeWing(M, side) {
+function makeWing(M, side, captured) {
   // side = +1 near (camera) wing, -1 far wing. Local plane XY: +X back, +Y up.
   const pivot = new T.Group(); // flap about X
   const fold = new T.Group(); // sweep about Y
   pivot.add(fold);
   const root = new T.Vector2(0, 0);
   const tips = [
-    [-0.12, 1.42],
-    [0.38, 1.22],
+    captured ? [-0.01, 1.26] : [-0.22, 1.63],
+    captured ? [0.42, 1.13] : [0.34, 1.32],
     [0.82, 0.92],
     [1.14, 0.52],
     [1.26, 0.12],
@@ -177,7 +177,7 @@ function makeWing(M, side) {
     const a = tips[i],
       b = tips[i + 1];
     const mid = a.clone().lerp(b, 0.5);
-    const notch = root.clone().lerp(mid, 0.78);
+    const notch = root.clone().lerp(mid, captured ? 0.88 : 0.67);
     const sh = new T.Shape();
     const shrink = (v, k) => v.clone().lerp(root.clone().lerp(mid, 0.45), k);
     const A = shrink(a, 0.06),
@@ -466,7 +466,7 @@ export function makeDragon({ captured = false } = {}) {
   mesh(paint(tipG, C.horn, 0.7, 1.1), M.paint, segL, 0, 0, parent);
 
   // wings
-  const wings = [makeWing(M, 1), makeWing(M, -1)];
+  const wings = [makeWing(M, 1, captured), makeWing(M, -1, captured)];
   for (const w of wings) {
     w.pivot.position.set(-0.3, 0.42, w.side * 0.36);
     body.add(w.pivot);
@@ -504,7 +504,7 @@ export function makeDragon({ captured = false } = {}) {
 
     // wings flex: rise on charge, sweep back on breath, flare on recoil
     for (const w of wings) {
-      const flap = 0.42 + Math.sin(t * 2.2) * 0.05 + c * 0.2 - b * 0.12 + kick * 0.35;
+      const flap = (captured ? 0.62 : 0.36) + Math.sin(t * 2.2) * 0.05 + c * 0.2 - b * 0.12 + kick * 0.35;
       w.pivot.rotation.set(w.side * flap, 0, -c * 0.08 - kick * 0.2);
       w.fold.rotation.set(0, w.side * (0.12 + b * 0.22 - kick * 0.25), 0);
     }

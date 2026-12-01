@@ -435,6 +435,39 @@ class TrapsSpellsGear(Base):
         self.assertEqual(s13["active"], "cowboy")
         self.assertEqual(s13["players"]["wizard"]["troops"][0]["statuses"], ["cover"])
 
+    def test_hellfire_requires_enemy_troop(self):
+        cow = ["captured-wraith-1"] + ids("sheriff", 7)
+        wiz = ["hellfire-1", "skeleton-1", "bone-armor-1"] + ids("skeleton", 5, 2)
+        r = self.play(duel(405, "wizard", cow, wiz, [
+            spell("hellfire-1"),           # 0 empty enemy board
+            spell("hellfire-1", 0),        # 1 target still rejected on empty board
+            summon("skeleton-1"),          # 2 friendly troop does not satisfy Hellfire
+            spell("hellfire-1"),           # 3 enemy board still empty
+            gear("bone-armor-1", 0),       # 4 other play was not consumed
+            END,                           # 5 turn 2 cowboy
+            summon("captured-wraith-1"),   # 6 ghostly enemy troop
+            cover(0),                      # 7 now also in cover
+            END,                           # 8 turn 3 wizard
+            spell("hellfire-1"),           # 9 hits covered ghostly troop
+        ]))
+        self.expect(r, [False, False, True, False, True, True, True, True, True, True])
+        self.assertEqual(self.err(r, 0), "no-enemy-troops")
+        self.assertEqual(self.st(r, 0), r["initial"])
+        self.assertEqual(self.err(r, 1), "spell-takes-no-target")
+        self.assertEqual(self.err(r, 3), "no-enemy-troops")
+        self.assertEqual(self.st(r, 3), self.st(r, 2))
+        s3 = self.st(r, 3)
+        self.assertIn("hellfire-1", s3["players"]["wizard"]["hand"])
+        self.assertEqual(s3["players"]["wizard"]["discard"], [])
+        self.assertTrue(s3["allowances"]["other"])
+        s9 = self.st(r, 9)
+        self.assertEqual(s9["players"]["cowboy"]["troops"][0]["orbs"], 1)
+        self.assertEqual(s9["players"]["cowboy"]["troops"][0]["statuses"], ["cover"])
+        self.assertEqual(s9["players"]["cowboy"]["base"], 5)
+        self.assertEqual(s9["players"]["wizard"]["discard"], ["hellfire-1"])
+        self.assertNotIn("hellfire-1", s9["players"]["wizard"]["hand"])
+        self.assertFalse(s9["allowances"]["other"])
+
     def test_gear_and_locations(self):
         wiz = ["skeleton-1", "bone-armor-1", "boneyard-1", "boneyard-2"] + ids("skeleton", 4, 2)
         cow = ["sheriff-1", "sheriffs-office-1", "six-shooter-1"] + ids("sheriff", 5, 2)

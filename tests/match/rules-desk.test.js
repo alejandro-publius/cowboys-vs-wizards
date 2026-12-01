@@ -44,7 +44,7 @@ test('every indexed quote is literally on its cited 1-based line', () => {
 
 test('index covers the rulebook and both named balance requirements', () => {
   const rulebook = stored.clauses.filter((c) => c.path === RULEBOOK);
-  assert.ok(rulebook.length >= 12 && rulebook.length <= 18, `rulebook clauses: ${rulebook.length}`);
+  assert.ok(rulebook.length >= 12 && rulebook.length <= 19, `rulebook clauses: ${rulebook.length}`);
   const balance = stored.clauses.filter((c) => c.path === BALANCE).map((c) => c.quote.slice(0, 6));
   assert.deepEqual(balance, ['NSB-1:', 'NSB-2:']);
   assert.equal(new Set(stored.clauses.map((c) => c.id)).size, stored.clauses.length);
@@ -110,6 +110,7 @@ test('each preset question reaches its supporting clause with a full match', () 
 test('questions without keyword overlap abstain instead of guessing', () => {
   for (const question of [
     'Can I cast without a troop?',
+    'Can I cast Fireball?',
     'What is the airspeed of a swallow?',
     'Tell me a joke',
     'base',
@@ -119,6 +120,16 @@ test('questions without keyword overlap abstain instead of guessing', () => {
   }
   assert.equal(searchRules('').status, 'empty');
   assert.equal(searchRules('   ?! ').status, 'empty');
+});
+
+test('Hellfire questions cite the cast requirement and its Even Fight exception', () => {
+  const card = searchRules('Hellfire');
+  assert.equal(card.status, 'answer');
+  assert.equal(card.clause.id, 'hellfire');
+  assert.equal(card.clause.path, RULEBOOK);
+  assert.equal(searchRules('Can I cast Hellfire on an empty board?').clause.id, card.clause.id);
+  assert.equal(searchRules('Does Hellfire hit troops in cover in Even Fight?').clause.id, card.clause.id);
+  assert.equal(searchRules('How do I take cover?').clause.id, 'cover');
 });
 
 test('a partial match is labelled and names the unmatched words', () => {

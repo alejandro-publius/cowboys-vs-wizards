@@ -1,0 +1,5 @@
+{
+  "sides": ["sun", "moon"],
+  "tune": {"firstSeed": 1, "deals": 75},
+  "holdout": {"firstSeed": 1001, "deals": 75}
+}

@@ -136,3 +136,13 @@ export function makeLiveCardModel(cardId, size) {
   const { posed, size: bounds } = frame(id, rig.root);
   return { model: fit(posed, bounds, size), rig };
 }
+
+const wideTroops = new Set([
+  "wizard-dragon", "cowboy-captured-dragon", "cowboy-mounted-billy", "cowboy-covered-wagon",
+  "cowboy-gatling-crew", "wizard-bone-wall", "wizard-headless-horseman",
+]);
+
+export function makeBoardCardModel(cardId) {
+  const wide = wideTroops.has(typeOf(cardId));
+  return makeLiveCardModel(cardId, { width: wide ? 3.67 : 2.94, height: wide ? 2.72 : 2.41, depth: 2.17 });
+}

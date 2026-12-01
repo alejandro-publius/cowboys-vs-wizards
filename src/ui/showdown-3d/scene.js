@@ -14,7 +14,7 @@ import lastCallAudio from "../../../assets/audio/last-call.mp3";
 import runeCannonAudio from "../../../assets/audio/rune-cannon.mp3";
 import { locationBadge, locationTag, createLocationMist, tintLocation } from "./location-effects.js";
 import { makeBases } from "./bases.js";
-import { makeCardModel, makeLiveCardModel } from "./card-models.js";
+import { makeBoardCardModel, makeCardModel } from "./card-models.js";
 import { bindTableUI, cardArtwork, paintedFace } from "./table-ui.js";
 import { tableCamera } from "./table-camera.js";
 import { createTableTransfers } from "./table-transfers.js";
@@ -71,20 +71,7 @@ function pawn(side, id) {
   const { tile, line, dark, orb } = COLORS[side];
   mesh(group, "box", solid(dark), [0, 0.052, 0], [2.8, 0.105, 1.87]);
   mesh(group, "box", solid(tile), [0, 0.112, 0], [2.61, 0.025, 1.7]);
-  const wide = [
-    "wizard-dragon",
-    "cowboy-captured-dragon",
-    "cowboy-mounted-billy",
-    "cowboy-covered-wagon",
-    "cowboy-gatling-crew",
-    "wizard-bone-wall",
-    "wizard-headless-horseman",
-  ].includes(typeOf(id));
-  const { model: miniature, rig } = makeLiveCardModel(id, {
-    width: wide ? 3.67 : 2.94,
-    height: wide ? 2.72 : 2.41,
-    depth: 2.17,
-  });
+  const { model: miniature, rig } = makeBoardCardModel(id);
   const border = new T.Group();
   const rim = flat(0xe5c786);
   group.add(border);
@@ -608,7 +595,7 @@ function build(host, canvas, screen, closeup = false) {
       const cannon = beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard";
       const cowboyGun = beat.kind === "gun" && ["cowboy-billy", "cowboy-dynamiter", "cowboy-gatling-crew"].includes(typeOf(beat.cardId ?? ""));
       const cowboySignature = cowboyGun || ["last-call", "deadeye", "sweep"].includes(beat.kind);
-      const shade = cowboySignature ? 0.55 : vortex ? 0.77 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : cannon || lantern ? 0.33 : 0;
+      const shade = cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : cannon || lantern ? 0.33 : 0;
       if (shade || host.style.getPropertyValue("--spell-darkness")) {
         const darkness = shade
           ? shade * T.MathUtils.smoothstep(local, 120, beat.contact * 0.60) * (1 - T.MathUtils.smoothstep(local, beat.contact + 45, beat.duration))

@@ -477,6 +477,8 @@ class Duel:
 
         if effect == "ward-allies" and not any(p["troops"]):
             raise Illegal("no-friendly-troops")
+        if effect == "damage-all" and not any(foe_troops):
+            raise Illegal("no-enemy-troops")
         p["hand"].remove(cid)
         st["allowances"]["other"] = False
         if effect == "ward-allies":

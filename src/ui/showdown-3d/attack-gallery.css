@@ -657,6 +657,11 @@
   .ag-grid { grid-auto-rows: 52px; }
   .ag-tile { font-size: clamp(12px, 2.5vw, 17px); }
   .ag-inspector { max-height: none; }
+  .ag-inspector-info {
+    grid-template-areas: "art name" "art kind" "stats stats" "description description";
+    gap: 3px 8px;
+  }
+  .ag-art { max-height: 52px; }
   .ag-name { font-size: clamp(18px, 4.5vw, 30px); }
   .ag-kind { font-size: 14px; }
   .ag-description, .ag-stats { font-size: 14px; }

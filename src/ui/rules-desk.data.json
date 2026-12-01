@@ -244,10 +244,21 @@
       "answer": "When an enemy troop attacks, your oldest face-down trap springs before the attack lands. Only one trap springs per attack."
     },
     {
+      "id": "hellfire",
+      "label": "Hellfire",
+      "path": "prototypes/showdown/RULEBOOK.md",
+      "line": 104,
+      "quote": "**Hellfire.** You may cast it only if there is an enemy troop it can hit. In standard Showdown, it hits troops in cover and Ghostly troops. In Even Fight, only troops outside cover can be hit.",
+      "keywords": [
+        "hellfire"
+      ],
+      "answer": "You can cast Hellfire if it can hit at least one enemy troop. In standard Showdown it hits troops in cover and Ghostly troops. In Even Fight it can only hit troops outside cover."
+    },
+    {
       "id": "full-hand-check",
       "label": "When the hand limit is checked",
       "path": "prototypes/showdown/RULEBOOK.md",
-      "line": 108,
+      "line": 109,
       "quote": "**A full hand.** The limit is checked only when you draw.",
       "keywords": [
         "hand",
@@ -261,7 +272,7 @@
       "id": "turn-80",
       "label": "Running out of turns",
       "path": "prototypes/showdown/RULEBOOK.md",
-      "line": 109,
+      "line": 110,
       "quote": "**Running out of turns.** A game still going after turn 80 goes to the side whose Base has more orbs.",
       "keywords": [
         "80",
@@ -278,7 +289,7 @@
       "id": "best-of-three",
       "label": "Best of three",
       "path": "prototypes/showdown/RULEBOOK.md",
-      "line": 114,
+      "line": 115,
       "quote": "**Best of three.** First to win two games. The loser of a game goes first in the next. Between games you may swap cards between your deck and your side deck, one for one.",
       "keywords": [
         "best",

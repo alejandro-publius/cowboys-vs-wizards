@@ -1,0 +1,110 @@
+{
+  "schema": "referee-prove-receipt/1",
+  "key": "5d113c514709c608f410d2d4a6541f56eeabcc44b72672f03088e7e3fcd9d103",
+  "mode": "full",
+  "startedAt": "2026-12-01T18:14:18.035Z",
+  "finishedAt": "2026-12-01T18:14:52.538Z",
+  "oracle": {
+    "entry": "proof/referee/referee.py",
+    "treeSha256": "6691d0f6eeb4c43c64ea70fe5415561403f52e1cb0172921195d11581ad8aec5",
+    "header": {
+      "framing": "results",
+      "schema": null
+    }
+  },
+  "engineSchema": "showdown-referee/1",
+  "corpus": {
+    "sha256": "d069a403badbf2cd08cb1acbb1f12f7173cd28ebef5975c94ab82f176715b9f1"
+  },
+  "recipe": {
+    "name": "full",
+    "count": 2500,
+    "minMoves": 100000,
+    "seedStart": 1,
+    "fresh": 0,
+    "freshSeeds": [],
+    "probeRate": 0.2,
+    "policies": {
+      "sampler": 4,
+      "bot0": 1,
+      "bot1": 2,
+      "bot1.5": 1,
+      "bot2": 1
+    }
+  },
+  "inputs": {
+    "sha256": "a9789291c9723f141e0e9869053df0d7b1c217884cd511538513c59b35cb59a9",
+    "duels": 2500
+  },
+  "baseline": {
+    "head": "cf56e93c96df870726e5b963f866eb60075f7782",
+    "engineSha256": "2209f5759c76f5430d2e81044e405ddad0cc8cec4fa7dc425304f3f2dcc065a7",
+    "showdownTreeSha256": "faad93ea91d470a09ec9ccc50c2df1c97c45d91ed2ee26832d6b280918e6f8c7",
+    "dealGeneratorSha256": "cf065f21ed8011ec9c40576605c8f9daffea2a0dc1f284970e9b1a7e754ee59a"
+  },
+  "complete": true,
+  "errors": [],
+  "counts": {
+    "duels": 2500,
+    "distinctSeeds": 2500,
+    "distinctDeals": 2500,
+    "initialStates": 2500,
+    "actions": 154202,
+    "accepted": 128574,
+    "rejected": 25628,
+    "byType": {
+      "location": {
+        "accepted": 1145,
+        "rejected": 88
+      },
+      "end": {
+        "accepted": 38339,
+        "rejected": 0
+      },
+      "summon": {
+        "accepted": 30462,
+        "rejected": 5001
+      },
+      "attack": {
+        "accepted": 30886,
+        "rejected": 12385
+      },
+      "set": {
+        "accepted": 4647,
+        "rejected": 301
+      },
+      "gear": {
+        "accepted": 2209,
+        "rejected": 363
+      },
+      "cover": {
+        "accepted": 13933,
+        "rejected": 5607
+      },
+      "spell": {
+        "accepted": 6953,
+        "rejected": 1883
+      }
+    },
+    "completed": 2500,
+    "completedDistinctSeeds": 2500,
+    "completedDistinctDeals": 2500,
+    "mismatchDuels": 0,
+    "mismatches": 0,
+    "mismatchesByKind": {},
+    "firstDivergence": null,
+    "earliestDivergentTurn": null,
+    "unsupported": 0,
+    "unsupportedSample": [],
+    "oracleViolations": 0,
+    "oracleViolationSample": []
+  },
+  "mismatches": {
+    "count": 0,
+    "duels": 0,
+    "byKind": {},
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "file": "first-run-5d113c514709c608f410d2d4a6541f56eeabcc44b72672f03088e7e3fcd9d103.mismatches.jsonl"
+  },
+  "kind": "first-run"
+}

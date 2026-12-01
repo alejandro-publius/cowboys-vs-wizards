@@ -5,8 +5,10 @@ export function bindBattleHud(root) {
   const header = root.querySelector("header");
   new ResizeObserver(() => {
     if (!header.offsetWidth) return;
-    const end = header.getBoundingClientRect().right - root.getBoundingClientRect().left;
-    root.style.setProperty("--duel-header-right", `${end}px`);
+    const toolbar = header.getBoundingClientRect();
+    const board = root.getBoundingClientRect();
+    root.style.setProperty("--duel-header-right", `${toolbar.right - board.left}px`);
+    root.style.setProperty("--duel-header-bottom", `${toolbar.bottom - board.top}px`);
   }).observe(header);
   const controls = "#sd-home, #sd-restart:not([data-replay-choice]), header .book-launch, header .sd-open-gallery, header .sd-open-attacks, .table-hand-rules > summary, [data-board-zone-details] > summary, [data-graveyard]";
   const tip = document.createElement("span");

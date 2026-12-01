@@ -3,6 +3,17 @@
 Date: 2026-11-20, 08:38-08:43 PST (America/Los_Angeles). Worker: Kiro CLI 3.5.0 (claude-opus-5.5) on branch
 `kiro/showdown-sprint-power`, base `2fcf39b` (main). Fable's design, rules and balance were not touched; no game file changed.
 
+## December 1 candidate replay
+
+Two Kiro CLI sessions installed Orb Duel Review 1.7.0 in fresh profiles and bound it to a disposable checkout of `f7d60e2f8ec753858887e18db2c5d5295fb98283`. Each called the installed Power’s `inspect_showdown_receipt` tool once. In this checkout the fixed `mcp-boot-hill` input pointed to an exact copy of the committed 15-action proof. The historical control used its original receipt. The eight-file candidate engine fingerprint was `100efc6e8053e0daf22eabcdc4062b060feed9612d83a3ac6792c52d1596fe5a`. [Native tool results](showdown-installed-power/candidate-f7d60e2.json)
+
+| Proof | Installed Power | Independent Codex CLI replay |
+| --- | --- | --- |
+| Recorded on `732bf6a` | Pass. All eight engine files matched. | The seed commitment verified, all 15 intents were legal and the Cowboys won by destroying the Base. |
+| Historical Boot Hill receipt | Stale. Six file hashes changed and the old closure omitted the seeded RNG module. | All 23 intents remained legal and produced the original Cowboy Base win. |
+
+Both games ended as recorded. Only the first receipt establishes that it ran against this candidate’s engine. [Matching proof](showdown-installed-power/boot-hill-732bf6a.json) · [Historical proof](showdown-installed-power/boot-hill-receipt.json)
+
 ## What changed (Power 1.2.0 to 1.3.0)
 
 - New tool `inspect_showdown_receipt` ([showdown.mjs](../../.kiro/powers/orb-duel-review/showdown.mjs),

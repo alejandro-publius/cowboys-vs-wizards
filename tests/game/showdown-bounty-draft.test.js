@@ -5,6 +5,8 @@ import {mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync
 import {tmpdir} from "node:os";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
+import {migrate, newSave} from "../../src/game/showdown/progress.js";
+import {TRAIL} from "../../src/game/showdown/trail.js";
 import {REPAIR_AGENT_OWNERS, repairsFrom, verifyRepairAgentFence} from "../../scripts/maintain-showdown-preview.mjs";
 import {classifyAgent, measureAgents} from "../../scripts/scorecard.mjs";
 import {
@@ -29,6 +31,22 @@ function tempDir(t, files) {
     writeFileSync(full, typeof content === "string" ? content : JSON.stringify(content, null, 2));
   }
   return dir;
+}
+
+function draftFiles() {
+  return Object.fromEntries(REQUIRED_FILES.map((name) => [
+    `${DEFAULT_PACKAGE}/${name}`, readFileSync(join(ROOT, DEFAULT_PACKAGE, name), "utf8"),
+  ]));
+}
+
+function verifyReward(t, reward) {
+  const files = draftFiles();
+  const path = `${DEFAULT_PACKAGE}/bounty.json`;
+  files[path] = {...JSON.parse(files[path]), reward};
+  const result = verifyBountyPackage(DEFAULT_PACKAGE, {root: tempDir(t, files), seeds: 1});
+  assert.equal(result.ok, true, result.problems.join("\n"));
+  assert.deepEqual(result.problems, []);
+  return result.rewardCompatibility;
 }
 
 test("SBP-1 / PM3: maintain-showdown-preview verifies repair agent single-file ownership and rejects mismatched or shell profiles", async (t) => {
@@ -129,9 +147,7 @@ test("SBP-4 & SBP-7: verifyBountyPackage validates the tracked Bone Marshal draf
   }
 
   // Missing human art-approval gate in portrait-brief.md is rejected
-  const files = Object.fromEntries(REQUIRED_FILES.map((name) => [
-    `${DEFAULT_PACKAGE}/${name}`, readFileSync(join(ROOT, DEFAULT_PACKAGE, name), "utf8"),
-  ]));
+  const files = draftFiles();
   const root = tempDir(t, files);
   const check = () => verifyBountyPackage(DEFAULT_PACKAGE, {root, seeds: 4});
   const replace = (name, contents) => writeFileSync(join(root, DEFAULT_PACKAGE, name), contents);
@@ -139,11 +155,58 @@ test("SBP-4 & SBP-7: verifyBountyPackage validates the tracked Bone Marshal draf
   assert.match(check().problems.join(" "), /portrait-brief\.md.*approval/);
   replace("portrait-brief.md", files[`${DEFAULT_PACKAGE}/portrait-brief.md`]);
   replace("bounty.json", "null");
-  assert.match(check().problems.join(" "), /must be a JSON object/);
+  const invalid = check();
+  assert.match(invalid.problems.join(" "), /must be a JSON object/);
+  assert.equal(invalid.rewardCompatibility, undefined);
   const other = {...JSON.parse(files[`${DEFAULT_PACKAGE}/bounty.json`]), id: "another-rider"};
   replace("bounty.json", JSON.stringify(other));
   assert.match(check().problems.join(" "), /match its package directory/);
 
+});
+
+test("a winning Dynamiter draft reports the Legendary capture rule and the save risk at three copies", (t) => {
+  const type = "cowboy-dynamiter";
+  const {rarity, copyLimit, risks, scope} = verifyReward(t, type);
+  assert.equal(rarity, "uncommon");
+  assert.equal(copyLimit, 3);
+  assert.match(scope, /advisory only.*empty.*approval.*release/i);
+  const report = risks.join("\n");
+  assert.match(report, /§12.*Legendary.*Dynamiter is Uncommon/);
+  assert.match(report, /win offers and packs at Trail completion.*1 of 3/);
+  assert.match(report, /limit of 3.*settle\(\).*hunt 5.*migrate\(\).*count of 4.*fresh save/);
+
+  const trail = migrate({wins: TRAIL.length});
+  const loadCount = (copies) => migrate({...trail, collection: {...trail.collection, [type]: copies}});
+  assert.equal(loadCount(copyLimit).collection[type], copyLimit);
+  assert.deepEqual(loadCount(copyLimit + 1), newSave());
+});
+
+test("a winning Captured Wraith draft identifies the shipped bounty that can already fill its limit", (t) => {
+  const {rarity, copyLimit, risks} = verifyReward(t, "cowboy-captured-wraith");
+  assert.equal(rarity, "legendary");
+  assert.equal(copyLimit, 1);
+  const report = risks.join("\n");
+  assert.match(report, /shipped capture reward.*lantern-wraith/);
+  assert.match(report, /limit of 1.*hunt 5.*migrate\(\).*count of 2.*fresh save/);
+  assert.doesNotMatch(report, /§12|win offers|packs|graveyard-dragon/);
+});
+
+test("Basic rewards have unlimited ownership and migration rejects a Basic collection entry", (t) => {
+  const {rarity, copyLimit, risks} = verifyReward(t, "cowboy-sheriff");
+  assert.equal(rarity, "basic");
+  assert.equal(copyLimit, null);
+  const report = risks.join("\n");
+  assert.match(report, /§12.*Legendary/);
+  assert.match(report, /without a limit.*migrate\(\) rejects Basic collection entries/);
+  assert.doesNotMatch(report, /win offers|packs|At the copy limit/);
+});
+
+test("Six-Shooter enters the ordinary reward pool after its rival unlock", (t) => {
+  const {risks} = verifyReward(t, "cowboy-six-shooter");
+  const report = risks.join("\n");
+  assert.match(report, /bypass the first win.*stargazer/);
+  assert.match(report, /win offers and packs after beating .*stargazer/);
+  assert.doesNotMatch(report, /packs at Trail completion/);
 });
 
 test("SBP-8: scorecard measureAgents reaches >= 8 active protected agents with zero unprotected writers", () => {

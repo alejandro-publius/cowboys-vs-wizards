@@ -35,6 +35,15 @@
 //                 it and focus returns to the pile. Every curtain holds no hand, board, sheet, move line or card
 //                 instance id. Restart, then both saves byte-identical.
 // Scripted Chrome: no human played. It says nothing about clarity or fun.
+//
+// Illustrated page (node scripts/build-graybox.mjs --diorama --contest → dist/cowboys-vs-wizards-showdown-3d.html,
+// staged at / and /3d/): same routes and controls; Camp opens its "open" room before Two players. Its table has no
+// zone rail, so the trap route reads the pile button (count, aria-label "newest …") and skips the graybox-only
+// "Sprung:" flip. On both pages the trap route also checks, while the Bear Trap is face down on the Wizard seat,
+// the body accessibility tree (no name, no instance id), the whole document outside #showdown (no instance id; the
+// name no more often than on the opening screen and the Restart curtain, since Camp catalogue text names every
+// card), and records whether the WebGL table was live (.sd-diorama). PLAYWRIGHT_MODULE=<entry file> uses an
+// installed playwright or playwright-core instead of resolving playwright-core.
 import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {existsSync} from "node:fs";
@@ -75,7 +84,12 @@ function planted() {
 }
 const diff = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => a[k] !== b[k]).join(", ");
 
-function loadPlaywright() {
+async function loadPlaywright() {
+  // PLAYWRIGHT_MODULE: an already-installed playwright or playwright-core entry file (no installer is run).
+  if (process.env.PLAYWRIGHT_MODULE) {
+    const m = await import(pathToFileURL(path.resolve(process.env.PLAYWRIGHT_MODULE)).href);
+    return m.chromium ? m : m.default;
+  }
   const tryFrom = (base) => { try { return createRequire(base)("playwright-core"); } catch { return null; } };
   const local = tryFrom(path.join(root, "package.json"));
   if (local) return local;
@@ -127,11 +141,20 @@ async function open(browser, base, {random, viewport = {width: 1280, height: 900
 // Controlled faults for --witness, re-applied after every DOM change. Each edit is idempotent, so it settles.
 const WITNESS = (kind) => {
   const fault = () => {
-    if (kind === "leak-name") for (const n of document.querySelectorAll('[data-zone="traps"] .sd-trap-line'))
-      if (/^\d+ cards? face down$/.test(n.textContent)) n.textContent += " · Bear Trap";
+    if (kind === "leak-name") {
+      for (const n of document.querySelectorAll('[data-zone="traps"] .sd-trap-line'))
+        if (/^\d+ cards? face down$/.test(n.textContent)) n.textContent += " · Bear Trap";
+      // The illustrated table has no rail: leak into the board's own "N card(s) face down" text instead.
+      const walk = document.createTreeWalker(document.querySelector("#sd-board") ?? document.createElement("i"), NodeFilter.SHOW_TEXT);
+      for (let t = walk.nextNode(); t; t = walk.nextNode()) if (/\d+ cards? face down\s*$/.test(t.data)) t.data = t.data.trimEnd() + " · Bear Trap";
+    }
     if (kind === "break-pile") {
       for (const n of document.querySelectorAll("[data-graveyard] .sd-zone-top")) if (n.textContent) n.textContent = "";
       for (const n of document.querySelectorAll("[data-graveyard-empty]")) n.removeAttribute("data-graveyard-empty");
+      for (const n of document.querySelectorAll("[data-graveyard]:not([data-zone-side] *)")) {
+        const label = n.getAttribute("aria-label");
+        if (label && / · newest .+$/.test(label)) n.setAttribute("aria-label", label.replace(/ · newest .+$/, ""));
+      }
     }
     if (kind === "break-move") { const n = document.querySelector("#sd-zone-move"); if (n?.textContent) n.textContent = ""; }
   };
@@ -140,7 +163,7 @@ const WITNESS = (kind) => {
 
 // ---- DOM reads -----------------------------------------------------------------------------------------
 // One read of the duel: both rows (opponent first, viewer last), the hand, both graveyard lines and the log.
-const READ = (ID) => {
+const READ = ({ID, WATCH}) => {
   const rows = [...document.querySelectorAll("#sd-board .sd-side")];
   const side = (row) => {
     const name = row?.dataset.side, base = row?.querySelector(`[data-base="${name}"]`);
@@ -157,8 +180,14 @@ const READ = (ID) => {
         sprung: rail.querySelector("[data-trap-sprung]")?.textContent.trim() ?? null, slots};
     }
     const counts = base?.textContent.match(/Hand (\d+) · Deck (\d+) · Graveyard (\d+)/);
+    // The illustrated table (src/ui/showdown-board-zones.js) has no rail: one pile button per non-empty graveyard,
+    // its count in .sd-pile-count and its newest card in the aria-label ("… · newest Bear Trap").
+    const pile = name && document.querySelector(`[data-graveyard="${name}"]`);
+    const ill = pile && !pile.closest("[data-zone-side]")
+      ? {top: pile.getAttribute("aria-label")?.match(/newest (.+)$/)?.[1] ?? null, pileCount: Number(pile.querySelector(".sd-pile-count")?.textContent)} : {top: null, pileCount: null};
     return {side: name ?? null, hand: counts ? Number(counts[1]) : null, deck: counts ? Number(counts[2]) : null, grave: counts ? Number(counts[3]) : null,
-      backs: base?.querySelectorAll(".sd-backs .card-back").length ?? 0, traps: base?.textContent.match(/▲ ([^\n]*)/)?.[1].trim() ?? null, slots};
+      backs: base?.querySelectorAll(".sd-backs .card-back").length ?? 0, traps: base?.textContent.match(/▲ ([^\n]*)/)?.[1].trim() ?? null, slots,
+      top: ill.top, pileCount: ill.pileCount, sprung: null, raiseDot: false};
   };
   const html = document.querySelector("#showdown")?.outerHTML ?? "";
   return {status: document.querySelector("#sd-status")?.textContent.trim() ?? "", own: side(rows.at(-1)), foe: side(rows[0]),
@@ -168,9 +197,26 @@ const READ = (ID) => {
     html, move: document.querySelector("#sd-zone-move")?.textContent.trim() ?? null,
     sheet: {open: Boolean(document.querySelector("#sd-graveyard-sheet")?.open), html: document.querySelector("#sd-graveyard-sheet")?.innerHTML ?? ""},
     ids: {cowboy: html.match(new RegExp(ID.cowboy, "g")) ?? [], wizard: html.match(new RegExp(ID.wizard, "g")) ?? []},
-    curtain: Boolean(document.querySelector("#sd-curtain") && !document.querySelector("#sd-curtain").hidden)};
+    curtain: Boolean(document.querySelector("#sd-curtain") && !document.querySelector("#sd-curtain").hidden),
+    // The illustrated table is live only while its WebGL scene runs (src/ui/showdown-3d/scene.js adds .sd-diorama).
+    diorama: Boolean(document.querySelector(".sd-diorama")), canvas: Boolean([...document.querySelectorAll("#sd-field canvas, .sd-diorama canvas")].some((n) => !n.hidden)),
+    // The whole document, not only #showdown: dialogs the illustrated build appends to <body> count too. Script,
+    // style and template text (the bundled card catalogue) are not on the page.
+    doc: (() => {
+      const copy = document.body.cloneNode(true);
+      for (const n of copy.querySelectorAll("script, style, template")) n.remove();
+      const all = copy.outerHTML;
+      // Outside #showdown the page carries static, deal-independent catalogue text (Camp rewards, the card ledger,
+      // the art gallery), so a hidden name is judged there by count against the opening screen, not by presence.
+      copy.querySelector("#showdown")?.remove();
+      const outside = copy.outerHTML;
+      return {cowboy: all.match(new RegExp(ID.cowboy, "g")) ?? [], wizard: all.match(new RegExp(ID.wizard, "g")) ?? [], bytes: all.length,
+        outside: Object.fromEntries(WATCH.map((w) => [w, outside.split(w).length - 1]))};
+    })()};
 };
-const read = (page) => page.evaluate(READ, ID);
+// Hidden card names watched in the whole document (the trap route's face-down card).
+const WATCH = [TYPES["cowboy-bear-trap"].name];
+const read = (page) => page.evaluate(READ, {ID, WATCH});
 
 // A real pointer click that first proves the control is the topmost element at its centre (narrow layouts).
 async function press(page, selector, problems) {
@@ -191,6 +237,7 @@ function seatProblems(r, viewer, at) {
   const other = viewer === "cowboy" ? "wizard" : "cowboy", out = [];
   if (r.own.side !== viewer) out.push(`${at}: viewer row is ${r.own.side}, not ${viewer}`);
   if (r.ids[other].length) out.push(`${at}: hidden ${other} id ${r.ids[other][0]} in the page`);
+  if (r.doc[other].length) out.push(`${at}: hidden ${other} id ${r.doc[other][0]} in the document outside #showdown`);
   if (r.foe.backs !== r.foe.hand) out.push(`${at}: ${other} hand shows ${r.foe.backs} backs for ${r.foe.hand} cards`);
   if (r.foe.traps && !/^(\d+ cards? face down|Nothing face down)$/.test(r.foe.traps)) out.push(`${at}: ${other} traps read "${r.foe.traps}"`);
   for (const s of ["cowboy", "wizard"]) if (r.graveyard[s] !== null && /-\d+\b/.test(r.graveyard[s])) out.push(`${at}: ${s} graveyard line carries an id: "${r.graveyard[s]}"`);
@@ -294,7 +341,11 @@ async function trap(browser, base, {layout, witness} = {}) {
   const enter = async (c) => {
     await c.go("./");
     await c.page.locator("#menu-play").click();
-    await c.page.locator("#showdown-camp [data-two=\"1\"]").click();
+    // The illustrated Camp (src/ui/showdown-3d) files the two-seat buttons under its "open" destination; the
+    // graybox shows them directly. Either way only the page's own controls are pressed.
+    const two = c.page.locator("#showdown-camp [data-two=\"1\"]");
+    if (!(await two.isVisible())) await c.page.locator('[data-camp-destination="camp-open-title"]').first().click();
+    await two.click();
     await c.page.locator("#sd-ready").waitFor({state: "visible"});
   };
   // Curtain first; the deal is usable when the Cowboy seat holds the Bear Trap in its opening hand. The hand is
@@ -310,13 +361,19 @@ async function trap(browser, base, {layout, witness} = {}) {
       const r = await read(page);
       notes.curtains++;
       const shown = await page.evaluate(() => ({table: !document.querySelector("#sd-table").hidden, hand: document.querySelectorAll("#sd-hand [data-card]").length,
-        board: document.querySelectorAll("#sd-board [data-slot]").length, rails: document.querySelectorAll("[data-zone-side]").length,
+        board: document.querySelectorAll("#sd-board [data-slot]").length, rails: document.querySelectorAll("[data-zone-side], [data-graveyard], [data-board-zone-details]").length,
         sheet: document.querySelector("#sd-graveyard-sheet")?.open || Boolean(document.querySelector("#sd-graveyard-sheet")?.innerHTML),
         move: Boolean(document.querySelector("#sd-zone-move")?.textContent)}));
       if (shown.table || shown.hand || shown.board || shown.rails || shown.sheet || shown.move) f(`${at}: curtain leaves ${JSON.stringify(shown)}`);
       if (r.ids.cowboy.length || r.ids.wizard.length) f(`${at}: card ids behind the curtain: ${[...r.ids.cowboy, ...r.ids.wizard].slice(0, 3)}`);
+      if (r.doc.cowboy.length || r.doc.wizard.length) f(`${at}: card ids in the document behind the curtain: ${[...r.doc.cowboy, ...r.doc.wizard].slice(0, 3)}`);
+      if (set && !sprung) { if (r.html.includes(NAME)) f(`${at}: the face-down ${NAME} is named in #showdown behind the curtain`); hiddenCounts.push({at, count: r.doc.outside[NAME]}); }
     };
     let r = await read(page), set = false, sprung = null;
+    // Occurrences of the trap's name outside #showdown: static catalogue text. Each hidden-trap screen must hold no
+    // more than the opening screen and the curtain after Restart (a fresh deal with nothing set).
+    const hiddenCounts = [];
+    notes.outside = {opening: r.doc.outside[NAME]};
     for (let t = 0; t < MAX_TURNS && !sprung; t++) {
       if (r.curtain) { await curtain(`curtain ${notes.curtains + 1}`); await pass(page); r = await read(page); }
       const seat = r.own.side;
@@ -326,7 +383,8 @@ async function trap(browser, base, {layout, witness} = {}) {
           await page.locator(`#sd-hand [data-card="${TRAP}"]`).click();
           r = await read(page);
           set = true;
-          notes.set = {traps: r.own.traps, log: r.log.at(-1), hand: r.hand.includes(TRAP)};
+          notes.set = {traps: r.own.traps, log: r.log.at(-1), hand: r.hand.includes(TRAP), diorama: r.diorama, canvas: r.canvas,
+            outsideCount: r.doc.outside[NAME], ariaNamed: (await page.locator("body").ariaSnapshot()).includes(NAME)};
           if (r.own.traps !== `Set: ${NAME}`) f(`own trap line reads "${r.own.traps}", not "Set: ${NAME}"`);
           if (r.hand.includes(TRAP)) f("the Bear Trap is still in the hand after setting it");
           if (r.log.at(-1) !== "The Cowboys set a card face down.") f(`set line "${r.log.at(-1)}"`);
@@ -336,6 +394,13 @@ async function trap(browser, base, {layout, witness} = {}) {
           // The opponent seat: count only, never the name or id, anywhere on the duel screen.
           if (r.foe.traps !== "1 card face down") f(`Wizard seat sees Cowboy traps as "${r.foe.traps}"`);
           if (r.html.includes(NAME)) f(`Wizard seat page HTML names the ${NAME} while it is face down`);
+          // Illustrated build: the whole document (body-level dialogs included) and the accessibility tree.
+          const aria = await page.locator("body").ariaSnapshot();
+          hiddenCounts.push({at: `turn ${t + 1} (wizard)`, count: r.doc.outside[NAME]});
+          if (aria.includes(NAME)) f(`Wizard seat accessibility tree names the ${NAME} while it is face down`);
+          if (/\b(?:cowboy|wizard)-[a-z-]+-\d+\b/.test(aria)) f("Wizard seat accessibility tree carries a card instance id");
+          notes.hidden ??= {status: r.status, foeTraps: r.foe.traps, foeHand: r.foe.hand, foeBacks: r.foe.backs, diorama: r.diorama, canvas: r.canvas,
+            docBytes: r.doc.bytes, outsideCount: r.doc.outside[NAME], ariaBytes: aria.length, ariaNamed: aria.includes(NAME)};
           // Attack with the first troop that can: the Base when offered, else the first target.
           const ready = await page.locator("#sd-board [data-own]:enabled").evaluateAll((ns) => ns.map((n) => n.dataset.own));
           for (const slot of ready) {
@@ -379,6 +444,11 @@ async function trap(browser, base, {layout, witness} = {}) {
     r = await read(page);
     notes.restart = {curtain: r.curtain, status: r.status};
     if (r.curtain) await curtain("curtain after Restart");
+    notes.outside.restartCurtain = r.doc.outside[NAME];
+    notes.outside.hidden = hiddenCounts;
+    const floor = Math.min(notes.outside.opening, r.doc.outside[NAME]);
+    for (const h of hiddenCounts) if (h.count > floor) f(`${h.at}: ${h.count} mentions of ${NAME} outside #showdown while it is face down, ${floor} on a clean screen`);
+    if (!hiddenCounts.length) f("no hidden-trap screen was sampled");
     const stored = await c.storage();
     if (diff(stored, c.planted)) f(`saves changed: ${diff(stored, c.planted)}`);
   } catch (e) { f(`threw: ${e.message.split("\n")[0]}`); }
@@ -388,9 +458,11 @@ async function trap(browser, base, {layout, witness} = {}) {
 
 // The zones checks after the Bear Trap sprang, from the Wizard seat: the public Cowboy pile and its sheet by keyboard.
 async function pileSheet(page, r, NAME, notes, f) {
-  const z = notes.zones = {top: r.foe.top, count: r.foe.grave, sprung: r.foe.sprung, move: r.move};
+  const z = notes.zones = {top: r.foe.top, count: r.foe.grave, sprung: r.foe.sprung, move: r.move, illustratedPile: r.foe.pileCount != null, diorama: r.diorama};
   if (r.foe.top !== NAME) f(`the Cowboy pile's newest card reads "${r.foe.top}", not ${NAME}`);
-  if (r.foe.sprung !== `Sprung: ${NAME}`) f(`the Cowboy trap flip reads "${r.foe.sprung}"`);
+  // The illustrated pile button has no trap flip; it carries the count instead, which must match the Base line.
+  if (z.illustratedPile) { if (r.foe.pileCount !== r.foe.grave) f(`the Cowboy pile button counts ${r.foe.pileCount}, the Base line ${r.foe.grave}`); }
+  else if (r.foe.sprung !== `Sprung: ${NAME}`) f(`the Cowboy trap flip reads "${r.foe.sprung}"`);
   if (!(r.move ?? "").includes(`${NAME} → Cowboy Boot Hill (trap spent)`)) f(`#sd-zone-move does not show the spent trap: "${r.move}"`);
   const pile = page.locator('[data-graveyard="cowboy"]');
   if (!(await pile.count())) return f("no Cowboy pile button to open");
@@ -455,7 +527,7 @@ async function main(argv) {
   if (requireZones && layout !== "zones") { console.log(`board zones: FAIL · --require-zones but ${file} has the ${layout} layout`); return 1; }
   if (witness && layout !== "zones") return bad("--witness needs the zones layout");
   const server = await serve(html);
-  const {chromium} = loadPlaywright();
+  const {chromium} = await loadPlaywright();
   const browser = await chromium.launch({executablePath: CHROME, headless: true});
   const results = [];
   try {

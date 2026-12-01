@@ -11,6 +11,9 @@ import { turnDuel } from "../../src/match/showdown-turn.js";
 import { LAST_CALL_TIMING, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
+import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
+import { makeBoardCardModel } from "../../src/ui/showdown-3d/card-models.js";
+import { zone } from "../../src/ui/showdown-3d/layout.js";
 
 function fixture(cowboy, wizard, side = "cowboy") {
   const state = createShowdown(7, { first: side, opening: { cowboy, wizard } });
@@ -488,4 +491,37 @@ test("a lethal Singularity buries the targeted troop, its attached gear, then th
   for (const side of ["cowboy", "wizard"]) {
     assert.deepEqual(beats.at(-1).hit.sides[side].discard, after.sides[side].discard);
   }
+});
+
+test("Singularity braces the Sheriff, pulls along the ground before lifting, and returns him to his slot", () => {
+  const example = attackExample("wizard-singularity", "targeted");
+  const beat = presentationBeats(example.trace).find(({kind}) => kind === "vortex");
+  const {side, slot} = beat.targets[0];
+  const root = new Group();
+  const group = new Group();
+  group.position.set(...zone(side, "troop", slot));
+  const id = beat.pre.sides[side].board[slot].cardId;
+  const {model, rig} = makeBoardCardModel(id);
+  group.add(model);
+  root.add(group);
+  const restY = 0.146;
+  const pawn = {id, side, group, model, rig, restY, restScale: model.scale.x};
+  const camera = new OrthographicCamera(-10, 10, 5, -5, 0.1, 100);
+  const wizard = {model: new Group(), restY: 0.146};
+  const effects = createCombatEffects(root, (mark) => mark.side === side ? pawn : wizard, {}, camera);
+  const hips = rig.root.getObjectByName("hips");
+
+  effects.begin(beat);
+  effects.frame(beat.contact * 0.24);
+  assert.equal(model.position.y, restY);
+  assert.ok(hips.position.y < 0.9, "the Sheriff braces before moving");
+  effects.frame(beat.contact * 0.46);
+  assert.ok(model.position.x > 0.3, "the Sheriff is pulled toward the vortex");
+  assert.equal(model.position.y, restY, "the drag starts on the ground");
+  assert.ok(hips.position.x > 0, "the hips lead the drag");
+  effects.frame(beat.contact);
+  assert.ok(model.position.y > restY + 0.25 && model.position.y < restY + 0.35);
+  effects.frame(beat.duration);
+  assert.deepEqual(model.position.toArray(), [0, restY, -0.07]);
+  assert.equal(hips.position.x, 0);
 });

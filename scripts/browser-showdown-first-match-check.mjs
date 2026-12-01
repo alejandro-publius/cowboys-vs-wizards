@@ -11,6 +11,12 @@
 // Boot Hill's state and the focus at that moment: the offer must be added once per challenge deal, when Continue appears
 // after the attack has played, after the kept attack line, without moving focus; never before, never on Boot Hill. A
 // pointer run then takes the Fight, Restart this duel, the Ride, leaves mid-attack and plays the challenge again.
+// Phones last: 375 x 667 portrait and 667 x 375 landscape (mobile metrics, device pixel ratio 2, touch emulation), every
+// input a touchscreen tap, seen by the page as pointerType "touch": title Play,
+// Campaign, Boot Hill (?seed=0), summon the Sheriff, End turn, Deadeye on its target, Billy paying the Sheriff as tribute
+// and attacking, then Back to camp and Main menu. In landscape, tap both sides of the two-Skeleton overlap on fresh
+// seed-zero deals and check each slot's orbs. End turn and Back to camp must be on the first screen. Screenshots go
+// to outDir. This is Chrome's emulation, not Safari, not an iPhone and not a human.
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
 import {mkdir, mkdtemp, rm, writeFile} from "node:fs/promises";
@@ -80,7 +86,7 @@ function connect(url) {
 
 const chrome = await launchChrome();
 const cdp = await connect(chrome.url);
-const report = {page, chrome: CHROME, viewport: [WIDTH, HEIGHT], checks: [], errors: [], keys: 0, steps: []};
+const report = {page, chrome: CHROME, browser: (await cdp.send("Browser.getVersion")).product, viewport: [WIDTH, HEIGHT], checks: [], errors: [], keys: 0, steps: []};
 const check = (name, detail) => { report.checks.push({name, passed: true, ...(detail === undefined ? {} : {detail})}); console.log(`ok - ${name}`); };
 let failed = null;
 try {
@@ -387,7 +393,8 @@ try {
   if (await evaluate(`!!document.querySelector('#showdown-camp dialog[open]')`)) await click("#showdown-camp dialog[open] header button");
   await click("#camp-home");
   await wait(`document.getElementById('menu-challenge')?.checkVisibility()`);
-  await click("summary[data-title-more]");
+  // More is still open from the pointer opening in step 5; a second press would close it over Ride or Fight?.
+  if (await evaluate(`!!document.querySelector('#title-screen details:not([open]) > summary[data-title-more]')`)) await click("summary[data-title-more]");
   await click("#menu-outrider");
   await wait(challenge);
   await sleep(100);
@@ -402,6 +409,172 @@ try {
   assert.ok(!pointedBoot.continueShown && !pointedBoot.feedback.includes("Continue to Boot Hill") && (await offers()).length === 3, "Boot Hill repeats no offer");
   check("Pointer: the Fight, the Ride after Restart and the challenge again from the title each announce Continue to Boot Hill once after the attack, focus left alone; Restart, leaving mid-attack and Boot Hill add nothing",
     {fight: fight.feedback, ride: ride.feedback, offers: (await offers()).length, liveAdditions: (await evaluate(`window.__live`)).length});
+
+  // 7. Phones by touch, from the title to a played Boot Hill turn and back. The deal is ?seed=0, as above.
+  report.phone = [];
+  const reported = (pattern) => wait(`${pattern}.test(document.getElementById('sd-feedback').textContent)`);
+  const touchAt = async (x, y) => {
+    await send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x, y}]});
+    await send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+  };
+  // A control on the first screen: its whole box in the viewport at scroll 0, its centre on top, 44 x 44 or more and
+  // any caption it draws inside its box (icon buttons draw none: font-size 0).
+  const firstScreen = (selector) => evaluate(`(()=>{const n=document.querySelector(${JSON.stringify(selector)}),b=n.getBoundingClientRect(),t=document.createRange();
+    t.selectNodeContents(n);const c=t.getBoundingClientRect(),drawn=parseFloat(getComputedStyle(n).fontSize)>0&&c.width>0;
+    return{selector:${JSON.stringify(selector)},scrollY,box:[b.left,b.top,b.width,b.height].map(Math.round),inView:b.top>=0&&b.left>=0&&b.bottom<=innerHeight&&b.right<=innerWidth,
+      onTop:n.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)),caption:drawn?t.toString().trim():'',
+      captionFits:!drawn||(c.left>=b.left-0.5&&c.right<=b.right+0.5&&c.top>=b.top-0.5&&c.bottom<=b.bottom+0.5)};})()`);
+  // Every visible duel control at once: pairs that overlap, controls that stick out sideways, the page's scroll size.
+  const layout = () => evaluate(`(()=>{const name=(n)=>n.id?'#'+n.id:n.dataset.card?'card '+n.dataset.card:n.dataset.slot?'slot '+n.dataset.slot:n.dataset.base?'base '+n.dataset.base:n.className;
+    const boxes=[...document.querySelectorAll('#showdown > header button, #sd-actions button, #sd-hand [data-card], #sd-board button:not(:disabled)')]
+      .filter((n)=>n.checkVisibility({opacityProperty:true,visibilityProperty:true})).map((n)=>({n,name:name(n),r:n.getBoundingClientRect()}));
+    const overlaps=[];for(const [i,a] of boxes.entries())for(const b of boxes.slice(i+1)){if(a.n.contains(b.n)||b.n.contains(a.n))continue;
+      const w=Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left),h=Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top);if(w>0.5&&h>0.5)overlaps.push([a.name,b.name,Math.round(w),Math.round(h)]);}
+    return{scrollY,page:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],controls:boxes.map(({name,r})=>[name,...[r.left,r.top,r.width,r.height].map(Math.round)]),
+      overlaps,sideways:boxes.filter(({r})=>r.left<-0.5||r.right>innerWidth+0.5).map(({name})=>name)};})()`);
+  for (const [width, height] of [[375, 667], [667, 375]]) {
+    const at = `${width} x ${height}`, phone = {viewport: [width, height], taps: [], shots: []};
+    report.phone.push(phone);
+    await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 2, mobile: true,
+      screenOrientation: height > width ? {type: "portraitPrimary", angle: 0} : {type: "landscapePrimary", angle: 90}});
+    await send("Emulation.setTouchEmulationEnabled", {enabled: true, maxTouchPoints: 5});
+    await evaluate(`localStorage.clear()`);
+    await send("Page.navigate", {url: `${page}?seed=0`});
+    await wait(playVisible);
+    phone.emulation = await evaluate(`(()=>{addEventListener('pointerdown',(e)=>{window.__pointer=e.pointerType;},true);
+      return{inner:[innerWidth,innerHeight],dpr:devicePixelRatio,orientation:screen.orientation?.type,maxTouchPoints:navigator.maxTouchPoints,touchEvents:'ontouchstart' in window,
+        coarse:matchMedia('(pointer: coarse)').matches,hoverNone:matchMedia('(hover: none)').matches,userAgent:navigator.userAgent};})()`);
+    assert.deepEqual([phone.emulation.inner, phone.emulation.dpr], [[width, height], 2], `${at}: the page lays out at the phone size`);
+    assert.ok(phone.emulation.maxTouchPoints > 0 && phone.emulation.touchEvents, `${at}: touch is emulated: ${JSON.stringify(phone.emulation)}`);
+    const shot = async (name) => {
+      const file = `phone-${width}x${height}-${name}.png`;
+      await writeFile(path.join(out, file), Buffer.from((await send("Page.captureScreenshot", {format: "png"})).data, "base64"));
+      phone.shots.push(file);
+    };
+    // A touchscreen tap at the centre after a hit test; scrolled into view only if it has to be, and recorded.
+    const tap = async (selector) => {
+      const hit = await evaluate(`(()=>{const n=document.querySelector(${JSON.stringify(selector)});if(!n)throw Error('Missing: '+${JSON.stringify(selector)});
+        const y=scrollY;n.scrollIntoView({block:'nearest'});const b=n.getBoundingClientRect(),x=b.x+b.width/2,cy=b.y+b.height/2;window.__pointer=null;
+        return{x,y:cy,size:[Math.round(b.width),Math.round(b.height)],scrolled:Math.round(scrollY-y),onTop:x>=0&&cy>=0&&x<innerWidth&&cy<innerHeight&&n.contains(document.elementFromPoint(x,cy))};})()`);
+      phone.taps.push({selector, ...hit});
+      assert.ok(hit.onTop, `${at}: ${selector} has its centre on screen and on top: ${JSON.stringify(hit)}`);
+      if (selector.startsWith("#sd-board ")) {
+        assert.ok(hit.size.every((dimension) => dimension >= 44),
+          `${at}: ${selector} offers a 44 × 44 CSS px board target: ${JSON.stringify(hit)}`);
+      }
+      await touchAt(hit.x, hit.y);
+      assert.equal(await evaluate(`window.__pointer`), "touch", `${at}: the page saw the tap on ${selector} as touch`);
+    };
+    phone.title = await firstScreen("#menu-challenge");
+    assert.ok(phone.title.inView && phone.title.onTop && phone.title.captionFits, `${at}: Play is on the title's first screen: ${JSON.stringify(phone.title)}`);
+    await tap("#menu-challenge");
+    await wait(`document.getElementById('frontier-play')?.open`);
+    await tap('#frontier-play [data-mode="campaign"]');
+    await wait(`!!document.querySelector('#frontier-play [data-stage="boot-hill"][data-state="current"]:not(:disabled)')`);
+    await tap('#frontier-play [data-stage="boot-hill"]');
+    await wait(`document.getElementById('sd-status').textContent==='Boot Hill · turn 1 · your turn'&&document.querySelector('#sd-field[data-battlefield="boot-hill"] canvas.sd-world')?.width>0`);
+    await sleep(300);
+    phone.duel = {end: await firstScreen("#sd-end"), home: await firstScreen("#sd-home"), layout: await layout()};
+    await shot("1-boot-hill");
+    for (const c of [phone.duel.end, phone.duel.home]) {
+      assert.ok(c.scrollY === 0 && c.inView && c.onTop && c.box[2] >= 44 && c.box[3] >= 44 && c.captionFits, `${at}: ${c.selector} is on the first screen, on top, 44 x 44 or more, caption inside: ${JSON.stringify(c)}`);
+    }
+    phone.listen = [];
+    for (const label of ["Listen", "Stop listening"]) {
+      await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))");
+      const control = await firstScreen("#sd-listen");
+      const badge = await firstScreen(".table-turn");
+      const [x, y, controlWidth, controlHeight] = control.box;
+      const [badgeX, badgeY, badgeWidth, badgeHeight] = badge.box;
+      const overlap = x < badgeX + badgeWidth && badgeX < x + controlWidth
+        && y < badgeY + badgeHeight && badgeY < y + controlHeight;
+      phone.listen.push({control, badge, overlap});
+      assert.ok(control.onTop && control.caption === label && control.captionFits && control.inView,
+        `${at}: ${label} fits in its visible control: ${JSON.stringify(control)}`);
+      assert.ok(badge.inView && badge.caption === "Turn 1" && !overlap,
+        `${at}: ${label} clears the turn badge: ${JSON.stringify({control, badge})}`);
+      await tap("#sd-listen");
+    }
+    check(`${at}: Listen and Stop listening both clear the readable turn badge`, phone.listen);
+    if (width > height) {
+      const wizardOrbs = () => evaluate(`[0, 1].map(slot => parseInt(document.getElementById('sd-troop-wizard-' + slot)
+        .querySelector('.sd-orbs').getAttribute('aria-label'), 10))`);
+      const bootHillTurn = (turn) => wait(`document.getElementById('sd-status').textContent === 'Boot Hill · turn ${turn} · your turn'`);
+      phone.overlap = [];
+      for (const [slot, point] of [{x: 429, y: 127}, {x: 418, y: 138}].entries()) {
+        for (const turn of [3, 5]) {
+          await tap("#sd-end");
+          await bootHillTurn(turn);
+        }
+        await tap('#sd-hand [data-card^="cowboy-deadeye-"]:enabled');
+        await wait("!document.getElementById('sd-cancel').hidden");
+        const targets = await evaluate(`(() => {
+          scrollTo(0, 0);
+          window.__overlapClick = null;
+          addEventListener('click', e => {
+            window.__overlapClick = {slot: e.target.closest('button')?.dataset.slot ?? null, x: e.clientX, y: e.clientY,
+              pointerType: e.pointerType, trusted: e.isTrusted, detail: e.detail};
+          }, {capture: true, once: true});
+          return [...document.querySelectorAll('.sd-diorama #sd-board button[data-enemy]:enabled')].map(b => ({
+            slot: b.dataset.slot, name: b.querySelector('strong').textContent, box: b.getBoundingClientRect().toJSON()
+          }));
+        })()`);
+        assert.deepEqual(targets.map(t => [t.slot, t.name]), [["wizard-0", "Skeleton"], ["wizard-1", "Skeleton"]]);
+        const before = await wizardOrbs();
+        assert.deepEqual(before, [3, 3], "both Skeletons start at full health");
+        await touchAt(point.x, point.y);
+        await wait("window.__overlapClick");
+        const click = await evaluate("window.__overlapClick");
+        const after = await wizardOrbs();
+        phone.overlap.push({slot, point, targets, click, before, after});
+        assert.ok(click.trusted && click.pointerType === "touch" && click.detail > 0 && targets.some(t => t.slot === click.slot),
+          `expected a native touch click on a legal Skeleton: ${JSON.stringify(click)}`);
+        for (const {x, y} of [point, click]) {
+          const distances = targets.map(({box}) => {
+            assert.ok(x >= box.left && x < box.right && y >= box.top && y < box.bottom, `(${x}, ${y}) outside ${JSON.stringify(box)}`);
+            return Math.hypot(x - (box.left + box.width / 2), y - (box.top + box.height / 2));
+          });
+          assert.ok(distances[slot] > 0 && distances[slot] < distances[1 - slot], `(${x}, ${y}) must be off-center and nearer wizard-${slot}`);
+        }
+        assert.deepEqual(after, slot === 0 ? [2, 3] : [3, 2], `Deadeye should hit wizard-${slot} for ${JSON.stringify(click)}`);
+        check(`${at} touch: Deadeye removes an orb from wizard-${slot} on its side of the overlap`);
+        await tap("#sd-restart");
+        await bootHillTurn(1);
+      }
+    }
+    // Summon, End turn, a legal target (Deadeye), a card (the Sheriff paid for Billy), an attack.
+    await tap('#sd-hand [data-card^="cowboy-sheriff-"]');
+    await reported(`/The Cowboys' Sheriff arrived/`);
+    await tap("#sd-end");
+    await wait(`document.getElementById('sd-status').textContent==='Boot Hill · turn 3 · your turn'`);
+    assert.match(await evaluate(`document.getElementById('sd-feedback').textContent`), /Turn 2: the Wizards\./, `${at}: End turn played the Wizards' turn`);
+    await tap('#sd-hand [data-card^="cowboy-deadeye-"]');
+    await wait(`!document.getElementById('sd-cancel').hidden&&!!document.querySelector('#sd-board [data-enemy]')`);
+    phone.deadeye = {targets: await evaluate(`[...document.querySelectorAll('#sd-board [data-enemy]')].map((b)=>b.dataset.enemy)`), cancel: await firstScreen("#sd-cancel"), layout: await layout()};
+    await shot("2-deadeye-targets");
+    await tap('#sd-board [data-slot^="wizard-"][data-enemy]');
+    await reported(`/The Cowboys' Deadeye hit Skeleton: 2 orbs left/`);
+    await tap('#sd-hand [data-card^="cowboy-billy-"]');
+    await wait(`!document.getElementById('sd-cancel').hidden&&!!document.querySelector('#sd-board .sd-can[data-own]')`);
+    phone.billy = {tributes: await evaluate(`[...document.querySelectorAll('#sd-board .sd-can[data-own]')].map((b)=>b.textContent.trim().split(/\\s+/).slice(0,2).join(' '))`), layout: await layout()};
+    await shot("3-billy-tribute");
+    await tap("#sd-board .sd-can[data-own]");
+    await reported(`/The Cowboys' Sheriff was paid as tribute\\. The Cowboys' Billy arrived/`);
+    await tap(`#sd-board [data-own="${await ready()}"]`);
+    await wait(`!!document.querySelector('#sd-board [data-slot^="wizard-"][data-enemy]')`);
+    await tap('#sd-board [data-slot^="wizard-"][data-enemy]');
+    await reported(`/The Cowboys' Billy attacked Skeleton and defeated it/`);
+    phone.after = {end: await firstScreen("#sd-end"), home: await firstScreen("#sd-home"), layout: await layout()};
+    await shot("4-after-attack");
+    // Back to camp, then Main menu, reach the title again.
+    await tap("#sd-home");
+    await wait(`!document.getElementById('showdown-camp').hidden`);
+    if (await evaluate(`!!document.querySelector('#showdown-camp dialog[open]')`)) await tap("#showdown-camp dialog[open] header button");
+    await tap("#camp-home");
+    await wait(`document.getElementById('menu-challenge')?.checkVisibility()`);
+    check(`${at} touch: title Play, Campaign and Boot Hill open the duel; End turn and Back to camp are on the first screen; the Sheriff is summoned, End turn plays the Wizards, Deadeye takes its target, Billy takes the Sheriff as tribute and attacks; Back to camp and Main menu return to the title`,
+      {taps: phone.taps.length, scrolled: phone.taps.filter((t) => t.scrolled).map((t) => t.selector), deadeye: phone.deadeye.targets, tributes: phone.billy.tributes});
+  }
 
   assert.deepEqual(report.errors, [], "no page errors");
   check("No page exceptions or console errors");

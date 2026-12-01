@@ -524,27 +524,31 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
       const dead = step.hit.sides[mark.side].board[mark.slot]?.health === 0;
       const shattered = dead && body(token.id) === "bone";
       const recoil = pulse(age, 0.01, 0.10, 0.47);
-      const rise = smooth(t, 0.23 + mark.slot * 0.04, edge * 0.81) *
-        (1 - smooth(age, 0.10, 0.54));
-      const drawIn = smooth(t, edge * 0.34, edge - 0.035) * (1 - smooth(age, 0.06, 0.56));
-      const follow = (isDragon ? 0.13 : 0.56) * drawIn;
+      // Show the brace, drag along the ground, then lift. Keep adjacent silhouettes
+      // separated in the area replay by limiting travel across the row.
+      const release = 1 - smooth(age, 0.025, 0.43);
+      const brace = smooth(t, 0.10, edge * 0.24) * (1 - smooth(t, edge * 0.38, edge * 0.60));
+      const drawIn = smooth(t, edge * 0.25, edge - 0.035) * release;
+      const rise = smooth(t, edge * 0.52 + mark.slot * 0.025, edge * 0.89) * release;
+      const reachX = (center.x - fromX) * (isDragon ? 0.13 : 0.76);
+      const reachZ = T.MathUtils.clamp((center.z - fromZ) * (isDragon ? 0.08 : 0.24), -0.55, 0.55);
       const drop = shattered ? 0.43 * smooth(age, 0, 0.15) : 0;
-      const shifted = (center.x - fromX) * follow - direction * 0.32 * recoil;
-      const lift = isDragon ? 0.14 * rise : (1.21 + 0.13 * mark.slot) * rise;
-      const lean = direction * ((isDragon ? 0.15 : 0.61) * rise - 0.21 * recoil);
-      token.rig?.pose({brace: isDragon ? pull : 0, charge: isDragon ? 0.55 * pull : 0, recoil, time: 0});
-      movePawn(token, shifted, lift - drop, (center.z - fromZ) * follow * 0.67, lean);
+      const lift = (isDragon ? 0.09 : 0.34) * rise;
+      const lean = direction * ((isDragon ? 0.09 : 0.23) * drawIn - 0.18 * recoil);
+      token.rig?.pose({brace: isDragon ? pull : brace, pull: drawIn, charge: isDragon ? 0.55 * pull : 0, recoil, time: 0});
+      movePawn(token, reachX * drawIn - direction * 0.25 * recoil, lift - drop, reachZ * drawIn, lean);
       token.model.visible = !(shattered && age > 0.105);
-      const hips = token.model.localToWorld(new T.Vector3(0, 1 / token.restScale, 0));
+      const hips = token.rig?.root.getObjectByName("hips")?.getWorldPosition(new T.Vector3()) ??
+        token.model.localToWorld(new T.Vector3(0, 1 / token.restScale, 0));
       for (let j = 0; j < 4 && age < 0; j++) {
         const f = (t * 1.95 + j / 4 + mark.slot * 0.13) % 1;
         if (gather > 0.08) bar(hips.clone().lerp(center, f), hips.clone().lerp(center, Math.min(1, f + 0.12)),
           j % 2 ? 0x9b72bd : 0xd1a8d5, 0.047 * gather);
       }
-      if (age >= 0.035 && age < 0.47) {
+      if (age >= 0 && age < 0.43) {
         const height = isDragon ? 2.66 : 3.06;
         const orb = new T.Vector3(fromX, height, fromZ - 0.08);
-        flecks(orb, age - 0.035, side === "cowboy" ? palette.gold : [0xa0e7d6, 0xd6fff5, 0x5fa7b0], 5);
+        flecks(orb, age, side === "cowboy" ? palette.gold : [0xa0e7d6, 0xd6fff5, 0x5fa7b0], 5);
       }
       if (shattered && age >= 0.05 && age < 0.73) {
         for (let j = 0; j < 18; j++) {
@@ -552,9 +556,9 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           const angle = (j + 1) * 2.39996;
           const reach = f * (1.32 + (j % 5) * 0.45);
           const shard = new T.Vector3(
-            fromX + (center.x - fromX) * 0.56 + Math.cos(angle) * reach + direction * f * 0.63,
+            fromX + reachX + Math.cos(angle) * reach + direction * f * 0.63,
             Math.max(0.39, 1.47 + (j % 5) * 0.24 + f * (1.2 + (j % 4) * 0.46) - f * f * 8.0),
-            fromZ + (center.z - fromZ) * 0.375 + Math.sin(angle) * reach,
+            fromZ + reachZ + Math.sin(angle) * reach,
           );
           const size = (0.13 + (j % 4) * 0.04) * (1 - smooth(f, 0.48, 0.68));
           dot("chip", j % 7 === 0 ? 0x7f465c : palette.bone[j % 3], shard, size, size * 1.7, size * 0.62, angle + f * 5, f * 4, angle - f);

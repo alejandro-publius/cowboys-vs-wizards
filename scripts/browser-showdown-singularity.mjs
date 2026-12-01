@@ -1,6 +1,9 @@
 // Singularity gallery replay: real-browser receipt for the bundled 3D diorama's Card gallery.
 //   node scripts/build-graybox.mjs --diorama
 //   node scripts/browser-showdown-singularity.mjs dist/cowboys-vs-wizards-showdown-3d.html .artifacts/kiro/singularity
+//   node scripts/browser-showdown-singularity.mjs dist/cowboys-vs-wizards-showdown-3d.html .artifacts/singularity-duel --duel
+// --duel plays Dry Gulch at ?wizard=1&seed=0 on desktop and phone. Play a Skeleton, end twice,
+// pay that Skeleton for the Wizard, then cast Singularity on the second Sheriff. Receipt: singularity-duel.json.
 // QA instrumentation only: no src/ change, no package. Native headless Chrome over the DevTools protocol (the
 // same dependency-free launcher as scripts/browser-showdown-check.mjs; CHROME_PATH overrides the binary).
 // It opens the page's own "Card gallery" button, selects Singularity, and clicks both preview buttons with real
@@ -12,13 +15,18 @@
 // area-vortex phase. Final browser values are compared with the gallery's own engine example
 // (src/ui/showdown-3d/attack-preview.js, DOM-free). Writes singularity.json and PNGs to the out directory.
 // Scripted Chrome: supports claims about displayed values and sequence, not about clarity, appearance or fun.
+import assert from "node:assert/strict";
 import {execFileSync, spawn} from "node:child_process";
 import {createHash} from "node:crypto";
 import {mkdir, mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
-import {TYPES} from "../src/game/showdown/cards.js";
+import {TYPES, cardOf, typeOf} from "../src/game/showdown/cards.js";
+import {presentEvent} from "../src/game/showdown/presenter.js";
+import {createShowdownSession} from "../src/match/showdown-session.js";
+import {createWizardPreview} from "../src/match/showdown-wizard-campaign.js";
+import {presentationBeats} from "../src/ui/showdown-3d/event-positions.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -29,8 +37,9 @@ const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 const git = (...args) => { try { return execFileSync("git", ["-C", root, ...args], {encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]}).trim(); } catch { return null; } };
 
 const [htmlArg, outArg, scope] = process.argv.slice(2);
+const duelMode = scope === "--duel";
 if (!htmlArg || !outArg) {
-  console.error("usage: node scripts/browser-showdown-singularity.mjs <built diorama HTML> <out directory>");
+  console.error("usage: node scripts/browser-showdown-singularity.mjs <built diorama HTML> <out directory> [--duel | --check-reel-stop | --check-maintenance]");
   process.exit(2);
 }
 const htmlFile = path.resolve(htmlArg);
@@ -45,11 +54,64 @@ async function engineExpectation() {
   const names = (view, side) => view.sides[side].board.map((t) => (t ? TYPES[t.cardId.replace(/-\d+$/, "")]?.name ?? t.cardId : null));
   const s = attackExample("wizard-singularity", "sheriffs");
   const g = attackExample("wizard-singularity", "graveyard");
+  const one = attackExample("wizard-singularity", "targeted");
   return {
+    targeted: {
+      before: health(one.before, "cowboy").filter((h) => h !== null),
+      after: health(one.end, "cowboy").filter((h) => h !== null),
+    },
     sheriffs: {before: health(s.before, "cowboy"), after: health(s.end, "cowboy"), summary: s.summary},
     graveyard: {before: {health: health(g.before, "wizard"), names: names(g.before, "wizard"), graveyard: g.before.sides.wizard.discard.length},
       after: {health: health(g.end, "wizard"), names: names(g.end, "wizard"), graveyard: g.end.sides.wizard.discard.length}, summary: g.summary},
   };
+}
+
+// The same fresh session as the public Wizard tile. Record the legal controls to replay in Chrome.
+function duelExpectation() {
+  const seed = 0, target = 1;
+  const duel = createWizardPreview().duel("wizard:dry-gulch");
+  const session = createShowdownSession({seed, duel, seat: duel.seat});
+  const cardAction = (type, slot) => {
+    const action = session.legal().find(a => a.cardId && typeOf(a.cardId) === type && a.target === slot);
+    assert.ok(action, `Dry Gulch seed ${seed}, turn ${session.view().turn}: no legal ${type}`);
+    return action;
+  };
+  const skeleton = cardAction("wizard-skeleton");
+  session.act(skeleton);
+  const end = {type: "end"};
+  session.act(end);
+  session.act(end);
+  const wizard = cardAction("wizard-wizard");
+  session.act(wizard);
+
+  const cast = cardAction("wizard-singularity", target);
+  const trace = [];
+  const events = session.act(cast, step => trace.push(step));
+  const {before, after} = trace[0];
+  const row = view => view.sides.cowboy.board.map(t => t && {name: cardOf(t.cardId).name, orbs: t.health});
+  const standing = row(before);
+  const struck = structuredClone(standing);
+  assert.deepEqual(standing.map(t => t?.orbs ?? null), [2, 3, null], "both Sheriffs are standing before the cast");
+  struck[target].orbs--;
+  assert.equal(events.length, 1);
+  const [spell] = events;
+  assert.ok(spell.type === "spell" && spell.cardId === cast.cardId && !spell.areaVortex);
+  assert.equal(spell.target, before.sides.cowboy.board[target].cardId);
+  assert.equal(spell.left, struck[target].orbs);
+  assert.deepEqual(row(after), struck);
+
+  const beats = presentationBeats(trace, {match: true});
+  assert.deepEqual(beats.map(b => b.kind), ["play", "vortex", "burial"]);
+  const [play, vortex, burial] = beats;
+  assert.deepEqual(vortex.targets, [{side: "cowboy", slot: target}]);
+  assert.deepEqual(vortex.from, {side: "wizard", slot: 0});
+  for (const view of [play.pre, play.hit, vortex.pre]) assert.deepEqual(row(view), standing);
+  for (const view of [vortex.hit, burial.pre, burial.hit]) assert.deepEqual(row(view), struck);
+  const contactMs = play.duration + vortex.contact;
+  assert.equal(vortex.contact, 1150, "reviewed contact within the vortex");
+  assert.equal(contactMs, 1720, "reviewed contact from the start of the cast");
+  return {seed, turn: before.turn, opening: [skeleton, end, end, wizard], cast,
+    before: standing, hit: struck, log: presentEvent(spell), contactMs};
 }
 
 // ---- Chrome (same launch and protocol client as browser-showdown-check.mjs) -------------------------------
@@ -154,16 +216,133 @@ const SAMPLER = (mode, settleFrames, timeoutMs) => `(() => {
   return true;
 })()`;
 
+// These two readers run in Chrome. Match buttons expose resolved health as soon as the action is
+// accepted. The animated pips are meshes. Sample the button at the reviewed contact and keep the
+// match beat snapshots above as the check on when the presentation changes health.
+function readDuelRow() {
+  return [...document.querySelectorAll('#sd-board [data-side="cowboy"] button[data-slot]')].map(button => {
+    if (!button.matches('[data-frame="troop"]')) return null;
+    const label = button.querySelector('.sd-orbs[role="img"]')?.getAttribute("aria-label");
+    const match = /^(\d+) of \d+ orbs$/.exec(label);
+    if (!match) throw Error(`Missing orb count on ${button.dataset.slot}: ${label}`);
+    return {name: button.querySelector("strong").textContent, orbs: Number(match[1])};
+  });
+}
+
+function observeDuelCast(readRow, contactMs, onContact) {
+  const canvas = document.querySelector("#showdown.sd-diorama #sd-field canvas.sd-world");
+  return new Promise(resolve => {
+    let start, contact = null;
+    const phases = [];
+    function finish(timedOut) {
+      clearTimeout(timer);
+      observer.disconnect();
+      resolve({phases, contact, timedOut});
+    }
+    // The canvas sets data-motion at cast start and on each animated frame.
+    const observer = new MutationObserver(() => {
+      const phase = canvas.dataset.motion;
+      if (!phase) {
+        if (start !== undefined) finish(false);
+        return;
+      }
+      const now = performance.now();
+      start ??= now;
+      const elapsed = now - start;
+      if (phase !== phases.at(-1)) phases.push(phase);
+      if (!contact && phase === "vortex" && elapsed >= contactMs) {
+        contact = {phase, elapsedMs: Math.round(elapsed), row: readRow()};
+        onContact(contact);
+      }
+    });
+    observer.observe(canvas, {attributes: true, attributeFilter: ["data-motion"]});
+    const timer = setTimeout(() => finish(true), 15000);
+  });
+}
+
+async function checkDuel({send, evaluate, wait, click}, width, height, mobile) {
+  const expected = report.engine;
+  const viewport = `${width}x${height}`;
+  const run = report.runs[viewport] = {viewport: [width, height], input: mobile ? "touch" : "mouse", stills: []};
+  const motion = 'document.querySelector("#sd-field canvas.sd-world")?.dataset.motion ?? null';
+  async function takeStill(beat) {
+    const phaseBefore = await evaluate(motion);
+    const {data} = await send("Page.captureScreenshot", {format: "png", fromSurface: true});
+    const phaseAfter = await evaluate(motion);
+    const file = `dry-gulch-${viewport}-${beat}.png`;
+    const pixels = Buffer.from(data, "base64");
+    await writeFile(path.join(out, file), pixels);
+    run.stills.push({beat, file, sha256: sha256(pixels), phaseBefore, phaseAfter});
+  }
+  await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile});
+  await send("Emulation.setTouchEmulationEnabled", {enabled: mobile});
+  await send("Emulation.setEmulatedMedia", {features: [{name: "prefers-reduced-motion", value: "no-preference"}]});
+  const url = pathToFileURL(htmlFile);
+  url.search = `wizard=1&seed=${expected.seed}`;
+  await send("Page.navigate", {url: url.href});
+  const press = async selector => {
+    await wait(`document.querySelector(${JSON.stringify(selector)})?.getClientRects().length`);
+    await click(selector, mobile);
+  };
+  const idle = `document.querySelector('#showdown.sd-diorama:not([hidden]) #sd-field canvas.sd-world:not([hidden]):not([data-motion])')`;
+  const status = 'document.querySelector("#sd-status")?.textContent';
+  const logSize = 'document.querySelectorAll("#sd-log li").length';
+  const hand = id => `#sd-hand button[data-card="${id}"]:enabled`;
+  await press("#wizard-duel-dry-gulch:enabled");
+  await wait(`${idle} && ${status} === "Dry Gulch · turn 1 · your turn"`);
+  assert.deepEqual(await evaluate("[innerWidth, innerHeight]"), run.viewport, "duel viewport");
+  for (const action of expected.opening) {
+    const count = await evaluate(logSize);
+    if (action.type === "end") await press("#sd-end:enabled");
+    else {
+      await press(hand(action.cardId));
+      for (const slot of action.tributes) await press(`#sd-board button[data-own="${slot}"]:enabled`);
+    }
+    await wait(`${logSize} > ${count} && ${idle}`);
+  }
+  const {cast} = expected;
+  assert.equal(await evaluate(status), `Dry Gulch · turn ${expected.turn} · your turn`);
+  await press(hand(cast.cardId));
+  const target = `#sd-board button[data-slot="cowboy-${cast.target}"][data-frame="troop"][data-enemy="${cast.target}"]:enabled`;
+  await wait(`document.querySelector('${target}')`);
+  run.before = await evaluate(`(${readDuelRow})()`);
+  assert.deepEqual(run.before, expected.before, "target and bystander before the cast");
+  await takeStill("before");
+  const count = await evaluate(logSize);
+  await evaluate(`window.__sgContact = new Promise(resolve => {
+    window.__sgCast = (${observeDuelCast})(${readDuelRow}, ${expected.contactMs}, resolve);
+  }); true`);
+  await press(target);
+  if (await evaluate("Promise.race([window.__sgContact, window.__sgCast.then(() => null)])")) {
+    await takeStill("contact");
+  }
+  run.animation = await evaluate("window.__sgCast");
+  run.after = await evaluate(`(${readDuelRow})()`);
+  await takeStill("recovery");
+  run.log = await evaluate(`[...document.querySelectorAll('#sd-log li')].slice(${count}).map(li => li.textContent)`);
+  assert.deepEqual(run.log, [expected.log], "one new log line for this cast");
+  assert.deepEqual(run.after, expected.hit, "only the selected Sheriff's orb count drops by one");
+  assert.ok(!run.animation.timedOut, "the cast finished");
+  assert.deepEqual(run.animation.phases, ["play", "vortex", "burial"], "ordinary single-target cast phases");
+  assert.deepEqual(run.animation.contact?.row, expected.hit, "target and bystander at the sampled vortex contact");
+  check(`${viewport} Dry Gulch: Singularity hits only the second Sheriff (3 → 2)`, true, run.animation.contact);
+}
+
 // ---- Run --------------------------------------------------------------------------------------------------
-const report = {schema: SCHEMA, revision: git("rev-parse", "HEAD"),
+const report = {schema: duelMode ? "showdown-singularity-duel/1" : SCHEMA, revision: git("rev-parse", "HEAD"),
   page: {file: path.relative(root, htmlFile) || htmlFile, bytes: html.length, sha256: sha256(html)},
-  chrome: CHROME, viewport: [WIDTH, HEIGHT], engine: null, runs: {}, screenshots: [], exceptions: [], consoleErrors: [],
+  chrome: CHROME, ...(duelMode ? {} : {viewport: [WIDTH, HEIGHT]}), engine: null, runs: {}, screenshots: [], exceptions: [], consoleErrors: [],
   checks: [], limitations: [], pass: false};
 report.page.buildLabelInHtml = report.revision ? html.toString("utf8").includes(report.revision.slice(0, 12)) : false;
 const check = (name, ok, detail) => { report.checks.push({name, pass: Boolean(ok), ...(detail === undefined ? {} : {detail})}); console.log(`${ok ? "ok  " : "FAIL"} - ${name}`); return ok; };
 
-try { report.engine = await engineExpectation(); }
-catch (e) { report.engine = {error: e.message}; }
+if (duelMode) {
+  report.engine = duelExpectation();
+  check("Dry Gulch seed 0: the match snapshots remove one orb at vortex contact (1720 ms)", true);
+} else {
+  try { report.engine = await engineExpectation(); }
+  catch (e) { report.engine = {error: e.message}; }
+}
 
 const chrome = await launchChrome();
 const cdp = await connect(chrome.url);
@@ -192,14 +371,34 @@ try {
     throw Error(`Timed out: ${expression}`);
   };
   // A real mouse press and release at the element's centre; the element must be the topmost hit there.
-  const click = async (selector) => {
+  const click = async (selector, touch = false) => {
     const p = await evaluate(`(()=>{const n=[...document.querySelectorAll(${JSON.stringify(selector)})].find(e=>e.getClientRects().length);if(!n)throw Error('Missing: '+${JSON.stringify(selector)});
       n.scrollIntoView({block:'center'});const b=n.getBoundingClientRect();const x=b.x+b.width/2,y=b.y+b.height/2;
       const hit=document.elementFromPoint(x,y);if(!n.contains(hit))throw Error('Covered: '+${JSON.stringify(selector)});return{x,y};})()`);
+    if (touch) {
+      await send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [p]});
+      await send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+      return;
+    }
     await send("Input.dispatchMouseEvent", {type: "mouseMoved", ...p});
     await send("Input.dispatchMouseEvent", {type: "mousePressed", button: "left", clickCount: 1, ...p});
     await send("Input.dispatchMouseEvent", {type: "mouseReleased", button: "left", clickCount: 1, ...p});
   };
+  const driver = {send, evaluate, wait, click};
+  if (duelMode) {
+    for (const [width, height, mobile] of [[WIDTH, HEIGHT, false], [390, 844, true]]) {
+      try { await checkDuel(driver, width, height, mobile); }
+      catch (error) { check(`${width}x${height} Dry Gulch`, false, error.message); }
+    }
+  } else await checkGallery(driver);
+} catch (e) {
+  fatal = e.message.split("\n")[0];
+} finally {
+  cdp.close();
+  await chrome.close();
+}
+
+async function checkGallery({send, evaluate, wait, click}) {
   const shot = async (name) => {
     const clip = await evaluate(`(()=>{const b=document.querySelector(".sd-gallery-attack").getBoundingClientRect();return{x:b.x,y:b.y,width:b.width,height:b.height,scale:1};})()`);
     const before = await evaluate(READ);
@@ -229,9 +428,10 @@ try {
   await click("#title-screen .sd-open-gallery");
   await wait(`document.querySelector('dialog.sd-gallery')?.open`);
   await click('.sd-gallery-menu [data-art="wizard-singularity"]');
-  await wait(`document.querySelector('.sd-gallery-info h3')?.textContent===${JSON.stringify(TYPES["wizard-singularity"].name)}&&document.querySelectorAll('.sd-gallery-moves [data-attack-mode]').length===2`);
+  await wait(`document.querySelector('.sd-gallery-info h3')?.textContent===${JSON.stringify(TYPES["wizard-singularity"].name)}`);
   const buttons = await evaluate(`[...document.querySelectorAll('.sd-gallery-moves [data-attack-mode]')].map(b=>[b.dataset.attackMode,b.textContent])`);
-  check("gallery opened from its Card gallery button and Singularity offers both previews", JSON.stringify(buttons.map((b) => b[0])) === '["sheriffs","graveyard"]', buttons);
+  check("gallery opened from its Card gallery button and Singularity offers the area and one-target previews",
+    JSON.stringify(buttons.map(([mode]) => mode)) === '["sheriffs","graveyard","targeted"]', buttons);
 
   const all = (list, n, count) => list.length === count && list.every((x) => x === n);
   const reducedNow = () => evaluate(`matchMedia("(prefers-reduced-motion: reduce)").matches`);
@@ -265,7 +465,8 @@ try {
   {
     await evaluate(SAMPLER("sheriffs", 30, 20000));
     await click('.sd-gallery-moves [data-attack-mode="sheriffs"]');
-    const pre = await until((r) => r.motion === "area-vortex" && r.darkness > 0.6 && all(r.cowboyOrbs, 3, 3));
+    const nearPeak = 0.9 * Math.max(0, ...vortexPre.map(({darkness}) => darkness));
+    const pre = await until((r) => r.motion === "area-vortex" && r.darkness >= nearPeak && all(r.cowboyOrbs, 3, 3));
     const preShot = pre ? await shot("singularity-sheriffs-pre-impact") : null;
     const post = await until((r) => r.motion === "area-vortex" && all(r.cowboyOrbs, 2, 3));
     const postShot = post ? await shot("singularity-sheriffs-post-impact") : null;
@@ -299,6 +500,19 @@ try {
     {engine: report.engine.graveyard?.after, browser: {graveyard: gFinal?.wizardGrave, orbs: gFinal?.wizardOrbs}});
   const burial = await shot("singularity-graveyard-post-burial");
   report.runs.graveyardShot = {file: burial.file, consistent: burial.readAfter.wizardGrave === 1 && !burial.readAfter.wizardNames.includes(skeleton)};
+
+  const targeted = await replay("targeted");
+  const vortex = targeted.samples.filter((x) => x.afterClick && x.motion === "vortex");
+  const {before, after} = report.engine.targeted;
+  const matches = (observed, expected) => JSON.stringify(observed) === JSON.stringify(expected);
+  const impact = vortex.findIndex((x) => matches(x.cowboyOrbs, after));
+  const final = targeted.samples.at(-1);
+  report.runs.targeted = {before, after, firstImpact: vortex[impact] ?? null, final};
+  check("One target: the pre-contact and post-contact orb counts match the live spell's engine example",
+    impact > 0 && vortex.slice(0, impact).every((x) => matches(x.cowboyOrbs, before)) &&
+    vortex.slice(impact).every((x) => matches(x.cowboyOrbs, after)) && matches(final.cowboyOrbs, after),
+    report.runs.targeted);
+  await shot("singularity-one-target-result");
 
   // 3. Reduced motion: the same two buttons, final outcomes without an area-vortex phase.
   await send("Emulation.setEmulatedMedia", {features: [{name: "prefers-reduced-motion", value: "reduce"}]});
@@ -337,7 +551,7 @@ try {
       !stopped.phase && stopped.modelVisible && stopped.label === "Watch all troops", stopped);
     if (!stopped.phase) {
       await click('.sd-gallery-menu [data-art="wizard-singularity"]');
-      await wait('document.querySelectorAll(".sd-gallery-moves [data-attack-mode]").length === 2');
+      await wait('document.querySelector(".sd-gallery-moves [data-attack-mode=targeted]")');
       check("the gallery stays usable after stopping the reel", true);
     }
   }
@@ -366,20 +580,17 @@ try {
     check("opening Camp from the title clears the previous duel room",
       entered.camp && entered.openRoom === null && entered.focused === "camp-start-trail", entered);
   }
-} catch (e) {
-  fatal = e.message.split("\n")[0];
-} finally {
-  cdp.close();
-  await chrome.close();
 }
 
 check("no page exceptions", report.exceptions.length === 0, report.exceptions);
 check("no console errors", report.consoleErrors.length === 0, report.consoleErrors);
 if (fatal) check(`run completed without a thrown error`, false, fatal);
-report.limitations.push("Headless Chrome on this machine, real requestAnimationFrame timing (no virtual clock); frame counts vary between runs.",
+if (duelMode) report.limitations.push("The duel buttons expose resolved orbs immediately. The browser samples those labels during the vortex at or after the reviewed contact. The pre-contact and hit orb counts come from the seeded match beats. The WebGL pip transition is not measured.");
+else report.limitations.push("Headless Chrome on this machine, real requestAnimationFrame timing (no virtual clock); frame counts vary between runs.",
   "Screenshots are polled captures with a label read immediately before and after each; the pass verdict rests on the per-frame samples, not on the PNGs.",
   "A scripted run supports displayed values and sequence only; appearance needs rendered review and clarity needs a human playtest.");
 report.pass = report.checks.every((c) => c.pass);
-await writeFile(path.join(out, "singularity.json"), JSON.stringify(report, null, 2) + "\n");
-console.log(`${report.pass ? "PASS" : "FAIL"} · revision ${report.revision} · html sha256 ${report.page.sha256} · ${path.join(path.relative(root, out), "singularity.json")}`);
+const receipt = path.join(out, duelMode ? "singularity-duel.json" : "singularity.json");
+await writeFile(receipt, JSON.stringify(report, null, 2) + "\n");
+console.log(`${report.pass ? "PASS" : "FAIL"} · revision ${report.revision} · html sha256 ${report.page.sha256} · ${path.relative(root, receipt)}`);
 process.exitCode = report.pass ? 0 : 1;

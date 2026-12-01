@@ -37,9 +37,13 @@
 //   saves       post-Trail save plus a lane veteran's keepsake: a pasted code previews, Cancel changes
 //               nothing, Replace loads it; Start over (confirm accepted) resets Showdown progress only:
 //               cvw-player-v1 and the keepsake record are byte-identical and the keepsake still shown.
+//   transfer    two fresh profiles on one origin, no fixture: the first wins Boot Hill by clicks and claims the offered
+//               card, and its Camp code is pasted into the second (Save code, Load, Replace). That code cut short is
+//               refused there before and after the import with storage byte-identical; the imported save, the code
+//               and the Camp's Trail, next stop and cards equal the source's, and a reload keeps them.
 //
-// bo3 and hotseat also run on the illustrated build (node scripts/build-graybox.mjs --diorama --contest, then
-//   MODES=bo3,hotseat node scripts/browser-showdown-modes-check.mjs dist/cowboys-vs-wizards-showdown-3d.html):
+// bo3, hotseat and transfer also run on the illustrated build (node scripts/build-graybox.mjs --diorama --contest, then
+//   MODES=bo3,hotseat,transfer node scripts/browser-showdown-modes-check.mjs dist/cowboys-vs-wizards-showdown-3d.html):
 // Open range is a Camp room there. On both builds the status line carries the live tally (game N of 3 and the score)
 // on each game's first board and after each result; the illustrated table also draws it on screen, out of the
 // accessibility tree, and never behind the curtain. After each result it draws a headline that crosses no result
@@ -53,7 +57,8 @@ import {mkdir, mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
 import path from "node:path";
 import {TYPES} from "../src/game/showdown/cards.js";
 import {BOUNTIES, DECK_SIZE, HUNTS, RIVALS, choose, newSave, openPack, settle, trailDone} from "../src/game/showdown/progress.js";
-import {encodeSave} from "../src/game/showdown/savecode.js";
+import {decodeSaveCode, describeSave, encodeSave} from "../src/game/showdown/savecode.js";
+import {TRAIL} from "../src/game/showdown/trail.js";
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
 import {INHERITED_KEY} from "../src/game/showdown/inherited.js";
 import {PLAYTEST_KEY} from "../src/match/showdown-playtest.js";
@@ -399,6 +404,21 @@ async function session(label) {
     return offer[0];
   };
   const toCamp = async () => { await press(byText("/^Back to camp$/"), "Back to camp"); await wait(`Boolean(camp())`, "the Camp"); };
+  // Brings a Camp element on screen by clicks: the illustrated Camp keeps it in a room opened from its map control
+  // (camp-outpost.js); the graybox keeps the save code in a closed <details> opened by its summary.
+  const reveal = async (id, what) => {
+    const at = `document.getElementById(${JSON.stringify(id)})`;
+    const room = await evaluate(`${at}.closest('dialog.camp-outpost:not([open])')?.id??null`);
+    if (room) await press(`document.querySelector('[aria-controls="${room}"]')`, `the room for ${what}`);
+    else if (await evaluate(`Boolean(${at}.closest('details:not([open])'))`)) await press(`${at}.closest('details').querySelector('summary')`, what);
+    await wait(`vis(${at})`, what);
+  };
+  // Replaces the save code box's text with a pasted code: a click into it, select all, then the text arrives as input.
+  const paste = async (code) => {
+    await click("#camp-code");
+    await evaluate(`(document.getElementById('camp-code').select(),true)`);
+    await send("Input.insertText", {text: code});
+  };
 
   // A real key press over the DevTools protocol, to whatever has focus.
   const key = async (name) => {
@@ -407,7 +427,7 @@ async function session(label) {
     await send("Input.dispatchKeyEvent", {type: "keyUp", key: name, code: name, windowsVirtualKeyCode: code});
   };
   return {focusAt, focusLog, assertReadyFocused, assertTableFocused, key, send, evaluate, wait, press, click, byText, text, shot, storage, progress, seedStorage, load, openCamp, tile, tileState, startFrom,
-    winSolo, playGame, takeOffer, toCamp, assertCurtain, assertSeries, assertHeadlineClear, curtainUp, check, run, dialogs: () => dialogs,
+    winSolo, playGame, takeOffer, toCamp, reveal, paste, assertCurtain, assertSeries, assertHeadlineClear, curtainUp, check, run, dialogs: () => dialogs,
     close: async () => { cdp.close(); await chrome.close(); }};
 }
 
@@ -862,12 +882,7 @@ const RUNS = {
     await s.evaluate(`document.getElementById('camp-save').open=true`);
     // Paste another save (a new player's at Trail 2), preview, Cancel.
     const other = (() => { let v = newSave(); for (let i = 0; i < 2; i += 1) { v = settle(v, "trail", true).save; v = choose(v, v.offer[0]); } return v; })();
-    const paste = async (code) => {
-      await s.click("#camp-code");
-      await s.evaluate(`(document.getElementById('camp-code').select(),true)`);
-      await s.send("Input.insertText", {text: code});
-    };
-    await paste(encodeSave(other));
+    await s.paste(encodeSave(other));
     await s.click("#camp-load");
     await s.wait(`vis(document.getElementById('camp-code-preview'))`, "the preview");
     assert.match(await s.text("#camp-code-preview-text"), /Trail 2 of 6 won/);
@@ -881,13 +896,13 @@ const RUNS = {
     assert.equal(await s.text("#camp-code-note"), "Loaded.");
     assert.deepEqual(await s.progress(), other);
     // A damaged code changes nothing.
-    await paste("not a code");
+    await s.paste("not a code");
     await s.click("#camp-load");
     assert.match(await s.text("#camp-code-note"), /Nothing was changed\.$/);
     assert.deepEqual(await s.progress(), other);
     s.check("Save code: preview, Cancel and a damaged code change nothing; Replace loads the pasted progress", {loaded: other.wins});
     // The preview was prepared before another writer advanced this career.
-    await paste(encodeSave(postTrail));
+    await s.paste(encodeSave(postTrail));
     await s.click("#camp-load");
     await s.wait(`vis(document.getElementById('camp-code-preview'))`, "the pending replacement");
     const newer = settle(other, "trail", true).save;
@@ -918,6 +933,83 @@ const RUNS = {
     await s.shot("started-over");
     s.check("Start over (confirm accepted) resets Showdown progress and the report only; cvw-player-v1 and the keepsake record unchanged; keepsake still shown",
       {keys: Object.keys(after)});
+  },
+
+  async transfer(s) {
+    // Source: a fresh profile, nothing seeded, wins Boot Hill by clicks and claims the first offered card (as rival does).
+    const [boot, next] = TRAIL;
+    const {seed, results} = await s.winSolo(s.tile(boot.name), boot.name);
+    const took = await s.takeOffer();
+    await s.toCamp();
+    const save = replay(newSave(), "trail", results);
+    assert.deepEqual(await s.progress(), save, "stored progress equals progress.js for the same results");
+    assert.deepEqual([save.wins, save.offer, save.collection[took] > 0], [1, null, true], "one Boot Hill win, its card claimed");
+    // What the Camp shows for a career: each Trail tile (label, locked or not), the next stop and the cards. Text content,
+    // so a room the illustrated Camp keeps closed reads the same as an open one.
+    const campView = (x) => x.evaluate(`({trail:[...document.querySelectorAll('#camp-trail button')].map(n=>[n.textContent.replace(/\\s+/g,' ').trim(),n.disabled]),
+      next:document.getElementById('camp-next')?.textContent??null,cards:document.getElementById('camp-collection').textContent})`);
+    const view = await campView(s);
+    assert.deepEqual([view.trail[0][0].startsWith(`✓ ${boot.name}`), view.trail[0][1], view.trail[1][1], view.next],
+      [true, true, false, `Next: click ${next.name} to play it.`], JSON.stringify(view));
+    await s.reveal("camp-code", "the save code");
+    const code = await s.evaluate(`document.getElementById('camp-code').value`);
+    assert.equal(code, encodeSave(save), "the Camp's code is this career's progress");
+    s.check(`Source profile: ${boot.name} won by clicks (seed ${seed}, ${results.length} game(s)), ${nameOf(took)} claimed; the Camp shows its ${code.length}-character code`,
+      {seed, results, took, save});
+
+    // A copy cut short anywhere is refused by the decoder. The page gets the code with its last 8 characters lost: still a
+    // multiple of 4 long, so it passes the Base64 shape test and is refused for the JSON inside.
+    for (let n = 0; n < code.length; n += 1) assert.equal(decodeSaveCode(code.slice(0, n)).ok, false, `the first ${n} characters are refused`);
+    const cut = code.slice(0, -8);
+    const refusal = `${decodeSaveCode(cut).reason} Nothing was changed.`;
+
+    // Destination: a second fresh Chrome profile on the same origin, so the save can only arrive through the code.
+    const d = await session("transfer-destination");
+    try {
+      await d.load();
+      await d.openCamp();
+      assert.equal((await d.storage())[SAVE_KEY], undefined, "the second profile starts with no Showdown save");
+      await d.reveal("camp-code", "the save code");
+      // Pastes the cut code and presses Load: the decoder's reason, no preview, and storage byte-identical.
+      const refuse = async (when) => {
+        const before = await d.storage();
+        await d.paste(cut);
+        await d.click("#camp-load");
+        assert.equal(await d.text("#camp-code-note"), refusal, `the refusal ${when}`);
+        assert.equal(await d.evaluate(`vis(document.getElementById('camp-code-preview'))`), false, `no preview ${when}`);
+        assert.deepEqual(await d.storage(), before, `storage byte-identical ${when}`);
+      };
+      await refuse("before the import");
+      d.check(`All ${code.length} shorter prefixes of the code are refused by decodeSaveCode; on the new profile the cut code (${cut.length} of ${code.length} characters) reads "${refusal}" and stores nothing`);
+      await d.paste(code);
+      await d.click("#camp-load");
+      await d.wait(`vis(document.getElementById('camp-code-preview'))`, "the preview");
+      assert.equal(await d.text("#camp-code-preview-text"),
+        `This code holds: ${describeSave(save)} You have: ${describeSave(newSave())} Replace your progress in this browser with it?`);
+      await d.click("#camp-code-replace");
+      await d.wait(`!vis(document.getElementById('camp-code-preview'))`, "the replacement");
+      assert.equal(await d.text("#camp-code-note"), "Loaded.");
+      assert.deepEqual(await d.progress(), save, "the destination stores the source's progress");
+      assert.equal(await d.evaluate(`document.getElementById('camp-code').value`), code, "and its Camp shows the same code");
+      await refuse("after the import");
+      d.check("Load previews the source's save against a new career; Replace stores it and shows the same code; the cut code is then refused with the imported progress byte-identical",
+        describeSave(save));
+      await d.load();
+      await d.openCamp();
+      assert.deepEqual(await d.progress(), save, "kept after a reload");
+      assert.deepEqual(await campView(d), view, "the Camp shows the source's Trail, next stop and cards");
+      await d.reveal("camp-collection", "your cards");
+      const cards = await d.evaluate(`txt(document.getElementById('camp-collection'))`);
+      // Boot Hill's pay and the claimed card, at the copies the source owns (one entry when the offer repeats the pay).
+      const owned = [...new Set([...boot.reward.map(([type]) => type), took])].map((type) => `${nameOf(type)} ×${save.collection[type]}`);
+      for (const entry of owned) assert.ok(cards.includes(entry), `${entry} listed: ${cards}`);
+      await d.shot("imported");
+      d.check(`After a reload: ${boot.name} won and ${next.name} open as on the source; ${owned.join(", ")} (Boot Hill's pay and the claimed ${nameOf(took)}) on screen in the collection`,
+        {view, cards});
+    } catch (error) {
+      await d.shot("failure").catch(() => {});
+      throw error;
+    } finally { await d.close(); }
   },
 };
 
