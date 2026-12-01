@@ -12,9 +12,10 @@
 // after the attack has played, after the kept attack line, without moving focus; never before, never on Boot Hill. A
 // pointer run then takes the Fight, Restart this duel, the Ride, leaves mid-attack and plays the challenge again.
 // Phones last: 375 x 667 portrait and 667 x 375 landscape (mobile metrics, device pixel ratio 2, touch emulation), every
-// input a touchscreen tap at the control's centre after a hit test, seen by the page as pointerType "touch": title Play,
+// input a touchscreen tap, seen by the page as pointerType "touch": title Play,
 // Campaign, Boot Hill (?seed=0), summon the Sheriff, End turn, Deadeye on its target, Billy paying the Sheriff as tribute
-// and attacking, then Back to camp and Main menu. End turn and Back to camp must be on the first screen. Screenshots go
+// and attacking, then Back to camp and Main menu. In landscape, tap both sides of the two-Skeleton overlap on fresh
+// seed-zero deals and check each slot's orbs. End turn and Back to camp must be on the first screen. Screenshots go
 // to outDir. This is Chrome's emulation, not Safari, not an iPhone and not a human.
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
@@ -412,6 +413,10 @@ try {
   // 7. Phones by touch, from the title to a played Boot Hill turn and back. The deal is ?seed=0, as above.
   report.phone = [];
   const reported = (pattern) => wait(`${pattern}.test(document.getElementById('sd-feedback').textContent)`);
+  const touchAt = async (x, y) => {
+    await send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x, y}]});
+    await send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+  };
   // A control on the first screen: its whole box in the viewport at scroll 0, its centre on top, 44 x 44 or more and
   // any caption it draws inside its box (icon buttons draw none: font-size 0).
   const firstScreen = (selector) => evaluate(`(()=>{const n=document.querySelector(${JSON.stringify(selector)}),b=n.getBoundingClientRect(),t=document.createRange();
@@ -457,8 +462,7 @@ try {
         assert.ok(hit.size.every((dimension) => dimension >= 44),
           `${at}: ${selector} offers a 44 × 44 CSS px board target: ${JSON.stringify(hit)}`);
       }
-      await send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x: hit.x, y: hit.y}]});
-      await send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+      await touchAt(hit.x, hit.y);
       assert.equal(await evaluate(`window.__pointer`), "touch", `${at}: the page saw the tap on ${selector} as touch`);
     };
     phone.title = await firstScreen("#menu-challenge");
@@ -474,6 +478,52 @@ try {
     await shot("1-boot-hill");
     for (const c of [phone.duel.end, phone.duel.home]) {
       assert.ok(c.scrollY === 0 && c.inView && c.onTop && c.box[2] >= 44 && c.box[3] >= 44 && c.captionFits, `${at}: ${c.selector} is on the first screen, on top, 44 x 44 or more, caption inside: ${JSON.stringify(c)}`);
+    }
+    if (width > height) {
+      const wizardOrbs = () => evaluate(`[0, 1].map(slot => parseInt(document.getElementById('sd-troop-wizard-' + slot)
+        .querySelector('.sd-orbs').getAttribute('aria-label'), 10))`);
+      const bootHillTurn = (turn) => wait(`document.getElementById('sd-status').textContent === 'Boot Hill · turn ${turn} · your turn'`);
+      phone.overlap = [];
+      for (const [slot, point] of [{x: 429, y: 127}, {x: 418, y: 138}].entries()) {
+        for (const turn of [3, 5]) {
+          await tap("#sd-end");
+          await bootHillTurn(turn);
+        }
+        await tap('#sd-hand [data-card^="cowboy-deadeye-"]:enabled');
+        await wait("!document.getElementById('sd-cancel').hidden");
+        const targets = await evaluate(`(() => {
+          scrollTo(0, 0);
+          window.__overlapClick = null;
+          addEventListener('click', e => {
+            window.__overlapClick = {slot: e.target.closest('button')?.dataset.slot ?? null, x: e.clientX, y: e.clientY,
+              pointerType: e.pointerType, trusted: e.isTrusted, detail: e.detail};
+          }, {capture: true, once: true});
+          return [...document.querySelectorAll('.sd-diorama #sd-board button[data-enemy]:enabled')].map(b => ({
+            slot: b.dataset.slot, name: b.querySelector('strong').textContent, box: b.getBoundingClientRect().toJSON()
+          }));
+        })()`);
+        assert.deepEqual(targets.map(t => [t.slot, t.name]), [["wizard-0", "Skeleton"], ["wizard-1", "Skeleton"]]);
+        const before = await wizardOrbs();
+        assert.deepEqual(before, [3, 3], "both Skeletons start at full health");
+        await touchAt(point.x, point.y);
+        await wait("window.__overlapClick");
+        const click = await evaluate("window.__overlapClick");
+        const after = await wizardOrbs();
+        phone.overlap.push({slot, point, targets, click, before, after});
+        assert.ok(click.trusted && click.pointerType === "touch" && click.detail > 0 && targets.some(t => t.slot === click.slot),
+          `expected a native touch click on a legal Skeleton: ${JSON.stringify(click)}`);
+        for (const {x, y} of [point, click]) {
+          const distances = targets.map(({box}) => {
+            assert.ok(x >= box.left && x < box.right && y >= box.top && y < box.bottom, `(${x}, ${y}) outside ${JSON.stringify(box)}`);
+            return Math.hypot(x - (box.left + box.width / 2), y - (box.top + box.height / 2));
+          });
+          assert.ok(distances[slot] > 0 && distances[slot] < distances[1 - slot], `(${x}, ${y}) must be off-center and nearer wizard-${slot}`);
+        }
+        assert.deepEqual(after, slot === 0 ? [2, 3] : [3, 2], `Deadeye should hit wizard-${slot} for ${JSON.stringify(click)}`);
+        check(`${at} touch: Deadeye removes an orb from wizard-${slot} on its side of the overlap`);
+        await tap("#sd-restart");
+        await bootHillTurn(1);
+      }
     }
     // Summon, End turn, a legal target (Deadeye), a card (the Sheriff paid for Billy), an attack.
     await tap('#sd-hand [data-card^="cowboy-sheriff-"]');

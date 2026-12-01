@@ -687,8 +687,31 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     if (next && next !== document.activeElement) next.focus();
   }
 
+  function clickedButton(event) {
+    const nativeButton = event.target.closest("button");
+    const projected = ".sd-diorama #sd-board button:is([data-slot], [data-base]):enabled";
+    if (!event.isTrusted || event.pointerType !== "touch" || event.detail === 0 || !nativeButton?.matches(projected)) return nativeButton;
+
+    const {clientX, clientY} = event;
+    let hits = 0, nearest = nativeButton, shortest = Infinity;
+    for (const button of root.querySelectorAll(projected)) {
+      const box = button.getBoundingClientRect();
+      if (clientX < box.left || clientX >= box.right || clientY < box.top || clientY >= box.bottom) continue;
+      const {opacity, pointerEvents, visibility} = getComputedStyle(button);
+      if (opacity === "0" || pointerEvents === "none" || visibility !== "visible") continue;
+      hits++;
+      const distance = Math.hypot(clientX - (box.left + box.width / 2), clientY - (box.top + box.height / 2));
+      // Ties keep the native target if possible, then the first button in board order.
+      if (distance < shortest || (distance === shortest && button === nativeButton)) {
+        nearest = button;
+        shortest = distance;
+      }
+    }
+    return hits > 1 ? nearest : nativeButton;
+  }
+
   root.addEventListener("click", (event) => {
-    const b = event.target.closest("button");
+    const b = clickedButton(event);
     if (b?.id === "sd-listen" && !b.disabled) {
       if (listen.on) stopListening();
       else if (listen.start(`Listen is on. ${mayListen() ? statusText() : ""}`.trim())) listenLabel();
