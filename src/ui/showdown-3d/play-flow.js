@@ -85,16 +85,17 @@ export function mountPlayFlow(board, {titleLaunch, getTrail, onCampaign, onEvenF
     body.querySelector(`[data-mode="${previous}"]`).focus();
   }
 
+  function openModes(opener) {
+    room.toggleAttribute("data-title-flow", opener !== launch);
+    showModes();
+    rules = "1";
+    room.showModal();
+    body.querySelector("button").focus();
+  }
   for (const opener of [launch, titleLaunch].filter(Boolean)) {
     opener.setAttribute("aria-haspopup", "dialog");
     opener.setAttribute("aria-controls", room.id);
-    opener.addEventListener("click", () => {
-      room.toggleAttribute("data-title-flow", opener === titleLaunch);
-      showModes();
-      rules = "1";
-      room.showModal();
-      body.querySelector("button").focus();
-    });
+    opener.addEventListener("click", () => openModes(opener));
   }
   back.addEventListener("click", goBack);
   room.addEventListener("cancel", (event) => {
@@ -127,4 +128,5 @@ export function mountPlayFlow(board, {titleLaunch, getTrail, onCampaign, onEvenF
       else onEvenFight(rules, stage, keyboard);
     }
   });
+  return openModes;
 }

@@ -248,7 +248,7 @@ export function bindTableUI(root) {
     hand.inert = false;
     table.classList.remove("table-resolved");
     root.classList.remove("table-resolved");
-    if (!goHome.matches("[data-return-wanted], [data-return-book]")) goHome.textContent = "Back to camp";
+    if (!goHome.matches("[data-return-wanted], [data-return-book], [data-return-title]")) goHome.textContent = "Back to camp";
     prompt.textContent = "";
     cover.removeAttribute("title");
     prompt.hidden = turn.hidden = series.hidden = headline.hidden = true;
@@ -281,7 +281,7 @@ export function bindTableUI(root) {
       headline.textContent = result.querySelector("[data-capture-title]")?.textContent ?? (result.querySelector("[data-choose]")
         ? "Choose a card"
         : (added?.textContent.split(":")[0] ?? status.textContent.split(" · ")[0]));
-      if (!goHome.matches("[data-return-wanted], [data-return-book]")) goHome.textContent = "Camp";
+      if (!goHome.matches("[data-return-wanted], [data-return-book], [data-return-title]")) goHome.textContent = "Camp";
       prompt.textContent = ended ? "" : compactSelectionPrompt(originalPrompt.textContent, view.evenFight);
       prompt.hidden = !prompt.textContent;
       cover.title = cover.hidden || ended ? "" : originalPrompt.textContent;
