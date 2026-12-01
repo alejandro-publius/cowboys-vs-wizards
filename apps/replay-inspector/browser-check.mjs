@@ -69,6 +69,13 @@ export async function checkReplayInspector({open, evaluate, wait, send, press, t
   const before = result.baseline.steps[index - 1]?.view ?? result.baseline.initialView;
   const slot = before.sides.wizard.board.findIndex(troop => troop?.cardId === record.targetId);
   assert.ok(slot >= 0, "Bone Wall occupied a slot before Billy attacked");
+  const change = await evaluate(`(() => {
+    const sheet = document.querySelector("#difference");
+    const row = [...sheet.querySelectorAll("tbody tr")].find(tr => tr.cells[0].textContent === "Wizards · Slot ${slot + 1}");
+    return sheet.hidden || !row ? [] : [...row.cells].slice(1).map(cell => cell.innerText);
+  })()`);
+  assert.equal(change[0], "Empty", "the original rule clears Bone Wall in the first-divergence comparison");
+  assert.match(change[1], /Bone Wall\s+1 orb\b/, "the proposed rule keeps Bone Wall in that same comparison");
   for (const side of sides) {
     const panel = `document.querySelector('#${side}')`;
     assert.match(await evaluate(`${panel}.querySelector('.events').innerText`), /Billy.*Bone Wall/i);
@@ -78,6 +85,7 @@ export async function checkReplayInspector({open, evaluate, wait, send, press, t
   }
   await activateByKey("#previous");
   await wait(`location.hash === '#move=${move - 1}'`);
+  assert.ok(await evaluate("document.querySelector('#difference').hidden"), "stepping back clears the first-divergence comparison");
   await open(`replay/#move=${move}`);
   await wait(`Number(document.querySelector('#move').value) === ${move}`);
   await tabTo("#move");
