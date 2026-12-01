@@ -190,12 +190,14 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   // best 3 plays a best of three. players 2: two people on one screen, starter decks, nothing saved.
   // seat "wizard" (solo): the human plays the Wizards. Its campaign, if any, comes with this start; without one the
   // Wizard seat settles nothing. The Cowboy seat keeps the mount's campaign unless another is passed.
-  function start(nextDuel, dealSeed, {players: seats = 1, best = 1, seat: side = "cowboy", campaign: own, lesson: rematch = null, fromWanted = false, fromBook = false} = {}) {
+  function start(nextDuel, dealSeed, {players: seats = 1, best = 1, seat: side = "cowboy", campaign: own, lesson: rematch = null,
+    fromWanted = false, fromBook = false, fromTitle = false} = {}) {
     const opener = document.activeElement; // the control that opened this duel, read before the deal
     [duel, players, seat] = [nextDuel, seats, seats === 1 ? side : "cowboy"];
     $("sd-home").toggleAttribute("data-return-wanted", fromWanted);
     $("sd-home").toggleAttribute("data-return-book", fromBook);
-    $("sd-home").textContent = fromBook ? "Back to book" : fromWanted ? "Back to Wanted" : "Back to camp";
+    $("sd-home").toggleAttribute("data-return-title", fromTitle);
+    $("sd-home").textContent = fromTitle ? "Back to title" : fromBook ? "Back to book" : fromWanted ? "Back to Wanted" : "Back to camp";
     $("sd-home").setAttribute("aria-label", $("sd-home").textContent);
     lesson = rematch && seats === 1 && seat === "cowboy" && best === 1 ? rematch : null;
     camp = lesson || fromBook || duel.kind === "even-fight" ? null : own ?? (seat === "cowboy" ? campaign : null);
@@ -534,6 +536,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     const shared = !solo() && Boolean(view.result);
     const options = session.legal();
     const mine = options.length > 0;
+    root.toggleAttribute("data-opening-decision", atChallengeOpening);
     const attacking = pick?.troop !== undefined;
     const kind = pick?.card ? cardOf(pick.card).kind : null;
     const aims = new Set(attacking ? options.filter((a) => a.type === "attack" && a.slot === pick.troop).map((a) => a.target)
@@ -541,6 +544,11 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     const carriers = new Set(kind === "gear" ? playsOf(pick.card).map((a) => a.slot) : []);
     // Legal attacks describe the outcome as well as the shared aiming prompt.
     const aiming = attacking || kind === "spell" ? ' aria-describedby="sd-prompt"' : "";
+    if (atChallengeOpening) {
+      $("sd-lesson").textContent = attacking && aims.has("base") && aims.size > 1
+        ? "Fight an enemy troop, or ride past to hit the Wizard Base."
+        : duel.lesson;
+    }
     const targetDescription = (target) => attacking && aims.has(target)
       ? ` aria-describedby="${previewId(target)} sd-prompt"` : aiming;
 
@@ -641,6 +649,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     if (canCover && view.evenFight) $("sd-prompt").append(" Spells cannot hit a troop in cover.");
     $("sd-end").hidden = Boolean(r);
     $("sd-end").disabled = !options.some((a) => a.type === "end");
+    $("sd-end").toggleAttribute("data-only-action", options.length === 1 && options[0].type === "end");
     showChallengeChoices();
     $("sd-cover").hidden = !canCover;
     $("sd-cancel").hidden = !pick;
