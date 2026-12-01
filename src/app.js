@@ -10,6 +10,7 @@ import replayLessons from "../apps/replay-room/src/lessons.json";
 import {TRAIL} from "./game/showdown/trail.js";
 import {parseDealSeed} from "./game/showdown/seed.js";
 import {EVEN_FIGHT_MODES, evenFightDuel, evenFightFromQuery} from "./match/showdown-even-fight.js";
+import {arcPreview} from "./match/showdown-arc-preview.js";
 
 const node = (id) => document.getElementById(id);
 
@@ -50,7 +51,10 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   // K-096: a direct practice or Wizard preview visit writes no Cowboy key until the player chooses the Camp
   // (campaign.enter() in toCamp).
   const directBook = diorama && query.get("book") === "1";
-  const campaign = createCampaign(storage, {deferImport: practice !== null || wizard || directRoom || directBook || evenFight !== null});
+  const previewId = query.get("arc-preview");
+  const arcDuel = diorama && previewId && !["turn", "outrider", "practice", "wizard", "lesson", "saloon", "replay", "room", "book", "even-fight"]
+    .some(key => query.has(key)) ? arcPreview(previewId) : null;
+  const campaign = createCampaign(storage, {deferImport: practice !== null || wizard || directRoom || directBook || evenFight !== null || Boolean(arcDuel)});
   // The Wizard preview's own save (cvw-showdown-wizard-preview-v1); creating it only reads that key.
   const preview = createWizardPreview(storage);
   // One line per finished solo game for the Camp's playtest report, under the prototype's key.
@@ -418,6 +422,10 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   if (practice !== null) openPractice(practice);
   if (wizard) toWizard();
   if (evenFight !== null) openEvenFight(evenFight);
+  if (arcDuel) {
+    showOnly(screen);
+    showdown.start({...evenFightDuel(), ...arcDuel}, seedFor(), EVEN_FIGHT_MODES.two);
+  }
   if (query.get("lesson") === "saved" && !["turn", "outrider", "practice", "wizard"].some((key) => query.has(key))) openSavedLesson();
   if (!["turn", "outrider", "practice", "wizard", "lesson"].some((key) => query.has(key))) {
     if (outpost && query.get("saloon") === "review") {

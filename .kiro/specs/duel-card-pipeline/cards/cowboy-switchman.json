@@ -1,0 +1,1 @@
+{ "type": "cowboy-switchman", "side": "cowboy", "order": 17, "name": "Switchman", "kind": "troop", "stars": 3, "health": 2, "attack": 1, "showdownOnly": true, "showdown": { "rarity": "legendary", "tag": "Lawman", "keys": ["quickdraw"] } }
