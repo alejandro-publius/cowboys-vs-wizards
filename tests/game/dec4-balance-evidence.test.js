@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {DECKS, TYPES, typeOf} from "../../src/game/showdown/cards.js";
 import {createShowdown, playTurn} from "../../src/game/showdown/rules.js";
-import {buildReport, combine, coverageOf, playDeals, reportProblems, rerunProblems, sha256, tally} from "../../scripts/balance-evidence.mjs";
+import {buildReport, cardStudy, combine, coverageOf, playDeals, reportProblems, rerunProblems, sha256, tally} from "../../scripts/balance-evidence.mjs";
 
 const engine = {createShowdown, playTurn, TYPES, DECKS, typeOf};
 const ids = {tree: "b".repeat(40), specBlob: "c".repeat(40)};
@@ -41,6 +41,39 @@ test("per-card counts are separate from the faction result: in-deck rates are th
   assert.equal(coverage.inDeck, deckTypes.size);
   assert.deepEqual(coverageOf(perCard), coverage);
   assert.ok(!("cards" in twoDeals), "the scorecard's cards field is not filled from faction or biased counts");
+});
+
+test("the drawn-win denominator distinguishes a burned Hex from a draw and includes a Scout draw", () => {
+  const {engine: study} = cardStudy(engine, "cowboy-sheriffs-office");
+  const hexEvents = [], deadeyeDraws = [];
+  const observed = {...study, playTurn(state, level, watch) {
+    return study.playTurn(state, level, (before, applied) => {
+      for (const event of applied.events) {
+        if (event.type !== "draw" && event.type !== "burn") continue;
+        const card = before.sides[event.side].deck[0];
+        if (card === "wizard-hex-1") hexEvents.push([before.first, event.type]);
+        if (card === "cowboy-deadeye-1" && event.type === "draw") {
+          deadeyeDraws.push([before.first, before.active, event.side]);
+        }
+      }
+      watch(before, applied);
+    });
+  }};
+  const {perCard} = playDeals(observed, 70011, 1);
+  assert.deepEqual(hexEvents, [["cowboy", "burn"], ["wizard", "draw"]]);
+  assert.deepEqual(perCard["wizard-hex"].drawn, {games: 1, wins: 0, draws: 0});
+  assert.deepEqual(deadeyeDraws, [["wizard", "cowboy", "cowboy"]]);
+  assert.deepEqual(perCard["cowboy-deadeye"].drawn, {games: 1, wins: 1, draws: 0});
+  // Both opening hands contain two Sheriffs. Each seat contributes just once.
+  assert.deepEqual(perCard["cowboy-sheriff"].drawn, {games: 2, wins: 2, draws: 0});
+});
+
+test("the last uint32 deal is valid, but wrapping the seed cannot create distinct duel evidence", () => {
+  const last = make(0xffffffff, 1);
+  assert.deepEqual(reportProblems(last), []);
+  assert.throws(() => playDeals(engine, 0xffffffff, 2), /uint32/);
+  const alias = {...twoDeals, seeds: {...twoDeals.seeds, from: 2 ** 32, to: 2 ** 32 + 1}};
+  assert.ok(reportProblems(alias).some(message => message.includes("uint32")));
 });
 
 test("corrupt receipts are rejected with a reason", () => {
@@ -120,4 +153,18 @@ test("empty evidence is 0 duels with every card unknown, never a pass", () => {
   assert.equal(result.uniqueGames, 0);
   assert.deepEqual(result.groups, []);
   assert.equal(result.problems.length, 1);
+});
+
+test("full study replay rejects a card win count that differs from the draws", () => {
+  const control = copy(twoDeals);
+  control.cardStudy = {metric: "owner wins among games drawn", focus: "control"};
+  control.cards = Object.fromEntries(Object.entries(control.perCard)
+    .filter(([, row]) => row.drawn.games)
+    .map(([type, {drawn}]) => [type, {games: drawn.games, wins: drawn.wins}]));
+  assert.deepEqual(reportProblems(control), []);
+  assert.deepEqual(rerunProblems(control, engine), []);
+  const measured = Object.values(control.cards)[0];
+  measured.wins = measured.wins ? 0 : 1;
+  assert.ok(reportProblems(control).includes("study card estimates differ from recorded draw counts"));
+  assert.ok(rerunProblems(control, engine).includes("card win rates differ from a full replay"));
 });

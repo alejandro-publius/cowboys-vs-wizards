@@ -6,9 +6,10 @@
 
 | Kiro use | What we verified |
 | --- | --- |
+| Illustrated Boot Hill by keyboard | Kiro CLI gave board slots an owner and a position. Chrome completed the duel with 11 card plays and 15 attacks. Escape and Cancel restored focus without repeating the combat event, and the saved win opened Raven Roost. [Spec](../../.kiro/specs/showdown-play-by-ear/requirements.md) · [Browser results and CLI attribution](../evidence/kiro-boot-hill-keyboard.md) |
 | Crew bot, memory and timed return (K-074, K-075, K-078) | The native Overnight Rival bot stored the seed-3 claim and recalled it in a later turn after its conversation context was cleared. The first return was manual. A one-shot Crew job then fired on schedule and recalled both lines and three visible board differences. The Goals-page reminder itself returned 409. [scheduled Crew receipt](../evidence/showdown-rival-checkin.md). [Crew receipt](../../experiments/showdown-dragon-strategy/rival-crew-receipt.json) |
 | Counterexamples (K-080, K-082) | Kiro CLI ran the engine on 64 held-out seeds. Sixty positions offered both moves. The recorded policy won for the Cowboys by attacking the Dragon on seed 3, and by attacking Jack on seed 70. The Cowboy trap, friendly troop and Wizard Base differed. These are two reproducible lines under fixed draws. [Search and replay](../../experiments/showdown-dragon-strategy/rival-README.md) |
-| Playable test positions (K-008, K-095) | Both recorded turns open from Camp or a direct link. Chrome exercised both targets, mouse, keyboard, touch and retry. The existing career stayed byte-identical. The native Crew browser could not attach to the user's Chrome profile (K-076). Human Crew takeover and individual target-choice observations are undocumented. [Browser checks](../evidence/showdown-turn-k095.md) |
+| Playable test positions (K-008, K-095) | Both recorded turns open from Camp or a direct link. Chrome exercised both targets, mouse, keyboard, touch and retry. The existing career stayed byte-identical. An earlier Crew attempt failed to attach to Chrome. The later [headless review](../evidence/kiro-crew-headless-49870ab.json) verified the title and deck editor (K-076). Human Crew takeover and individual target-choice observations are undocumented. [Browser checks](../evidence/showdown-turn-k095.md) |
 | Keyboard regression (K-010, K-086, K-094) | QA found a keyboard player could win a duel, return to Camp with an unclaimed reward and be focused on Main menu. A clean pre-fix browser run failed the new assertion. The fix focused the first offered card and passed all seven keyboard checks. The Kiro CLI worker wrote the bugfix spec. For this keyboard issue, native IDE spec generation, a human report and Kiro Web are unverified. [Regression check](../../scripts/browser-showdown-keyboard-check.mjs) |
 | Native Bug Fix spec (K-010) | The IDE authored the fatal Bear Trap spec. Kiro CLI implemented it. Across 80 games, all 4,934 engine events matched the parent and 12 messages newly named the defeat. [Spec, tests and preservation check](../evidence/showdown-bear-trap.md) |
 | Presenter permissions (K-027) | Under one session grant the CLI edited presenter source, then refused a direct edit to the rules. The shell trial requested approval and stopped there. [Native session controls](../evidence/showdown-presenter-guard.md) |
@@ -16,9 +17,12 @@
 | Playing through MCP (K-040, K-041) | Kiro CLI won Boot Hill in 28 legal actions through the Showdown engine. The agent saw only the Cowboy player’s view. [Boot Hill replay](../evidence/kiro-showdown-mcp.md) |
 | Bone Fence targeting (K-026, K-098; PR 169) | Selecting an attacker now exposes the Guard explanation on the focused target. The same native post-write hook skipped an unrelated edit, caught removal of the cue, and passed when restored. Chrome exposed the reason in its accessibility tree. Playwright WebKit exercised keyboard navigation and DOM descriptions. Native Safari and human screen-reader use remain open. [Guard accessibility check](../evidence/showdown-guard-access/README.md) |
 | Paired card comparison (K-093, K-097; PR 169) | On 1,000 matched Bone Fence deals the two earned Outriders offered a ride in 561 games. The fixed greedy policy won 935 games with them and 985 with the replaced Sheriffs. Declining every ride restored identical outcomes. Fable has the replay and controls for a design decision. [Outrider paired study](../../experiments/showdown-outrider/README.md) |
+| Skeleton Crew · Frontier Kit | Showdown and Boot Hill Poker use the same seeded generator and paired review code. In Poker, always keeping all five cards failed the Night Shift bounds in both cohorts. The standard discard policy passed both. [Two-game replay](../evidence/frontier-kit-two-games.md) |
 | Scheduled Crew run (K-073) | On November 20, Night Watch ran on the merged game without a manual trigger. In 2,000 bot games, the first player won 57.1% and Cowboys won 59.4%. [Scheduled run receipt](../evidence/night-shift/crew-scheduled-2026-11-20.json) |
 
 Camp now labels each newly finished duel with the build that recorded it. A copied report can span releases. Legacy duels, including Alex’s two wins, keep their unknown build. [Camp export and migration check](../evidence/showdown-build-identity-k087.md).
+
+**Testing a card proposal (K-052).** Kiro’s four-step Card Summoning Circle reviewed a five-health Bone Wall and measured it in a temporary catalog. On 200 matched deals, 15 Cowboy wins flipped to Wizards and two went the other way. Both record hashes matched an independent replay. The shipped card has four health. [Native workflow and replay](../evidence/isolated-summoning-circle/README.md)
 
 **Independent review.** A separate Kiro session checked [the frozen candidate](https://github.com/alejandro-publius/cowboys-vs-wizards/commit/60d2c95ce2a55e8629deca8ae8ca98d5134d62e6). All 584 tests passed. Both engine fixtures reproduced byte-for-byte. In Chrome, Back can restore the previous Camp on a hosted page or reopen the title after a reload. The integration checks exercise both ways of entering the game, along with the Camp Ledger and reward focus. [Frozen review](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/162) · [Combined release checks](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/163).
 
@@ -42,15 +46,48 @@ The [judge walkthrough](../JUDGE-GUIDE.md) shows the current illustrated challen
 
 **Bear Trap tells you when it defeats an attacker.** Kiro IDE generated a native Bug Fix spec. A Kiro CLI worker fixed the combat log, and Codex checked all 80 games against the parent. Only the 12 fatal Bear Trap messages changed. [Requirements, red/green result and preservation check](../evidence/showdown-bear-trap.md).
 
-## Night Watch worker reassignment
+## How Kiro reviews Showdown updates
 
-Kiro CLI built a worker that plays a real interaction on an assigned Showdown revision. Native Crew accepted the valid baseline, rejected the result from the wrong build, and dispatched one replacement for the stale candidate. The replacement's browser exited before producing its corrected result. The same worker completed from a regular terminal. The one-shot scheduled repeat remains pending. [Board decisions, browser receipts and reproduction](../evidence/crew-selective-retry/README.md).
+The November 30 register reached **100 of 122 Kiro implementations and checks verified**. The latest six entries cover the work a developer does before changing Showdown. Kiro CLI on Claude Opus 5.5 built the four new checks in parallel. The two review and replay workflows already had receipts.
+
+| What the developer can do | Recorded result |
+| --- | --- |
+| Review a proposed battlefield, Wanted outlaw, card, and attack | The Rail Yard draft identifies 11 existing cards across troops, spells, and traps and explains who might gain or lose. The proposed effects on play and win rates are still hypotheses. [Rail Yard report](../evidence/showdown-rail-yard-proposal.md) |
+| Verify a balance receipt by replaying its matches | An earlier native Kiro run replayed all 1,000 games and caught a changed outcome even after the receipt’s hashes were regenerated. [Replay receipt](../evidence/kiro-cli-balance-canary-f5e83b7.json) |
+| Check agent profiles before handing out work | The native CLI validated all 24 tracked profiles. The check also caught malformed JSON and mismatched or duplicate agent names. [Profile evidence](../evidence/kiro-high-roi-implementations.md) |
+| Check combat cues before reviewing a clip | Five fixed positions matched the rules engine. The check caught four injected failures, including an extra counter after Cover and an orb changing before the hit. Visual playback is a separate review. [Cue evidence](../evidence/kiro-high-roi-implementations.md) |
+| Reproduce a player report on a seeded practice deal | The same Sheriff attack reproduced twice through the shipped game session. Wrong outcomes, stale rules, and illegal moves failed their controls. The report keeps hidden cards private. [Regression evidence](../evidence/kiro-high-roi-implementations.md) |
+| Confirm an approval still applies | The approval check passed for a matching draft and rejected a changed draft, changed referenced game data, and pending or declined decisions. Release authority stays with the team. [Approval workflow](../design/showdown-update-proposals.md#approve-a-change-before-testing-it-at-scale) |
+
+The new checks used fixed cases and synthetic controls. [Commands, session IDs, and attribution](../evidence/kiro-high-roi-implementations.md)
 
 ## Release evidence
+
+### November 30 release checks
+
+- **Crew navigated the staged Showdown build.** Kiro used its native headless browser to open Camp and Build Deck on `49870ab`, then captured the deck editor. [Native browser receipt](../evidence/kiro-crew-headless-49870ab.json) · [Deck screenshot](../evidence/kiro-crew-deck-49870ab.png)
+
+- **The CLI tracked three release checks to completion.** Kiro pinned the staged build, matched both routes, and passed 36 handbook and practice tests plus six link checks. [Native spec receipt](../evidence/kiro-cli-release-spec-49870ab.json)
+- **A player report became a regression.** Kiro verified Back to Book on the no-WebGL board and reproduced the old click timeout with a test stylesheet. [Game update preflight](../evidence/kiro-game-update-preflight-49870ab.json)
+
+- **Four more Kiro capabilities verified in the CLI.** Approve for Me ran a bounded manifest check. The installed Powers supported a Firebase Hosting preflight and two publisher-guided reviews. Kiro also added an opt-in fast mode for attack replays and verified the existing replay order. [Permission control](../evidence/kiro-approve-for-me-manifest-control.json) · [Power receipts](../evidence/kiro-third-party-powers-showdown.json) · [Replay pace](../evidence/kiro-showdown-fast-replay-pace.json)
+
+- **Independent attribution check.** Kiro matched each judging criterion to a candidate receipt and reran both Billy gates. The baseline exited 2 and the proposal exited 0 against the same 100,000 recorded duels. The seat-audit recording and its replay review have separate Kiro IDs. [Claim review](../evidence/kiro-judge-claim-review-84cc875.json)
+- **A green check must match the reviewed commit.** Kiro's native PR workflow accepted the pinned, green head of PR #262 and held the same checks against a different commit. This gives a release reviewer a reproducible stale-evidence control. [Workflow receipt](../evidence/kiro-swarm-accelerated-1130/pr-readiness.json)
+- **The same seeded tools serve two games.** Showdown and Boot Hill Poker share a random-number generator and paired comparison audit while keeping their own rules. Kiro and the coordinator each verified all 39 focused tests. [Two-game evidence](../evidence/kiro-swarm-followthrough-1130/frontier-kit-verified.json)
+- **Asset review caught timing a still image missed.** Both Mounted Billy silhouettes matched in the Blender round trip. Kiro verified the hashes and found that the re-export shortened both animation clips. The original shipped GLB stayed byte-identical. [Camera and timing evidence](../evidence/showdown-mounted-billy-roundtrip.md)
+
+The served Pages build matched GitHub CI at `0bb9ca3` during verification. Kiro separately repaired the shallow-checkout test blocking the newer Pages run. The final submission build still requires approval. [Live build and repair receipts](../evidence/kiro-to-ninety-1130/README.md)
+
+Kiro’s staged Chrome run checked all 30 book entries and both Wanted rewards. The extended journey saved a legal 16-card deck containing both captures and reloaded it. The later replay repair kept Back to Book reachable without WebGL. Four focused Chrome modes and all 44 staged Pages checks passed. First-time reader feedback remains open. [Book and Wanted evidence](../evidence/showdown-book-wanted-26027df.json) · [Replay repair](../evidence/showdown-book-motion-recheck.json)
 
 The two-position release passed 606 repository tests and 29 HTTP browser checks. A separate Chrome run selected both targets on both seeds and compared the saved career after each. [Paired decisions in PR 165](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/165).
 
 The combined release candidate for [#163](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/163) passed **601 repository tests**. Chrome exercised the Dragon turn over HTTP (18 checks), the Camp Ledger (12), and reward focus by keyboard (7). The merged build was verified at the public game entry. [Browser checks](../evidence/overnight-check-repair.md) · [Deployed build identity](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json).
+
+## Night Watch worker reassignment
+
+Kiro CLI built a worker that plays a real interaction on an assigned Showdown revision. In the November 30 native run, Crew kept the valid baseline and replaced a single candidate that had played the wrong build. A scheduled agent reproduced both results. Cancelling target selection rewrote the turn status once on the baseline and zero times on the corrected build. [Crew decisions, scheduled repeat and reproduction](../evidence/crew-selective-retry/README.md).
 
 ## Reproducible checks by revision
 
@@ -89,6 +126,9 @@ Fact check: Kiro CLI ran these steps by mouse clicks in headless Chrome against 
 
 ## What Kiro did on Showdown
 
+**Kiro can send an unsupported review back to its author.** In two native CLI runs, the named reviewer first had to correct a claim with no receipt, then passed a separate review on its first attempt by reporting a measured red result. The producer checks the revision, child identity and exact receipt before forwarding either verdict. [Native decisions and replay commands](../evidence/native-reviewer-handoff/README.md).
+
+
 Each row gives the checks recorded for that PR and its revision.
 
 | PR | Kiro CLI work | Checks recorded on that PR | Not covered |
@@ -109,13 +149,13 @@ Docs-only PRs #152, #155 and #158 pointed the write-up, the agent router and the
 
 Fable wrote the Showdown rules, cards, Trail, bots and art direction. Kiro CLI did the integration, Camp, saves, catalog, cues, Scout replan, properties, focus fix, hosted split, Night Watch mode and profile; the Scout fix changed bot planning only, and Kiro changed no rule, card number or wording. Alex chose the fight. Alex or the coordinator merges.
 
-## Not done yet
+## Open items as of November 20
 
 Alex confirmed completion of the playtests. First-time participants’ individual responses remain undocumented. Human takeover through the native Crew browser and the final public demo video remain open. The illustrated board and animation belong to the earlier build. Automatic activation of the Showdown Power skill remains open. The one-shot rival check-in and staged Night Shift rejection have native receipts. The Goals-page reminder remains open. Fable has approved the snapshot band of 45–55% for both measures and kept issue filing off. [Fable’s approved snapshot brief](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/168). [scheduled Crew receipt](../evidence/showdown-rival-checkin.md) · [native Sheriff review](../evidence/night-shift-native-showdown.md). Kiro Web and cloud sessions have no recorded run.
 
-## Against the official criteria
+## November 20 snapshot against the official criteria
 
-The [rules](https://kiroween.devpost.com/rules) weight five criteria equally (20% each). Where the Showdown evidence stands, without a score:
+The [rules](https://kiroween.devpost.com/rules) weight five criteria equally (20% each). The [November 30 claim review](../evidence/kiro-judge-claim-review-84cc875.json) traces current examples and authorship for each criterion.
 
 | Criterion | Evidence now | Missing |
 | --- | --- | --- |
@@ -146,6 +186,7 @@ Each answer gives the Showdown use first, then any earlier lane-duel use as hist
 
 These results are from the three-lane duel, before Showdown was chosen. They are not Showdown tests.
 
+- **Preview specs (K-009).** Rachel/Fable supplied the clash log and CPU difficulty preview. Kiro CLI wrote the clash acceptance spec after the log existed and wrote the CPU spec as a plan. Its seeded clash tests caught a missing hit-back line in a deliberately altered copy. Codex integrated the preview work and corrected single-seed replay. [Kiro’s dated work record](../evidence/kiro-preview-contracts.md) · [Implementation and integration credits](../kiro-brag-sheet.md)
 - **Simultaneous clash.** In seed 60, Mounted Billy is defeated and still takes the Dragon from five orbs to two, as requirement 5.6 says. Kiro IDE spec and presenter; Fable's lane engine. [Presenter check](../evidence/kiro-submission-preflight.md#clash-property-check)
 - **Blank hand fixed.** Kiro traced a WebKit layering fault; the WebKit check went from 0/6 to 6/6. [Screenshots and results](../evidence/kiro-webkit-card-fix.md)
 - **Evidence tied to a build.** A native release Workflow on `f76ff60` recorded 333/333 tests and two Chrome replays; the Power marked the same receipt stale on a changed page. [Workflow](../evidence/kiro-release-review-892cada.md#corrected-native-workflow-and-replay-review)

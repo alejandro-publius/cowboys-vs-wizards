@@ -1,0 +1,36 @@
+{
+  "schema": "showdown-post-file-delete/1",
+  "client": "Kiro CLI 3.8.0 V3",
+  "recordedDatePacific": "2026-11-30",
+  "scope": "Disposable toy files and a disposable copy of the project hooks.",
+  "enablement": "Explicitly list delete_file in a scoped agent profile and load the native tool schema.",
+  "positive": {
+    "session": "sess_bb6af3f4-f946-4cf9-b63a-b9a64cfd803f",
+    "toolCall": "toolu_bdrk_01UaasXJSyDhW8d7yxZwb1id",
+    "toolOrigin": "default",
+    "deleted": ".artifacts/pfd-toy/toy-tool-delete.txt",
+    "nativeDispatch": {
+      "event": "PostFileDelete",
+      "filePath": ".artifacts/pfd-toy/toy-tool-delete.txt",
+      "observedAt": "2026-12-01T05:51:05.403Z"
+    },
+    "projectSaloonEventIds": [
+      "a-3ebf284fbcd1d041b1cdf40f",
+      "a-7a424b22dd6880eafd27882e"
+    ]
+  },
+  "controls": [
+    {
+      "session": "sess_72f7d5d5-74ab-41e6-8677-0b1cbea09f1e",
+      "case": "Agent without delete_file in its selected tools",
+      "postFileDelete": false,
+      "filePresent": true
+    },
+    {
+      "session": "sess_feb8609a-ba78-4bae-b484-fb0b0eac89f3",
+      "case": "Shell deleted a different toy file",
+      "postToolUse": true,
+      "postFileDelete": false
+    }
+  ]
+}

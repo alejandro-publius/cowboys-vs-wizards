@@ -92,7 +92,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     selected = id;
     const card = TYPES[id];
     details.open = false;
-    const frame = element("span", `sd-card table-card-painted ${card.side}`);
+    const frame = element("span", `sd-card table-card-painted ${card.side} ${card.rarity}`);
     frame.dataset.frame = card.kind;
     frame.dataset.face = id;
     if (id.startsWith("cowboy-captured-")) frame.classList.add("table-captured");

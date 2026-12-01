@@ -8,6 +8,8 @@ Written by Claude in Claude Code on 2026-11-22 as Step 1 of the user's
 December 4 plan. Targets come from the user and the rules quoted in
 `docs/submission/rules-check.md`. Only the user changes a target.
 
+Apply Felix Rieseberg’s altitude, depth, range and speed questions before spending Kiro credits. Record the decision, independent check and result with the task. [Task selection](../../docs/submission/resource-leverage-checklist.md#how-to-choose-the-next-kiro-task)
+
 ## Scorecard
 
 Each line passes or fails at a commit, judged from its "Scored on" source.
@@ -18,7 +20,7 @@ distinct work. Never split, repeat or pad work to raise a count.
 | --- | --- | --- |
 | submit | The Representative submits the form by December 4, 2:00 pm Pacific. "No extensions will be granted." | human |
 | credits | Each team member requests the 4,000 Kiro credits by Tuesday, December 1, 2026 at 12:00 pm Pacific Time (allow 48 business hours); codes must be redeemed by December 4. | human |
-| category | Category and bonus categories identified in the form (draft says Costume Contest). | human |
+| category | Category and bonus categories identified in the form (draft says Skeleton Crew). | human |
 | loop-prs | 300 PRs on the real remote, each made by the native Kiro loop and traced to its native session receipt. | GitHub, receipts |
 | reviews | 100 reviews, each of a named head SHA by a reviewer other than the PR's author. | GitHub |
 | duels | 10,000,000 simulated duels: complete games in receipts that record seeds, rules version and case count. A rerun of the same seeds and versions counts once. | receipts |

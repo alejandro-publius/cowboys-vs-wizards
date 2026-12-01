@@ -1,0 +1,600 @@
+{
+ "schema": "cvw-balance-report/1",
+ "ruleset": "showdown",
+ "commit": "07e2b791a08b29e72bd07a840b1759ecf4897d81",
+ "bot": "playTurn level 2 (both seats)",
+ "decks": "even-match",
+ "seeds": {
+  "from": 1280000,
+  "to": 1284999,
+  "gamesPerDeal": 2
+ },
+ "games": 10000,
+ "results": {
+  "cowboy": 5914,
+  "wizard": 4086,
+  "draw": 0
+ },
+ "generatedAt": "2026-11-28T21:31:17.088Z",
+ "engine": {
+  "tree": "efca0faef3705ce12688910fdd70ccd1d373637e",
+  "specBlob": "88491a02c0ca15525f9f16ef161b6a8e1e5ea935",
+  "rngBlob": "d3d67acc0f187f6ac5aebbe1cc94400f9dc85519",
+  "decksSha256": "ceecfecdc5e32e55f74f823460907915da6cef9ac71616a47769500a281d828d",
+  "paths": [
+   "src/game/showdown",
+   "src/game/card-specs.generated.js",
+   "src/game/frontier-kit/seeded-rng.js"
+  ]
+ },
+ "runner": {
+  "path": "scripts/balance-evidence.mjs",
+  "sha256": "6f89087c895fa68cd60918f4341a8e4f1a9aa88ba95b29217fe88e5c79baa55f",
+  "node": "v24.22.3",
+  "committedAtCommit": false
+ },
+ "elapsedMs": 127707,
+ "seatOrder": "game 2k has Cowboy first, game 2k+1 Wizard first, for deal seed from+k",
+ "seats": {
+  "first": 5924,
+  "second": 4076
+ },
+ "byStartingSide": {
+  "cowboy": {
+   "cowboy": 3419,
+   "wizard": 1581,
+   "draw": 0
+  },
+  "wizard": {
+   "cowboy": 2495,
+   "wizard": 2505,
+   "draw": 0
+  }
+ },
+ "reasons": {
+  "base": 10000
+ },
+ "outcomes": "cccccwwwcccwwwcwwwccwwcwcwcccccwwwwcwwcccwwccccwcccwwwcccwcwccwwcwcwccccccwwcccwcwccwwccccwcwwwwcwccwwwwcccwcwcccwwwwwwwwwccccwwwwccwccccwccwwwwwcccccccwccwcwcccwccccccccwwcccwccccwccccwwccccwcccccwcwwwccccwcccwwcccwcwcccwccccwwccwwcwwccccwcwcccwccwwcccwcwccccccccwwwccwcwwwcccwccwwcwcwcwcwccwwccccwwcwcwccccccwccccccwwwcccwcccwwwcwcwwwwwcccwcwwwcwcccccccccccwcwcwcwcccwccwwccccwwcccwcwwwcccccccwcccwcwcwcccwwwwccccwccccccccccwwwwcccccwccwccwcccccwccwwcccwcccccwcwwcwwccccwwcccwwcwwwwcwwccccwcccccccccccccccwccccccccwwcwcwcwcwcwwwccccccwwccwwcwwccwcwwcwcwcwwcccccccccwwcwwcwccccwwcwcwwcccwwcccwccccwwccwccwwwwwwwcccccccwwcwcccccwwcwcccwcccwcccccccwcccwccwwcwccwcwwcccwccwwcccccccccwcccwwwcccccwwwwwcwwccwwwwwcccccccccwwwcccwcwwcwwwwccccccwwcwcccwwwcccwwwcccwcwcccccccwwcwwcwcwcwcwccwwcwccwccwcwwwccwwwwwwccccccwwcwwwwccccwcwcwwwcwccwwcwccwwwccwwccwcwccwwcwccwccccccwcwcwwwwccwcccccccwccwwcccwccwccwccccccccwwcwwccwcccwccwwcccccccwccccwwwwcccwccwwccccccwccwwcwwcccwcwcccwwcwwcwcwcwccwwccccwwwwcccwccccwwwwccwcccwwccwwwcwwccwwcwwwcwwwccwwcwcccwwwccccwwccccccwccccwcwwcccwwcwcccccwcccccwcwcwccwcwwccwwcwcwwccccccccwwcwcwwcccwcwwwwwcwcwcwccccwccwccwcccwwcccccwwwwwcccccwcwcwwwwwcwcwwccccccwcwcccwcwccccwwccwwcwcccwcccwwwwwcwccwcwwcccccccwwwwwcccccwwwcccwwccccwcwcwcwcwcwcccwcccwwccccwcccccwwwwwwcwwwwwccccwcwccccwwwwcwccwwcccccccwwwwwcwwwcccccwccwcccwwwwccccccwccwcccwcccwccwccccwwwwwwccwcwcwwwwwcwwwcwccwwwwcccccccwcwccwwwcccwwccwcwccccwccwwcwwwcccwcccwccccccwwccwwwwcwccwwcccwccccwwccccccwcccwwcccccwcccccccccwwcwwwccwccwccwccwwcwccwwcccccccwcwcwwccwwcccwccccwcwcwcccccwccwwcwccwwcccwccwccwcccwcwcccwwwcccwcccccwwwwwwwcccwcwccccccccccwcwwcwccccccwccwcccccwwcwwccccwwcwwwcccccwcwwwcwccccccwwcccwwwcwcccccwwwwwccwwwccwcccccwcccwcwwwwwwcccwwwccwcwcwccwwccccccccwwcccwccwwwccwcccwcccwwwwwwccccwccccccccccwwcwcccccwcwcwcccwcccccwcccwwwccccccwccwcwwwwwcwwwcwccwwwwcwccwccccwccwwcwwwcccccwccccwwccccwwcwcwcwcwwwwwcwwcccccccccwccwccwwwccwccwwcwcwccccccwccccccccwwwwwcwccccccccccccccwwwccwwccwwwcccwwcwwwcccwwcccwcwwwwccccwccwcccwwwwcccwwwcccwcwcccwwwcccwwwcwcccccwccwcwcccwwwwcwcccwcwcwcwwwccwwwwwwccwwccwwwwcccwcccwcwwwcwcwwwcwccccccwwwwcwwwwccccwcccwcwcwwwwwwwwwcwcccwccwccccwcwwccwwwccwwwwwwcwcwcwcccccwcccwwwwwcccwccccwwwccwwccwwwccwwwwcwwccwcccccccwccccccccwwwwcwwwccccwwcwcwcwwcccwcccwwcwcccwcwcwccwwcwwwccwwcwccwwcwcwcwwwwcwwcwcwcccwcccwwccwcwcccwcccccwcccwwwwwcccccccwwccccccwcccccccwccwwccwccwcwwwcccwwwwwcwcwcccwwwwwccwccwccccwccccwccccwwccwwcccwccwcccwwwcwcccccwwcwwwwwccwccwcwcwcccwcwcwcccccccwwwccwwcccwcwwccwcccwcwcwccwwcccwcwcwccwcwwcccwccwwwwcwwwccwwwwcccccwccwwcwccccccccwwwwccwwccccwcccwcccccwwccccccccccwwcwccwwwcccccwwcwccwwcccccwccccccwwccccccccccwwcwcccwccccwccwwwcccccwwccwwwwccwccwccwwwcwcwwwwwcwwwwccwccccwccwcccwccwcccwccccccwccwwcwcccwccwwwcccwwwccwwccccwwwwccwwcccwcccwwcwccwwwwcwccwcccccwwwwccwccwccwccccwccwwcwccccwccccccwwccwcwcccwwwwccwcccwccwwwccwccwwcccccccwccwwwwwcwcwwwwccccwcwccwwwcwcccwccwwcwccwwcccwcwcccwwwcccwwwwwcwccwwcccccccwccccccccccwcccccwwwwwcccwwwwwccwwcwccccwccwwcwcwwwwccwccwccwcccccwcwccccccccccwwcwcccwwccwcwcwwwwccwccccwwwwwwcwcwwwwcwwcwccwwcwcwccccccccccwwcwcwccwwcccccwcwcwccwwccccccwwccccwccccccccwwwwcwcwwccwwwwwwccwwwcwccccwcwccccccccwwcwwwcwcwcwccccccccccwwccwwccccwwccwcwccwcwcwcwwwwwwccwcwcwwwcccwwwcccwcwcwwcwccccwwwcccwcwcwwwcwcwwwcwcccccccccwcwwwcwwwcccccwccccccwcwcccwwcwwccwwwcwcwccwccwcwcccccwcccccwccccwwccccccwwcwccwwwwwwcccwccwwcccwwwwwcccccwwwcwcccccccccwcwcccwwwcwcccwwwwwcccwwwccwcwccccwcwwcccccccwwwwccwwcccwcccwwccccwwwccwccccwccwwwwwwcwcccwccccwcccwwccccccccccccwwccwwcwwccccccccwcccwwwwcwwwccccwwwcwwcwwwwcccccwcwcwwwccccwwcwcccwccccwwccccwwccccwcwwccwccwcwcwwwcccccwccccccccwwwccccwcccccwwcccccccccwwccwwccwccccwwwcwccwwcwwwcwccccwwccwwccwcwcccwwcccwcwcccccccwcccwwcccccccwwcccwcwwccccwcccwcwcccwcwcccwcccwwccccccccccccccccccwcwcccccwwccwcccwcccwccccwwccccwwccccccccwwcccccwccccccwccccccwwcccwwwwcwwwcccwcccwwcccccccccwwcwcwccwwccccwwccwcwwcwcccccwcwwwwwcwwwcccwcccwcwwccwcwcccccwcwccccwccwwwcwwcwcwwwwwwccwwwwccwwcwcwcccccwccccccwwwccccccccwcccwccwwcwcccccwcccccccwcwcccwcwccwccwwwcwcwcccwwwcccwccccwwcccccccccccwcccwcccwccccwcwwcccwwcwwccwcwcccwwcwcwccccwwcccwwcccccwwwcwcccwccccccccccwwwccccwwwccccwcccccwcwccccwccwwccwccccwwcccccccwcwcccccwcwwccwcccwcwcccccwcwcwcwwwccwwccwwcwccwccccwcwwwcwcccccccwcccwcccwcwccwwcwccwwccccccccccwwwwwwcccccccccwcccwccwwcwcccwccwwwwccwwccccwccwccwwcwwcwwcwwwcwcwwwcwcwcwccwwcccwccccccwwcccwccccwwwccwcwcwcwccwwcwcwcccccwcwwwcwccccccwwccwwwccccwcwcccccwccwwwwcwcwwwcwcccwcccwccwwcwwwwwwccccwcccccccccccwccccccwwwwcwwwcwcccwccccwcccccccwcwwccwwcccccccwcccwwcwwwwccwwcwwccccwcwccccwwcccwcccwcwcccwwwccwcwwwwwccccwwccwwwcwcwccwccwwccwcwccwwcwccccwcccwcccwwcwccwcccwwcwcccwccwccccccwcwcwcwcccwcccwcccccwwccccwccwccwwwwcwwccwwwwcwccwwwcccwwcccwwccccwwwcwwwccwwcwwcccccccwwcccccwccccccwwwwcccwwccwwccwccwwwcccwwcwwccccwcwwwwwwcwwcwcwcwcwcwwwcwwwccwccwcwcwcccwwwcwwwwcccccwccwcwwccwcccccwcwcccccwccwwcccwcwwwcwwccwcwcwcccwwcccccccccwwccccwccccwccwwcwcccccwwwwwcwccwwcwccccccccccccwwwwwwccwwwwwccwwwcwcccwcwwwcwcccwwcwwcccwwccccwccwwwcwwwcccwwcwwwccccccccwccwcwcccwwcwwcccccccccwwwccwccccwcwccwwwwcwcwwwccwwcccwcccwwcwcccwwwwcwcwcwcccwccwwcwccccccccwwcwcwwwwwwwcccwcwccccwwcwccwwwccwcccccwcwcccwccccccccwwwwcwcwcwwccccccccccwwcwwwcwwwwwwccwcwwwcccwwwcccwwcwcwccwwcccwcwwcccccwwcwcccccccwwwcccwccwwcwcccwccccwwcwwcwwwwcccwcwwcccccwwcwccwwwcwwccwcwwcwccccwwcccccccwccwwwwcwwwcccccwcwcwwcccwccwccccwwcwcwcwcccwcccwcwcccccccccwcccwwwwwwwcwcwcwcwwcwwcwcccwccccwccwwccccwccccccwcccccwwwccwcwcccccwccwwwwccwcwwcccwccwwcccccwwcwcccccwwcwcccccccwwwwccwccccwcwwcccwwcwwccccwcwwwwccccwwwwwwcwcwcwcwwwwccwcccccccwcwcccccwccwwccccwwcccwcccccwwwcccwccccccccccwwcwccccwcccccwwwwccwcwcwwwccccccccwwwcccwcwccwwwwcwwwccccwwcccwwwwwcccccccccwwwwwwwcwccwcwwwccwcwwwcccccwccccwwcccwwwcccwwwcwwwcccwccwwwccccwccwwwcccccccccwwcwcccwcwcccwcwwwwwcccwcwcccccwcwwwcwwwwccwcccwcccwwcwwcwwccccccccccwcwwwcwcwcccccccwcccccwcccwccwwccwwcwcccwcwccwwwwcccwcccccccccwwwwwccccwwcwwccccwwwwccccwcccwcwwwcwccwccwwcccwwwwcccwwwwwcccwcccccwccccccwwwcccwwccwccwcwwwcwwwcwccwccccwcccwcwcwccccwwcwcccwwwccwccccwcwcccwcwcwccwwwwwcwwcccwwwcccccwccccwwccccwwwccccwwwwcccwccwcwwwcccwcwwwwccwcccwcwwcwwcccwcccwcwccccccccwwcwwwccccccccwwcccwcccccwccccwwwcwccwwcwwcwccwccccwwwccwcwwcwwccwcwccwcwwwcccwwccccccccccwwcwwccccwcwcwcccccwcwcwcwcwwwwwwccccccccwccwwwcccccccwcccwwcwwwcccwcccccwwwwwccwwcccwwwccwcwwcwccccccccccccwwcwcwwccccwcwccwccccccwwwcwcwcwcccwwwcwwcccwwcwwwcwwwccwwwccwcccwwwwwccwccwwwcwwwcwcwcwcccwccwcwwcwwwcccccccccccccwcccwwwcccccccwcwcwcwwwcwcwcwccccwcwwcwwwccwwwwcccccwcwwwccwwcwwwcccccwwwwcccwwcccccwwwcccccwccwwcwwwccwcwwwwccwwccwwcccwwwcwcccccwccccwwwccwcwcwwwccccccccccccwccwccccccwwcccwwwccwwcccwcwwwcccccccwccwwcwcccccwwwcwcwcwcwcccwccwwwcccccccwccwwwccccwwcwccwwwwwwcccccccwwwcccwwwcwccccccwwcwccwccwcwwwcccccwwwwcccccwccwccwwwwcwccwwwwwccwcccwwwcwwwwwwwccccwwcwcccwwccccwcwcwwwcccwwwcwwwcwwccwcwccwwcwwwwwcwwwcccccwcccwwccwcccwccccccwcwwwwwcccwwwwccwwwcwwcwccccccwwcccccccccccwccwcccccwwccccccwwwccccwwwccwwccwwcccwwwccwwwwcccwwwwcwwccwwwwccccccccwwwccccccwcwcwccwwccccwcwccwwwwwwwccwcccwwcccwwcwwwwwwccwccccwcwcccccccccwccwwcwcccwcwccwwwwwwwwwwcwwwwcwwcccccccwcwwwcwcwccwcwccwcccccwcccccwcccccccccccccccccccwccwccwcccccccwcccccccwcwcccwcwcccccwcwcccwccwccwcwcccccwcwcccwcwccwcwccccccccccwwwcwccccwwwcwcwcccwccccwwwccccwwccwwwccccccccwccwcwwcccccwwwwwcccccwcwwcwwccccccccwcwwccccwcwwccccccccwccwcwcwcwwwcccccccwcwcwcccwccccwwcwcwwwccwwwwcwcccccwwwccwwcccwwcwwcccwcccccccccccccwccccwcwcwwwwcwcccwwwwwwwcwccwcccwcccwwwwwccccwwwwcccwcwwcwcccccwccccwwwwwcwwccccwcwccwcwcwccwcccccwwcwwwwwwwcwccwwwwwwccccwccwcccwcwwcwwwwwwcwcwcccwwwccccwccwcccwcwcccccwwwcccccwcccwwwcwcccccwwcccwwcwwwccccccwwcwcccccccwcwccwwcccwwccwcwcwccccwcccwwcwccccwwccccwwccwwcccccwcccccwwccwwccccwcccwcwccccccwwcccwcwccccccwwccwwcwccccccwcccwwwwccwwcwwwwccwwwcwcwwwwwccwwccwcwwcwwcwcwcwwcwccccwccwcccwwccwwwwcccwccccccwcwwwcwcwccwwwwwwwwcwcccccccccccwccwwwwwwcwcccccwccwwwwwccwwwcccwcccccwwwcccwccwccwwwwccwcwwwcwccwwcwcwwcccccwwcwwwccccwwcccccccwccccwcccwwwwccwwwcccwccwwwwcccccwwwwcwcccwcccccccwwwcccccwcccccccccccwccwwccccccwwcwcccwwccwwwcwwccccccccwwwcccwccwwwccwwwcwccwwwwcwwwwccccwcwccwwwwcccwcccccwcwwwwwwwcccccccwcwcwwccccwcwcwcwwwcccwwccccwwcccccwcwwccwwcccccccccwccccccccccccccwwcccccwcccwwwcccwcwcwcccwcwwccccwccwwcwwccwcccccccccccwcccwccwwcwwccwwwccccwcccccwcwwwwwwcwcwwwcwccwwcwcwwcwwcwcwcccwccwcwwcwwwwccwwwcccwcwwcwwcwccwwwwwwcwcwwcwcwwwwccccccccwccwwwwcccccccccwcwwwcwwccwcwcwcwwcccwcwccccccccwwwwcwcccwwwcwcwccwwwwwwwccccccccccwwwwwcccwcccccwwwccwwwcccwwwwccccwccwcccwwccccwccwwcccccwwwcwwwwwcwccwwwwcccwcwwwwcwwccwwcccccwwwcwwccwccwwcwwwccccwwwcccccccwwwcccccwwcwccwwcccwccwwwccccccwwwcccwwwwwccccccwwcwcwcwcwwcccccwwcwwcccccwccwcwccwwcccccwcccwwwccwwwwwwcwccccwwcwwccccwwwccwwcwcccccwcccwcwwwccccwwccccwwwwcccwwccwwwccwccwcwcwcwcwcccwwwcwcwcwwwwwcwccccccccccwwccccccccwwwcwwwccwcwccwwcwcccwwwcwcwwwcwcwwwcccccccwccccwwcwccccwccccccccccwcwccwwwwcwcccccccwwwcccwcccwcwwwcwcccccccwwccwwwccwwccwccccccwcwwwwwcwwwccwwccwwcccwwwccwwwwcwcccccwcwcwwwcwwwwwcwwwcwwcwccccwwccwcccwwwcccccwwwwwcwcccccccccccwcwcwcwwwwwwwcwwwcccwwwwwccccwwccwwwwcccwwwwccccwcwcccccwwwwwwwccwcwcwwcwcccwwcwwccwwwwcwcwwwcwccwcwwccwwwwcwwwwwwcwwccwwwwwwwwccccccccwwcccccccccwcwwccwwwcwcwcwccwwcccwcwcwccwcwcwcwwcwwwccwwwcwcwwccwccccccwwwcwwwcccwcccccccwcccwcwcwcccwcwccccccwcwccwcccccwcccwccccwwwwwwccccwcwwwwccccccwwcccccwcwwwcccwccwccccwccwwccwwcccwcwcwccwwccwwwcccwccwccccwwcwcwcccccccwwwcccwcwwcwwwwcwcccccwccwwwwwwcwcwcccwcccwwwcccccccwwwccwcccwwccccccccwwwwcccccwcwccccwwccccwcwwcwccccccwwcwcwccwwcwccccwwwccccwcwcwccwwcwcwccwcccwcccwwwcwwcwccccwcwwcwccwwcccwcwcccccccwwccwcwccwccwwcccwwwcwwcccccwccwcccccwccwccwccccccccwccccccccccwwcccwcccwcwcwcwcwcwcwccwccwwwwcccwcwcccwwccccwccwccccwwwwcccwcwcccwwcwwcwccccccccccwccccwcwwwcccccwwwwccwcwwwccwwcwwwcccwwwcwcccwcccccccwwwcccwcwwwcwcwccwwcwcwcwcccccccccccccwcwccwwcwcccwwwccwcwwcwcwcccwcccccwcwcccccccwwwwwwcwwccccccwwcccccwwwcccccccccccccwwccccwwwcwwccwcccwcwcccwwcccccccwwcccccwwcccwccwwwccwcwwcccwcwwwcccccccwcccccc",
+ "outcomesSha256": "4a6300fe155c3e183da8f681037b5aade64d989bb7d01f668f2987585b2ccc1c",
+ "perCard": {
+  "cowboy-bear-trap": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 10000,
+    "wins": 5914,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 7023,
+    "wins": 4747,
+    "draws": 0
+   },
+   "played": {
+    "games": 7023,
+    "wins": 4747,
+    "draws": 0
+   }
+  },
+  "cowboy-billy": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 10000,
+    "wins": 5914,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 9161,
+    "wins": 5435,
+    "draws": 0
+   },
+   "played": {
+    "games": 6445,
+    "wins": 4833,
+    "draws": 0
+   }
+  },
+  "cowboy-captured-dragon": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "played": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   }
+  },
+  "cowboy-captured-wraith": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "played": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   }
+  },
+  "cowboy-covered-wagon": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 10000,
+    "wins": 5914,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 8927,
+    "wins": 5547,
+    "draws": 0
+   },
+   "played": {
+    "games": 8628,
+    "wins": 5284,
+    "draws": 0
+   }
+  },
+  "cowboy-deadeye": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 10000,
+    "wins": 5914,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 6833,
+    "wins": 4540,
+    "draws": 0
+   },
+   "played": {
+    "games": 6803,
+    "wins": 4510,
+    "draws": 0
+   }
+  },
+  "cowboy-dynamiter": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 10000,
+    "wins": 5914,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 7203,
+    "wins": 3963,
+    "draws": 0
+   },
+   "played": {
+    "games": 6484,
+    "wins": 3270,
+    "draws": 0
+   }
+  },
+  "cowboy-gatling-crew": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "played": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   }
+  },
+  "cowboy-lasso": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 10000,
+    "wins": 5914,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 6886,
+    "wins": 4193,
+    "draws": 0
+   },
+   "played": {
+    "games": 6812,
+    "wins": 4121,
+    "draws": 0
+   }
+  },
+  "cowboy-mounted-billy": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 10000,
+    "wins": 5914,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 7175,
+    "wins": 4314,
+    "draws": 0
+   },
+   "played": {
+    "games": 3380,
+    "wins": 3156,
+    "draws": 0
+   }
+  },
+  "cowboy-outrider": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 10000,
+    "wins": 5914,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 9110,
+    "wins": 5430,
+    "draws": 0
+   },
+   "played": {
+    "games": 8496,
+    "wins": 4920,
+    "draws": 0
+   }
+  },
+  "cowboy-ranger": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 10000,
+    "wins": 5914,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 6796,
+    "wins": 4071,
+    "draws": 0
+   },
+   "played": {
+    "games": 5723,
+    "wins": 3967,
+    "draws": 0
+   }
+  },
+  "cowboy-sheriff": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 10000,
+    "wins": 5914,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 9900,
+    "wins": 5879,
+    "draws": 0
+   },
+   "played": {
+    "games": 8298,
+    "wins": 4863,
+    "draws": 0
+   }
+  },
+  "cowboy-sheriffs-office": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "played": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   }
+  },
+  "cowboy-six-shooter": {
+   "side": "cowboy",
+   "inDeck": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "played": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   }
+  },
+  "wizard-bone-armor": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "played": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   }
+  },
+  "wizard-bone-wall": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 10000,
+    "wins": 4086,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 8965,
+    "wins": 3581,
+    "draws": 0
+   },
+   "played": {
+    "games": 8356,
+    "wins": 3220,
+    "draws": 0
+   }
+  },
+  "wizard-boneyard": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "played": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   }
+  },
+  "wizard-dragon": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 10000,
+    "wins": 4086,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 7146,
+    "wins": 2917,
+    "draws": 0
+   },
+   "played": {
+    "games": 2788,
+    "wins": 2310,
+    "draws": 0
+   }
+  },
+  "wizard-headless-horseman": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 10000,
+    "wins": 4086,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 7367,
+    "wins": 2777,
+    "draws": 0
+   },
+   "played": {
+    "games": 5979,
+    "wins": 2465,
+    "draws": 0
+   }
+  },
+  "wizard-hellfire": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 10000,
+    "wins": 4086,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 6990,
+    "wins": 3064,
+    "draws": 0
+   },
+   "played": {
+    "games": 6961,
+    "wins": 3041,
+    "draws": 0
+   }
+  },
+  "wizard-hex": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 10000,
+    "wins": 4086,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 6829,
+    "wins": 2883,
+    "draws": 0
+   },
+   "played": {
+    "games": 6829,
+    "wins": 2883,
+    "draws": 0
+   }
+  },
+  "wizard-imp": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 10000,
+    "wins": 4086,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 7279,
+    "wins": 3142,
+    "draws": 0
+   },
+   "played": {
+    "games": 6910,
+    "wins": 2832,
+    "draws": 0
+   }
+  },
+  "wizard-jack-o-lantern": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 10000,
+    "wins": 4086,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 7106,
+    "wins": 2588,
+    "draws": 0
+   },
+   "played": {
+    "games": 5597,
+    "wins": 1400,
+    "draws": 0
+   }
+  },
+  "wizard-lantern-wraith": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   },
+   "played": {
+    "games": 0,
+    "wins": 0,
+    "draws": 0
+   }
+  },
+  "wizard-raven-familiar": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 10000,
+    "wins": 4086,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 6753,
+    "wins": 2470,
+    "draws": 0
+   },
+   "played": {
+    "games": 6406,
+    "wins": 2164,
+    "draws": 0
+   }
+  },
+  "wizard-singularity": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 10000,
+    "wins": 4086,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 6925,
+    "wins": 3012,
+    "draws": 0
+   },
+   "played": {
+    "games": 6911,
+    "wins": 2998,
+    "draws": 0
+   }
+  },
+  "wizard-skeleton": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 10000,
+    "wins": 4086,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 9892,
+    "wins": 4016,
+    "draws": 0
+   },
+   "played": {
+    "games": 7655,
+    "wins": 3087,
+    "draws": 0
+   }
+  },
+  "wizard-wizard": {
+   "side": "wizard",
+   "inDeck": {
+    "games": 10000,
+    "wins": 4086,
+    "draws": 0
+   },
+   "drawn": {
+    "games": 9161,
+    "wins": 3760,
+    "draws": 0
+   },
+   "played": {
+    "games": 7980,
+    "wins": 3583,
+    "draws": 0
+   }
+  }
+ },
+ "coverage": {
+  "catalog": 29,
+  "inDeck": 21,
+  "drawn": 21,
+  "played": 21,
+  "missing": [
+   "cowboy-captured-dragon",
+   "cowboy-captured-wraith",
+   "cowboy-gatling-crew",
+   "cowboy-sheriffs-office",
+   "cowboy-six-shooter",
+   "wizard-bone-armor",
+   "wizard-boneyard",
+   "wizard-lantern-wraith"
+  ]
+ },
+ "cardsOmitted": "The scorecard's cards field is left out: no per-card metric (in deck, drawn, played) has been chosen for the 45-55% target, and the in-deck rate is the faction rate under fixed decks."
+}

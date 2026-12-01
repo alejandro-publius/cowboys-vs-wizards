@@ -5,7 +5,7 @@ const orbs = (n) => `${n} orb${n === 1 ? "" : "s"}`;
 
 function troopState(troop) {
   if (!troop?.health) return "Defeated";
-  return troop.stunned ? `${orbs(troop.health)} · Stunned` : orbs(troop.health);
+  return [orbs(troop.health), troop.stunned && "Stunned", troop.ward && `Ward ${troop.ward}`].filter(Boolean).join(" · ");
 }
 
 // Keep the same portraits through every contact, even after a defeated troop leaves its slot.
@@ -62,13 +62,26 @@ export function replayCards(id, example, view = example.end) {
   if (action.type === "gear") {
     const slot = before.sides[side].board.findIndex(t => t?.cardId === action.target);
     const bearer = cardOf(action.target).name;
-    const first = attackOf(before, before.sides[side].board[slot]);
-    const last = attackOf(end, end.sides[side].board[slot]);
+    const armor = id === "wizard-bone-armor";
+    const stat = armor ? "orbs" : "attack";
+    const value = (snapshot, troop) => armor ? troop.health : attackOf(snapshot, troop);
+    const first = value(before, before.sides[side].board[slot]);
+    const last = value(end, end.sides[side].board[slot]);
     const current = view.sides[side].board[slot];
     return { pieces: [
       {id, name: cardOf(id).name, before: "In hand", after: current.gear.includes(action.cardId) ? "Equipped" : "In hand"},
-      {id: typeOf(action.target), name: bearer, before: first + " attack", after: attackOf(view, current) + " attack"},
-    ], outcome: `${bearer} attack ${first} → ${last}` };
+      {id: typeOf(action.target), name: bearer, before: first + " " + stat, after: value(view, current) + " " + stat},
+    ], outcome: `${bearer} ${stat} ${first} → ${last}` };
+  }
+
+  if (action.type === "ward") {
+    // Golden Ward's cast, then any blow a ward stopped in the example's later steps.
+    const warded = events.filter(e => e.type === "ward").map(e => before.sides[side].board.findIndex(t => t?.cardId === e.target));
+    const stopped = example.trace.flatMap(step => step.events).filter(e => e.type === "wardbreak");
+    return { pieces: [
+      {id, name: cardOf(id).name, before: "In hand", after: view.sides[side].discard.includes(action.cardId) ? "Cast" : "In hand"},
+      ...warded.slice(0, 3).map(slot => troopPiece(side, slot)),
+    ], outcome: [`${warded.length} troops warded`, ...stopped.map(e => `${cardOf(e.cardId).name}'s ward stopped 1`)].join(" · ") };
   }
 
   const summoned = events.find(event => event.type === "summon");

@@ -1,5 +1,5 @@
 // Sheriff's Ledger (The Night Shift): the checked-in payload regenerates byte for byte, covers the real
-// 29-card catalog, ties its run to a revision and seeds, and shows per-card results only for matched data.
+// 30-card catalog, ties its run to a revision and seeds, and shows per-card results only for matched data.
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -51,7 +51,7 @@ test("Night Shift reviews appear only when sealed and bound to this run's commit
 });
 
 test("one row per catalog card, in catalog order, with real starter counts and spec paths", () => {
-  assert.equal(LEDGER.cards.length, 29);
+  assert.equal(LEDGER.cards.length, 30);
   assert.deepEqual(LEDGER.cards.map((c) => c.type), SHOWDOWN_SPECS.map((c) => c.type));
   for (const card of LEDGER.cards) {
     assert.equal(card.starter, DECKS[card.side][card.type] ?? 0);

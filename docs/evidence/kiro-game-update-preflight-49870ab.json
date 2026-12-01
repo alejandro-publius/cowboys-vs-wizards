@@ -1,0 +1,80 @@
+{
+  "schema": "kiro-game-update-preflight/1",
+  "datePacific": "2026-11-30",
+  "candidate": "49870abccfce1d97de759ab11bf4a59fd5e22192",
+  "candidateHtmlSha256": "e67d98950ec6b8395b4c3fcbdff5f4bd502eb791ff6cb8a5cbab9de9c4dbe134",
+  "playerReport": {
+    "author": "Kiro CLI, claude-opus-5.5, session sess_d8145224-638d-4082-bffa-184fcaf1859f",
+    "priorIssue": "Back to Book was out of reach on a 375px phone view without WebGL.",
+    "draftPatchNote": "Back to Book stays on the screen when the 3D table is unavailable.",
+    "browserAuthor": "Kiro CLI, claude-opus-5.5, session sess_35d0c45c-75b5-4225-9bc2-e25c648a0fd8",
+    "browser": "headless Google Chrome via playwright-core (npx cache 423231821c231c73), separate context per run, 375x667 isMobile hasTouch, WebGL getContext stubbed to null",
+    "sameStagedFile": true,
+    "green": {
+      "viewport": {
+        "w": 375,
+        "h": 667
+      },
+      "button": {
+        "x": 244.40625,
+        "right": 360,
+        "y": 68.75,
+        "bottom": 112.75
+      },
+      "headerFlexWrap": "wrap",
+      "scrollWidth": 375,
+      "hitElement": "button#sd-home",
+      "hitIsButton": true
+    },
+    "red": {
+      "viewport": {
+        "w": 467,
+        "h": 831
+      },
+      "button": {
+        "x": 384.328125,
+        "right": 467,
+        "y": 15,
+        "bottom": 74
+      },
+      "headerFlexWrap": "nowrap",
+      "scrollWidth": 467,
+      "hitElement": "button#sd-home",
+      "hitIsButton": true
+    },
+    "redResult": "Click timed out after restoring nowrap in the test context.",
+    "humanTesting": "First-time player and physical device checks are open."
+  },
+  "balance": {
+    "author": "sess_a3dae9a3-b1cf-4cb5-acb1-bfe0052b4e25",
+    "source": "billy-seat-audit/README.md",
+    "method": "Reran both gates from the existing recorded bot data and reverified the requirement trace. The audit simulations were recorded earlier.",
+    "candidateGate": {
+      "command": "node scripts/billy-balance-gate.mjs --arm candidate",
+      "exit": 0,
+      "verdict": "PASS",
+      "evidence_rederived": "100000 duels match result.json; protocol SHA-256 195057485d248f0c0fa7a113f263e19d8d34fc446f8712042c01f536f6b369b3; CSV SHA-256 947167821e4480482145a9d30fc6237a4dbe92c795e0a936572a56786b8b706f",
+      "NSB-1": "PASS: Cowboy 51.92%, Wizard 48.08% (allowed 45-55%)",
+      "NSB-2": "PASS: first-seat distance 8.136 pp (baseline 9.412; max 10.412)"
+    },
+    "baselineGate": {
+      "command": "node scripts/billy-balance-gate.mjs --arm baseline",
+      "exit": 2,
+      "verdict": "RED",
+      "NSB-1": "RED: Cowboy 59.792%, Wizard 40.208%",
+      "NSB-2": "PASS: first-seat distance 9.412 pp"
+    },
+    "requirementTrace": {
+      "command": "node scripts/trace.mjs --require NSB-",
+      "exit": 0,
+      "verdict": "required NSB-: all proven (requirement-to-test trace, no Git needed)"
+    },
+    "focusedReleaseProperties": {
+      "command": "echo '{}' | node scripts/contest-release-gate.mjs fast src/game/showdown/cards.js",
+      "exit": 0,
+      "verdict": "G1-G4 properties passed, 15 runs each, seed 23820",
+      "note": "'release' mode was not run because it writes a stamp file."
+    },
+    "state": "Proposal awaiting a design decision."
+  }
+}

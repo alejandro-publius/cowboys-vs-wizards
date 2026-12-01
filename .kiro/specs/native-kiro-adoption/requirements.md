@@ -28,8 +28,8 @@ The project already has engine checks, dedicated agents, steering, workflow reci
 | Goal | Requirement | Starting evidence |
 | --- | --- | --- |
 | G01 · Child stop referee | KNA-02 | Opt-in configuration and offline guard checks. Previous dispatch attempt did not prove native worker follow-up. |
-| G02 · Night Watch conductor | KNA-05 | Earlier Crew gateway and scheduled Night Watch exist. Selective conductor reassignment remains open. |
-| G03 · Single scheduled run | KNA-06 | Existing Night Watch schedule provides a baseline for the new input pair. |
+| G02 · Night Watch conductor | KNA-05 | The November 30 Conductor accepted one corrected candidate and retained the baseline. [Receipt](../../../docs/evidence/kiro-crew-selective-retry-native.json) |
+| G03 · Single scheduled run | KNA-06 | A scheduled agent reproduced the supervised results for both builds. [Receipt](../../../docs/evidence/kiro-crew-selective-retry-native.json) |
 | G04 · Judge container | KNA-07 | Hosted Linux logged both arms on `c5864749`. Interactive Kiro IDE container evidence remains open. |
 | G05 · VS Code | KNA-08 | The tracked spec contains both thresholds. The extension trial is pending. |
 | G06 · Guided compaction | KNA-09 | Earlier compaction and resume are separate receipts. Guided compaction on the named question is pending. |

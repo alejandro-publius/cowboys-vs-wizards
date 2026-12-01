@@ -370,6 +370,17 @@ Scene: Deep night under a large full moon, mist lying in the hollows, the gatewa
 The picture must show: A place that makes every Undead stronger: the open graves are the detail to notice.
 ```
 
+#### Golden Ward
+
+Wizard · Spell · Rare. Each friendly troop currently on the board prevents the next 1 damage it would take. Unused wards expire at the start of your next turn.
+
+```text
+Card illustration, portrait 5:7. A spell is a moment, not a person: show the effect itself in motion as the subject, with at most a hand or a weapon entering from the edge of the picture. No faces. Keep the top sixth and bottom third calm, because the game lays the name and the rules text there.
+Subject: A clear dome of golden hexagon cells rising out of a thin gold ring traced on the flagstones, the dark outline of a small troop standing inside it seen from behind, a few cells on one side flaring white-gold where a blow has just landed.
+Scene: The Wizard end of the street at night, cracked flagstones and headstones in violet moonlight, the dome's warm light the brightest thing on the ground.
+The picture must show: One hit softened: the struck cells flare and the shell is about to fold back into its ring. Thin, golden and see-through, so the troop inside stays readable.
+```
+
 ## 4. The places
 
 Paste after the style. Every place is one corner of the same map: the town at one end of the street, the graveyard at the other.

@@ -119,7 +119,9 @@ export function legalActions(state) {
       }
     }
     if (card.kind === "spell" && !state.castUsed) {
-      if (!EFFECTS[card.effect].target) {
+      if (card.effect === "ward") {
+        if (own.board.some(Boolean)) actions.push({type: "spell", cardId});
+      } else if (!EFFECTS[card.effect].target) {
         if (enemy.board.some((troop) => exposedToSpell(state, troop))) actions.push({type: "spell", cardId});
       } else {
         enemy.board.forEach((troop, target) => {
@@ -177,6 +179,24 @@ function draw(next, sideName, events, {fatigue = false} = {}) {
   }
 }
 
+// Golden Ward: a warded troop takes 1 less from its next positive hit, before orbs and overflow.
+// Every damage count, forecast or resolved, goes through here.
+export const afterWard = (troop, amount) => (amount > 0 && troop.ward ? amount - 1 : amount);
+
+// A positive hit breaks the ward it lands on (afterWard has already taken the 1 off). The event
+// is logged after the hit that caused it.
+function spendWard(troop, amount, side) {
+  if (!(amount > 0 && troop.ward)) return [];
+  delete troop.ward;
+  return [{type: "wardbreak", side, cardId: troop.cardId}];
+}
+
+// One damage instance on a troop of `side`, outside an attack's own exchange. Returns its ward event, if any.
+function hurt(troop, amount, side) {
+  troop.health = Math.max(0, troop.health - afterWard(troop, amount));
+  return spendWard(troop, amount, side);
+}
+
 // What one attack would do to the two troops and the Base, without changing anything and
 // without traps, Last Stand or Sweep. The screen and the bot both use it.
 export function attackOutcome(state, slot, target) {
@@ -186,10 +206,11 @@ export function attackOutcome(state, slot, target) {
   // Riding past standing troops is a 1-orb strike, whatever the rider's attack.
   if (target === "base") return {baseDamage: enemy.board.some(Boolean) ? 1 : attack, targetLeft: null, attackerLeft: attacker.health};
   const defender = enemy.board[target];
-  const targetLeft = Math.max(0, defender.health - attack);
+  const dealt = afterWard(defender, attack);
+  const targetLeft = Math.max(0, defender.health - dealt);
   // A troop in cover soaks the extra damage and does not hit back.
-  const baseDamage = defender.cover ? 0 : Math.max(0, attack - defender.health);
-  const attackerLeft = targetLeft > 0 && !defender.cover ? Math.max(0, attacker.health - attackOf(state, defender)) : attacker.health;
+  const baseDamage = defender.cover ? 0 : Math.max(0, dealt - defender.health);
+  const attackerLeft = targetLeft > 0 && !defender.cover ? Math.max(0, attacker.health - afterWard(attacker, attackOf(state, defender))) : attacker.health;
   return {baseDamage, targetLeft, attackerLeft};
 }
 
@@ -205,9 +226,9 @@ function attack(next, action, events) {
     const trapId = enemy.traps.shift();
     enemy.discard.push(trapId);
     const effect = cardOf(trapId).effect;
-    if (effect === "snare") attacker.health = Math.max(0, attacker.health - 2);
+    const broke = effect === "snare" ? hurt(attacker, 2, side) : [];
     const stopped = effect === "hex" || attacker.health === 0;
-    events.push({type: "trap", side: enemySide, cardId: trapId, target: attacker.cardId, left: attacker.health, stopped});
+    events.push({type: "trap", side: enemySide, cardId: trapId, target: attacker.cardId, left: attacker.health, stopped}, ...broke);
     if (attacker.health === 0) defeat(own, action.slot);
     if (stopped) return;
   }
@@ -217,20 +238,23 @@ function attack(next, action, events) {
     hitBack: action.target !== "base" && outcome.targetLeft > 0 && !enemy.board[action.target].cover ? attackOf(next, enemy.board[action.target]) : 0, ...outcome});
   if (action.target !== "base") {
     const defender = enemy.board[action.target];
+    const hitBack = outcome.targetLeft > 0 && !defender.cover ? attackOf(next, defender) : 0;
     defender.health = outcome.targetLeft;
     attacker.health = outcome.attackerLeft;
+    events.push(...spendWard(defender, attackOf(next, attacker), enemySide), ...spendWard(attacker, hitBack, side));
     // Last Stand: the one defeated takes an orb off the one still standing.
     for (const [fallen, standing] of [[defender, attacker], [attacker, defender]]) {
       if (fallen.health === 0 && standing.health > 0 && has(fallen.cardId, "laststand")) {
-        standing.health -= 1;
-        events.push({type: "laststand", side: fallen === defender ? enemySide : side, cardId: fallen.cardId, target: standing.cardId, left: standing.health});
+        const broke = hurt(standing, 1, standing === defender ? enemySide : side);
+        events.push({type: "laststand", side: fallen === defender ? enemySide : side, cardId: fallen.cardId, target: standing.cardId, left: standing.health}, ...broke);
       }
     }
     if (defender.health === 0) defeat(enemy, action.target);
     if (has(attacker.cardId, "sweep")) {
       const swept = enemy.board.flatMap((troop, slot) => (troop && slot !== action.target ? [slot] : []));
-      for (const slot of swept) if ((enemy.board[slot].health -= 1) === 0) defeat(enemy, slot);
-      if (swept.length) events.push({type: "sweep", side, cardId: attacker.cardId, count: swept.length});
+      const broke = swept.flatMap((slot) => hurt(enemy.board[slot], 1, enemySide));
+      for (const slot of swept) if (enemy.board[slot].health === 0) defeat(enemy, slot);
+      if (swept.length) events.push({type: "sweep", side, cardId: attacker.cardId, count: swept.length}, ...broke);
     }
     if (attacker.health === 0) defeat(own, action.slot);
   }
@@ -283,12 +307,19 @@ export function applyAction(state, action) {
     fromHand();
     own.discard.push(action.cardId);
     next.castUsed = true;
-    const hit = effect === "hellfire" ? enemy.board.flatMap((troop, slot) => (exposedToSpell(next, troop) ? [slot] : [])) : [action.target];
+    // Golden Ward: every friendly troop on the board now gets one charge (a recast refreshes it to one).
+    if (effect === "ward") {
+      for (const troop of own.board.filter(Boolean)) {
+        troop.ward = 1;
+        events.push({type: "ward", side, cardId: action.cardId, target: troop.cardId});
+      }
+    }
+    const hit = effect === "ward" ? [] : effect === "hellfire" ? enemy.board.flatMap((troop, slot) => (exposedToSpell(next, troop) ? [slot] : [])) : [action.target];
     for (const slot of hit) {
       const troop = enemy.board[slot];
+      const broke = effect === "tie" ? [] : hurt(troop, 1, enemySide);
       if (effect === "tie") troop.stunned = true;
-      else troop.health -= 1;
-      events.push({type: "spell", side, cardId: action.cardId, target: troop.cardId, left: troop.health, stunned: effect === "tie"});
+      events.push({type: "spell", side, cardId: action.cardId, target: troop.cardId, left: troop.health, stunned: effect === "tie"}, ...broke);
       if (troop.health === 0) defeat(enemy, slot);
     }
   } else if (action.type === "gear") {
@@ -326,6 +357,12 @@ export function applyAction(state, action) {
     // The side whose turn begins stands its troops up: they may act again and leave cover.
     for (const troop of enemy.board) if (troop) troop.attacked = troop.cover = false;
     events.push({type: "turn", side: enemySide, turn: next.turn});
+    // Its unused wards expire before it acts again.
+    for (const troop of enemy.board) {
+      if (!troop?.ward) continue;
+      delete troop.ward;
+      events.push({type: "wardfade", side: enemySide, cardId: troop.cardId});
+    }
     // A boss due this turn lands on the first free slot. It was not paid for, so it rests like any free troop.
     for (const due of next.arrivals.filter((arrival) => arrival.side === enemySide && arrival.turn <= next.turn)) {
       if (!enemy.board.includes(null)) break;

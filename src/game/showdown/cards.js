@@ -26,6 +26,8 @@ export const EFFECTS = Object.freeze({
   shot: {target: true, text: "Remove 1 orb from an enemy troop."},
   tie: {target: true, text: "Stun an enemy troop: it cannot attack on its next turn."},
   hellfire: {target: false, text: "Remove 1 orb from every enemy troop."},
+  // Wards your own troops, so the player picks no target; rules.js handles the charges.
+  ward: {target: false, text: "Each friendly troop currently on the board prevents the next 1 damage it would take. Unused wards expire at the start of your next turn."},
   snare: {target: false, text: "Trap. When an enemy troop attacks, it loses 2 orbs first. If that defeats it, the attack never lands."},
   hex: {target: false, text: "Trap. When an enemy troop attacks, the attack is cancelled."},
   sixshooter: {attack: 1, orbs: 0, text: "Gear. The troop that carries it has +1 attack."},

@@ -169,6 +169,7 @@ test("duels and card band: cumulative, duplicate and baseline-equals-candidate g
     "a.json": report(0, 999, {generatedAt: "2026-11-20T00:00:00Z", cards: {[t0]: {games: 400, wins: 200}, [t1]: {games: 400, wins: 300}}}),
     "b-cumulative.json": report(0, 1999, {cards: {[t1]: {games: 800, wins: 400}, "cowboy-unicorn": {games: 10, wins: 5}, [t2]: {games: 10, wins: 11}}}),
     "c-duplicate.json": report(0, 999),
+    "c-seed-alias.json": report(2 ** 32, 2 ** 32 + 999),
     "d-bad-total.json": {...report(0, 9), games: 999},
     "e-unreal-commit.json": report(0, 9, {commit: "f".repeat(40)}),
     "f-other-decks.json": report(0, 9, {decks: "wagon-ring"}),
@@ -182,7 +183,7 @@ test("duels and card band: cumulative, duplicate and baseline-equals-candidate g
   assert.equal(b.duels, 2000 * 2 + 10 * 2 + 5 * 2);
   assert.equal(b.claimed, 2000 + 4000 + 2000 + 20 + 10 + 10);
   assert.deepEqual(b.rejected.map((r) => r.reason), [
-    "games differs from seeds x gamesPerDeal", "bot or decks missing", `commit ${"f".repeat(12)} or its Showdown engine files are not in this repository`]);
+    "seeds need a uint32 range and gamesPerDeal >= 1", "games differs from seeds x gamesPerDeal", "bot or decks missing", `commit ${"f".repeat(12)} or its Showdown engine files are not in this repository`]);
   const duels = sc.duelRow(b);
   assert.deepEqual([duels.value, duels.pass], [4030, false]);
 
@@ -198,6 +199,22 @@ test("duels and card band: cumulative, duplicate and baseline-equals-candidate g
   const full = fixture(t, {"in.json": report(0, 99, all(55)), "out.json": report(0, 99, {...all(56), generatedAt: "2026-11-23T00:00:00Z"})});
   assert.equal(sc.bandRow(sc.measureBalance(ROOT, [join(full, "in.json")])).pass, true);
   assert.equal(sc.bandRow(sc.measureBalance(ROOT, [join(full, "in.json"), join(full, "out.json")])).value, `0/${SHOWDOWN_SPECS.length}`);
+});
+
+test("a newer study with a plausible but incorrect numerator cannot replace a verified card measurement", (t) => {
+  const type = "cowboy-sheriffs-office";
+  // The checked-in report cites a commit that a shallow CI checkout (Pages: fetch-depth 1) does not have, so
+  // both copies cite HEAD; the card estimates under test do not depend on the cited commit.
+  const verified = {...JSON.parse(readFileSync(join(ROOT, "reports/balance/catalog-drawn-cowboy-sheriffs-office.json"), "utf8")), commit: HEAD};
+  const newer = structuredClone(verified);
+  const original = {...verified.cards[type]};
+  newer.generatedAt = new Date(Date.parse(newer.generatedAt) + 1000).toISOString();
+  newer.cards[type].wins = Math.floor(original.games / 2);
+  const dir = fixture(t, {"verified.json": verified, "changed.json": newer});
+  const balance = sc.measureBalance(ROOT, [join(dir, "verified.json"), join(dir, "changed.json")]);
+  assert.equal(balance.cards.get(type)?.wins, original.wins);
+  assert.equal(balance.accepted, 1);
+  assert.match(balance.rejected[0].reason, /study card estimates differ/);
 });
 
 test("properties: only executed passing fast-check entries from a real commit count, once per id; a fresh gate stamp adds its ids", (t) => {

@@ -1,0 +1,75 @@
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_97db42ab-de37-47cc-90dc-6dd709e72ef7", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "auto"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_97db42ab-de37-47cc-90dc-6dd709e72ef7", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_97db42ab-de37-47cc-90dc-6dd709e72ef7", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "sess_97db42ab-de37-47cc-90dc-6dd709e72ef7", "meteringUsage": [{"value": 13.62905433830846, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "sess_97db42ab-de37-47cc-90dc-6dd709e72ef7", "status": "success", "stopReason": "end_turn"}}
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_a4425bcc-af35-4a9b-8440-b5c59fafbf38", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "auto"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_a4425bcc-af35-4a9b-8440-b5c59fafbf38", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_a4425bcc-af35-4a9b-8440-b5c59fafbf38", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "sess_a4425bcc-af35-4a9b-8440-b5c59fafbf38", "meteringUsage": [{"value": 4.7205495492537315, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "sess_a4425bcc-af35-4a9b-8440-b5c59fafbf38", "status": "success", "stopReason": "end_turn"}}
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_6729cb62-c1f1-43de-80ae-e7fb0df13568", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "auto"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_6729cb62-c1f1-43de-80ae-e7fb0df13568", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_6729cb62-c1f1-43de-80ae-e7fb0df13568", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "sess_6729cb62-c1f1-43de-80ae-e7fb0df13568", "meteringUsage": [{"value": 25.22515351011609, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "sess_6729cb62-c1f1-43de-80ae-e7fb0df13568", "status": "success", "stopReason": "end_turn"}}
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_8b9034af-ba9f-4dc1-b146-7eb50d5536e0", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "auto"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_8b9034af-ba9f-4dc1-b146-7eb50d5536e0", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_8b9034af-ba9f-4dc1-b146-7eb50d5536e0", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "sess_8b9034af-ba9f-4dc1-b146-7eb50d5536e0", "meteringUsage": [{"value": 8.66524434228856, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "sess_8b9034af-ba9f-4dc1-b146-7eb50d5536e0", "status": "success", "stopReason": "end_turn"}}
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_982479a3-26c4-4425-9097-d45939ddc5ec", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "auto"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_982479a3-26c4-4425-9097-d45939ddc5ec", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_982479a3-26c4-4425-9097-d45939ddc5ec", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "sess_982479a3-26c4-4425-9097-d45939ddc5ec", "meteringUsage": [{"value": 12.15275837313433, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "sess_982479a3-26c4-4425-9097-d45939ddc5ec", "status": "success", "stopReason": "end_turn"}}
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_637bff77-ea6b-462c-9c9d-e82ba1ea83eb", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "auto"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_637bff77-ea6b-462c-9c9d-e82ba1ea83eb", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_637bff77-ea6b-462c-9c9d-e82ba1ea83eb", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "sess_637bff77-ea6b-462c-9c9d-e82ba1ea83eb", "meteringUsage": [{"value": 13.638036663349917, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "sess_637bff77-ea6b-462c-9c9d-e82ba1ea83eb", "status": "success", "stopReason": "end_turn"}}
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_144848d8-9f5c-4c86-99fd-0f162120b83e", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "auto"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_144848d8-9f5c-4c86-99fd-0f162120b83e", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_144848d8-9f5c-4c86-99fd-0f162120b83e", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "sess_144848d8-9f5c-4c86-99fd-0f162120b83e", "meteringUsage": [{"value": 11.342424291210612, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "sess_144848d8-9f5c-4c86-99fd-0f162120b83e", "status": "success", "stopReason": "end_turn"}}
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_60252cfb-7ae2-490a-ac73-9f90f3c74cdd", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "auto"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_60252cfb-7ae2-490a-ac73-9f90f3c74cdd", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "sess_60252cfb-7ae2-490a-ac73-9f90f3c74cdd", "meteringUsage": [{"value": 0.09972401658374792, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "sess_60252cfb-7ae2-490a-ac73-9f90f3c74cdd", "status": "success", "stopReason": "end_turn"}}
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_2ecbef44-70e4-487b-a133-d4dc4aaa96b5", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "auto"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_2ecbef44-70e4-487b-a133-d4dc4aaa96b5", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "sess_2ecbef44-70e4-487b-a133-d4dc4aaa96b5", "meteringUsage": [{"value": 0.09972401658374792, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "sess_2ecbef44-70e4-487b-a133-d4dc4aaa96b5", "status": "success", "stopReason": "end_turn"}}
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9", "meteringUsage": [{"value": 0.17646735804311775, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9", "status": "success", "stopReason": "end_turn"}}
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9", "meteringUsage": [{"value": 0.0495765064676617, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9", "status": "success", "stopReason": "end_turn"}}
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_7b38d706-fe69-4547-ad94-e6b4398af158", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "auto"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_7b38d706-fe69-4547-ad94-e6b4398af158", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "sess_7b38d706-fe69-4547-ad94-e6b4398af158", "meteringUsage": [{"value": 0.28918638175787725, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "sess_7b38d706-fe69-4547-ad94-e6b4398af158", "status": "success", "stopReason": "end_turn"}}
+{"type": "runStarted", "data": {"payloadSchema": "acp", "engine": "v3"}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_81833492-6f6f-42a2-9c3b-7b1213441402", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "auto"}]}}}
+{"type": "sessionUpdate", "data": {"sessionId": "sess_81833492-6f6f-42a2-9c3b-7b1213441402", "update": {"configOptions": [{"category": "model", "id": "model", "currentValue": "claude-opus-5.5"}]}}}
+{"type": "metadata", "data": {"sessionId": "sess_81833492-6f6f-42a2-9c3b-7b1213441402", "meteringUsage": [{"value": 0.13810874527363182, "unit": "credit", "unitPlural": "credits"}]}}
+{"type": "runFinished", "data": {"sessionId": "sess_81833492-6f6f-42a2-9c3b-7b1213441402", "status": "success", "stopReason": "end_turn"}}

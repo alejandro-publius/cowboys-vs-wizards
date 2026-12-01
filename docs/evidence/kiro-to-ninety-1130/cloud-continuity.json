@@ -1,0 +1,37 @@
+{
+  "kiroCli": "3.8.0",
+  "startedWith": "--cloud",
+  "resumedWith": "--resume-id",
+  "sandboxBackend": "bubblewrap",
+  "runs": [
+    {
+      "sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9",
+      "model": "claude-opus-5.5",
+      "status": "success",
+      "answer": "Ready. I'll keep the review ID SDCLOUD-PARCHEMIN-6F11 for the rest of this session. I won't use network, shell, or file tools, and I won't post, commit, create PRs, or deploy.",
+      "credits": [
+        {
+          "value": 0.17646735804311775,
+          "unit": "credit",
+          "unitPlural": "credits"
+        }
+      ]
+    },
+    {
+      "sessionId": "ed331447-adb0-4a51-bad8-aa2b4d321fa9",
+      "model": "claude-opus-5.5",
+      "status": "success",
+      "answer": "SDCLOUD-PARCHEMIN-6F11",
+      "credits": [
+        {
+          "value": 0.0495765064676617,
+          "unit": "credit",
+          "unitPlural": "credits"
+        }
+      ]
+    }
+  ],
+  "sameSessionVisibleInIDE": true,
+  "autonomousModeInIDE": "off",
+  "repoAttached": false
+}

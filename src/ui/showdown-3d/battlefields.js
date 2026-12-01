@@ -1,5 +1,8 @@
 import { bluePine, formations } from "./landmarks.js";
 
+import { ravenMill, cemeteryGate, impHollow, hexedMile, dragonsRoost,
+  millWheel, gateLights, furnaceSparks, mileLights, nestLights } from "./trail-districts.js";
+
 // The playable coordinates are shared. These profiles extend the land past the outermost pads.
 const ravineWest = [
   [-0.70, -6.8], [-5.9, -6.7], [-8.8, -5.9], [-9.9, -4.2], [-9.7, 2.55], [-8.5, 4.85],
@@ -15,7 +18,20 @@ const graveyard = [
   [3.96, 5.6], [-0.37, 5.37], [-4.8, 5.51], [-8.33, 4.36], [-9.9, 2.55],
 ];
 
+function upland(ground, strata, light, decorate, motion) {
+  return {ground, terrain: [[graveyard, [[strata[0], strata[1], -0.34, 0.58, 0.97],
+    [strata[2], strata[0], 0, 0.34, 1]]]], focus: [0, 0.85, -0.87],
+    lighting: {hemi: [light[0], light[1], 1.8], sun: [light[2], 1.47], moon: [light[3], 1.05]},
+    decorate, motion};
+}
+
 const fields = {
+  "imp-hollow": upland([0x88624f,0x795647,0x976e54], [0x67474a,0x4d383f,0x89634f],
+    [0xf2d6bc,0x6c4854,0xffc589,0xb7a4c9], impHollow, furnaceSparks),
+  "hexed-mile": upland([0x606d71,0x56576c,0x70827c], [0x525b67,0x454656,0x62716f],
+    [0xd4e1e3,0x615c78,0xeed6b4,0xbbadf3], hexedMile, mileLights),
+  "dragons-roost": upland([0x737e83,0x65717c,0x88928d], [0x51596a,0x3e4354,0x758087],
+    [0xe5ecdc,0x58677e,0xffe2bc,0x99c9f0], dragonsRoost, nestLights),
   "raven-roost": {
     ground: [0x426859, 0x2c4148, 0x718a66],
     creek: true,
@@ -26,7 +42,7 @@ const fields = {
     ],
     focus: [0, 0.75, -0.67],
     lighting: { hemi: [0xc5e9d6, 0x52657e, 2.02], sun: [0xffdeab, 1.66], moon: [0x80c5f8, 1.1] },
-    decorate: ravenRoost,
+    decorate: ravenRoost, motion: millWheel,
   },
   "bone-fence": {
     ground: [0x655c75, 0x938092, 0x534a62],
@@ -34,7 +50,7 @@ const fields = {
       [0x64576b, 0x56465f, 0, 0.20, 1]]]],
     focus: [0.25, 0.88, -0.6],
     lighting: { hemi: [0xe4dbf5, 0x675a79, 1.78], sun: [0xffceaf, 1.28], moon: [0xb4a1ec, 1.21] },
-    decorate: boneFence,
+    decorate: boneFence, motion: gateLights,
   },
 };
 
@@ -96,6 +112,7 @@ function ravenRoost(b) {
   timberBridge(b, 6.86, 5.5, 1.3);
   backCrossing(b);
   creekBanks(b);
+  ravenMill(b);
   for (let i = 0; i < 32; i++) {
     const z = -10.8 + i * 0.647;
     const x = 0.75 * Math.sin(i * 2.1);
@@ -212,6 +229,7 @@ function boneFence(b) {
     b.glow("box", 0xc295d2, x + side * 1.43, 1.59, z + 1.15, 0.27, 0.73, 0.06);
   }
   cryptEntry(b, x, z);
+  cemeteryGate(b);
   formations(b, [0x4f435c, 0x665970, 0x8e7b8f], [
     [-17.5,-9.9,6.2,2.45,2.75,0.2], [-9.2,-10.65,6.8,3.03,2.05,0.76],
     [10.4,-10.6,6.9,3.1,2.25,0.4], [18.2,-8.53,5.4,2.88,2.65,0.67],

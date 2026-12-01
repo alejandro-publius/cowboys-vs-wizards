@@ -9,8 +9,10 @@ export function attackPreviews(id) {
   if (id === "wizard-hex") return [["cancel", "Watch Hex"]];
   if (TYPES[id]?.kind === "location") return [["field", "Watch the field"]];
   if (id === "wizard-hellfire") return [["cast", "Watch Hellfire"]];
+  if (id === "wizard-golden-ward") return [["cast", "Watch Golden Ward"]];
   if (id === "cowboy-lasso") return [["cast", "Watch Lasso"]];
   if (id === "cowboy-deadeye") return [["cast", "Watch Deadeye"]];
+  if (id === "wizard-bone-armor") return [["equip", "Watch Bone Armor"]];
   if (id === "cowboy-six-shooter") return [["equip", "Watch Six-Shooter"]];
   if (id === "wizard-singularity") {
     return [["sheriffs", "Against three Sheriffs"], ["graveyard", "Against Skeleton and Dragon"], ["targeted", "Watch one target"]];
@@ -38,11 +40,12 @@ export function attackExample(id, mode) {
   if (TYPES[id].kind === "trap") return trapExample(id, mode);
   if (TYPES[id].kind === "location") return locationExample(id);
   if (id === "wizard-hellfire") return hellfireExample();
+  if (id === "wizard-golden-ward") return goldenWardExample();
   if (id === "cowboy-lasso")
     return spellExample(id, { cowboy: [{ type: "cowboy-sheriff" }], wizard: [{ type: "wizard-wizard" }] });
   if (id === "cowboy-deadeye")
     return spellExample(id, { cowboy: [{ type: "cowboy-ranger" }], wizard: [{ type: "wizard-wizard" }] });
-  if (mode === "equip" || mode === "scout") return cowboySupportExample(id, mode);
+  if (mode === "equip" || mode === "scout") return supportExample(id, mode);
   if (id === "wizard-singularity") {
     if (mode === "targeted") return spellExample(id, { wizard: [{ type: "wizard-wizard" }], cowboy: [{ type: "cowboy-sheriff" }] }, 0);
     return singularityExample(mode);
@@ -87,17 +90,18 @@ function resolvedExample(state, action, viewer) {
   return {before, end, trace: [{before, after: end, events}], summary: events.map(event => presentEvent(event)).join(" ")};
 }
 
-function cowboySupportExample(id, mode) {
-  const state = createShowdown(7, { first: "cowboy", opening: {
+function supportExample(id, mode) {
+  const side = TYPES[id].side;
+  const state = createShowdown(7, { first: side, opening: {
     cowboy: [{ type: "cowboy-sheriff" }],
-    wizard: [{ type: "wizard-skeleton" }],
+    wizard: [{ type: side === "wizard" ? "wizard-wizard" : "wizard-skeleton" }],
   } });
   state.turn = 5;
   const cardId = id + "-71";
-  state.sides.cowboy.hand[0] = cardId;
+  state.sides[side].hand[0] = cardId;
   const type = mode === "equip" ? "gear" : "summon";
   const action = legalActions(state).find(each => each.type === type && each.cardId === cardId);
-  return resolvedExample(state, action, "cowboy");
+  return resolvedExample(state, action, side);
 }
 
 function trapExample(id, mode) {
@@ -129,6 +133,29 @@ function hellfireExample() {
     wizard: [{ type: "wizard-wizard" }],
     cowboy: [{ type: "cowboy-sheriff" }, { type: "cowboy-mounted-billy" }, { type: "cowboy-gatling-crew" }],
   });
+}
+
+// Golden Ward on two Wizard troops, then the Sheriff's real attack into the Raven Familiar: its ward stops the
+// one damage that would have defeated it, and the Wizard keeps its own ward. The end-turn step is left out.
+function goldenWardExample() {
+  const state = createShowdown(7, { first: "wizard", opening: {
+    wizard: [{ type: "wizard-wizard" }, { type: "wizard-raven-familiar" }],
+    cowboy: [{ type: "cowboy-sheriff" }],
+  } });
+  state.turn = 5;
+  const cardId = "wizard-golden-ward-71";
+  state.sides.wizard.hand[0] = cardId;
+  const cast = applyAction(state, { type: "spell", cardId });
+  const reply = applyAction(cast.state, { type: "end" }).state;
+  const attack = legalActions(reply).find((each) => each.type === "attack" && each.slot === 0 && each.target === 1);
+  const hit = applyAction(reply, attack);
+  const view = (s) => viewFor(s, "wizard");
+  const trace = [
+    { before: view(state), after: view(cast.state), events: cast.events },
+    { before: view(reply), after: view(hit.state), events: hit.events },
+  ];
+  return { before: trace[0].before, end: trace[1].after, trace,
+    summary: [...cast.events, ...hit.events].map((event) => presentEvent(event)).join(" ") };
 }
 
 function spellExample(id, opening, target) {

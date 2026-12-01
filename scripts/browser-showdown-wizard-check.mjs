@@ -51,7 +51,7 @@ const TRACK = [
   {id: "dry-gulch", name: "Dry Gulch", pays: ["wizard-raven-familiar"]},
   {id: "wagon-ring", name: "Wagon Ring", pays: ["wizard-bone-wall"]},
   {id: "trapline-pass", name: "Trapline Pass", pays: ["wizard-imp", "wizard-hex"]},
-  {id: "high-noon", name: "High Noon", pays: ["wizard-dragon"]},
+  {id: "high-noon", name: "High Noon", pays: ["wizard-dragon", "wizard-golden-ward"]},
 ];
 const OPEN_RANGE = "Open range, Wizard seat";
 const MAX_TURNS = 60, MAX_TRIES = 15;

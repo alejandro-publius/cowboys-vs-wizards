@@ -1,0 +1,14 @@
+{
+  "orderId": "dde868bb-99d1-4e33-9c50-0936020c5373",
+  "session": "sess_b016c736-c5fe-41a1-9ed4-95fb503258e5",
+  "child": "c1ab3dcf-61f9-44f1-9b88-ccf75ad8f554",
+  "agent": "showdown-evidence-reviewer",
+  "event": "SubagentStop",
+  "build": "07e2b791a08b29e72bd07a840b1759ecf4897d81",
+  "arm": "candidate",
+  "decision": "block",
+  "reason": "missing child receipt",
+  "ticket": "700d5cc190c17a3853f5ef1f6ac6f218b46af73904b90deab8bc13304d5cc790",
+  "receipt": null,
+  "at": "2026-11-29T16:09:20.231Z"
+}

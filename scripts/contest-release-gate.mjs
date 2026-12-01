@@ -48,7 +48,7 @@ export const WATCHED_DIRS = ["src", "tests", "prototypes/showdown", ".kiro/specs
 export const WATCHED_FILES = [
   "package.json", "package-lock.json",
   "scripts/verify-duel.mjs", "scripts/check-sourced-animation.mjs", "scripts/deck-balance.mjs", "scripts/play-match.mjs",
-  "scripts/showdown-smoke.mjs", "scripts/night-review.mjs",
+  "scripts/showdown-smoke.mjs", "scripts/card-summoning-trial.mjs", "scripts/night-review.mjs",
   ".kiro/workflows/card-summoning-circle.workflow.json", ".kiro/specs/duel-card-pipeline/requirements.md",
   "scripts/contest-release-gate.mjs", "scripts/contest-gate-properties.mjs",
   "assets/models/dragon.glb", "assets/models/mounted-billy.glb",
@@ -399,6 +399,18 @@ async function main() {
     const input = event?.tool_input ?? event?.toolInput ?? event?.input ?? {};
     // Only a step's success completion is gated; info, warning and error messages pass.
     if (event && ((tool && tool !== "send_message") || input.severity !== "success")) return 0;
+    const {KIRO_REVIEW_SPEC: spec, ...reviewEnv} = process.env;
+    if (spec) {
+      // Nested test fixtures can call this hook themselves. Scope enrollment to this handoff.
+      delete reviewEnv.NODE_TEST_CONTEXT;
+      const check = spawnSync(process.execPath, ["scripts/spec-acceptance.mjs", spec], {
+        cwd: root, env: reviewEnv, encoding: "utf8", timeout: 120_000, maxBuffer: 8 * 1024 * 1024,
+      });
+      if (check.status !== 0) {
+        warn(`Spec handoff refused for ${spec}: ${check.error?.message || check.stderr || check.stdout || "verifier interrupted"}`);
+        return 2;
+      }
+    }
     const { stamp, fresh } = stampState();
     if (fresh) return 0;
     warn(`contest gate: completion refused; ${stampProblem(stamp)}. ${RERUN}`);

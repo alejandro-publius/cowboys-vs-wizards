@@ -1,6 +1,43 @@
+Warning: truncated output (original token count: 17419)
+Total output lines: 482
+
 # Cowboys vs. Wizards — Kiro build log
 
+The [November 30 provenance index](evidence/kiro-provenance-index-1130.md) binds native Kiro runs to their cited commits, authors, and verification records. The [follow-up capability receipts](evidence/kiro-to-ninety-1130/README.md) cover local Memory, cloud continuity, and live Pages identity.
+
 Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles. This file records work as it happens and supplies evidence for the Kiroween submission. Codex prepared this initial log and the accompanying steering file. Kiro activity starts when a Kiro session actually performs and records work.
+
+## November 30 · Showdown update preflight
+
+Kiro CLI 3.8.0 with Claude Opus 5.5 authored four checks in parallel for native agent profiles, combat cues, seeded player reports, and proposal approvals. Codex integrated the checks and verified the results. The register reached 100 of 122 after also recording the earlier Rail Yard proposal review and the 1,000-game balance replay. [Commands, outcomes, and native sessions](evidence/kiro-high-roi-implementations.md)
+
+## November 30 · Deck readability and maintenance checks
+
+Kiro CLI enlarged the illustrated deck cards on narrow screens and brought the deck controls up to 44 × 44 px. All 104 checks passed across eight headless Chrome views. [Before and after measurements](evidence/kiro-deck-readability-fix.json)
+
+The scoped Kiro CLI file tool dispatched `PostFileDelete` and the Showdown hook wrote its project records. The shell control produced a tool event only. [Native receipts](evidence/kiro-cli-post-file-delete.json)
+
+Kiro verified all 24 tracked agent profiles. The tracker now cites the recorded Night Watch scheduler run and the Focus and Firebase checks. The recurring maintenance Bot still needs a worker and heartbeat receipt. [Maintenance checks](evidence/kiro-cli-maintenance-checks.md)
+
+## November 30 · Kiro CLI release preflight
+
+Kiro wrote a fresh-profile keyboard harness that won Boot Hill in eight turns. The same harness measured a 134.1 px card image at the 390 px viewport and a 40 px-tall desktop deck control, both below the earlier spec targets. A separate Kiro session reproduced the empty-board Hellfire disagreement and left the rule decision open. [Follow-up checks](evidence/kiro-cli-release-followup-49870ab.json)
+
+Kiro Crew used a disposable loopback gateway and its own headless browser to check the title, Camp and Build Deck on `49870ab`. Seven native actions succeeded, including a deck screenshot. This covers the desktop preview. [Browser recording receipt](evidence/kiro-crew-headless-49870ab.json) · [Deck screenshot](evidence/kiro-crew-deck-49870ab.png)
+
+Kiro completed three native spec tasks on `49870ab`. It matched the staged root and `/3d/` digests, ran 36 handbook and practice tests, and passed six documentation link checks. The spec recorded its task states and execution history. [Native spec receipt](evidence/kiro-cli-release-spec-49870ab.json)
+
+A Kiro worker turned the earlier Back to Book issue into a verified regression case and a one-line player patch note. The staged fallback passed and a test-only nowrap rule reproduced the click timeout in headless Chrome. Another worker rechecked both Billy balance gates from the saved audit. [Game update preflight](evidence/kiro-game-update-preflight-49870ab.json)
+
+The isolated Kiro CLI profile's global ignore rule refused the synthetic private fixture. The workspace-file controls returned it. [Direct-read controls](evidence/kiro-cli-global-ignore-controls.json)
+
+## November 30 · Book replay and installed tools
+
+Kiro CLI verified [workspace approval modes](evidence/kiro-approve-for-me-manifest-control.json), read a staged [Firebase Hosting fixture](evidence/kiro-firebase-hosting-preflight.json), and loaded two [third-party Powers](evidence/kiro-third-party-powers-showdown.json) against Showdown material. Kiro added [`?pace=fast`](evidence/kiro-showdown-fast-replay-pace.json) to shorten attack replay waits. The integrated build passed 34 focused Node tests and four Chrome replay modes.
+
+Kiro distinguished a late test poll from a real fallback bug. On a 375-pixel view without WebGL, the attack gallery intercepted Back to Book. Kiro wrapped the header controls and recorded the motion transitions directly in the browser. Codex rebuilt the repair and passed four Chrome modes, including no WebGL and reduced motion. The staged Pages suite passed all 44 checks with zero page errors. [Replay evidence](evidence/showdown-book-motion-recheck.json)
+
+Kiro inspected a disposable Blender scene with the installed MCP tool, and Codex independently matched the object and unchanged file digest. A separate worker traced the Night Watch scheduler receipt. Codex verified the installed dashboard reload and captured the two win shares. [Blender receipt](evidence/kiro-blender-disposable-inspection.json) · [Crew receipt](evidence/nightwatch-authenticated-reload-4195c6c07cda.json)
 
 ## November 20 · Showdown becomes the sole playable build
 
@@ -150,120 +187,7 @@ Kiro references for the planned work are [steering](https://kiro.dev/docs/steeri
 - **Kiro contribution** — spec task execution for tasks 1–10 of [tasks.md](../.kiro/specs/orb-duel/tasks.md). Property results for tasks 1.2 and 3.2–3.4 are recorded as passed in `tasks.meta.json`. Properties 5 and 6 (tasks 4.2 and 4.3) passed in the same suite but were not recorded through the property status tool. The always-on `build-evidence` steering file set the format of this entry and the evidence notes. No agent hook or MCP tool was used; the browser driver is a Node script.
 - **Decision or experiment** — every timer, animation and CPU request carries a match epoch, because a restart with the same seed returns to revision 0, where the engine's stale check could accept an old action. Selection offers only options from `legalActions`. The presenter applies the engine's `before` and `after` values at each impact and computes no damage. Defeated troops leave only after every attack in their clash has finished.
 - **Change**
-  - New: `src/match/` (selection, scheduler, presenter, controller), `src/ui/card-model.js`, `src/ui/cards.js`, `src/render/match-board.js`, `orbs.js` and `cues.js`, `scripts/browser-match-check.mjs`, six files in `tests/match/`, and `assets/cards/card-back.png`. The card back is the approved image scaled from 1060×1484 to 530×742 with no pixel edits.
-  - Edited: `src/main.js` (card match by default, "Attack demo" button or `?mode=demo`), `src/ui/layout.html` (match overlay), `scripts/build.mjs` (card-back embed) and `src/render/scene.js` (exports and `createBoardScene` only; `createDuel` is unchanged).
-  - Spec closeout: the CPU handoff and browser-testing line in `design.md`, Requirement 12 in Milestone 3, and the dates of the two previous Kiro entries corrected from 2026-11-14 to 2026-11-15, because both describe Fable commits made on 2026-11-15.
-- **Verification** — `node --test "tests/match/*.test.js"` passed 41 of 41 and `npm run check` passed at 12:49 PM PST. `tests/game` passed 38 of 38 and `tests/assets` 15 of 15 at 12:14 PM PST. `npm run build` at 7:43 PM PST produced the page the 7:44 PM PST Chrome run loaded, and the page's SHA-256 matched again at 8:30 PM PST. Nothing was rerun at closeout, because no build input changed after the build and no Node test or `npm run check` reads the files changed after 12:49 PM PST.
-- **Evidence** — [browser run](evidence/kiro-match-browser.md), [run record](evidence/kiro-match-ui/browser-run.json), [Sheriff summoned](evidence/kiro-match-ui/summon-sheriff.png), [Defeat panel](evidence/kiro-match-ui/result.png), [Node checks](evidence/kiro-match-ui.md). Commit: the local commit on `codex/repo-layout` that adds this entry.
-- **Result and remaining work** — one Cowboy-versus-CPU match plays from opening hand to result in Chrome on the test machine.
-  - Unverified in the browser: Singularity relocation, full-board and cancelled tribute, Victory and Draw panels, a generated seed, and on-screen clash timing. The browser evidence lists each one.
-  - Assets: the approved card front file (OQ-A), production card textures, and models, rigs and animation for Sheriff, Mounted Billy, Skeleton and Dragon, which are labelled temporary tokens for now. Billy and Wizard cue polish is also pending.
-  - Balance, as a separate task: in Fable's CPU-vs-CPU run over seeds 0–999 (rules `orb-duel-draft-1`), opening hands without a free summon lost 62 of 63, and the side that started round 1 won 583 to 314 ([CPU playtests](evidence/fable-cpu-playtests.md)).
-  - Several closing sub-agent runs were cancelled or failed with a network error. The last one rebuilt the page, reran the browser script and downscaled the screenshots before it stopped. This closeout used those outputs after checking the page hash.
-
-### 2026-11-15 — Card-to-summon interaction in the Orb Duel UI
-- **Work** — Kiro CLI added stack depth to the approved deck back and lift to the hand cards. A confirmed troop card flies to its chosen lane indicator over 520 ms. The flight clears with the match and respects reduced motion.
-- **Integration** — Codex connected the flight to the controller’s accepted action result before committing. The UI reads the pending lane from the card model.
-- **Verification** — Build and browser play-through were deferred at the user's request.
-- **Assets** — Card fronts use the existing temporary text cards. OQ-A tracks identification of the approved front art.
-
-### 2026-11-15 — Cowboy deck-to-hand draw
-- **Work** — Kiro CLI connected the match's existing Cowboy draw event to a short card flight. The horseshoe back turns into the face and settles in the new hand position during the draw pause. The initial deal remains immediate and the Wizard hand stays private.
-- **Integration** — Codex used the appended hand position for duplicate card names, aligned the origin with the top deck card, and added a duplicate-draw regression.
-- **Verification** — Syntax check and all 19 targeted presenter, controller and card-model tests passed after integration. Browser verification is pending.
-
-## 2026-11-15 — 3D summon landing review (Kiro CLI, custom agent)
-
-- **Problem:** Review of the summon landing target found two gaps. `summonTarget` in `src/main.js` did not handle a canvas with zero width or height, and only checked `p.x` for a finite value. `src/ui/cards.js` used `??`, so a malformed rect would not fall back to the lane button.
-- **Change (Kiro CLI):** `summonTarget` now returns `null` for zero bounds or a non-finite projected x, y or z. It still projects through `board.camera`, which `frame()` renders in match mode. `summonGeometry` uses the board rect only when its fields are finite and its size is positive. Otherwise it uses the native lane button rect. The accepted-action flow is unchanged.
-- **Verification:** The SessionStart hook ran the focused tests at 2026-11-15 22:30 PST (06:30Z). Result: 19 tests, 19 pass, 0 fail, including the orb-duel Presenter fidelity, clash completeness, cancellation and CPU information properties over seeds 0-99. The hook ran before this edit and covers the Presenter and card model. It does not exercise `summonTarget` or `summonGeometry`. I did not re-run the tests.
-- **Pending:** The coordinator's Chrome run and build. These will check the landing position on screen and the zero-bounds fallback.
-
-### 2026-11-15 — Combined demo verification
-
-Codex integrated Fable’s final Wizard and Sheriff with Kiro’s presentation work and verified build `b6d0f5f` in Chrome. All eight replay steps passed with zero console errors. The summoned card landed 0.082 CSS pixels from the selected tile center. The 19-test custom-agent hook output and final browser receipt are retained in `docs/evidence/`. See [combined demo evidence](evidence/combined-demo.md).
-
-### 2026-11-15 — Reviewed card fronts and summon timing
-
-Fable rendered the six approved illustrations in their reviewed gold frames from the approval sheet. The art commit is `fbbf739` and its [texture note](evidence/fable-card-front-textures.md) records the source, sizes and legibility correction.
-
-Kiro CLI's `duel-presenter` agent wired the eight full faces into the hand, draw and summon flights, and the public card catalog (`99a4682`). A follow-up used the renderer's existing summon impact cue to time the card flight after any tributes leave (`720a2c2`). The SessionStart hook passed 19 focused tests. Codex combined both branches, kept the easing inside the flight segments, and added the browser checks for the catalog and landing.
-
-Lucca Cerf's [BIPX cast code](https://github.com/luccacerfz/BIPX/blob/main/src/assets/hero-skill-motion.js) links one accepted event to one gesture with an explicit impact time. Its [browser VFX check](https://github.com/luccacerfz/BIPX/blob/main/tools/verify-vfx.mjs) exercises actual casts and impacts. The summon change adapts that timing idea to our existing renderer.
-
-On `720a2c2`, 51 match tests passed and Chrome completed all eight gameplay steps with zero console errors. All eight catalog textures decoded and the viewer flipped to the original back. The illustrated Sheriff card reached the selected tile on the 350 ms landing cue, within 0.33 CSS pixels of its center. The replay also completed a Billy tribute summon, restarted during playback, and switched to and from the exchange demo.
-
-### 2026-11-16 — Faster startup, replay review and Mounted Billy
-
-Kiro CLI’s `duel-presenter` agent updated the match boot, replay tools,
-presentation steering and Mounted Billy integration in isolated worktrees.
-Kiro ran both steps of the saved replay Workflow. The local review Power loaded
-and its workspace MCP validated the matching build and rejected a stale one.
-Codex integrated the changes, optimized the user’s Tripo export, and ran the
-browser and performance comparisons. The first playable frame reached 686 ms
-median versus 1,109 ms on the same Mac before the mounted import. The optional
-static web build passed the same eight seeded browser steps as the standalone
-build. [Replay evidence](evidence/kiro-overnight.md) · [Kiro write-up](kiro-brag-sheet.md)
-
-### 2026-11-16 — Summoning Circle and Crew balance trial
-
-Kiro CLI 3.3.0 ran all four steps for the isolated Skeleton health proposal and for `review existing`. The file save regenerated the catalog automatically. The authored proposal passed three registration tests. The review-only run left a clean Git checkout.
-
-Codex confirmed that the baseline matches every runtime card and both deck orders, fixed the per-command exit receipts, and verified the clean static release. It passed 107 Node tests, eight opening replay checks and four showdown checks. Kiro’s MCP confirmed the opening receipt and built HTML matched.
-
-Kiro Crew 0.12.2 ran the baseline and the one-orb increase over the same 1,000 seeds each. Wizard wins rose from 472 to 663. The release candidate retains the three-orb baseline. [Card pipeline evidence](evidence/kiro-card-pipeline.md) · [Static preflight](evidence/kiro-submission-preflight.md)
-
-### 2026-11-16 — Real Skeleton model (Kiro CLI session, America/Los_Angeles)
-
-The published build showed a purple pawn for the Skeleton. The user's Tripo export (1,927,403 triangles, three 4096² textures, 67.7 MB) was decimated to 59,999 triangles with 1024² textures in headless Blender 5.2 (one-off scripts, not committed). `assets/models/skeleton.glb` is 3,067,712 bytes (sha256 `e0ecd861…`), static, no skin. It is fitted like the Dragon and Mounted Billy: 1.2 high, feet on the Wizard-side tile, front toward +Z (the Cowboys), three orbs. A missing model falls back to the existing token.
-
-Kiro ran 92 focused Node tests covering feet, height, facing, orbs and the fallback. The published Skeleton build passed all 107 Node tests. Both built targets passed the eight seed-0 Chrome steps with zero console errors. Local evidence (ignored): `.artifacts/kiro/skeleton/`. The seed-0 screenshot shows the Skeleton in lane 1 with three orbs. Animation of the Skeleton remains the shared summon, hit and defeat cues only.
-
-### 2026-11-16 — Dragon and Mounted Billy attack clips
-
-Kiro used Blender 5.2 to attach armatures and authored a short attack for each character. One pass on Mounted Billy stretched the connected arm and reins. A second Kiro pass used a smaller recoil and checked the same camera views again. The attack tests cover each troop’s independent bones, the contact pose, return to rest, reset during playback and the fallback for a missing clip.
-
-Codex integrated one GLB per troop and matched each exported contact pose to the engine’s existing impact. The reference inputs, measurements, published Skeleton check and final verification instructions are in the [character evidence](evidence/kiro-character-assets.md).
-
-### 2026-11-16 — Showdown replay in the Workflow and Power (Kiro CLI session, America/Los_Angeles, 12:42 PST)
-
-Problem: release 2550c3f validated seed 60 by hand, but `.kiro/workflows/orb-duel-replay.workflow.json` and `inspect_duel_replay` covered only the seed-0 route. Change: the Workflow gained a `verify-showdown` step between `verify-duel` and `report`, handing off through `{{previous.output}}`, and the report now covers both runs and compares the two build hashes. The MCP tool gained a fixed `showcase` target (`.artifacts/kiro/showcase/browser-run.json`) that requires seed 60, four observed steps, a hash equal to the built standalone page, and a hash equal to the seed-0 receipt. `standalone` and `web` are unchanged. `SKILL.md` documents the target.
-
-Verification (observed, standalone build sha256 `b4e913df…`): `node scripts/verify-duel.mjs --browser` exited 0 with 112 of 112 Node tests passing and 8 of 8 Chrome steps. `node scripts/browser-match-check.mjs --showcase --summary --out-dir .artifacts/kiro/showcase` exited 0 with 4 of 4 steps, seed 60 and 0 console errors. The real MCP server returned `pass` for the standalone and showcase targets, with `sameBuild: true`; `web` returned `absent` because no web receipt exists, and an unknown target or extra input returned protocol errors. Negatives on temporary copies returned `fail` for seed 0 and for three steps, and `stale` for a changed showcase hash, a changed page and a differing seed-0 receipt hash. The real receipts were not modified.
-
-Not verified: the saved Workflow itself was not invoked. Only the two underlying commands and the MCP server were run from the CLI, so a Workflow run remains pending. Logs (ignored): `.artifacts/kiro/showdown-workflow/`.
-
-## November 16, Pacific — guide correction and live build identity
-
-Kiro CLI 3.4.0 V3 completed #35 in two passes (`48ecea9`, `32ba790`). The first pass left idle tips in a hidden panel; the correction makes the existing transparent prompt visible without showing idle selection buttons. Actual Chrome checks compare guide-off to the original build at twelve steps and cover stop/restart and phone-size layout. The corrected worker branch passed 193 tests and model checks; coordinator integration passed 16 focused tests. [Guide evidence](evidence/kiro-guided-first-match.md). No human acceptance claimed.
-
-Kiro's #54 commit `2966298` adds build.json plus independent live commit/hash verification. PR #55 merged as `4c0723d`; its real Pages build, deployment and verify-live jobs passed. [Receipt](evidence/kiro-build-identity.md). Session credit observations for ten earlier jobs are now published as exact session values with source hashes, never an account total. [Usage](evidence/kiro-session-usage-20261116.md).
-
-The next substantial Kiro task is #56, boundary generation, failure reduction and requirement mapping. It is dispatched, not completed. User asks for alternate-prompt check-ins instead of continuous worker polling.
-
-### 2026-11-19 — Issue 143 slice 1 integration (Kiro, America/Los_Angeles, 15:23 PST)
-
-- **State** — verified locally on the combined branch. Not pushed or merged.
-- **Performed in** — Kiro agent session (Claude Opus 5.5) as the integration worker. The five worker commits came from Kiro CLI 3.5.0 workers.
-- **Change** — cherry-picked the screen (`9cbc086`), pilot kit (`122421a`), 3D starter kit (`030d129`) and save-migration experiment (`d2efc98`) onto the engine commit `9686810`. Removed the screen's temporary adapter `src/match/showdown-engine.js` and its stand-in presenter. The screen and session now import `src/game/showdown/{rules,cards,contract,presenter}.js` directly, and the screen uses the canonical `typeOf` and `has`.
-- **Debugging result** — the first Chrome run on the combined build timed out after the first summon. `events.map(presentEvent)` passed the array index as the canonical `presenters` argument, so every event threw "No presenter". The fix calls `presentEvent(event)`. The browser check now asserts the canonical wording ("The Cowboys' … arrived.", "the Wizards' Base").
-- **Verification** — `npm test` 512 of 512 and both GLB checks. Showdown browser check 12 of 12 on the offline and web builds (seed 0) and on seed 7. Pilot smoke check 16 of 16 on the baseline playtest ZIP. Compat experiment 11 of 11. Links 0 broken. [Receipts](evidence/kiro-143-integration/README.md) · [Screen evidence](evidence/kiro-143-showdown-graybox.md)
-- **Remaining** — first-time human playtests (PLAYTEST.md) and the first Tripo models are still pending. The pilot packer refuses to pack on this branch because `prototypes/showdown/` now re-exports the moved engine. The 735cb09 playtest ZIP is kept as the baseline.
-
-### 2026-11-19 — Issue 143 slice 1 on the PR 144 base (Kiro CLI, America/Los_Angeles, 20:38 PST)
-
-- **State**: verified locally on branch `kiro/144-integrate`. Not pushed, commented on or merged.
-- **Performed in**: a Kiro CLI integration worker session (Claude Opus 5.5).
-- **Change**: on PR 144 head `6819557`, cherry-picked only the engine move `9686810`, the graybox screen `54b78ab` and the integration fixes `40d1b8c`, with no conflicts. The pilot kit, 3D starter kit and save-migration experiment named in the entry above are not on this branch. No bot, rules, card text or test-body changes. No slice 2 work.
-- **Verification**: `npm test` passed 516 of 516, made up of PR 144's 507 tests (same names) and 9 new presenter/session tests, plus both GLB checks. The Showdown browser check passed 12 of 12 on the offline and web builds (seed 0, fresh Chrome profile): Play opens Boot Hill and is won by clicks, and `?mode=lanes` and `?mode=match` still load the lane duel. The PR 144 prototype browser checks passed for access, hotseat, savecode, bo3 and campaign. The onboarding check failed 2 layout checks here, and the same 2 fail on the untouched `6819557` base. That layout belongs to another worker. Rules static diff is in the receipt. [Receipts](evidence/kiro-144-slice1-integration/README.md)
-- **Remaining**: prototype onboarding layout (other worker), Fable decision on the issue 143 / PR 144 bot change, and human playtests.
-
-### 2026-11-19 — Final local integration with the onboarding layout fix (Kiro CLI, America/Los_Angeles, 20:51 PST)
-
-- **State**: verified locally on branch `kiro/144-integrate`, code at `6f2245a`. Not pushed, commented on or merged. Slice 2 not started.
-- **Performed in**: a Kiro CLI final-integration worker session (Claude Opus 5.5). The layout commit `f802687` was written by the Kiro CLI onboarding worker on `kiro/144-onboarding`.
-- **Change**: cherry-picked `f802687` (`prototypes/showdown/style.css` only, no copy, DOM, script or test change) with no conflicts. No rules, bot, card text or test changes.
-- **Verification**: `npm test` 516 of 516 plus both GLB checks. The offline and web graybox builds are byte-identical and unchanged. All six PR 144 Chrome checks pass on the combined `dist/showdown.html` with their original assertions, including onboarding (31 of 31), which failed 2 checks before this fix. The graybox Boot Hill and lane fallback check passed 12 of 12 on both builds. The rules files are identical to `735cb09`, and the bot trace and Scout oracle hashes match the 735cb09 prototype. [Receipts](evidence/kiro-144-final-integration/README.md)
+  - New: `src/match/` (selection, scheduler, presenter, controller), `src/ui/card-model.js`, `src/ui/cards.js`, `src/render/match-board.js`, `orbs.js` and `cues.js`, `scripts/browser-match-check.mjs`, six files in `tests/match…4419 tokens truncated… checks before this fix. The graybox Boot Hill and lane fallback check passed 12 of 12 on both builds. The rules files are identical to `735cb09`, and the bot trace and Scout oracle hashes match the 735cb09 prototype. [Receipts](evidence/kiro-144-final-integration/README.md)
 - **Remaining**: the Fable decision on the issue 143 / PR 144 Scout bot change, and human playtests. Short phones (375×667 and smaller) still need one scroll to reach the first card, per the onboarding worker's measurements. Those measurements were not re-run here.
 
 ### 2026-11-19 — Issue 143 slice 2 graywave integration (Kiro CLI, America/Los_Angeles, 21:34 PST)

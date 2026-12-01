@@ -1,6 +1,8 @@
-import { EFFECTS, KEYWORDS, TYPES, typeOf, tributes } from "../../game/showdown/cards.js";
+import { EFFECTS, KEYWORDS, RARITY, TYPES, typeOf, tributes } from "../../game/showdown/cards.js";
 import { portrait as cardArtwork } from "./gallery.js";
 import { bindAttackForecasts } from "./attack-forecasts.js";
+
+import { FRAMES } from "../card-frames.js";
 
 export { cardArtwork };
 
@@ -45,6 +47,7 @@ function effectBadge(card) {
     case "shot": return "✦ −1 ●";
     case "tie": return "✦ Stun";
     case "hellfire": return "✦ Foes −1 ●";
+    case "ward": return "✦ Ward 1";
     case "snare": return "△ −2 ●";
     case "hex": return "△ Cancel";
   }
@@ -57,6 +60,7 @@ function handRuling(card, evenFight) {
   if (card.kind === "location") return "Applies to both sides. Replaces the location in play.";
   if (card.kind === "trap") return "Set face down. The oldest trap springs first, one per attack, even against the Base.";
   if (card.effect === "hellfire") return "Hits Ghostly troops because it chooses no target.";
+  if (card.effect === "ward") return "Needs one of your troops on the board. Troops that arrive later get no ward.";
   if (EFFECTS[card.effect]?.target) {
     const restriction = evenFight ? "Cannot target Ghostly troops or troops in cover." : "Cannot target Ghostly troops.";
     return card.effect === "tie" ? restriction + " Choose a troop that is not already stunned." : restriction;
@@ -70,7 +74,7 @@ function statBadge(stat, text) {
   return badge;
 }
 
-export function paintedFace(type) {
+export function paintedFace(type, details = false) {
   const card = TYPES[type];
   const face = el("span", "table-card-face");
   face.setAttribute("aria-hidden", "true");
@@ -88,6 +92,11 @@ export function paintedFace(type) {
     if (card.keys.length) notes.append(el("span", "table-card-rule", card.keys.map(key => KEYWORDS[key][0]).join(" · ")));
   } else {
     notes.append(el("span", "table-card-rule", effectBadge(card)));
+  }
+  if (details) {
+    const frame = FRAMES[card.kind];
+    (artwork ?? notes).append(el("span", "hand-type-seal", frame.mark + " " + frame.line));
+    notes.append(el("span", "hand-rarity", RARITY[card.rarity][0]));
   }
   face.append(title);
   if (artwork) face.append(artwork);
@@ -112,8 +121,9 @@ export function paintCardFaces(root, selector, evenFight = false) {
     } else {
       card.title = original.textContent.replace(/\s+/g, " ").trim();
     }
-    card.append(original, paintedFace(type));
-    card.classList.add("table-card-painted");
+    const painted = paintedFace(type, true);
+    card.append(original, painted);
+    card.classList.add("table-card-painted", TYPES[type].rarity);
     card.classList.toggle("table-captured", type.startsWith("cowboy-captured-"));
   }
 }
@@ -210,6 +220,9 @@ export function bindTableUI(root) {
   choices.append(prompt);
   const forecasts = bindAttackForecasts(root, choices);
   const turn = el("p", "table-turn");
+  const turnVenue = el("span", "table-turn-venue");
+  const turnNumber = el("span");
+  turn.append(turnVenue, turnNumber);
   // A best of three's game and tally, copied from the status line, which screen readers already hear.
   const series = el("p", "table-series");
   const headline = el("p", "table-award");
@@ -258,11 +271,12 @@ export function bindTableUI(root) {
         line.textContent.startsWith("Added "),
       );
       const location = field.dataset.battlefield !== "boot-hill" ? status.textContent.split(" · ")[0] : "";
-      turn.textContent = location ? `${location} · Turn ${view.turn}` : `Turn ${view.turn}`;
+      turnVenue.textContent = location ? `${location} · ` : "";
+      turnNumber.textContent = `Turn ${view.turn}`;
       turn.hidden = ended;
       series.textContent = status.querySelector("[data-series]")?.textContent ?? "";
       series.hidden = !series.textContent;
-      forecasts.paint();
+      forecasts.paint(view);
       headline.textContent = result.querySelector("[data-capture-title]")?.textContent ?? (result.querySelector("[data-choose]")
         ? "Choose a card"
         : (added?.textContent.split(":")[0] ?? status.textContent.split(" · ")[0]));

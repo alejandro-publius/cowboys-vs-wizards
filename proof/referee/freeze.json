@@ -2,23 +2,23 @@
   "schema": "referee-freeze/1",
   "referee": {
     "entry": "proof/referee/referee.py",
-    "treeSha256": "b37a1478c683a42b61b1fa51c83ee07cf4f7dd2486bb5b5d5d7fde64ea611f8d"
+    "treeSha256": "bcff368509ab60f9bc9808251ef57184a5b4cfec92e1127a35c8ed4db7551c33"
   },
   "corpus": {
     "path": "scripts/referee/corpus.mjs",
-    "sha256": "81ece1a289649fca55e95040872892f357f3782692e953b810eb7e207bc9e0ff"
+    "sha256": "d069a403badbf2cd08cb1acbb1f12f7173cd28ebef5975c94ab82f176715b9f1"
   },
   "rules": {
     "path": "prototypes/showdown/RULEBOOK.md",
-    "sha256": "ce837fec8dfc8e4a9a9e8f630f831a2acc617758f101e5618569a3440f3f1a85"
+    "sha256": "ea56309e313a95ba995c14b793939161dddb6b37fb7b8ebe59e97e34363ba94e"
   },
   "csv": {
     "path": "prototypes/showdown/cards.csv",
-    "sha256": "7a8cc9c4c2e70feeca7b70728801394a6be584952af07e6c8d004762fe333102"
+    "sha256": "e1c35b6e63d9efba302ad8605cadadbb375b87f4506fccddc4e66d63410554d3"
   },
   "adapter": {
     "path": "scripts/referee/adapter.mjs",
-    "sha256": "79c9f0834cc8ea06264864f903968e11f9e54a943936a3c4d8065aba6483ab30"
+    "sha256": "707bb1dd4de57e7fdd6a4444d75c898167da8b20470aace57ee8f13326e516ee"
   },
   "recipe": {
     "name": "full",
@@ -37,9 +37,9 @@
     }
   },
   "inputs": {
-    "sha256": "fb37abc02f7425ad5cb232a51056d8bc4163de63cb7b764b1b5cf5075104fa11",
+    "sha256": "a9789291c9723f141e0e9869053df0d7b1c217884cd511538513c59b35cb59a9",
     "duels": 2500,
-    "actions": 155868,
+    "actions": 154202,
     "deterministic": true
   }
 }

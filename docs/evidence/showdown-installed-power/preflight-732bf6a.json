@@ -1,0 +1,122 @@
+{
+  "observedDate": "2026-11-30",
+  "timeZone": "America/Los_Angeles",
+  "client": "Kiro CLI 3.8.0 V3",
+  "scope": "Installed Power preflight with independent isolated profiles on the identified checkout.",
+  "revision": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "tool": "@orb-duel-review/review/inspect_showdown_receipt",
+  "cases": [
+    {
+      "name": "matching",
+      "sessionId": "sess_ed9da324-bd35-4d1d-8ad4-02756e6b1539",
+      "model": "claude-opus-5.5",
+      "input": "boot-hill-732bf6a.json",
+      "result": {
+        "power": {
+          "name": "orb-duel-review",
+          "version": "1.7.0"
+        },
+        "receiptId": "installed-power-boot-hill",
+        "receiptPath": "docs/evidence/showdown-installed-power/boot-hill-receipt.json",
+        "kind": "showdown-gameplay-proof",
+        "receiptSha256": "202e52ea33aad5e116240bba5d2abad7a8df2186256f821fe4e39b7570953ca5",
+        "scope": "Replays a finished Showdown seat proof on the bound project's Showdown engine. Not a Chrome or page replay; says nothing about appearance, clarity or fun.",
+        "currentEngine": {
+          "sha256": "100efc6e8053e0daf22eabcdc4062b060feed9612d83a3ac6792c52d1596fe5a",
+          "fileCount": 8
+        },
+        "verdict": "pass",
+        "reasons": [],
+        "receipt": {
+          "what": "Raw installed Orb Duel Review Power tool result",
+          "date": null,
+          "app": "Kiro CLI 3.8.0, sess_b89d6610-5768-4b03-aa65-62adfb973149",
+          "debugSeed": false,
+          "duel": "boot-hill",
+          "seed": 283688708,
+          "actions": 15,
+          "result": {
+            "winner": "cowboy",
+            "reason": "base"
+          },
+          "engine": {
+            "sha256": "100efc6e8053e0daf22eabcdc4062b060feed9612d83a3ac6792c52d1596fe5a",
+            "fileCount": 8
+          },
+          "coversCurrentEngine": true,
+          "changedFiles": []
+        },
+        "replay": {
+          "actions": 15,
+          "illegalActionAt": null,
+          "result": {
+            "winner": "cowboy",
+            "reason": "base"
+          },
+          "matchesRecordedResult": true
+        }
+      }
+    },
+    {
+      "name": "historical",
+      "sessionId": "sess_2153a194-b47f-4319-8ffc-47eacc39c3d2",
+      "model": "claude-opus-5.5",
+      "input": "boot-hill-receipt.json",
+      "result": {
+        "power": {
+          "name": "orb-duel-review",
+          "version": "1.7.0"
+        },
+        "receiptId": "installed-power-boot-hill",
+        "receiptPath": "docs/evidence/showdown-installed-power/boot-hill-receipt.json",
+        "kind": "showdown-gameplay-proof",
+        "receiptSha256": "7a61dadcf0145224a2ad1276e50691ca2b0ec1b9118abe1ca1126b8ac4a92260",
+        "scope": "Replays a finished Showdown seat proof on the bound project's Showdown engine. Not a Chrome or page replay; says nothing about appearance, clarity or fun.",
+        "currentEngine": {
+          "sha256": "100efc6e8053e0daf22eabcdc4062b060feed9612d83a3ac6792c52d1596fe5a",
+          "fileCount": 8
+        },
+        "verdict": "stale",
+        "reasons": [
+          "proof engine fingerprint differs from the current Showdown engine (stale proof)"
+        ],
+        "receipt": {
+          "what": "Kiro CLI played Showdown Trail duel Boot Hill as the Cowboys through the INSTALLED Orb Duel Review Power 1.3.0 (isolated KIRO_HOME, no workspace MCP). Proof copied from the raw final act_showdown tool result, not from the model's summary.",
+          "date": "2026-11-20 08:39-08:41 PST (America/Los_Angeles)",
+          "app": "Kiro CLI 3.5.0, kiro-cli chat --v3 --no-interactive --output-format stream-json, session sess_1ad3f289-6eaf-4a06-8744-7e24c48c89cc",
+          "debugSeed": false,
+          "duel": "boot-hill",
+          "seed": 524182318,
+          "actions": 23,
+          "result": {
+            "winner": "cowboy",
+            "reason": "base"
+          },
+          "engine": {
+            "sha256": "1bc43654272bc0b99951cd11200377675f1ab554893e45e16f12c00b1ec9b8ee",
+            "fileCount": 7
+          },
+          "coversCurrentEngine": false,
+          "changedFiles": [
+            "src/game/card-specs.generated.js",
+            "src/game/showdown/cards.js",
+            "src/game/showdown/contract.js",
+            "src/game/showdown/progress.js",
+            "src/game/showdown/rules.js",
+            "src/match/showdown-session.js",
+            "src/game/frontier-kit/seeded-rng.js"
+          ]
+        },
+        "replay": {
+          "actions": 23,
+          "illegalActionAt": null,
+          "result": {
+            "winner": "cowboy",
+            "reason": "base"
+          },
+          "matchesRecordedResult": true
+        }
+      }
+    }
+  ]
+}

@@ -5,7 +5,13 @@ import { PixelRenderer } from "./graphics/pixel-renderer.js";
 import { disposeBoard, makeBoard } from "./board.js";
 import { battlefield } from "./battlefields.js";
 import { presentationBeats } from "./event-positions.js";
+import { replayIntro, showdownPace } from "./pace.js";
 import { createCombatEffects } from "./combat-effects.js";
+import { moveForBattleBeat } from "./attack-gallery-data.js";
+import { attackSprite } from "./attack-gallery.js";
+import { createCombatAudio } from "./combat-audio.js";
+import lastCallAudio from "../../../assets/audio/last-call.mp3";
+import runeCannonAudio from "../../../assets/audio/rune-cannon.mp3";
 import { locationBadge, locationTag, createLocationMist, tintLocation } from "./location-effects.js";
 import { makeBases } from "./bases.js";
 import { makeCardModel, makeLiveCardModel } from "./card-models.js";
@@ -14,10 +20,12 @@ import { tableCamera } from "./table-camera.js";
 import { createTableTransfers } from "./table-transfers.js";
 import { dressTable } from "./table-dressing.js";
 import { makeEmbers, makeFaeries } from "./embers.js";
+import { makeQuietRing } from "./gold-ward.js";
 import { mountCharacterBook } from "./character-book.js";
 import { mountGallery as mountCardGallery } from "./gallery.js";
 export { bookPractice } from "../../match/showdown-book-practice.js";
 export { mountCampOutpost } from "./camp-outpost.js";
+export { mountPlayFlow } from "./play-flow.js";
 export { paintCardFaces, cardArtwork } from "./table-ui.js";
 import { COLORS, SIDES, zone } from "./layout.js";
 
@@ -25,8 +33,17 @@ const FACEDOWN = 0x2a213b;
 const BOOT_HILL_LIGHT = { hemi: [0xffefd6, 0x796b8e, 2.28], sun: [0xffd2a4, 2.34], moon: [0x9397de, 0.83] };
 const BOOT_HILL_FOCUS = [0, 0.62, 1.3];
 const GALLERY_FOCUS = [0, 1.05, -1.74];
-const HAS_PANORAMA = typeof __CVW_HAS_PANORAMA__ !== "undefined" && __CVW_HAS_PANORAMA__;
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
+const combatAudio = createCombatAudio({ "last-call": lastCallAudio, "rune-cannon": runeCannonAudio });
+
+function soundToggle() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "sd-combat-sound";
+  button.textContent = "Sound";
+  button.setAttribute("aria-label", "Combat sound");
+  return combatAudio.bindToggle(button);
+}
 const solid = (color) => new T.MeshStandardMaterial({ color, roughness: 0.88, flatShading: true });
 const flat = (color) => new T.MeshBasicMaterial({ color });
 const meshes = {
@@ -106,6 +123,8 @@ function pawn(side, id) {
   const stun = mesh(group, "ring", flat(0xe4b57b), [0, 0.66, 0.14], [0.91, 0.91, 0.91]);
   stun.rotation.x = 0.85;
   stun.rotation.y = 0.12;
+  const ward = makeQuietRing();
+  group.add(ward);
   group.traverse((node) => {
     if (node.isMesh && !node.isInstancedMesh) node.castShadow = node.receiveShadow = true;
   });
@@ -156,6 +175,7 @@ function pawn(side, id) {
       if (rig) rig.pose({});
       miniature.visible = true;
       stun.visible = Boolean(troop.stunned);
+      ward.visible = Boolean(troop.ward);
       while (pips.children.length > troop.health) pips.remove(pips.children.at(-1));
       while (pips.children.length < troop.health)
         mesh(pips, "gem", pipsMaterial, [0, 0, 0], [0.21, 0.21, 0.21]);
@@ -177,15 +197,14 @@ function pawn(side, id) {
 }
 
 function build(host, canvas, screen, closeup = false) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: HAS_PANORAMA });
-  if (HAS_PANORAMA) renderer.setClearColor(0x000000, 0);
+  const renderer = new T.WebGLRenderer({ canvas, antialias: false });
   renderer.setPixelRatio(1);
   renderer.outputColorSpace = T.LinearSRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   const pipeline = new PixelRenderer(renderer);
   const scene = new T.Scene();
-  if (!HAS_PANORAMA) scene.background = new T.Color(0x17243a);
+  scene.background = new T.Color(0x17243a);
   const camera = new T.OrthographicCamera(-20, 20, 10, -10, 0.1, 120);
   const hemi = new T.HemisphereLight(...BOOT_HILL_LIGHT.hemi);
   const sun = new T.DirectionalLight(...BOOT_HILL_LIGHT.sun);
@@ -203,11 +222,17 @@ function build(host, canvas, screen, closeup = false) {
   const bases = makeBases(scene);
   const dressing = dressTable(scene);
   const faeries = makeFaeries(scene);
-  pipeline.configure({ pixelSize: 2, outlines: !HAS_PANORAMA, dither: !HAS_PANORAMA, exposure: 1.035 });
+  pipeline.configure({ pixelSize: 2, outlines: false, dither: false, exposure: 1.035 });
   const moves = new T.Group();
   scene.add(moves);
   const held = new Map();
   const labelLayer = host.querySelector(".sd-world-labels");
+  const moveBadge = closeup ? null : document.createElement("div");
+  if (moveBadge) {
+    moveBadge.className = "sd-move-badge";
+    moveBadge.setAttribute("aria-hidden", "true");
+    host.append(moveBadge);
+  }
   const locationGroup = new T.Group();
   moves.add(locationGroup);
   const mistGroup = new T.Group();
@@ -226,6 +251,7 @@ function build(host, canvas, screen, closeup = false) {
     locationId = null;
   const pawnAt = (mark) => (mark?.slot === undefined || mark.at ? null : held.get(mark.side + mark.slot));
   const fx = createCombatEffects(moves, pawnAt, bases, camera);
+  const audio = combatAudio.createPlayback();
   const cameraControl = tableCamera(
     canvas,
     camera,
@@ -236,6 +262,7 @@ function build(host, canvas, screen, closeup = false) {
     },
     closeup ? 1.63 : 1,
     closeup ? GALLERY_FOCUS : BOOT_HILL_FOCUS,
+    !closeup,
   );
   const transfers = createTableTransfers(
     moves,
@@ -393,6 +420,7 @@ function build(host, canvas, screen, closeup = false) {
     if (width && height && view && !canvas.hidden) {
       const now = REDUCED.matches ? 0 : performance.now();
       bases.wizard.ambient(now);
+      board?.userData.animateScenery?.(now);
       if (mistGroup.visible) driftMist(now);
       const frame = Math.floor(now / 78);
       faeries(frame);
@@ -452,7 +480,18 @@ function build(host, canvas, screen, closeup = false) {
     size();
   }
 
-  function spellDarkness(alpha) {
+  const eclipseSky = new T.Color(0x655ab7);
+  const sunset = new T.Color(0xffa664);
+  let eclipseLit = false;
+  function spellDarkness(alpha, eclipse = false) {
+    if (eclipse || eclipseLit) {
+      tintLocation(locationTag(locationId), lighting, hemi, sun);
+      if (eclipse) {
+        hemi.color.lerp(eclipseSky, Math.min(1, alpha * 1.6));
+        sun.color.lerp(sunset, alpha);
+      }
+      eclipseLit = eclipse && alpha > 0;
+    }
     hemi.intensity = lighting.hemi[2] * (1 - alpha * 0.80);
     sun.intensity = lighting.sun[1] * (1 - alpha * 0.89);
     moon.intensity = lighting.moon[1] + alpha * 0.2;
@@ -464,7 +503,7 @@ function build(host, canvas, screen, closeup = false) {
     const name = venue ? id : "boot-hill";
     if (board && host.dataset.battlefield === name) return;
     if (board) disposeBoard(board);
-    board = makeBoard(scene, venue);
+    board = makeBoard(scene, venue, name);
     host.dataset.battlefield = name;
     lighting = venue?.lighting ?? BOOT_HILL_LIGHT;
     const [sky, earth] = lighting.hemi;
@@ -477,8 +516,10 @@ function build(host, canvas, screen, closeup = false) {
   }
   function stop() {
     epoch++;
+    audio.clear();
     fx.clear();
     if (host.dataset.spell || host.style.getPropertyValue("--spell-darkness")) spellDarkness(0);
+    moveBadge?.replaceChildren();
     transfers.clear();
     dressing.reset();
     bases.cowboy.swing(0);
@@ -508,7 +549,7 @@ function build(host, canvas, screen, closeup = false) {
     }
     const run = epoch;
     const initial = performance.now();
-    const intro = closeup ? 550 : 0;
+    const intro = closeup ? replayIntro(showdownPace(location.search, REDUCED.matches), beats) : 0;
     const lastCall = closeup && beats[0].kind === "last-call";
     if (lastCall) fx.stageLastCall(beats[0]);
     let index = 0,
@@ -552,6 +593,11 @@ function build(host, canvas, screen, closeup = false) {
         phase = index + ":" + (hit ? "hit" : "pre");
         synchronize(hit ? beat.hit : beat.pre);
         if (newBeat) {
+          if (moveBadge) {
+            const move = moveForBattleBeat(beat);
+            if (move) moveBadge.replaceChildren(attackSprite(move.id), move.label);
+            else moveBadge.replaceChildren();
+          }
           fx.begin(beat, makePawn, (token) => disposePawn(token.group), lastCall);
           transfers.begin(beat);
         }
@@ -560,12 +606,14 @@ function build(host, canvas, screen, closeup = false) {
       const vortex = beat.kind === "area-vortex" || beat.kind === "vortex";
       const lantern = beat.kind === "blade" && typeOf(beat.cardId ?? "").endsWith("-wraith");
       const cannon = beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard";
-      const shade = vortex ? 0.77 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : cannon || lantern ? 0.33 : 0;
+      const cowboyGun = beat.kind === "gun" && ["cowboy-billy", "cowboy-dynamiter", "cowboy-gatling-crew"].includes(typeOf(beat.cardId ?? ""));
+      const cowboySignature = cowboyGun || ["last-call", "deadeye", "sweep"].includes(beat.kind);
+      const shade = cowboySignature ? 0.55 : vortex ? 0.77 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : cannon || lantern ? 0.33 : 0;
       if (shade || host.style.getPropertyValue("--spell-darkness")) {
         const darkness = shade
           ? shade * T.MathUtils.smoothstep(local, 120, beat.contact * 0.60) * (1 - T.MathUtils.smoothstep(local, beat.contact + 45, beat.duration))
           : 0;
-        spellDarkness(darkness);
+        spellDarkness(darkness, beat.kind === "last-call");
       }
       dressing.frame(beat, local);
       bases.cowboy.swing(
@@ -575,6 +623,7 @@ function build(host, canvas, screen, closeup = false) {
       );
       transfers.frame(local);
       fx.frame(local);
+      audio.frame(beat, local);
       const summon = beat.kind === "summon" && hit ? beat.targets[0] : null;
       draw(
         summon
@@ -600,11 +649,23 @@ function build(host, canvas, screen, closeup = false) {
 }
 
 export function mountGallery(title, duel, ownedBySide) {
-  const openReplay = mountCardGallery(title, duel, (host, canvas, dialog) => build(host, canvas, dialog, true));
+  const openReplay = mountCardGallery(title, duel, (host, canvas, dialog) => build(host, canvas, dialog, true), soundToggle);
   const openBook = mountCharacterBook(title, duel, {ownedBySide, openReplay, portrait: cardArtwork, handFace: paintedFace});
   const more = title.querySelector(".opening-more");
   more.open = new URLSearchParams(location.search).get("book") === "1";
-  more.append(title.querySelector(".book-shelf"));
+  const shelf = title.querySelector(".book-shelf");
+  more.append(shelf);
+  const titleAttacks = document.body.hasAttribute("data-showdown-retro") ? title.querySelector("nav") : shelf;
+  for (const anchor of [titleAttacks, duel.querySelector("header")]) {
+    const attacks = document.createElement("button");
+    attacks.type = "button";
+    attacks.className = "sd-open-attacks";
+    attacks.textContent = "Attacks";
+    attacks.setAttribute("aria-haspopup", "dialog");
+    attacks.onclick = () => openReplay.attacks(attacks);
+    if (anchor === titleAttacks && titleAttacks !== shelf) anchor.append(attacks);
+    else anchor.prepend(attacks);
+  }
   return openBook;
 }
 
@@ -630,6 +691,8 @@ function disposePawn(group) {
 export function mountDiorama(root) {
   const field = root.querySelector("#sd-field");
   const table = bindTableUI(root);
+  const sound = soundToggle();
+  if (sound) root.querySelector("#sd-home").before(sound);
   const canvas = document.createElement("canvas");
   canvas.className = "sd-world";
   canvas.setAttribute(

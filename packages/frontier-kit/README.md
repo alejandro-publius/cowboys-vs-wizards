@@ -67,7 +67,7 @@ Codex CLI measured these controls on November 27, 2026. Each cohort contains 1,0
 | Tune 1–500 | 295 | 500 | 49.5% → 48.8% | 291 |
 | Holdout 501–1,000 | 308 | 500 | 47.1% → 48.6% | 274 |
 
-The Action's shell command was exercised locally from a separate caller directory. Hosted Actions execution and native Kiro import or activation remain unverified. The isolated Kiro CLI 3.5.0 import returned `Operation not permitted`.
+GitHub ran the published Action by SHA and verified exits 0, 2 and 1. PR #245 records the successful Kiro CLI 3.5.0 installation after an earlier attempt returned `Operation not permitted`. Native Power activation during the November 29 replay was outside its scope. [Hosted Action](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/runs/46261871175/job/141343159745) · [Installation report](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/245) · [Two-game replay](../../docs/evidence/frontier-kit-two-games.md)
 
 ## What is shared
 

@@ -189,7 +189,7 @@
     {
       "property": "SP5",
       "fault": "f5SetEventNamesCard",
-      "index": 1,
+      "index": 0,
       "kind": "event-shape",
       "originalSize": {
         "choices": 400,
@@ -197,18 +197,17 @@
         "total": 400
       },
       "minimizedSize": {
-        "choices": 2,
+        "choices": 1,
         "turns": 0,
-        "total": 2
+        "total": 1
       },
-      "evaluations": 97,
+      "evaluations": 35,
       "exhausted": false,
       "minimized": {
-        "seed": 186438,
+        "seed": 90341,
         "duel": "even",
         "options": {},
         "choices": [
-          24710,
           0
         ]
       },
@@ -218,8 +217,8 @@
       "faultyEngine": {
         "status": "violation",
         "kind": "event-shape",
-        "step": 1,
-        "message": "event-shape: step 1: set carries cardId,side, EVENTS lists side"
+        "step": 0,
+        "message": "event-shape: step 0: set carries cardId,side, EVENTS lists side"
       }
     },
     {

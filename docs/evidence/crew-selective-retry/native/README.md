@@ -2,9 +2,11 @@
 
 The owner-authorized run retained the accepted baseline and dispatched a new worker for the stale candidate. The replacement browser exited before producing its receipt. See the [owner Conductor ledger](owner-conductor.json) and [schedule restoration record](schedule-restoration.json).
 
+The [November 30 follow-up](../../kiro-crew-selective-retry-native.json) records the successful replacement and the scheduled repeat.
+
 ## Initial isolated gateway
 
-On November 29, 2026, Kiro Crew 0.13.1 opened a Conductor goal for the Boot Hill practice renderer. It created two ledger items and bound each to a different native worker. Both workers stopped during startup. The Board recorded zero acceptances. KNA-05 remains open, and the KNA-06 one-shot was never registered.
+On November 29, 2026, Kiro Crew 0.13.1 opened a Conductor goal for the Boot Hill practice renderer. It created two ledger items and bound each to a different native worker. Both workers stopped during startup. The Board recorded zero acceptances. KNA-05 was still open after this attempt, and the KNA-06 one-shot had yet to be registered.
 
 | Native item | Worker session | Last native event |
 | --- | --- | --- |
@@ -17,7 +19,7 @@ The [Conductor record](conductor.json) preserves the native goal ID, event IDs, 
 
 Two headless Chrome measurements supplied the initial receipts. Each built the historical Boot Hill practice screen and counted one rewrite of the turn-status text after Cancel. The [work order](order.json) requests `d06c1d1` for baseline and `3c771b3` for candidate. The second input deliberately presents the older build for the candidate item. The [offline check](input-check.json) accepts the baseline and selects only the candidate for reassignment. The [baseline](baseline.receipt.json) and [stale candidate](initial-candidate.receipt.json) files preserve the original bytes. These are inputs to the native workers.
 
-To verify the archived inputs from the repository root, run the following. The checker exits with status 3 because exactly one receipt requires a retry.
+Run the following from a checkout of `bd556125e26930441d8bbdafd000e228844c86e1` to use the original worker digest. The archived checker exits 3 and selects only the candidate.
 
 ```sh
 evidence=docs/evidence/crew-selective-retry/native

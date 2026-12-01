@@ -1,0 +1,108 @@
+{
+  "date": "2026-11-30",
+  "reviewWorkspace": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "workflow": {
+    "client": "Kiro CLI 3.8.0 V3",
+    "id": "wf_dabeefc815e6b940",
+    "status": "completed",
+    "parentSessionId": "sess_1adc63f0-8a41-410e-acd0-a87455414452",
+    "inputs": {},
+    "credits": [
+      {
+        "usage": 1.7810933230514094,
+        "unit": "credit",
+        "unitPlural": "credits"
+      }
+    ],
+    "steps": [
+      {
+        "nodeId": "capture-intake",
+        "modelId": "claude-opus-5.5",
+        "sessionId": "sess_2605b6c3-c88e-42a4-908f-614671868306",
+        "status": "completed",
+        "completionSignal": "success"
+      },
+      {
+        "nodeId": "review-and-refuse",
+        "modelId": "claude-opus-5.5",
+        "sessionId": "sess_d458e968-30ab-435e-970d-84814c70687a",
+        "status": "completed",
+        "completionSignal": "success"
+      }
+    ]
+  },
+  "review": {
+    "matching": "accepted",
+    "stale": "refused build mismatch",
+    "handoffSha256": "aafdbb8f2ce69f182f951e1bb46551912c8cc364af0fa5dd2d5bddab7ad34b8d",
+    "evidence": {
+      "captureRevision": "8d913d14622f83d00e876b079f58d957e8c66f44",
+      "page": {
+        "file": "dist/web/index.html",
+        "bytes": 4845991,
+        "sha256": "ba059f74f9bbb1f4cbff79fd29be75ba081591943e54cbb9006b6eafc59618ce",
+        "buildLabelInHtml": true
+      },
+      "videoSha256": "5fadda3054d1d0afeee7b9312e53ea0dfd1b0e7e1b427146e236fd093adc8a7f",
+      "renderRoute": "singularity",
+      "fixture": "Singularity against one Sheriff in the captured clip",
+      "renderedAction": {
+        "event": {
+          "type": "spell",
+          "side": "wizard",
+          "cardId": "wizard-singularity-71",
+          "target": "cowboy-sheriff-0",
+          "left": 2,
+          "stunned": false
+        },
+        "expected": {
+          "before": [
+            3
+          ],
+          "after": [
+            2
+          ],
+          "scheduledContactMs": 2270
+        },
+        "observed": {
+          "before": {
+            "frame": 136,
+            "ms": 2266.6666666666665,
+            "orbs": [
+              3
+            ],
+            "phase": "vortex"
+          },
+          "contact": {
+            "frame": 137,
+            "ms": 2283.3333333333335,
+            "orbs": [
+              2
+            ],
+            "phase": "vortex"
+          },
+          "after": {
+            "frame": 239,
+            "ms": 3983.3333333333335,
+            "orbs": [
+              2
+            ],
+            "phase": null
+          }
+        }
+      },
+      "decodedMedia": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "avg_frame_rate": "60/1",
+        "nb_read_frames": "240"
+      },
+      "inputSha256": {
+        "singularity.json": "6dbdbfe5a11db3bed4a63b8ca2667e05dd20cf413a82920e1d177236be349fa4",
+        "browser.json": "cde937d40825bc285502bed5a072ad2a8f7e1429b8c43444cad4c43d71ae145f",
+        "singularity.mp4": "5fadda3054d1d0afeee7b9312e53ea0dfd1b0e7e1b427146e236fd093adc8a7f"
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "model": "claude-opus-5.5",
+  "client": "Kiro CLI 3.8.0 V3",
+  "power": "orb-duel-review 1.7.0",
+  "positiveSession": "sess_cc90380d-9fff-457a-8c7c-be0d3cc87258",
+  "licenseOnlyControlSession": "sess_603456c2-0e88-4286-b3da-1cfef75dc7a4",
+  "pluginActivatedInControl": false,
+  "assets": [
+    {
+      "model": "billy",
+      "path": "assets/models/billy.glb",
+      "sha256": "80266b71c28280ed869a35afb3c0f64dfa2c2bc7a26b67a3ef1b88bcd9911241",
+      "bytes": 2531696,
+      "meshes": 1,
+      "vertices": 25906,
+      "triangles": 44000,
+      "unknown": [],
+      "skins": 0,
+      "joints": 0,
+      "clips": [],
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "independentGitBlobAndGlbHeaderMatch": true
+    },
+    {
+      "model": "mounted-billy",
+      "path": "assets/models/mounted-billy.glb",
+      "sha256": "22ebf3bcd2c9b81e2a1ff2ece93ecaeb3abb28d47d9725f9b9a7df8e11bdc8f7",
+      "bytes": 4191200,
+      "meshes": 1,
+      "vertices": 41571,
+      "triangles": 61897,
+      "unknown": [],
+      "skins": 1,
+      "joints": 11,
+      "clips": [
+        "mounted_attack",
+        "mounted_idle"
+      ],
+      "extensions": [],
+      "independentGitBlobAndGlbHeaderMatch": true
+    },
+    {
+      "model": "sheriff",
+      "path": "assets/models/sheriff.glb",
+      "sha256": "310e073016f4cdada5efa9509c422d697c3ab69928dd3f6b5e9d9cf7fbb263bf",
+      "bytes": 2846292,
+      "meshes": 1,
+      "vertices": 28252,
+      "triangles": 43996,
+      "unknown": [],
+      "skins": 0,
+      "joints": 0,
+      "clips": [],
+      "extensions": [
+        "KHR_materials_volume"
+      ],
+      "independentGitBlobAndGlbHeaderMatch": true
+    },
+    {
+      "model": "wizard",
+      "path": "assets/models/wizard.glb",
+      "sha256": "5c0299527f3bc889402616cebb6d3fcf722202a9afdbe249335c5a02258a65d5",
+      "bytes": 2845456,
+      "meshes": 1,
+      "vertices": 27607,
+      "triangles": 44000,
+      "unknown": [],
+      "skins": 0,
+      "joints": 0,
+      "clips": [],
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "independentGitBlobAndGlbHeaderMatch": true
+    },
+    {
+      "model": "dragon",
+      "path": "assets/models/dragon.glb",
+      "sha256": "8d17261b70cfb4b40811134113b363a5ce263ec5eacb72e5065f71013da3a3b0",
+      "bytes": 4776532,
+      "meshes": 1,
+      "vertices": 43154,
+      "triangles": 59996,
+      "unknown": [],
+      "skins": 1,
+      "joints": 12,
+      "clips": [
+        "dragon_attack",
+        "dragon_idle"
+      ],
+      "extensions": [],
+      "independentGitBlobAndGlbHeaderMatch": true
+    },
+    {
+      "model": "skeleton",
+      "path": "assets/models/skeleton.glb",
+      "sha256": "e0ecd8619a3d4e310bebfa56650f77c0a01c4fdd5827d70c9f6f7406cc62dc0a",
+      "bytes": 3067712,
+      "meshes": 1,
+      "vertices": 48156,
+      "triangles": 59999,
+      "unknown": [],
+      "skins": 0,
+      "joints": 0,
+      "clips": [],
+      "extensions": [],
+      "independentGitBlobAndGlbHeaderMatch": true
+    }
+  ]
+}

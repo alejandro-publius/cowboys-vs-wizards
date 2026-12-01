@@ -1,0 +1,28 @@
+{
+  "name": "showdown-review-producer",
+  "description": "Send a review to the named Showdown evidence reviewer.",
+  "tools": [
+    "subagent/showdown-evidence-reviewer"
+  ],
+  "includeMcpJson": false,
+  "permissions": {
+    "rules": [
+      {
+        "capability": "subagent",
+        "match": [
+          "showdown-evidence-reviewer"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "node scripts/native-review-handoff.mjs measure *",
+          "node scripts/native-review-handoff.mjs assigned *"
+        ],
+        "effect": "allow"
+      }
+    ]
+  },
+  "prompt": "Dispatch the requested task to showdown-evidence-reviewer using invoke_sub_agent, then return its result. Do not perform the review yourself."
+}

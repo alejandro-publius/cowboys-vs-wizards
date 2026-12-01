@@ -1,0 +1,41 @@
+{
+  "schema": "night-watch-installed-reload/1",
+  "checkedAt": "2026-12-01T04:33:27.223Z",
+  "crewVersion": "0.13.1",
+  "appVersion": "0.2.0",
+  "installedFrom": "84cc8755f0e3e6cd07d61dede2aa4fac3eabbf95",
+  "route": "/apps/kiroween-night-watch/api/state",
+  "scope": "Separate loopback Crew instance. One existing report restored from the user's Night Watch history. The run was not recomputed and the original Crew install was untouched.",
+  "authentication": {
+    "withoutSession": 403,
+    "withSessionAfterReload": 200,
+    "authenticatedResponseSha256": "bcb1d56e5b9e91b743819c8bc8eca1cb70417fc2a70de33c23db5b07e7c8c873"
+  },
+  "report": {
+    "id": "4195c6c07cda",
+    "mode": "showdown",
+    "source": "scheduled",
+    "baseline": "4d52642575a75c60b1d2337b80c479dd30f2c181",
+    "candidate": "5421633dc3ab9ad3fc91285dbc917f12ee538e93",
+    "games": 2000,
+    "cowboyWins": 1188,
+    "firstPlayerWins": 1142,
+    "cowboyPercent": 59.4,
+    "firstPlayerPercent": 57.1
+  },
+  "dashboardCapture": {
+    "file": "nightwatch-dashboard-4195c6c07cda.png",
+    "sha256": "c7e8dba280de49ce283abc9d2e8508bfd12356614700e820bf11390a2f1104c6",
+    "verifiedVisiblePercentages": [
+      "59.4%",
+      "57.1%"
+    ]
+  },
+  "attribution": {
+    "gapAudit": "Kiro CLI (claude-opus-5.5), session sess_9b5dc3e9-a078-4250-bcf6-d4a2db63b944",
+    "liveGatewayAndChrome": "Codex",
+    "reportedGames": "Existing Night Watch scheduled run 9d81f577a1b2"
+  },
+  "trackerItem": "A-016",
+  "historicalRunSource": "night-shift/crew-scheduled-2026-11-20.json"
+}

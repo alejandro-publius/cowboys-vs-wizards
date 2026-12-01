@@ -1,10 +1,12 @@
 import * as T from "three";
+import { illustratedGround } from "./ground-illustration.js";
 import { addWestern } from "./western.js";
 import { addArcane } from "./arcane.js";
 import { BOARD_SIZE, TRAP_SLOTS } from "../../game/showdown/rules.js";
 import { COLORS, SIDES, zone } from "./layout.js";
 import { westernDetail, wizardDetail, duskDetail } from "./presentation-set.js";
-import { addLandmarks } from "./landmarks.js";
+import { crossingDistrict, crossingMotion } from "./crossing-district.js";
+import { addLandmarks, addOutskirts } from "./landmarks.js";
 
 // Flat-shaded miniatures use one palette and a small library of shared geometry.
 class SetBuilder {
@@ -76,29 +78,54 @@ class SetBuilder {
   }
 }
 
-function tile(b, [x, y, z], color, trim, width, depth) {
-  b.box(color, x, y + 0.06, z, width, 0.12, depth);
-  for (const side of [-1, 1]) {
-    b.box(trim, x, y + 0.124, z + side * (depth / 2 - 0.05), width - 0.05, 0.019, 0.046);
-    b.box(trim, x + side * (width / 2 - 0.05), y + 0.124, z, 0.046, 0.019, depth - 0.05);
+const FRAME = { edge: 0x572e31, copper: 0x935335, corner: 0xb16d43, catch: 0xcb985d };
+const TILE_COLORS = {
+  cowboy: { plinth: 0x533127, inset: 0x4b2e2b, face: 0x3b2527, etch: 0x6d3d32 },
+  wizard: { plinth: 0x412b43, inset: 0x503448, face: 0x38243e, etch: 0x64374b },
+};
+
+function tile(b, [x, y, z], { plinth, inset, face, etch }, width, depth, step) {
+  const edgeX = width / 2 - 0.035;
+  const edgeZ = depth / 2 - 0.035;
+  const insetMargin = step * 1.42;
+
+  b.box(plinth, x, y + 0.043, z, width, 0.086, depth);
+  b.box(FRAME.edge, x, y + 0.091, z, width, 0.01, depth);
+  b.box(FRAME.copper, x, y + 0.103, z, edgeX * 2, 0.014, edgeZ * 2);
+  b.box(inset, x, y + 0.113, z, width - 2 * insetMargin, 0.008, depth - 2 * insetMargin);
+  b.box(face, x, y + 0.118, z, width - 2 * insetMargin - 0.09, 0.004, depth - 2 * insetMargin - 0.09);
+
+  for (const dz of [-1, 1]) {
+    const railZ = z + dz * (edgeZ - 0.5 * step);
+    b.box(etch, x, y + 0.111, railZ, step * 3.4, 0.006, step * 0.44);
+    b.box(etch, x + dz * (edgeX - 0.5 * step), y + 0.111, z, step * 0.44, 0.006, step * 2.6);
+    for (const dx of [-1, 1]) {
+      const railX = x + dx * (edgeX - 0.5 * step);
+      const innerX = railX - dx * step;
+      const innerZ = railZ - dz * step;
+      b.box(FRAME.corner, railX - dx * 1.5 * step, y + 0.118, railZ, 2 * step, 0.016, step);
+      b.box(FRAME.corner, railX, y + 0.118, railZ - dz * step, step, 0.016, 3 * step);
+      b.box(FRAME.corner, innerX, y + 0.12, innerZ, step, 0.016, step);
+      b.box(FRAME.catch, railX, y + 0.1295, railZ, step * 0.66, 0.008, step * 0.66);
+    }
   }
 }
 
 function field(b) {
   for (const side of SIDES) {
-    const { tile: surface, line, dark } = COLORS[side];
+    const colors = TILE_COLORS[side];
     for (let slot = 0; slot < BOARD_SIZE; slot++)
-      tile(b, zone(side, "troop", slot), surface, line, 3.33, 2.35);
+      tile(b, zone(side, "troop", slot), colors, 3.33, 2.35, 0.17);
     for (let slot = 0; slot < TRAP_SLOTS; slot++)
-      tile(b, zone(side, "trap", slot), dark, surface, 1.72, 1.48);
-    tile(b, zone(side, "deck"), dark, surface, 1.87, 1.57);
-    tile(b, zone(side, "discard"), dark, surface, 1.87, 1.57);
+      tile(b, zone(side, "trap", slot), colors, 1.72, 1.48, 0.11);
+    tile(b, zone(side, "deck"), colors, 1.87, 1.57, 0.12);
+    tile(b, zone(side, "discard"), colors, 1.87, 1.57, 0.12);
     const [x, , z] = zone(side, "base");
-    b.piece("round", dark, x, 0.132, z, 3.28, 0.264, 2.85);
+    b.piece("round", COLORS[side].dark, x, 0.132, z, 3.28, 0.264, 2.85);
   }
   const [x, , z] = zone(null, "location");
-  b.piece("round", 0x594557, x, 0.081, z, 2.73, 0.157, 2.29);
-  b.piece("ring", 0xb7a0b0, x, 0.15, z, 2.27, 0.23, 1.92);
+  b.piece("round", 0x4c364f, x, 0.081, z, 2.73, 0.157, 2.29);
+  b.piece("ring", FRAME.corner, x, 0.15, z, 2.27, 0.23, 1.92);
 }
 
 function groundDetails(b) {
@@ -177,15 +204,24 @@ function fieldDetails(b, colors, hasCreek) {
   }
 }
 
-export function makeBoard(scene, venue) {
+export function makeBoard(scene, venue, name) {
   const island = new T.Group();
   scene.add(island);
+  const b = new SetBuilder(island);
+  addOutskirts(b, venue);
   if (venue) {
-    for (const [profile, layers] of venue.terrain) terrain(island, profile, layers);
-    const b = new SetBuilder(island);
+    for (const [profile, layers] of venue.terrain) terrain(island, profile, layers, name);
     fieldDetails(b, venue.ground, venue.creek);
     field(b);
     venue.decorate(b);
+    const motion = venue.motion(b);
+    const moving = new T.Group();
+    moving.position.set(...motion.center);
+    const parts = new SetBuilder(moving);
+    motion.build(parts);
+    parts.finish();
+    island.add(moving);
+    island.userData.animateScenery = ms => motion.move(moving, ms);
     b.finish();
     return island;
   }
@@ -193,13 +229,14 @@ export function makeBoard(scene, venue) {
     [0xa57955, 0x533a33, -0.54, 0.83, 0.966],
     [0xa57955, 0x84533c, -0.25, 0.3, 0.99],
     [0xa8886f, 0x9c6353, 0, 0.25, 1],
-  ]);
+  ], "boot-hill");
   terrain(island, arcaneProfile, [
     [0x4b555d, 0x283747, -0.54, 0.83, 0.966],
     [0x586b68, 0x48545e, -0.25, 0.3, 0.99],
     [0x4d5e5e, 0x526471, 0, 0.25, 1],
-  ]);
-  const b = new SetBuilder(island);
+  ], "wizard-court");
+  crossingDistrict(b);
+  island.userData.animateScenery = crossingMotion(b, island);
   groundDetails(b);
   courtPaving(b);
   field(b);
@@ -262,13 +299,14 @@ const arcaneProfile = [
   ...westernProfile.slice(11),
 ];
 
-function terrain(group, profile, layers) {
+function terrain(group, profile, layers, name) {
   layers.forEach(([topColor, edgeColor, top, depth, scale, emissive = 0]) => {
     const shape = new T.Shape(profile.map(([x, z]) => new T.Vector2(x * scale * 2.24, -z * scale * 1.85)));
     const geometry = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false, steps: 1 });
     geometry.rotateX(-Math.PI / 2);
     geometry.translate(0, top - depth, 0);
-    const materials = [new T.MeshStandardMaterial({ color: topColor, roughness: 1, emissive }),
+    const map = top === 0 ? illustratedGround(name, topColor) : null;
+    const materials = [new T.MeshStandardMaterial({ color: map ? 0xffffff : topColor, map, roughness: 1, emissive }),
       new T.MeshStandardMaterial({ color: edgeColor, roughness: 1 })];
     const mesh = new T.Mesh(geometry, materials);
     mesh.receiveShadow = true;

@@ -42,7 +42,7 @@ The private review cut runs 1:59 and uses captions and a temporary synthetic gui
 
 ## 0:00 · Ride or Fight?
 
-The published title opens the Bone Fence position.
+Open More on the title and choose Ride or Fight? to load the Bone Fence position.
 
 In Cowboys versus Wizards, a Skeleton stands between your Outrider and the Wizard Base. What do you do?
 
@@ -92,4 +92,4 @@ In 100 duels, a separate Python referee matched all 5,086 positions on the playe
 
 The end card gives the public game URL. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)
 
-Try Ride or Fight from the title, then replay your choice. You can see exactly what your rider risked.
+Try Ride or Fight? under More on the title, then replay your choice. You can see exactly what your rider risked.

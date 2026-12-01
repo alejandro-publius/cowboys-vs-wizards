@@ -128,7 +128,7 @@ Slots must be JSON integers. Booleans and numeric strings count as malformed.
 | troop `attack` | Effective attack: printed attack plus gear plus the location bonus. |
 | troop `orbs` | Current orbs. Bone Armor can lift this above the printed value. |
 | troop `gear` | Gear instance IDs in the order attached. |
-| troop `statuses` | Sorted subset of `["cover", "stunned"]`. |
+| troop `statuses` | Sorted subset of `["cover", "stunned", "warded"]`. |
 | troop `rest` | `true` if the troop arrived this turn and may not attack (free summon or Raise, without Quickdraw). It can still take cover. |
 | troop `acted` | `true` once it has attacked or taken cover this turn. |
 | `traps` | Always 2 entries, `null` for an empty slot. `setTurn` is the global turn the trap was set. The lowest `setTurn` is the oldest trap. |
@@ -143,7 +143,7 @@ shown in full.
 `other-card-already-played`, `trap-already-set`, `slot-out-of-range`,
 `duplicate-tribute`, `tribute-slot-empty`, `wrong-tribute-count`, `board-full`,
 `target-required`, `target-slot-empty`, `target-ghostly`, `already-stunned`,
-`spell-takes-no-target`, `gear-slot-empty`, `same-location-in-play`,
+`spell-takes-no-target`, `no-friendly-troops`, `gear-slot-empty`, `same-location-in-play`,
 `trap-slots-full`, `troop-slot-empty`, `no-attacks-on-turn-1`,
 `troop-already-acted`, `troop-resting`, `troop-stunned`, `zero-attack`,
 `base-protected`, `guard-blocks-ride`, `must-attack-guard`.
@@ -175,6 +175,10 @@ the fact of rejection is a rules claim.
   already be stunned. Hellfire takes 1 orb from every enemy troop, Ghostly
   ones included, and accepts no target. Spell damage never reaches a Base. The
   spell goes to the caster's discard after it resolves.
+  Golden Ward requires at least one friendly troop and takes no target. Each
+  troop present gets one ward. The next positive damage instance on that troop
+  is reduced by one before orb loss and overflow. New arrivals enter unwarded;
+  unused wards expire at the start of their owner's next turn.
 - **gear.** Uses the `other` allowance and goes on an occupied own slot.
   Six-Shooter adds +1 attack. Bone Armor adds 2 orbs at once.
 - **location.** Uses the `other` allowance. It is rejected if a location with

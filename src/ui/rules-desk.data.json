@@ -247,7 +247,7 @@
       "id": "full-hand-check",
       "label": "When the hand limit is checked",
       "path": "prototypes/showdown/RULEBOOK.md",
-      "line": 106,
+      "line": 108,
       "quote": "**A full hand.** The limit is checked only when you draw.",
       "keywords": [
         "hand",
@@ -261,7 +261,7 @@
       "id": "turn-80",
       "label": "Running out of turns",
       "path": "prototypes/showdown/RULEBOOK.md",
-      "line": 107,
+      "line": 109,
       "quote": "**Running out of turns.** A game still going after turn 80 goes to the side whose Base has more orbs.",
       "keywords": [
         "80",
@@ -278,7 +278,7 @@
       "id": "best-of-three",
       "label": "Best of three",
       "path": "prototypes/showdown/RULEBOOK.md",
-      "line": 112,
+      "line": 114,
       "quote": "**Best of three.** First to win two games. The loser of a game goes first in the next. Between games you may swap cards between your deck and your side deck, one for one.",
       "keywords": [
         "best",

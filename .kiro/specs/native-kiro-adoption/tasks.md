@@ -17,8 +17,8 @@
 
 - [ ] Open the judge container in Kiro IDE and run both gate arms from its terminal. Save the interactive transcript, build SHA and expected exits. Retain hosted CI as its own receipt. (KNA-07)
 - [ ] Open the tracked balance spec in the Kiro extension for VS Code. Record the actual extracted 45–55% band and one-point seat tolerance at that revision. (KNA-08)
-- [ ] Run Crew conductor in standard 0.13+ with one stale worker input. Verify that only its item is reassigned, both intended revisions remain named and the corrected receipt matches the verified input. (KNA-05)
-- [ ] Run one scheduled copy of that recipe with identical inputs. Record the scheduled trigger and actual result. Stop the one-run trial after collecting evidence. (KNA-06)
+- [x] Run Crew Conductor in standard 0.13+ with one stale worker input. The Conductor accepted one replacement and kept the baseline receipt unchanged. (KNA-05) [Native receipt](../../../docs/evidence/kiro-crew-selective-retry-native.json)
+- [x] Run one scheduled copy with identical inputs. The scheduled agent agreed on both observations and the job was removed after its run. (KNA-06) [Scheduled receipt](../../../docs/evidence/kiro-crew-selective-retry-native.json)
 - [ ] Demonstrate guided compaction using the open Hellfire case. Compare the three mandatory fields before and after. (KNA-09)
 - [ ] Choose one reproducible red case for a bounded goal. Record the failure, fix, focused green tests, reviewed diff and actual usage if available. Stop after the target is met. (KNA-10)
 - [ ] Check positive and negative steering loads in current native tooling. Pin the Power version and prove one installed activation and one isolated call. Follow the current usage controls when selecting a Power or an MCP server. (KNA-11)

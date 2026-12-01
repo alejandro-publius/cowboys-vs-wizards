@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-30",
+  "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+  "workflow": {
+    "client": "Kiro CLI 3.8.0 V3",
+    "id": "wf_ae385abcb4942404",
+    "status": "completed",
+    "parentSessionId": "sess_05eef981-2008-451b-8e29-16ea4adb7fd9",
+    "inputs": {
+      "card": "cowboy-billy",
+      "proposal": "attack = 3"
+    },
+    "credits": [
+      {
+        "usage": 2.441203821227197,
+        "unit": "credit",
+        "unitPlural": "credits"
+      }
+    ],
+    "steps": [
+      {
+        "nodeId": "author-proposal",
+        "modelId": "claude-opus-5.5",
+        "sessionId": "sess_7b65d88d-8f99-47b1-8f70-18ab886b3b36",
+        "status": "completed",
+        "completionSignal": "success"
+      },
+      {
+        "nodeId": "review-spec",
+        "modelId": "claude-opus-5.5",
+        "sessionId": "sess_90cbe991-2c13-4320-ad91-4b11be8d0a12",
+        "status": "completed",
+        "completionSignal": "success"
+      },
+      {
+        "nodeId": "register-check",
+        "modelId": "claude-opus-5.5",
+        "sessionId": "sess_aa84a04d-e412-46fa-9d41-352762e601ef",
+        "status": "completed",
+        "completionSignal": "success"
+      },
+      {
+        "nodeId": "balance-sample",
+        "modelId": "claude-opus-5.5",
+        "sessionId": "sess_94ff4e94-6e1f-475c-a260-e6515175b4b4",
+        "status": "completed",
+        "completionSignal": "success"
+      }
+    ]
+  },
+  "launcherExit": 124,
+  "independentCheck": {
+    "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+    "card": "cowboy-billy",
+    "proposal": "attack = 3",
+    "before": 2,
+    "after": 3
+  },
+  "independentSample": {
+    "source": "732bf6a63ef2d621f47dda56b147961ef769c77f",
+    "card": "cowboy-billy",
+    "proposal": "attack = 3",
+    "before": 2,
+    "after": 3,
+    "baseline": {
+      "results": {
+        "games": 200,
+        "cowboy": 125,
+        "wizard": 75,
+        "draw": 0,
+        "first": 113,
+        "second": 87
+      },
+      "byOpener": {
+        "cowboy": {
+          "games": 100,
+          "cowboy": 69,
+          "wizard": 31,
+          "draw": 0
+        },
+        "wizard": {
+          "games": 100,
+          "cowboy": 56,
+          "wizard": 44,
+          "draw": 0
+        }
+      },
+      "card": {
+        "side": "cowboy",
+        "name": "Billy",
+        "kind": "troop",
+        "showdownOnly": false,
+        "copies": 2,
+        "status": "observed",
+        "gamesPlayed": 130,
+        "plays": 165,
+        "engineStats": {
+          "stars": 5,
+          "attack": 2,
+          "health": 4
+        }
+      },
+      "recordsSha256": "c63067b2d63ea525fd8a6e33bd97d6ad0c5f72d292a02eede4c0ee5f571e70f5"
+    },
+    "candidate": {
+      "results": {
+        "games": 200,
+        "cowboy": 155,
+        "wizard": 45,
+        "draw": 0,
+        "first": 109,
+        "second": 91
+      },
+      "byOpener": {
+        "cowboy": {
+          "games": 100,
+          "cowboy": 82,
+          "wizard": 18,
+          "draw": 0
+        },
+        "wizard": {
+          "games": 100,
+          "cowboy": 73,
+          "wizard": 27,
+          "draw": 0
+        }
+      },
+      "card": {
+        "side": "cowboy",
+        "name": "Billy",
+        "kind": "troop",
+        "showdownOnly": false,
+        "copies": 2,
+        "status": "observed",
+        "gamesPlayed": 153,
+        "plays": 196,
+        "engineStats": {
+          "stars": 5,
+          "attack": 3,
+          "health": 4
+        }
+      },
+      "recordsSha256": "b1cffdeadc3ad1185c3a1b11efe2b16e40358011d44445f85c4e6e2c393e22e2"
+    },
+    "winnerChanges": {
+      "wizard-to-cowboy": 32,
+      "cowboy-to-wizard": 2
+    },
+    "measured": true
+  }
+}

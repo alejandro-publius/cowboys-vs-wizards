@@ -107,7 +107,7 @@ export async function checkWantedCollection({open, click, tap, press, activateBy
     assert.fail(`${id} missing from the book`);
   }
   const dragon = "graveyard-dragon", wraith = "lantern-wraith";
-  await open("");
+  await open("?menu=1");
   assert.equal(await evaluate("document.documentElement.clientWidth"), 390, "phone-width layout");
   await activateByKey("#menu-saloon");
   await activateByKey("[data-saloon-wanted]");

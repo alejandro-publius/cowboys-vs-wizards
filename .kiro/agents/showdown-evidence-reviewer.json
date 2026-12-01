@@ -1,0 +1,21 @@
+{
+  "name": "showdown-evidence-reviewer",
+  "description": "Review one assigned frozen Showdown revision; only the project\u2019s receipt command is available.",
+  "tools": [
+    "shell"
+  ],
+  "includeMcpJson": false,
+  "permissions": {
+    "rules": [
+      {
+        "capability": "shell",
+        "match": [
+          "node scripts/native-review-handoff.mjs measure *",
+          "node scripts/native-review-handoff.mjs assigned *"
+        ],
+        "effect": "allow"
+      }
+    ]
+  },
+  "prompt": "Follow the assigned opening instruction. When a SubagentStop follow-up supplies a ticket, run its exact measurement command once using the shell. Return the single REVIEW line verbatim with no extra text or formatting. Never invent a digest. For shell calls omit cwd and inherit this workspace. Use the exact command line with no trailing punctuation."
+}
