@@ -26,3 +26,7 @@ the violet light on the wizard's orb rises and falls once per loop. A pearl-whit
 reflection follows the orb's upper rim and briefly opens into a four-point glint.
 Reduced motion displays the original painted crop. Rebuild the lossless
 WebP with `node scripts/render-sundown-loop.mjs` and the libwebp tools.
+
+The Update Arcs gallery and character guide show the twelve troop portraits from
+these crops. The profiles in the arc plan describe the crew members and their
+work on the frontier. The guide reads their abilities from the card catalog.

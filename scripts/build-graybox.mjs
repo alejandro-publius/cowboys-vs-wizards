@@ -7,6 +7,7 @@ import {verifiedForBuild} from "./outrider-gate.mjs";
 import {buildSaloonTable} from "./build-saloon-table.mjs";
 import {buildPocketPoker} from "./build-pocket-poker.mjs";
 import {BOUNTY_PAINTINGS} from "../src/ui/showdown-3d/bounty-art.js";
+import {loadRecruitPortraits} from "./arc-recruit-portraits.mjs";
 
 const root = new URL("../", import.meta.url);
 const file = (name) => new URL(name, root);
@@ -73,7 +74,8 @@ const options = {absWorkingDir: fileURLToPath(root), bundle: true, write: false,
   banner: diorama ? {js: `globalThis.__CVW_POCKET_POKER__=${JSON.stringify(await buildPocketPoker()).replace(/</g, "\\u003c")};`} : {},
   define: {__CVW_GRAYBOX_BUILD__: JSON.stringify(label), __CVW_OUTRIDER__: JSON.stringify({cases: outrider.cases, camp: outrider.camp}),
     __CVW_OUTRIDER_LEDGER__: JSON.stringify(outrider.ledger), __CVW_DIORAMA__: JSON.stringify(diorama), __CVW_CONTEST__: JSON.stringify(contest),
-    __CVW_FIELD_RECORDINGS__: JSON.stringify(fieldRecordings), __CVW_DIORAMA_ATLAS__: JSON.stringify(atlas)}};
+    __CVW_FIELD_RECORDINGS__: JSON.stringify(fieldRecordings), __CVW_DIORAMA_ATLAS__: JSON.stringify(atlas),
+    __CVW_ARC_PORTRAITS__: JSON.stringify(diorama ? await loadRecruitPortraits() : {})}};
 const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bundle] = await Promise.all([
   read("src/ui/graybox.html"),
   read("src/ui/graybox.css"),

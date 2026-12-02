@@ -1,15 +1,8 @@
 import {arcCardplay} from "./arc-cardplay.js";
+import {appendRecruitPortrait} from "./arc-recruit-portrait.js";
 import arcs from "../../../tasks/showdown-updates/arcs/plan.json" with {type: "json"};
 
-// Art crops are in the approved Update Arcs mockup's 1672 × 941 source coordinates.
-const portraits = {
-  "cowboy-mesa-scout": [252, 193, 191, 145],
-  "wizard-faultline-mason": [252, 355, 182, 161],
-  "cowboy-wreck-diver": [592, 192, 192, 146],
-  "wizard-tidecaller": [592, 355, 177, 161],
-  "cowboy-switchman": [927, 192, 184, 146],
-  "wizard-whiteout-conductor": [926, 355, 183, 161],
-};
+// Landscape crops are in the approved Update Arcs mockup's 1672 × 941 source coordinates.
 const landscapes = {
   "sundown-mesa": [248, 534, 316, 170],
   "veiled-coast": [590, 534, 313, 170],
@@ -49,11 +42,14 @@ function arcCard(arc, select) {
   card.className = "ag-arc-card";
   card.dataset.arc = arc.id;
   card.append(label("ag-arc-number", arc.numeral));
-  for (const character of arc.cards.filter(({kind, addition}) => kind === "troop" && !addition)) {
+  const cast = label("ag-arc-cast", "");
+  for (const character of arc.cards.filter(({kind}) => kind === "troop")) {
     const portrait = label("ag-arc-character", "");
-    portrait.append(...optionalArtwork(portraits[character.id]), label("ag-arc-character-name", character.name));
-    card.append(portrait);
+    appendRecruitPortrait(portrait, character.id);
+    portrait.append(label("ag-arc-character-name", character.name));
+    cast.append(portrait);
   }
+  card.append(cast);
   const region = label("ag-arc-region", "");
   region.append(...optionalArtwork(landscapes[arc.id]), label("ag-arc-region-name", arc.name), label("ag-arc-date", dateFor(arc)));
   card.append(region);
@@ -82,7 +78,7 @@ export function mountUpdateArcs(dialog) {
     </aside>`);
   dialog.querySelector(".ag-footer").insertAdjacentHTML("afterend", `
     <footer class="ag-footer ag-arc-footer" hidden>
-      <button type="button" class="ag-arc-play">Card guide &amp; playtest</button>
+      <button type="button" class="ag-arc-play">Meet the recruits</button>
       <a class="ag-arc-atlas" href="?atlas=1" target="_blank" rel="noopener"
         aria-label="Frontier Atlas (opens in a new tab)">Frontier Atlas</a>
     </footer>`);
