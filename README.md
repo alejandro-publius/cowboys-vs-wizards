@@ -42,6 +42,8 @@ On a fresh save, **Play** takes you straight to the Outrider’s decision. Selec
 
 [Rules and cards](prototypes/showdown/RULEBOOK.md) · [Lightweight version](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
 
+Open **Leaderboard** in Camp to see your solo Cowboy wins ranked by fewest turns for each encounter and game build. **Copy challenge link** lets a friend compare their best win on the same encounter, build and seed. Each player uses their own campaign deck and keeps their save in their browser. [Example standings](docs/evidence/showdown-camp-leaderboard.md) · [Open the leaderboard](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=leaderboard)
+
 ## Attacks
 
 The gallery shows each move’s target and effect. Try the Sheriff’s **Last Call**, the Wizard’s **Rune Cannon**, or **Singularity**, then use **Play Reel** to watch a sequence.

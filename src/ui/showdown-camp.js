@@ -9,6 +9,7 @@ import {decodeSaveCode, describeSave, encodeSave, sameSave} from "../game/showdo
 import {TRAIL} from "../game/showdown/trail.js";
 import {OFFER_HEADING, face, offerRow, pays, rewardDeckButton} from "./showdown-screen.js";
 import {mountLedger} from "./sheriffs-ledger.js";
+import {mountLeaderboard} from "./showdown-leaderboard.js";
 import {mountWantedBills} from "./wanted-bills.js";
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -72,6 +73,7 @@ const TEMPLATE = `
       </div>
     </div>
   </details>
+  <details id="camp-leaderboard"><summary>Leaderboard</summary></details>
   <details id="camp-report"><summary>Playtest report</summary>
     <p class="sd-note">What you played and how it went. Select all of it, copy it and send it to whoever asked you to play.</p>
     <p id="camp-report-storage" class="sd-note" role="status" hidden>This browser did not save the playtest report, so a reload will lose it.</p>
@@ -82,7 +84,7 @@ const TEMPLATE = `
 
 // campaign: progress(), saved(), duels(), holdings(), owned(type), choose(type), openPack(), replace(save), reset().
 // onDuel(id, {players, best}): start a Camp duel ("trail", "rival:<id>", "hunt:<id>", "open", or "two" for two players).
-// onBuild(): open the deck builder. playtest (optional): text(progress), saved(), clear().
+// onBuild(): open the deck builder. playtest (optional): entries(), text(progress), saved(), clear().
 // confirm: asks before Start over (window.confirm in the page).
 export function mountCamp(root, {campaign, writeCamp = (change) => change(), playtest, paintCardFaces, cardArtwork, openDestination, dressNotices, onDuel, onHome, onBuild, confirm = (text) => window.confirm(text)}) {
   root.innerHTML = TEMPLATE;
@@ -98,6 +100,7 @@ export function mountCamp(root, {campaign, writeCamp = (change) => change(), pla
         <button type="button" data-camp-destination="camp-open-title">Open range</button>
       </nav>
       <nav class="camp-rail-utility" aria-label="Camp utilities">
+        <button type="button" data-camp-destination="camp-leaderboard">Leaderboard</button>
         <button type="button" data-camp-destination="camp-practice">Practice</button>
         <button type="button" data-camp-destination="camp-save">Save code</button>
       </nav>
@@ -106,6 +109,7 @@ export function mountCamp(root, {campaign, writeCamp = (change) => change(), pla
     root.classList.add("camp-diorama");
   }
   mountLedger($("camp-ledger")); // The Night Shift: Sheriff's Ledger, static and collapsed (src/ui/sheriffs-ledger.js).
+  const refreshLeaderboard = mountLeaderboard($("camp-leaderboard"), playtest);
   let picked = null;
   let opened = null; // the pack just opened, shown once
 
@@ -173,6 +177,7 @@ export function mountCamp(root, {campaign, writeCamp = (change) => change(), pla
       listed ? `, ${listed}` : ""}.${rows.some((row) => row.inherited) ? `<br>Cards from the lane game stay owned. They are not in your Trail deck and are not in save codes.` : ""}`;
     // Save codes hold the progress object only, never keepsakes (Fable's F1 ruling).
     if (!pending) $("camp-code").value = encodeSave(progress);
+    refreshLeaderboard();
     $("camp-report").hidden = !playtest;
     if (playtest) {
       $("camp-report-text").value = playtest.text(progress);
