@@ -109,7 +109,7 @@ export function mountCamp(root, {campaign, writeCamp = (change) => change(), pla
     root.classList.add("camp-diorama");
   }
   mountLedger($("camp-ledger")); // The Night Shift: Sheriff's Ledger, static and collapsed (src/ui/sheriffs-ledger.js).
-  const refreshLeaderboard = mountLeaderboard($("camp-leaderboard"), playtest);
+  const refreshLeaderboard = mountLeaderboard($("camp-leaderboard"), playtest, {campaign, writeCamp, onDuel});
   let picked = null;
   let opened = null; // the pack just opened, shown once
 

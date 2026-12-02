@@ -1,11 +1,12 @@
 import {leaderboard} from "../game/showdown/leaderboard.js";
-import {PLAYTEST_KEY} from "../match/showdown-playtest.js";
-import {bestChallenge, challengeLink, personalChallengeBest, readChallenge} from "../match/showdown-leaderboard-challenge.js";
+import {PAGE_BUILD, PLAYTEST_KEY} from "../match/showdown-playtest.js";
+import {bestChallenge, challengeLink, challengeProblem, personalChallengeBest, readChallenge} from "../match/showdown-leaderboard-challenge.js";
 
 const PAGE_SIZE = 10;
 
 // Both versions of Camp read the same finished duels. Opening a board never writes a score.
-export function mountLeaderboard(board, playtest) {
+// A shared challenge starts only through the Camp's own onDuel, as a Trail tile would.
+export function mountLeaderboard(board, playtest, {campaign, writeCamp, onDuel}) {
   if (typeof playtest?.entries !== "function") {
     board.hidden = true;
     return () => {};
@@ -15,7 +16,9 @@ export function mountLeaderboard(board, playtest) {
     <section class="leaderboard-challenge" aria-labelledby="camp-challenge-title" hidden>
       <h3 id="camp-challenge-title">Shared challenge</h3>
       <p data-challenge-score></p><p data-challenge-comparison></p>
-      <small>Players use their own campaign decks and bonuses.</small>
+      <p data-challenge-start tabindex="-1" hidden></p>
+      <button type="button" data-play-challenge hidden>Play this challenge</button>
+      <small>Uses your campaign deck and bonuses.</small>
     </section>
     <p id="camp-leaderboard-empty">Win a campaign duel to post your first score.</p>
     <div id="camp-leaderboard-results" hidden>
@@ -32,13 +35,16 @@ export function mountLeaderboard(board, playtest) {
     </div>`);
   const select = board.querySelector("select");
   const rows = board.querySelector("tbody");
-  const more = board.querySelector("button");
+  const more = board.querySelector('[aria-controls="camp-leaderboard-rows"]');
   const results = board.querySelector("#camp-leaderboard-results");
   const empty = board.querySelector("#camp-leaderboard-empty");
   const copy = board.querySelector("[data-copy-challenge]");
   const linkInput = board.querySelector("[data-challenge-link]");
   const status = board.querySelector("[data-challenge-status]");
-  const challenge = readChallenge(new URL(window.location.href));
+  const startNote = board.querySelector("[data-challenge-start]");
+  const play = board.querySelector("[data-play-challenge]");
+  let challengeAddress;
+  let challenge;
   let groups = [];
   let expanded = false;
 
@@ -64,6 +70,8 @@ export function mountLeaderboard(board, playtest) {
   }
 
   function refresh() {
+    challengeAddress = window.location.href;
+    challenge = readChallenge(new URL(challengeAddress));
     const previous = groups[select.selectedIndex];
     groups = leaderboard(playtest.entries());
     select.replaceChildren(...groups.map((group, index) => new Option(
@@ -75,14 +83,18 @@ export function mountLeaderboard(board, playtest) {
     else expanded = false;
     empty.hidden = groups.length > 0;
     results.hidden = groups.length === 0;
+    board.querySelector(".leaderboard-challenge").hidden = !challenge;
     if (challenge) {
-      board.querySelector(".leaderboard-challenge").hidden = false;
       board.querySelector("[data-challenge-score]").textContent =
         `${challenge.name} · ${challenge.turns} ${challenge.turns === 1 ? "turn" : "turns"} reported · Seed ${challenge.seed} · Build ${challenge.build}`;
       const best = personalChallengeBest(groups, challenge);
       board.querySelector("[data-challenge-comparison]").textContent = best === null
         ? "Your board has no win for this encounter, build and seed yet."
         : `Your best on this seed is ${best} ${best === 1 ? "turn" : "turns"}.`;
+      const problem = challengeProblem(challenge, PAGE_BUILD, campaign.progress());
+      startNote.textContent = problem ?? "";
+      startNote.hidden = !problem;
+      play.hidden = Boolean(problem);
     }
     showRuns();
   }
@@ -104,6 +116,17 @@ export function mountLeaderboard(board, playtest) {
       status.textContent = "Copy the selected challenge link.";
     }
   });
+  // The board can predate another tab's save: reload the career (a change skips this click, as any stale Camp action)
+  // and recheck before the normal Camp start, which deals the link's seed from the page address.
+  play.addEventListener("click", () => writeCamp(() => {
+    if (!play.getClientRects().length) return; // the Camp was left while another tab held the save
+    if (!challenge || window.location.href !== challengeAddress) return refresh();
+    campaign.refresh();
+    if (challengeProblem(challenge, PAGE_BUILD, campaign.progress()) === null) return onDuel(challenge.duel, {});
+    refresh();
+    startNote.focus();
+  }));
+  window.addEventListener("hashchange", refresh);
   board.addEventListener("toggle", () => { if (board.open) refresh(); });
   window.addEventListener("storage", event => {
     if (board.open && (event.key === PLAYTEST_KEY || event.key === null)) refresh();

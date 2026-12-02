@@ -3,9 +3,10 @@
 // the harness's local test browser, and the playtest log and campaign stored before the check are put back.
 import assert from "node:assert/strict";
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
-import {choose, newSave, settle} from "../src/game/showdown/progress.js";
+import {choose, duelFor, newSave, settle} from "../src/game/showdown/progress.js";
+import {createShowdownSession} from "../src/match/showdown-session.js";
 import {PLAYTEST_KEY, buildLabel} from "../src/match/showdown-playtest.js";
-import {readChallenge} from "../src/match/showdown-leaderboard-challenge.js";
+import {challengeLink, readChallenge} from "../src/match/showdown-leaderboard-challenge.js";
 
 const VERSIONS = [
   {dir: "", title: "?menu=1", opener: '[data-camp-destination="camp-leaderboard"]', close: ["Escape", 27],
@@ -134,4 +135,70 @@ async function checkVersion({dir, title, opener, close, board}, {open, click, pr
   assert.match(await evaluate('document.querySelector("[data-challenge-score]").textContent'), /9 turns reported/);
   assert.match(await evaluate('document.querySelector("[data-challenge-comparison]").textContent'), /10 turns/);
   await intact(stored);
+  await checkChallengeStart({dir, link, pageBuild, open, evaluate, wait, press});
+}
+
+async function checkChallengeStart({dir, link, pageBuild, open, evaluate, wait, press}) {
+  const score = readChallenge(link);
+  const fresh = [null, null];
+  const visible = 'document.querySelector("#camp-leaderboard .leaderboard-challenge")?.checkVisibility()';
+  const button = 'document.querySelector("[data-play-challenge]")';
+  const enabled = `Boolean((${button})?.checkVisibility() && !(${button})?.disabled)`;
+  const reason = () => evaluate('document.querySelector("[data-challenge-start]").innerText');
+  async function receive(stored, challenge = score) {
+    await evaluate(writeStore(stored));
+    await open(dir + "?menu=1"); // Load a fresh visitor from this stored career.
+    const url = new URL(challengeLink(link, challenge));
+    await open(dir + url.search + url.hash);
+    await wait(visible);
+    assert.deepEqual(await evaluate(readStore), stored, "receiving a score leaves even an empty browser log and save untouched");
+  }
+  await receive(fresh, {...score, build: previousBuild});
+  assert.equal(await evaluate(enabled), false, "an archived score can be compared without starting it on a different build");
+  assert.match(await reason(), /build 000000000000/i);
+  if (pageBuild === score.build) {
+    // Same document and seed, different score fragment, as when following a second link in the same tab.
+    await open(dir + link.search + link.hash);
+    await wait(enabled);
+    assert.match(await evaluate('document.querySelector("[data-challenge-score]").textContent'), new RegExp(score.build));
+    await open(dir + link.search + "#score=invalid");
+    await wait(`!(${visible})`);
+    assert.deepEqual(await evaluate(readStore), fresh);
+    await receive([null, CAREER]);
+    assert.equal(await evaluate(enabled), false, "a later Trail stop cannot launch a shared Boot Hill duel");
+    assert.match(await reason(), /Boot Hill is already won/);
+    await receive(fresh, {...score, name: "Raven Roost"});
+    assert.equal(await evaluate(enabled), false);
+    assert.match(await reason(), /Raven Roost is still locked/);
+    const reward = settle(newSave(), "trail", true).save;
+    assert.ok(reward.offer, "the pending-reward fixture has an unclaimed card");
+    await receive([null, JSON.stringify(reward)], {...score, name: "Raven Roost"});
+    assert.equal(await evaluate(enabled), false);
+    assert.match(await reason(), /choose your reward/i);
+  }
+  await receive(fresh);
+  if (pageBuild !== score.build) {
+    assert.equal(await evaluate(enabled), false, "a locally modified build cannot play a released challenge");
+    return;
+  }
+  await wait(enabled);
+  assert.equal(await evaluate(`(${button}).textContent.trim()`), "Play this challenge");
+  // Another tab advanced the campaign after this button appeared. Recheck on activation.
+  await evaluate(writeStore([null, CAREER]));
+  await evaluate(`(${button}).focus()`);
+  await press("Enter", 13);
+  await wait(`!(${enabled})`);
+  assert.equal(await evaluate('document.getElementById("showdown").hidden'), true);
+  assert.deepEqual(await evaluate(readStore), [null, CAREER], "the older tab preserves the other tab's progress");
+
+  await receive(fresh);
+  await wait(enabled);
+  await evaluate(`(${button}).focus()`);
+  await press("Enter", 13);
+  await wait('!document.getElementById("showdown").hidden && document.querySelector("#sd-hand [data-card]")');
+  assert.match(await evaluate('document.getElementById("sd-status").textContent'), /^Boot Hill · turn 1 · your turn$/);
+  const expected = createShowdownSession({seed: score.seed, duel: duelFor(newSave(), "trail")}).view();
+  const hand = await evaluate('[...document.querySelectorAll("#sd-hand [data-card]")].map(card => card.dataset.card)');
+  assert.deepEqual(hand, expected.sides.cowboy.hand, "the shared seed produces the correct opening Cowboy hand");
+  assert.deepEqual(await evaluate(readStore), fresh, "opening the duel does not award the friend's score");
 }
