@@ -5,9 +5,12 @@ import {EFFECTS, KEYWORDS, TYPES, tributes} from "../src/game/showdown/cards.js"
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
 import {replayCards} from "../src/ui/showdown-3d/replay-cards.js";
 import {attackExample} from "../src/ui/showdown-3d/attack-preview.js";
+import spriteRows from "../assets/cards/book-sprites.json" with {type: "json"};
 
-const handAtlasHash = readFile(new URL("../assets/cards/showdown-portraits.webp", import.meta.url))
+const atlasHash = name => readFile(new URL(`../assets/cards/${name}.webp`, import.meta.url))
   .then(bytes => createHash("sha256").update(bytes).digest("hex"));
+const handAtlasHash = atlasHash("showdown-portraits");
+const troopAtlasHash = atlasHash("book-sprites");
 
 // Also used on arrival from a Wanted paper or capture, before touching the index.
 export async function checkBookEntry(evaluate, id) {
@@ -18,23 +21,30 @@ export async function checkBookEntry(evaluate, id) {
     const portrait = book.querySelector('.book-portrait[aria-pressed="true"]');
     const sprite = getComputedStyle(face);
     const finish = getComputedStyle(face, "::after");
-    const thumb = getComputedStyle(portrait.querySelector(".sd-card-art"));
-    const data = sprite.backgroundImage.match(/^url\\("data:image[/]webp;base64,([^"]+)"\\)$/);
-    if (!data) throw new Error("Missing card painting");
-    const bytes = Uint8Array.from(atob(data[1]), c => c.charCodeAt(0));
-    const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
-      .map(n => n.toString(16).padStart(2, "0")).join("");
+    const art = portrait.querySelector(".book-troop-sprite, .sd-card-art");
+    const thumb = getComputedStyle(art);
+    const cutout = art.matches(".book-troop-sprite");
+    const digest = async style => {
+      const data = style.backgroundImage.match(/^url\\("data:image[/]webp;base64,([^"]+)"\\)$/);
+      if (!data) throw new Error("Missing embedded artwork");
+      const bytes = Uint8Array.from(atob(data[1]), c => c.charCodeAt(0));
+      return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
+        .map(n => n.toString(16).padStart(2, "0")).join("");
+    };
     return {
       side: book.querySelector('.book-tabs [aria-pressed="true"]').dataset.side,
       portrait: portrait.dataset.id,
       page: book.querySelector(".book-pages span").textContent,
       spread: [...book.querySelectorAll(".book-portrait")].map(button => button.dataset.id),
       name: book.querySelector("h3").textContent,
-      hash, cell: sprite.backgroundPosition,
+      hash: await digest(sprite), cell: sprite.backgroundPosition,
+      cutout, thumbCell: thumb.backgroundPosition, thumbSize: thumb.backgroundSize,
+      thumbHash: cutout ? await digest(thumb) : null,
+      samePainting: sprite.backgroundImage === thumb.backgroundImage && sprite.backgroundPosition === thumb.backgroundPosition,
       foil: finish.animationName, motion: matchMedia("(prefers-reduced-motion: no-preference)").matches,
       interceptsInput: finish.pointerEvents !== "none",
       printed: face.closest(".table-card-face").querySelector(".table-card-title").textContent,
-      painted: face.checkVisibility() && portrait.checkVisibility() && sprite.backgroundImage === thumb.backgroundImage && sprite.backgroundPosition === thumb.backgroundPosition,
+      painted: face.checkVisibility() && art.checkVisibility() && art.getBoundingClientRect().height > 0,
       fits: book.scrollWidth <= book.clientWidth + 1,
       stats: Object.fromEntries([...book.querySelectorAll(".book-stats div")].map(stat => [stat.firstChild.textContent, Number(stat.lastChild.textContent)])),
       keywords: [...book.querySelectorAll(".book-rule details")].map(rule => [rule.querySelector("summary").textContent, rule.querySelector("p").textContent]),
@@ -52,11 +62,21 @@ export async function checkBookEntry(evaluate, id) {
   assert.equal(entry.hash, await handAtlasHash, `${id} uses the printed card sheet`);
   assert.equal(entry.cell, `${(tile % 6) * 20}% ${Math.floor(tile / 6) * 20}%`, `${id} shows its own painting`);
   assert.equal(entry.printed, card.name);
+  assert.equal(entry.cutout, card.kind === "troop", id);
   if (card.kind === "troop") {
+    const y = spriteRows.findIndex(row => row.includes(id));
+    const x = spriteRows[y].indexOf(id);
+    const columns = Math.max(...spriteRows.map(row => row.length));
+    assert.equal(entry.thumbHash, await troopAtlasHash, `${id} shows the actor sheet`);
+    assert.equal(entry.thumbSize, `${columns * 100}% ${spriteRows.length * 100}%`);
+    const [left, top] = entry.thumbCell.split(" ").map(parseFloat);
+    assert.ok(Math.abs(left - x * 100 / (columns - 1)) < .001 && Math.abs(top - y * 100 / (spriteRows.length - 1)) < .001,
+      `${id} shows its own actor`);
     assert.deepEqual(entry.stats, {Attack: card.attack, Orbs: card.health, Stars: card.stars, Tribute: tributes(id)});
     assert.deepEqual(entry.keywords, card.keys.map(key => KEYWORDS[key]), id);
     assert.ok(entry.canWatch, id);
   } else {
+    assert.ok(entry.samePainting, `${id} index and hand show the same painting`);
     assert.deepEqual(entry.stats, {});
     assert.equal(entry.effect, EFFECTS[card.effect].text);
   }

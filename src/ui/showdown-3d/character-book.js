@@ -2,6 +2,7 @@ import { EFFECTS, KEYWORDS, TYPES, tributes } from "../../game/showdown/cards.js
 import { BOUNTIES } from "../../game/showdown/progress.js";
 import { attackPreviews } from "./attack-preview.js";
 import { attackSprite } from "./attack-gallery.js";
+import spriteRows from "../../../assets/cards/book-sprites.json" with {type: "json"};
 
 const shelves = [
   ["all", "All cards"], ["cowboy", "Cowboys", "cowboy-hat"], ["wizard", "Wizards", "wizard-hat"], ["bounties", "Bounties", "lantern"],
@@ -13,6 +14,10 @@ const kinds = [
 const bounties = new Set(BOUNTIES.flatMap(bill => [bill.boss, bill.reward]));
 const entries = Object.entries(TYPES);
 const roster = [...entries.filter(([, card]) => card.kind === "troop"), ...entries.filter(([, card]) => card.kind !== "troop")];
+const spriteColumns = Math.max(...spriteRows.map(row => row.length));
+const spritePositions = new Map(spriteRows.flatMap((row, y) => row.map((id, x) => [
+  id, `${100 * x / (spriteColumns - 1)}% ${100 * y / (spriteRows.length - 1)}%`,
+])));
 
 function onShelf([id, card], side) {
   return side === "all" || card.side === side || (side === "bounties" && bounties.has(id));
@@ -20,7 +25,7 @@ function onShelf([id, card], side) {
 
 export function bookSpread(side, page, id, kind, compact = false) {
   const cards = roster.filter(entry => onShelf(entry, side) && (!kind || entry[1].kind === kind));
-  const size = compact ? 6 : side === "all" ? 18 : 12;
+  const size = compact ? 6 : 12;
   const leaves = Math.ceil(cards.length / size);
   const index = id ? cards.findIndex(([type]) => type === id) : -1;
   page = index >= 0 ? Math.floor(index / size) : Math.max(0, Math.min(page, leaves - 1));
@@ -56,6 +61,7 @@ function element(tag, className, text) {
 
 export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portrait, handFace}) {
   const book = element("dialog", "character-book");
+  book.style.setProperty("--book-sprite-size", `${spriteColumns * 100}% ${spriteRows.length * 100}%`);
   book.setAttribute("aria-labelledby", "field-guide-title");
   book.innerHTML = `
     <div class="ag-shell book-cover">
@@ -115,6 +121,14 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
   let page = 0;
   let selected;
   let onBuild;
+
+  function indexArt(id) {
+    if (!spritePositions.has(id)) return portrait(id);
+    const sprite = element("span", "book-troop-sprite");
+    sprite.setAttribute("aria-hidden", "true");
+    sprite.style.backgroundPosition = spritePositions.get(id);
+    return sprite;
+  }
 
   function select(id) {
     selected = id;
@@ -193,7 +207,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
       stamp.dataset.id = id;
       stamp.setAttribute("aria-label", card.name);
       stamp.title = card.name;
-      const image = portrait(id) ?? element("span", "book-missing", card.name);
+      const image = indexArt(id) ?? element("span", "book-missing", card.name);
       stamp.style.setProperty("--ag-longest-word", Math.max(...card.name.split(" ").map(word => word.length)));
       stamp.append(image, element("span", "ag-tile-name book-caption", card.name));
       stamp.onclick = () => select(id);
@@ -220,7 +234,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     const filter = element("button", "ag-reel-tile");
     filter.type = "button";
     filter.dataset.kind = type;
-    const art = portrait(sample);
+    const art = indexArt(sample);
     if (art) filter.append(art);
     filter.append(element("span", "", name));
     filter.onclick = () => { kind = kind === type ? undefined : type; page = 0; turn(); };
