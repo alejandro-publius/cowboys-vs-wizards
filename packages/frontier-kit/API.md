@@ -161,6 +161,25 @@ The reference is the environment whose thresholds you agreed to use for this dec
 }
 ```
 
+**How much of a change came from the card, and how much from the opponents faced.** Add `studyRevision` and an optional `expansionEvidence` path to the study. Relative paths resolve from the study file. The file holds one focal deck and one or two mixes of opponent-and-battlefield weights. The held-out win rates for each cell come from the matchups the study already validated, so the file contains none. A matchup is matched on the focal deck's side, the opponent and the map. A deck recorded only on the other side is reported and is never merged in.
+
+```json
+{
+  "version": 1,
+  "studyRevision": "rev-1",
+  "focal": {"deck": "Salvage", "side": "ember"},
+  "fieldMixes": [
+    {"id": "week-1", "role": "original", "kind": "observed", "unit": "observed-encounters",
+     "population": "Ladder games", "window": "Week 1", "source": "Match log",
+     "cells": [{"opponent": "Rush", "map": "Depot", "count": 50}, {"opponent": "Other", "map": "Depot", "count": 50}]},
+    {"id": "rush-heavy", "role": "new", "kind": "scenario", "name": "80/20 Rush",
+     "cells": [{"opponent": "Rush", "map": "Depot", "weight": 0.8}, {"opponent": "Other", "map": "Depot", "weight": 0.2}]}
+  ]
+}
+```
+
+The report adds a "Field mix and card effect" section and the file's SHA-256. The card effect at the original mix is `Σ original weight × (after − before)`. When only one card changes between builds, this is the estimated effect of that card. When several rules change, it measures their combined effect. The effect of the new mix alone is `Σ (new weight − original weight) × win rate after`. A win is a focal-side win, and draws count as zero and are shown. In the example, a deck that wins 60% against Rush and 40% against Other in both versions has a 0.00 pp card effect and a +6.00 pp mix effect. An observed mix needs `unit` (`observed-encounters` or `scheduled-pairings`), population, window and source. A scenario is labeled hypothetical. List every cell in both mixes, using weight or count 0 where a cell has none. With only the `original` mix the card effect stands alone. A missing positive-weight matchup or a missing mix withholds only the estimates that need it, and the report says which cell or mix. Mistakes in this file exit 1. Studies without `expansionEvidence` print exactly what they did before.
+
 Deck choice reflects the observed field in those windows. A win rate conditional on drawing or playing a card can suggest what to investigate. Use a matched one-card replacement to estimate what the card changed.
 
 **On GitHub.** In the toolkit checkout, add the following step after the recorded inputs are available. Other repositories can use `alejandro-publius/cowboys-vs-wizards/packages/frontier-kit@<kit-commit>` pinned to a revision containing developer reviews. The Action writes the brief to the job summary, including measured rejections and missing coverage. Existing callers can keep using the `plan` and `evidence` inputs for JSON.

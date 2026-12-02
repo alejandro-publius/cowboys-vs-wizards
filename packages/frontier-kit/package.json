@@ -42,6 +42,7 @@
     "dist/seeded-rng.js",
     "dist/balance-gate.mjs",
     "dist/review.mjs",
+    "dist/field-mix.mjs",
     "dist/contract/reader.mjs",
     "dist/.kiro/specs/night-shift-balance-contract/requirements.md",
     "dist/LICENSE"

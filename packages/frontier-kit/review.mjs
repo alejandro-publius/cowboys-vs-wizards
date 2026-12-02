@@ -1,4 +1,5 @@
 import {resolve} from "node:path";
+import {fieldMixReview} from "./field-mix.mjs";
 
 // All values displayed in a job summary come from a submitted study. Keep labels on one
 // line, as literal text, even when the game has punctuation in its deck or map names.
@@ -239,6 +240,8 @@ export function developerReview(study, folder, evaluate) {
     INCOMPLETE: "**Decision: wait for the missing matchups.**",
   };
   const [first, second] = sides;
+  // Absent `expansionEvidence` adds nothing, so older studies print exactly what they did before.
+  const mixReview = fieldMixReview(study, folder, groups, sides, label);
   const lines = [`# Balance review · ${change}`, "", `${baseline} → **${candidate}**. Pilots: ${pilots}.`, "",
     recommendation[status],
     `Reference environment: ${reference.name}.`, "",
@@ -272,7 +275,7 @@ export function developerReview(study, folder, evaluate) {
   lines.push("", groups.length === 1
     ? "Only the reference pairing was recorded. Other decks and map effects remain unmeasured."
     : "The reference controls the verdict. The other rows show individual matchups, including natural counters. Compare the same decks across maps to isolate a map effect.",
-  "", ...fieldShare(study.field), "",
+  "", ...fieldShare(study.field), ...(mixReview ? mixReview.lines : []), "",
   ...signalsTable(study.signals, study.cardEvidence?.length), ...cardChoices(study.cardEvidence),
   "", "<details><summary>Opening seats, uncertainty and input receipts</summary>", "",
   `Held-out ${first} wins, separated by who opened. The interval estimates the ${first} win-share change across seeds for these pilots. It uses the paired difference for each seed averaged over both opening orders (normal approximation, 95%).`, "",
@@ -292,6 +295,8 @@ export function developerReview(study, folder, evaluate) {
     });
     lines.push(`| ${g.name} | ${ranges.join(" / ")} | ${g.report.receipt.planSha256} | ${g.report.receipt.evidenceSha256} |`);
   }
-  lines.push("", `Balance policy SHA-256: ${reference.report.receipt.policySha256}`, "", "</details>");
+  lines.push("", `Balance policy SHA-256: ${reference.report.receipt.policySha256}`);
+  if (mixReview) lines.push("", mixReview.receipt);
+  lines.push("", "</details>");
   return {markdown: lines.join("\n"), verdict: status};
 }

@@ -23,6 +23,7 @@ The card text, paper calculations and archived Coast example are ready to use. S
 - [ ] 5. If the field mix matters to the decision, compare opponents and battlefields.
   - Requires step 3 for the optional input. Use recorded joint counts for the focal deck or a named scenario with explicit weights. Show scheduled pairings, registrations and observed encounters with their own labels. Compare the isolated Location or battlefield rule while holding both decks and opening assignments fixed.
   - Acceptance: In the 50/50 to 80/20 example the card contributes 0 pp and the increased share of Rush opponents contributes +6 pp. A missing positive-weight matchup withholds the affected estimate. Matchup rows remain available without field observations. _Requirements: EV-1, EV-3, EV-5, EV-9._
+  - [x] Field-mix slice: optional `expansionEvidence` `fieldMixes` through `frontier-balance --review`, exercised by the real CLI. Other expansion arrays, observed-encounter collection and the Location rule comparison remain open. _Requirement: EV-11._ [Evidence](../../../docs/evidence/kiro-field-mix.md)
 
 - [ ] 6. Return the supported evidence to the Kiro balance Power and the developer.
   - Extend the existing brief with the results of whichever steps answered the question. Keep the rule-based reference verdict, cohort checks and action recommendation visible separately. For a proposed release, predeclare deck pairings, intended counters, opening seats, pilot and untouched confirmation deals. Use shuffled starts for estimates and identify practice openings.
