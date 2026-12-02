@@ -354,6 +354,13 @@ async function browserChecks() {
       const at = await seen(selector);
       return at?.onScreen && !at.scrolled;
     };
+    const arcPosterUses = property => evaluate(`(() => {
+      const art = document.querySelector('.ag-arc-poster .ag-arc-image');
+      if (!art?.checkVisibility()) return false;
+      const style = getComputedStyle(art);
+      const painting = style.getPropertyValue(${JSON.stringify(property)}).trim();
+      return painting.startsWith('url(') && style.backgroundImage === painting;
+    })()`);
 
     if (arcScreenshots) {
       await mkdir(outDir, {recursive: true});
@@ -376,7 +383,15 @@ async function browserChecks() {
         }
         await capture(name);
         if (width === 1440) {
+          await send("Emulation.setEmulatedMedia", {features: [
+            {name: "prefers-reduced-motion", value: "no-preference"}, {name: "forced-colors", value: "none"},
+          ]});
+          assert.ok(await arcPosterUses("--ag-sundown-loop"), "Sundown Mesa opens with the moving poster");
+          await send("Emulation.setEmulatedMedia", {features: [{name: "prefers-reduced-motion", value: "reduce"}]});
+          assert.ok(await arcPosterUses("--ag-arc-art"), "reduced motion restores the original illustration");
+          await send("Emulation.setEmulatedMedia", {features: []});
           await pressSeen(frostcrown);
+          assert.ok(await arcPosterUses("--ag-arc-art"), "Frostcrown keeps its own still illustration");
           await pressSeen(".ag-arc-preview-toggle");
           await wait("document.querySelector('#ag-arc-preview')?.checkVisibility()");
           await capture("Showdown_Frostcrown_Preview.png");
@@ -512,6 +527,8 @@ async function browserChecks() {
       await wait("document.querySelector('.ag-arc-card[data-arc=\"frostcrown-divide\"]')?.checkVisibility()");
       assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-number')].map(el => el.textContent)"), arcPlan.map(arc => arc.numeral));
       assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-date')].map(el => el.textContent)"), dates);
+      const movingPoster = await evaluate("matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)').matches");
+      assert.ok(await arcPosterUses(movingPoster ? "--ag-sundown-loop" : "--ag-arc-art"), "Sundown Mesa respects the motion preference");
       await pressSeen('[data-arc="frostcrown-divide"]');
       await wait("document.querySelector('.ag-arc-inspector .ag-name')?.textContent === 'Frostcrown Divide'");
       await pressSeen(".ag-arc-preview-toggle");

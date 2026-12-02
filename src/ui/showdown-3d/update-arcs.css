@@ -119,6 +119,13 @@
 }
 
 .ag-arc-poster .ag-arc-image { max-width: min(100%, 35dvh); }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .ag-sundown-poster .ag-arc-image {
+    background-image: var(--ag-sundown-loop);
+    background-size: 100% 100%;
+    background-position: center;
+  }
+}
 .ag-arc-poster:empty { display: none; }
 .ag-arc-inspector .ag-name { font-size: clamp(23px, 3vw, 54px); }
 
