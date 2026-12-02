@@ -27,6 +27,12 @@ Staging copies the standalone file to **dist/web/replay/index.html**. The full `
 
 ## Moves and local files
 
+The **Balance Lab** at `/replay/?lab=showdown` runs 16 consecutive seeds with each faction opening, under both versions. Showdown uses the two pinned Billy rulesets and the level-2 audit bots. Poker runs its five-card engine with keep-all and standard Cowboy discards. The Wizard uses standard discards throughout. Both call Frontier Kit's `measurePairedCohort`. This exploratory sample runs on demand and has no release verdict.
+
+The results include every paired outcome. A Showdown link regenerates that deal's actions and opens the first divergence in the Inspector. A Poker link deals the measured seed with the matching opener. A URL with `?lab=poker&seed=501` reproduces the whole sample. The single offline HTML contains the worker and both simulators. Opening the separate Poker game from a downloaded copy leads to the published Poker table.
+
+Codex checked the compiled worker against the archived audit and the Poker CLI. On Showdown seeds 901010000–901010015, all 32 pairs matched both recorded winners and ending turns. Cowboy wins moved from 21/32 to 16/32 and five matchups changed winner. On Poker seeds 501–516, Cowboy wins moved from 8/32 to 16/32 and eight matchups changed winner. Recording Showdown seed 726421019 again also reproduced both complete action lists in the Billy fixture.
+
 - A fresh recording opens at its first divergence, or at the opening when both traces agree. **Previous**, **Next**, the native range control and **Jump to first divergence** move both columns together.
 - `#move=0` denotes the opening. `#move=N` for positive N shows the board after action index N − 1. An opening divergence (an opening/initial kind or index −1) maps to move 0. The shorter side holds its last recorded board and has no events on later moves.
 - **Import replay pair** reads a local JSON file. Each arm must use schema version 1 and the identity of its corresponding bundled engine. The same shared comparison validates and plays the actions. Input data has no module-resolution role. An unsuccessful import leaves the current recording available.
