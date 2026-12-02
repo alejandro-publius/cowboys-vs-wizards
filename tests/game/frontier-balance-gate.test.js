@@ -47,6 +47,84 @@ function caller(t) {
   };
 }
 
+function reviewCaller(t) {
+  const cwd = mkdtempSync(join(tmpdir(), "frontier-play-design-"));
+  t.after(() => rmSync(cwd, {recursive: true, force: true}));
+  const {plan, evidence} = fixture();
+  writeFileSync(join(cwd, "plan.json"), JSON.stringify(plan));
+  writeFileSync(join(cwd, "evidence.json"), JSON.stringify(evidence));
+  const reference = {decks: ["Stock Ember", "Stock Tide"], map: "Depot", plan: "plan.json", evidence: "evidence.json"};
+  return extra => {
+    const study = {change: "One card", baseline: "Original", candidate: "Replacement", pilots: "Test bots", reference, ...extra};
+    writeFileSync(join(cwd, "study.json"), JSON.stringify(study));
+    return spawnSync(process.execPath, [cli, "--review", "study.json"], {cwd, encoding: "utf8"});
+  };
+}
+
+test("card review distinguishes offers, winning-list presence and owner wins when drawn", t => {
+  const run = reviewCaller(t);
+  const observation = {
+    card: "Depot Guard", scope: "Eligible Ember playtest seats", source: "Test counts",
+    baseline: {picks: {hits: 0, total: 4}, drawnWins: {hits: 0, total: 0}},
+    candidate: {decks: {total: 100, wins: 50, withCard: 20, winsWithCard: 12},
+      drawnWins: {hits: 11, total: 20}},
+  };
+  let result = run({cardEvidence: [observation]});
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Picked when offered \| 0\/4 \(0.00%\) \| Unmeasured/);
+  assert.match(result.stdout, /Present in winning deck lists \| Unmeasured \| 12\/50 \(24.00%\)/);
+  assert.match(result.stdout, /Present in all deck lists \| Unmeasured \| 20\/100 \(20.00%\)/);
+  assert.match(result.stdout, /Owner wins when drawn \| No observations \| 11\/20 \(55.00%\)/);
+  assert.doesNotMatch(result.stdout, /Card watch above/);
+  observation.candidate.drawnWins.hits++;
+  observation.candidate.picks = {hits: 2, total: 5};
+  result = run({cardEvidence: [observation]});
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /2\/5 \(40.00%\) \| \+40.00 pp/);
+  assert.match(result.stdout, /Card watch above 55%/);
+  assert.match(result.stdout, /Field share.*Unmeasured/);
+});
+
+test("the deck watch needs both inclusive thresholds in the same observed human field", t => {
+  const run = reviewCaller(t);
+  const field = {unit: "human-chosen-deck-games", source: "Test field", beforeWindow: "A", afterWindow: "B", decks: [
+    {name: "On both boundaries", before: 60, after: 60, afterWins: 33},
+    {name: "Rare winner", before: 40, after: 40, afterWins: 32},
+    {name: "Common balanced", before: 160, after: 160, afterWins: 80},
+    {name: "Gone", before: 20, after: 0, afterWins: 0},
+    {name: "Other", before: 120, after: 140},
+  ]};
+  const result = run({field});
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /On both boundaries \| 33\/60 \(55.00%\) \| 60\/400 \(15.00%\) \| Review/);
+  assert.match(result.stdout, /Rare winner \| 32\/40 \(80.00%\) \| 40\/400 \(10.00%\) \| Below joint benchmark/);
+  assert.match(result.stdout, /Common balanced \| 80\/160 \(50.00%\) \| 160\/400 \(40.00%\) \| Below joint benchmark/);
+  assert.match(result.stdout, /Gone \| No observations \| 0\/400 \(0.00%\) \| Unmeasured/);
+  assert.match(result.stdout, /Other \| Unmeasured \| 140\/400 \(35.00%\) \| Unmeasured/);
+  for (const unit of [undefined, "registrations", "scheduled-bots"]) {
+    const invalid = run({field: {...field, unit}});
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /human-chosen-deck-games/);
+  }
+  const historical = run({field: {...field, unit: undefined, decks: field.decks.map(({name, before, after}) => ({name, before, after}))}});
+  assert.equal(historical.status, 0, historical.stderr);
+  assert.doesNotMatch(historical.stdout, /Deck watch/);
+});
+
+test("impossible card samples are rejected before a verdict is printed", t => {
+  const run = reviewCaller(t);
+  for (const candidate of [
+    {picks: {hits: 2, total: 1}}, {drawnWins: {hits: -1, total: 1}},
+    {decks: {total: 10, wins: 4, withCard: 2, winsWithCard: 3}},
+    {decks: {total: 10, wins: 9, withCard: 8, winsWithCard: 1}},
+  ]) {
+    const result = run({cardEvidence: [{card: "Guard", scope: "Playtest", source: "Test", candidate}]});
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /INVALID:/);
+  }
+});
+
 test("Boot Hill Poker's recorded discard policies pass and reject through the external caller", t => {
   const poker = new URL("../../experiments/boot-hill-poker/", import.meta.url);
   const plan = JSON.parse(readFileSync(new URL("balance-plan.json", poker), "utf8"));

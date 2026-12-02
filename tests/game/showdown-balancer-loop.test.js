@@ -115,6 +115,16 @@ test("scratch tree comparison catches added, removed, changed and linked files",
   assert.deepEqual(diff.removed, ["rules.js"]);
 });
 
+test("the proposal author and both balance reviewers load the same card steering", () => {
+  const configRoot = new URL("../../.kiro/", import.meta.url);
+  const resource = "file://./.kiro/steering/card-balance-review.md";
+  assert.ok(readFileSync(new URL("steering/card-balance-review.md", configRoot), "utf8").length);
+  for (const name of ["showdown-balancer", "contest-balance-reviewer", "showdown-arc-reviewer"]) {
+    const agent = JSON.parse(readFileSync(new URL(`agents/${name}.json`, configRoot), "utf8"));
+    assert.ok(agent.resources.includes(resource), name);
+  }
+});
+
 test("night-shift-review is a native repeat capped at 6 that stops only on pass === true", () => {
   const wf = JSON.parse(readFileSync(new URL("../../.kiro/workflows/night-shift-review.workflow.json", import.meta.url), "utf8"));
   const ids = wf.steps.map((s) => s.id);

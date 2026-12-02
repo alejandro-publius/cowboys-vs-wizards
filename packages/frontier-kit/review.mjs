@@ -85,6 +85,23 @@ function seatCheck(cohort) {
   return `${cohort.checks["NSB-2"] ? "PASS" : "FAIL"} · ${growth > 0 ? "+" : ""}${growth.toFixed(2)} pp`;
 }
 
+function rate(hits, total, name) {
+  if (!Number.isSafeInteger(hits) || !Number.isSafeInteger(total) || hits < 0 || hits > total) {
+    throw new Error(`Invalid event counts for ${name}`);
+  }
+  return {hits, total, value: total ? percent(hits, total) : null};
+}
+
+function counted(sample) {
+  if (!sample) return "Unmeasured";
+  return sample.total ? `${sample.hits}/${sample.total} (${pct(sample.value)})` : "No observations";
+}
+
+function changeInRate(before, after) {
+  if (before?.value == null || after?.value == null) return "Unmeasured";
+  return delta(before.value, after.value);
+}
+
 function fieldShare(field) {
   if (field === undefined) return ["**Field share:** Unmeasured. These scheduled matchups do not record which decks players chose."];
   const source = label(field?.source, "field.source");
@@ -102,20 +119,84 @@ function fieldShare(field) {
     }
     before += entry.before;
     after += entry.after;
-    return {name, before: entry.before, after: entry.after};
+    let record;
+    if (Object.hasOwn(entry, "afterWins")) {
+      if (field.unit !== "human-chosen-deck-games") {
+        throw new Error("field.decks[].afterWins requires a human-chosen-deck-games field from the same window");
+      }
+      record = rate(entry.afterWins, entry.after, `${name} field wins`);
+    }
+    return {name, before: entry.before, after: entry.after, record};
   });
   if (![before, after].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error("Both observation windows need a positive, safe total");
-  return ["## Observed deck choices", "",
+  const lines = ["## Observed deck choices", "",
     `${source}. ${beforeWindow} (${before} selections) → ${afterWindow} (${after} selections).`, "",
     "| Deck | Before | After | Change |", "| --- | ---: | ---: | ---: |",
     ...decks.map(deck => {
       const a = percent(deck.before, before), b = percent(deck.after, after);
       return `| ${deck.name} | ${pct(a)} | ${pct(b)} | ${delta(a, b)} |`;
     })];
+  if (field.unit === "human-chosen-deck-games") {
+    lines.push("", "Deck watch in the later window. Review a named deck at 55% wins and 15% field share or higher.", "",
+      "| Deck | Wins per deck game | Share of played deck seats | Deck watch |", "| --- | ---: | ---: | --- |");
+    for (const deck of decks) {
+      const share = rate(deck.after, after, "field share");
+      let watch = "Unmeasured";
+      if (deck.record?.value != null) {
+        watch = deck.record.value >= 55 && share.value >= 15 ? "Review" : "Below joint benchmark";
+      }
+      lines.push(`| ${deck.name} | ${counted(deck.record)} | ${counted(share)} | ${watch} |`);
+    }
+  }
+  return lines;
 }
 
-function signalsTable(signals) {
+function cardRates(arm, card) {
+  if (arm === undefined) return {};
+  if (!arm || typeof arm !== "object" || Array.isArray(arm)) throw new Error(`Invalid observation window for ${card}`);
+  const rates = {};
+  for (const key of ["picks", "drawnWins"]) {
+    if (Object.hasOwn(arm, key)) rates[key] = rate(arm[key]?.hits, arm[key]?.total, `${card} ${key}`);
+  }
+  if (Object.hasOwn(arm, "decks")) {
+    const {total, wins, withCard, winsWithCard} = arm.decks ?? {};
+    rates.all = rate(withCard, total, `${card} deck lists`);
+    rates.winners = rate(winsWithCard, wins, `${card} winning lists`);
+    // Winners and nonwinners must each fit inside the same pool of played lists.
+    if (wins > total || winsWithCard > withCard || withCard - winsWithCard > total - wins) {
+      throw new Error(`Inconsistent winning and total deck lists for ${card}`);
+    }
+  }
+  return rates;
+}
+
+function cardChoices(cards) {
+  if (cards === undefined) return [];
+  if (!Array.isArray(cards)) throw new Error("cardEvidence must be an array");
+  const lines = cards.length ? ["", "## Card choices and winning decks"] : [];
+  for (const entry of cards) {
+    const name = label(entry?.card, "cardEvidence.card");
+    const scope = label(entry.scope, "cardEvidence.scope");
+    const source = label(entry.source, "cardEvidence.source");
+    const before = cardRates(entry.baseline, name), after = cardRates(entry.candidate, name);
+    lines.push("", `### ${name}`, "", `${scope}. Observations from ${source}.`, "",
+      "| Card measure | Before | After | Change |", "| --- | ---: | ---: | ---: |");
+    for (const [key, title] of [
+      ["picks", "Picked when offered"], ["winners", "Present in winning deck lists"],
+      ["all", "Present in all deck lists"], ["drawnWins", "Owner wins when drawn"],
+    ]) {
+      lines.push(`| ${title} | ${counted(before[key])} | ${counted(after[key])} | ${changeInRate(before[key], after[key])} |`);
+    }
+    if (after.drawnWins?.value > 55) {
+      lines.push("", "Card watch above 55% owner wins when drawn under the Showdown catalog rule. Compare the faction baseline and test a one-copy replacement.");
+    }
+  }
+  return lines;
+}
+
+function signalsTable(signals, hasCardEvidence) {
   if (signals === undefined || (Array.isArray(signals) && signals.length === 0)) {
+    if (hasCardEvidence) return ["Combos and opportunities to respond are unmeasured."];
     return ["Card use, combos and opportunities to respond are unmeasured. The paired results contain winners and ending turns."];
   }
   if (!Array.isArray(signals)) throw new Error("signals must be an array");
@@ -126,15 +207,8 @@ function signalsTable(signals) {
     const title = label(signal?.name, "signal name");
     const eligible = label(signal.opportunities, "signal opportunities");
     const source = label(signal.source, "signal source");
-    const samples = [signal.baseline, signal.candidate].map(sample => {
-      if (!sample || !Number.isSafeInteger(sample.hits) || !Number.isSafeInteger(sample.total)
-        || sample.hits < 0 || sample.total < sample.hits) throw new Error(`Invalid event counts for ${title}`);
-      return sample.total ? percent(sample.hits, sample.total) : null;
-    });
-    const display = [signal.baseline, signal.candidate].map((s, i) => samples[i] === null
-      ? "No observations" : `${s.hits}/${s.total} (${pct(samples[i])})`);
-    const difference = samples.includes(null) ? "Unmeasured" : delta(...samples);
-    lines.push(`| ${title} | ${eligible} | ${source} | ${display[0]} | ${display[1]} | ${difference} |`);
+    const [before, after] = [signal.baseline, signal.candidate].map(s => rate(s?.hits, s?.total, title));
+    lines.push(`| ${title} | ${eligible} | ${source} | ${counted(before)} | ${counted(after)} | ${changeInRate(before, after)} |`);
   }
   return lines;
 }
@@ -199,7 +273,7 @@ export function developerReview(study, folder, evaluate) {
     ? "Only the reference pairing was recorded. Other decks and map effects remain unmeasured."
     : "The reference controls the verdict. The other rows show individual matchups, including natural counters. Compare the same decks across maps to isolate a map effect.",
   "", ...fieldShare(study.field), "",
-  ...signalsTable(study.signals),
+  ...signalsTable(study.signals, study.cardEvidence?.length), ...cardChoices(study.cardEvidence),
   "", "<details><summary>Opening seats, uncertainty and input receipts</summary>", "",
   `Held-out ${first} wins, separated by who opened. The interval estimates the ${first} win-share change across seeds for these pilots. It uses the paired difference for each seed averaged over both opening orders (normal approximation, 95%).`, "",
   `| Decks · map | ${first} opens | ${second} opens | Change interval |`, "| --- | ---: | ---: | --- |");

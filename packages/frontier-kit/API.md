@@ -175,3 +175,39 @@ Deck choice reflects the observed field in those windows. A win rate conditional
 With the [Kiro balance Power](../../.kiro/powers/balance-gate/POWER.md), ask “Read this study, name the change to hold or review, and show me the first deal worth opening.” [Showdown bulletin and recorded comparison](../../docs/evidence/showdown-balance-brief.md)
 
 To measure the benefit in your studio, keep the revision, your initial decision and the time you spent reviewing a real change. After reading the report, record the decision you took, the deal or matchup that informed it, the active review minutes and any Kiro credits. A comparable manual review gives you a basis for reporting time saved.
+
+### Card choices and deck watch
+
+Add `cardEvidence` to a study to compare a proposed card with the incumbent. Use one entry per card, including both cards when data exists. Name the source and decision pool (faction, format, pilots, windows and deck-list snapshot). Supply the same eligible population for each rate within a window. Each arm accepts these counts.
+
+| Field | What to count |
+| --- | --- |
+| `picks.hits` / `picks.total` | Choices of the card / eligible offers containing the card and an alternative. Count a skipped offer and deduplicate copies inside one offer. |
+| `decks` | `total` played lists, `wins` winning lists, `withCard` lists containing any copy and `winsWithCard` winning lists containing any copy. Count one eligible seat per game. The report compares the card's presence among winners with its presence across all lists. |
+| `drawnWins.hits` / `drawnWins.total` | Owner wins / games in which a copy reached the owner's hand. Unwon games, including draws, stay in the denominator. |
+
+Omit a measure or an arm when the observations are unavailable. A recorded 0/10 is 0%. An observed 0/0 has no estimate. An owner win rate strictly above 55% when drawn triggers Showdown's card watch. Check the side's overall win rate, the size of the sample and a matched slot swap. The watch leaves the release verdict to the paired gate.
+
+This example uses the recorded Sheriff’s Office substitution. Decks were assigned. The control included zero copies. Every candidate Cowboy list contained one. [Worked designer review and source games](../../docs/evidence/showdown-card-choice-review.md)
+
+```json
+{
+  "cardEvidence": [{
+    "card": "Sheriff’s Office",
+    "scope": "Even Fight starting Cowboy lists vs stock Wizards, level-2 bots, 500 seeds with both openers",
+    "source": "Catalog control and Office receipts at 07e2b791",
+    "baseline": {
+      "decks": {"total": 1000, "wins": 613, "withCard": 0, "winsWithCard": 0},
+      "drawnWins": {"hits": 0, "total": 0}
+    },
+    "candidate": {
+      "decks": {"total": 1000, "wins": 686, "withCard": 1000, "winsWithCard": 686},
+      "drawnWins": {"hits": 509, "total": 708}
+    }
+  }]
+}
+```
+
+To screen an observed deck metagame, set `field.unit` to `"human-chosen-deck-games"`. Each selection must then represent a played seat with a freely chosen deck. Count each win, loss and draw once in the corresponding deck's games. For a named archetype with measured outcomes, add `afterWins` to its existing `field.decks` row. The report uses `afterWins / after` for win rate and `after / sum(after)` for field share. Both counts must come from the same pool and later window. Leave `afterWins` absent for pooled “Other” and for decks without outcomes. Tournament registrations alone support the share table only.
+
+An archetype reaching both 55% wins and 15% share earns a review flag. Those are Showdown's inclusive comparison points inspired by Riot's ranked snapshots. Tiny samples can cross either number, so the report shows the underlying counts. An alert has no effect on the CLI's release exit code. [Riot's published benchmarks](https://playruneterra.com/en-us/news/game-updates/patch-2-5-0-notes/)

@@ -24,6 +24,8 @@ The gate compares two versions of a deterministic two-sided game, a **baseline**
 
 Draws count in every denominator. The thresholds come from the pinned Night Shift contract, `.kiro/specs/night-shift-balance-contract/requirements.md`, in the Cowboys vs. Wizards checkout.
 
+For a Showdown card proposal, use the [card balance steering](../../steering/card-balance-review.md). Read the card-choice table and the later-window deck watch when supplied. A fixed-deck study can answer a one-slot substitution question while leaving player pick rate and field share unmeasured. [Observation fields and example](../../../packages/frontier-kit/API.md#card-choices-and-deck-watch)
+
 ## What you need
 
 - Node 22.18 or later. Nothing to install from npm.
