@@ -26,6 +26,7 @@ const ROOMS = [
   ["camp-bounties-title", "wanted", "Wanted", "wood"],
   ["camp-open-title", "range", "Open range", "wood"],
   ["camp-practice", "practice", "Practice", "wood"],
+  ["camp-leaderboard", "leaderboard", "Leaderboard", "wood"],
   ["camp-save", "save", "Save code", "wood"],
   ["camp-collection-room", "ledger", "Camp ledger", "wood"],
 ];

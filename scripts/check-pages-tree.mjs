@@ -50,6 +50,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {verifyLive} from "./verify-build-identity.mjs";
 import {checkCharacterBook, checkLandscapeBookNotes} from "./check-character-book.mjs";
+import {checkShowdownLeaderboard} from "./check-showdown-leaderboard.mjs";
 import {checkTitleArt} from "./check-title-art.mjs";
 import {checkWantedCollection} from "./check-wanted-collection.mjs";
 import {checkReplayInspector} from "../apps/replay-inspector/browser-check.mjs";
@@ -72,6 +73,7 @@ if (args.includes("--arc") && (!browser || !/^[a-z][a-z0-9-]*$/.test(arc ?? ""))
   throw new Error("--arc requires --browser and a valid arc ID");
 }
 const replayOnly = args.includes("--replay-only");
+const leaderboardOnly = args.includes("--leaderboard-only");
 const arcScreenshots = args.includes("--arc-screenshots");
 const outDir = path.resolve(root, option("--out-dir", arcScreenshots ? ".artifacts/update-arc-screenshots"
   : replayOnly ? ".artifacts/replay-inspector" : ".artifacts/pages-tree"));
@@ -107,14 +109,14 @@ const get = async (rel, redirect = "follow") => { const r = await fetch(site + r
 let failed = null;
 
 try {
-  if (!arcScreenshots) {
+  if (!arcScreenshots && !leaderboardOnly) {
     const replay = await get("replay/");
     assert.equal(replay.status, 200, "/replay/ is served under the project path");
     assert.match(replay.bytes.toString("utf8"), /<main id="replay-inspector">/);
     check("/replay/ serves the Replay Inspector");
     if (!replayOnly) await checkStagedTree();
   }
-  if (browser || replayOnly || arcScreenshots) await browserChecks();
+  if (browser || replayOnly || leaderboardOnly || arcScreenshots) await browserChecks();
 } catch (error) {
   failed = error;
   report.failure = error.stack ?? String(error);
@@ -407,6 +409,12 @@ async function browserChecks() {
       return;
     }
 
+    if (leaderboardOnly || (!replayOnly && !arc)) {
+      await checkShowdownLeaderboard({open, click, press, evaluate, wait});
+      clean();
+      check("The Camp leaderboard ranks saved wins in both builds and restores keyboard focus");
+      if (leaderboardOnly) return;
+    }
     const replay = await checkReplayInspector({open, evaluate, wait, send, press, tabTo, activateByKey, axTree, requests});
     clean();
     check("Replay Inspector matches the Billy CLI on every move, the first divergence and both endings", replay);
@@ -1390,6 +1398,8 @@ async function browserChecks() {
     check("844 x 390 and 932 x 430: End turn and a playable hand card are on the first screen, as at 740 x 375");
   } finally {
     cdp?.close();
+    // Chrome helpers can inherit stderr and keep Node alive after the browser exits.
+    child.stderr.destroy();
     if (child.exitCode === null) {
       const exited = new Promise((resolve) => child.once("exit", resolve));
       child.kill("SIGTERM");
