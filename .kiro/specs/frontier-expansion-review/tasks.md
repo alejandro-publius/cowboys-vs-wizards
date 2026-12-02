@@ -5,6 +5,8 @@ The card text, paper calculations and archived Coast example are ready to use. S
 - [ ] 1. After the cast is built, make the first three briefs with existing tools.
   - Record the revision containing all 12 recruit IDs and their named abilities. Use the existing report, an archived result where applicable, and a visible turn from each arc. Begin with one unprompted observation per arc when a participant is available. If wording is still ambiguous, repeat the observation with other players. Record human feedback separately.
   - Acceptance: For Mesa say when a Cowboy could equip Gear. For Coast say who benefited from the mill. For Frostcrown say whether the defender noticed cover before the tick. Mark any missing answer explicitly. Each brief states a player decision, a smaller change to consider and what evidence would change the call. _Requirements: EV-1, EV-4, EV-6, EV-7, EV-8, EV-9, EV-10._
+  - [x] Record all 12 recruit IDs and verify one prepared opening per arc. [Three opening decisions](../../../docs/evidence/showdown-arc-opening-review.md)
+  - [ ] Collect the first unprompted player observation for Mesa, Coast and Frostcrown. Record their actual choices and words.
 
 - [ ] 2. If the brief cannot answer how often a play happens, collect the smallest event counts needed.
   - Use the existing legal-action list, resolved events and `signals`. Distinguish draws, searches, discards, milling and recoveries. Record the affected card, owner, battlefield and active Location. For a timing claim, collect all starting games and the named deadline.
