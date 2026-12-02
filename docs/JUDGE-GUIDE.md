@@ -6,6 +6,8 @@ Watch the 21-second spot in landscape or portrait and open its production prompt
 
 ## Try the two Skeleton Crew applications
 
+Choose a starting seed in the [Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown). Run both versions on the same 16 deals from both seats. Open a changed Showdown duel, then switch the lab to Poker and try the discard decision on a measured hand.
+
 | Open | What to look for |
 | --- | --- |
 | [Showdown Replay Inspector](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) | On move 23 the same Billy shot destroys Bone Wall in the original and leaves it at one orb in the proposal. Step back once to see the boards before the hit. |

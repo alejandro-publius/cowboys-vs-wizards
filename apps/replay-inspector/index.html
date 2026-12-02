@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Step through two Showdown replays on their pinned rules and compare each move, board and public event.">
   <title>Replay Inspector · Showdown</title>
   <link rel="icon" href="data:,">
@@ -15,11 +15,16 @@
     <header class="masthead">
       <div>
         <p class="series">Cowboys vs. Wizards · Showdown</p>
-        <h1>Replay Inspector</h1>
+        <h1 id="page-title">Replay Inspector</h1>
       </div>
       <span class="mesa" aria-hidden="true"></span>
     </header>
-    <noscript>Enable JavaScript to replay the recorded moves.</noscript>
+    <nav class="tool-nav" aria-label="Frontier Kit tools">
+      <a id="replay-link" href="?#move=23" aria-current="page">Replay Inspector</a>
+      <a id="lab-link" href="?lab=showdown">Balance Lab</a>
+    </nav>
+    <noscript>Enable JavaScript to replay moves or run a balance test.</noscript>
+    <div id="inspector-view">
     <p id="import-error" role="alert"></p>
     <div class="source-row">
       <h2 id="source-name">Billy and Bone Wall</h2>
@@ -72,6 +77,42 @@
         <a href="https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/docs/evidence/billy-replay.md">Billy experiment record</a> ·
         <a href="https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/proof/replays/billy-attack.json">Sample replay pair</a></p>
     </details>
+    </div>
+    <section id="lab-view" hidden aria-labelledby="lab-question">
+      <h2 id="lab-question">What changes if Billy loses one attack?</h2>
+      <p id="lab-description"></p>
+      <form id="lab-form">
+        <label>Game
+          <select id="lab-game">
+            <option value="showdown">Showdown</option>
+            <option value="poker">Boot Hill Poker</option>
+          </select>
+        </label>
+        <label>Starting seed
+          <input id="lab-seed" type="text" inputmode="numeric" pattern="[0-9]+" required autocomplete="off" aria-describedby="lab-method">
+        </label>
+        <button type="submit">Run 16 deals</button>
+      </form>
+      <p id="lab-method">The seed fixes the first shuffle. Each of 16 consecutive deals runs with both opening seats under both versions, for 64 bot games.</p>
+      <p id="lab-status" role="status"></p>
+      <section id="lab-result" aria-labelledby="lab-finding" hidden>
+        <h3 id="lab-finding"></h3>
+        <p id="lab-scope"></p>
+        <table class="lab-totals" aria-label="Bot outcomes by version">
+          <thead><tr><td></td><th id="lab-before" scope="col"></th><th id="lab-after" scope="col"></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="lab-example"></p>
+        <details class="lab-pairs">
+          <summary>Inspect all 32 matchups</summary>
+          <table aria-label="Outcomes on matching seeds and opening seats">
+            <thead><tr><th scope="col">Seed</th><th scope="col">First seat</th><th scope="col">Original</th><th scope="col">Change</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </details>
+      </section>
+      <p class="lab-source"><a id="lab-evidence"></a></p>
+    </section>
   </main>
   <template id="panel-template">
     <header class="panel-head">
@@ -88,6 +129,7 @@
     <ul class="events"></ul>
     <details class="data"><summary>Inspect seat view and event fields</summary><pre tabindex="0"></pre></details>
   </template>
+  <script id="simulation-worker" type="text/plain">@@WORKER@@</script>
   <script>@@SCRIPT@@</script>
 </body>
 </html>

@@ -14,6 +14,8 @@ A haunted Western card duel you can play in your browser. Break the Wizard Base 
 
 Showdown and Boot Hill Poker are the two applications for **Skeleton Crew**. Both use Frontier Kit to reproduce a deal from its seed and compare two versions of a rule with each side going first. Each game supplies its own rules and decides what counts as a win. [Frontier Kit](packages/frontier-kit/README.md) · [Two-game verification](docs/evidence/frontier-kit-two-games.md)
 
+Pick a starting seed in the **Balance Lab**. Test Billy’s one-point change or the Cowboy’s Poker discard strategy on 16 deals from both seats. Open any Showdown result at its first changed move, or take the same Poker hand yourself. [Run a balance test](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown)
+
 | Application | A decision you can reproduce | Source |
 | --- | --- | --- |
 | Showdown | At move 23, Billy’s two-attack shot drops Bone Wall. At one attack it survives with one orb. Two attack is still the campaign rule. | [Showdown application](prototypes/showdown/) · [Duel engine](src/game/showdown/) |

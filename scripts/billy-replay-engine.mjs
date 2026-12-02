@@ -9,13 +9,13 @@ import {BILLY_REPLAY as record} from "../src/ui/billy-replay.data.js";
 import {changeField, sha256} from "./night-review.mjs";
 
 export {record};
+export {BOT_LEVEL, play} from "../src/review/billy-bot-duel.js";
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const rules = "prototypes/showdown/rules.js";
 export const compiler = "scripts/sync-card-specs.mjs";
 export const cards = ".kiro/specs/duel-card-pipeline/cards";
 export const CARD = "cowboy-billy";
 export const FIELD = "attack";
-export const BOT_LEVEL = 2;
 export const pinned = Object.freeze({
   "src/game": "dcc005548330b0c349ed0e60de58793b737a3285",
   [cards]: "d1b0144247a2a06a0fa37d9c7ca5c8389525062d",
@@ -63,8 +63,15 @@ export async function engines(scratch) {
   return loadEngines(prepareEngines(scratch));
 }
 
-export function play(engine, seed, first, observe) {
-  let state = engine.createShowdown(seed, {first});
-  while (!state.result) state = engine.playTurn(state, BOT_LEVEL, observe).state;
-  return {winner: state.result.winner ?? "draw", endTurn: state.turn};
+// The pinned observer reports the transition, but two targets can produce the same
+// transition when a trap fires. Expose the exact selected action in this scratch copy.
+export function observedRules(entry) {
+  const sourceUrl = new URL("../../src/game/showdown/rules.js", entry);
+  const source = readFileSync(sourceUrl, "utf8");
+  const call = "const applied = applyAction(state, plan.shift());\n    onAction?.(state, applied);";
+  assert.equal(source.split(call).length, 2, "Expected the pinned playTurn observer");
+  const observedUrl = new URL("record-actions.mjs", sourceUrl);
+  writeFileSync(observedUrl, source.replace(call,
+    "const action = plan.shift();\n    const applied = applyAction(state, action);\n    onAction?.(state, applied, action);"));
+  return observedUrl;
 }
