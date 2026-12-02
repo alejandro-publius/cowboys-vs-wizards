@@ -8,6 +8,8 @@ At move 23, Billy fires at a two-orb Bone Wall. His current shot destroys it. Wi
 
 The project register has **110 of 130 entries verified**. These are the team's tracked Kiro uses and checks. The latest two completions were a file-save hook witnessed in the native IDE (K-025) and the Hellfire ruling traced to a regression test (K-008). This summary uses the December 1 workbook, version 57, and repository revision [`e36c687`](https://github.com/alejandro-publius/cowboys-vs-wizards/commit/e36c6878a8589c6f73f99768501130d84bede8e5). [Register and outstanding evidence](../design/kiro-130-antigravity-handoff.md) · [IDE save and control](../evidence/kiro-native-ide-hook-130.md)
 
+On December 2, Kiro built an executable register covering all 130 entries in ten categories. It shows the evidence and owner needed for each remaining entry. Codex checked the totals against workbook version 57 and tested that a missing proof file cannot earn credit. [Run the capability scorecard](../evidence/kiro-capability-register.md)
+
 | What Kiro helped a developer do | What happened in Showdown |
 | --- | --- |
 | Compare a card change with a written balance spec and a separate Workflow reviewer | Across 25,000 held-out seeds, both starting seats and both Billy versions produced 100,000 level-2 bot duels. Cowboy wins went from **59.792% to 51.920%**. The opening player still won **58.136%** with the proposal. A separate native run let Kiro pick its own edits and rejected all six. [Balance contract, recorded outcomes and verdicts](../evidence/billy-seat-audit/README.md) |
