@@ -2,9 +2,14 @@
 import {build} from "esbuild";
 import {mkdir, readFile, writeFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
+import {loadRecruitPortraits} from "./arc-recruit-portraits.mjs";
 const root = new URL("../", import.meta.url);
+const portraits = await loadRecruitPortraits();
 const [bundle, css, atlas, font] = await Promise.all([
-  build({absWorkingDir: fileURLToPath(root), stdin: {contents: 'import {arcCardplay} from "./src/ui/showdown-3d/arc-cardplay.js"; arcCardplay({standalone:true})();', resolveDir: fileURLToPath(root)}, bundle: true, minify:true, write:false, target:"es2022"}),
+  build({absWorkingDir: fileURLToPath(root), stdin: {
+    contents: 'import {arcCardplay} from "./src/ui/showdown-3d/arc-cardplay.js"; arcCardplay({standalone:true})();',
+    resolveDir: fileURLToPath(root)}, bundle: true, minify:true, write:false, target:"es2022",
+    define: {__CVW_ARC_PORTRAITS__: JSON.stringify(portraits)}}),
   readFile(new URL("src/ui/showdown-3d/arc-cardplay.css", root), "utf8"),
   readFile(new URL("assets/menu/attack-gallery/update-arcs.webp", root), "base64"),
   readFile(new URL("assets/fonts/mek-sans/MEKSans-Regular.woff2", root), "base64"),

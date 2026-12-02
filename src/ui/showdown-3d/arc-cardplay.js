@@ -3,6 +3,7 @@ import {choicePrompts} from "../../game/showdown/arc-cardplay-rules.js";
 import {applyAction, attackOf, legalActions, opponent, playTurn, viewFor} from "../../game/showdown/rules.js";
 import {presentEvent} from "../../game/showdown/presenter.js";
 import {actionLabel, ARC_PLANS, cardText, createArcDuel, factions, printed} from "../../match/showdown-arc-cardplay.js";
+import {appendRecruitPortrait} from "./arc-recruit-portrait.js";
 
 const make = (tag, text = "", cls = "") => {
   const node = document.createElement(tag);
@@ -84,6 +85,23 @@ export function arcCardplay({standalone = false} = {}) {
     if (!standalone) head.append(button("Close", () => dialog.close()));
     parent.append(head);
   }
+  function duelOptions() {
+    const details = make("details", "", "acp-duel-options");
+    details.append(make("summary", "Play a duel"));
+    const settings = make("label", "Deal ", "acp-deal");
+    const select = make("select");
+    for (const [value, text] of [["practice","Practice opening"],["shuffle","Shuffled opening"]]) {
+      const option = make("option", text); option.value = value; select.append(option);
+    }
+    select.value = prepared ? "practice" : "shuffle";
+    select.onchange = () => { prepared = select.value === "practice"; };
+    settings.append(select);
+    const controls = make("div", "", "acp-buttons");
+    controls.append(button("Play as Cowboys", () => start("cowboy"), "acp-primary"), button("Play as Wizards", () => start("wizard")));
+    details.append(settings, controls);
+    return details;
+  }
+
   function guide(parent) {
     const nav = make("nav", "", "acp-nav");
     nav.setAttribute("aria-label", "Expansion arcs");
@@ -95,29 +113,27 @@ export function arcCardplay({standalone = false} = {}) {
     const columns = make("div", "", "acp-guide");
     const intro = make("section", "", "acp-intro");
     intro.append(landscape(arc), make("h2", arc.theme), make("p", arc.decision));
-    const settings = make("label", "Deal ", "acp-deal");
-    const select = make("select");
-    for (const [value, text] of [["practice","Practice opening"],["shuffle","Shuffled opening"]]) {
-      const option = make("option", text); option.value = value; select.append(option);
+    const supplies = make("details", "", "acp-supplies");
+    supplies.append(make("summary", "Lands and utilities"));
+    const supplyList = make("dl");
+    for (const entry of arc.cards.filter(card => card.kind !== "troop")) {
+      supplyList.append(make("dt", entry.name), make("dd", cardText(entry.id)));
     }
-    select.value = prepared ? "practice" : "shuffle";
-    select.onchange = () => { prepared = select.value === "practice"; };
-    settings.append(select);
-    const controls = make("div", "", "acp-buttons");
-    controls.append(button("Play as Cowboys", () => start("cowboy"), "acp-primary"), button("Play as Wizards", () => start("wizard")));
-    intro.append(settings, controls);
+    supplies.append(supplyList);
+    intro.append(supplies, duelOptions());
+
     const roster = make("section", "", "acp-roster");
-    for (const [title, cards] of [["New cards", arc.cards.filter(c => c.addition)], ["Original arc cards", arc.cards.filter(c => !c.addition)]]) {
-      roster.append(make("h2", title));
-      const list = make("dl");
-      for (const entry of cards) {
-        const c = cardOf(entry.id);
-        const term = make("dt", entry.name);
-        term.append(make("small", `${factions[c.side]} · ${c.kind === "location" ? "Land" : c.kind}`));
-        list.append(term, make("dd", cardText(entry.id)));
-      }
-      roster.append(list);
+    roster.setAttribute("aria-label", `${arc.name} recruits`);
+    const list = make("ul", "", "acp-recruits");
+    for (const entry of arc.cards.filter(card => card.kind === "troop")) {
+      const card = cardOf(entry.id);
+      const item = make("li", "", "acp-recruit");
+      appendRecruitPortrait(item, entry.id, true);
+      item.append(make("small", `${factions[card.side]} · ${printed(entry.id)}`),
+        make("h3", entry.name), make("p", entry.profile), make("p", cardText(entry.id), "acp-rule"));
+      list.append(item);
     }
+    roster.append(list);
     columns.append(intro, roster);
     parent.append(nav, columns);
   }
@@ -132,6 +148,7 @@ export function arcCardplay({standalone = false} = {}) {
       if (!troop) { slots.append(make("span", `Empty slot ${slot + 1}`, "acp-empty")); return; }
       const choose = () => { selected = {zone: yours ? "troop" : "enemy", slot}; render(true); };
       const tile = button(name(troop.cardId), choose, "acp-card");
+      appendRecruitPortrait(tile, troop.cardId);
       tile.append(make("small", `${attackOf(view, troop)} attack · ${troop.health} orbs`));
       if (troop.scorch) tile.append(make("strong", `Scorch · ${troop.scorch} turn${troop.scorch === 1 ? "" : "s"}`, "acp-burn"));
       if (troop.cover) tile.append(make("small", "In cover"));
@@ -200,6 +217,7 @@ export function arcCardplay({standalone = false} = {}) {
     for (const id of own.hand) {
       const canonical = own.hand.find(each => typeOf(each) === typeOf(id));
       const tile = button(name(id), () => { selected = {zone: "hand", id: canonical}; render(true); }, "acp-card");
+      appendRecruitPortrait(tile, id);
       tile.dataset.card = typeOf(id);
       tile.append(make("small", printed(id)));
       if (selected?.zone === "hand" && selected.id === canonical) tile.setAttribute("aria-pressed","true");

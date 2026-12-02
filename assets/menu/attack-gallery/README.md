@@ -15,3 +15,7 @@ Each sheet depicts four recruits, three support cards and the battlefield.
 The `arcs/` directory contains the 24 caption-free WebP crops. Filenames
 match the card and battlefield IDs so the interface can supply the live names
 and rules as selectable text.
+
+The Update Arcs gallery and character guide show the twelve troop portraits from
+these crops. The profiles in the arc plan describe the crew members and their
+work on the frontier. The guide reads their abilities from the card catalog.

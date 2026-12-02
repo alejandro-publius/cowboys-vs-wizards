@@ -11,6 +11,8 @@
         "id": "cowboy-mesa-scout",
         "kind": "troop",
         "name": "Mesa Scout",
+        "portraitAlt": "A brass spyglass, a bedroll and a green pennant with one gold star.",
+        "profile": "The mail coach waits below the ridge for the scout’s green pennant. From up here, a flash of brass gives away a rider long before the dust does.",
         "replaces": "cowboy-ranger",
         "idea": "A lower-cost Scout with a signal mirror and spyglass."
       },
@@ -18,6 +20,8 @@
         "id": "wizard-faultline-mason",
         "kind": "troop",
         "name": "Faultline Mason",
+        "portraitAlt": "A bearded mason in crystal-studded stone armor carrying a square maul.",
+        "profile": "He laid the first stones of the claim office. When the ground splits at sundown, he shoulders his quartz maul and stands in the gap.",
         "replaces": "wizard-bone-wall",
         "idea": "Guard, a heavy stone maul and a Ground Fissures attack cue."
       },
@@ -32,6 +36,8 @@
         "id": "cowboy-express-quartermaster",
         "kind": "troop",
         "name": "Express Quartermaster",
+        "portraitAlt": "A goggled hat, a brass compass and a counter piled with tagged saddlebags.",
+        "profile": "His express wagon carries the last supplies this side of the canyon. He can tell a revolver case from a survey kit by the rattle inside.",
         "replaces": "cowboy-sheriff",
         "idea": "On arrival, choose a Gear card from your deck, reveal it, put it in your hand and shuffle the rest.",
         "addition": true
@@ -40,6 +46,8 @@
         "id": "wizard-mirage-scribe",
         "kind": "troop",
         "name": "Mirage Scribe",
+        "portraitAlt": "A violet-hatted scribe with an open ledger, a white quill and a hovering map.",
+        "profile": "She keeps the claim office ledger after dark. Cross out a road in her book and two others shimmer above the page.",
         "replaces": "wizard-imp",
         "idea": "On arrival, you may discard one card from your hand to draw up to two.",
         "addition": true
@@ -76,6 +84,8 @@
         "id": "cowboy-wreck-diver",
         "kind": "troop",
         "name": "Wreck Diver",
+        "portraitAlt": "A brass diving helmet, a coiled salvage line and weighted boots.",
+        "profile": "The salvage crew hauls on the second tug. The first means the diver has looped the line around whatever tried to drag them under.",
         "replaces": "cowboy-dynamiter",
         "idea": "Last Stand with a salvage-line snap."
       },
@@ -83,6 +93,8 @@
         "id": "wizard-tidecaller",
         "kind": "troop",
         "name": "Tidecaller",
+        "portraitAlt": "A blue-hatted mage with a lantern on a trident and surf curling around her boots.",
+        "profile": "Ships along the causeway steer by the lantern on her trident. When raiders come ashore, she swings it broadside and the whole surf line turns with her.",
         "replaces": "wizard-dragon",
         "idea": "Sweep with the Blue Water Wave cue."
       },
@@ -97,6 +109,8 @@
         "id": "cowboy-lantern-smuggler",
         "kind": "troop",
         "name": "Lantern Smuggler",
+        "portraitAlt": "A red neckerchief and yellow coat above a salvage crate lit by a hand lantern.",
+        "profile": "The lighthouse customs ledger lists every crate lost at sea. He keeps a second ledger for the ones he walks off the beach at low tide.",
         "replaces": "cowboy-sheriff",
         "idea": "On arrival, choose one Gear or Trap in your graveyard and return it to your hand.",
         "addition": true
@@ -105,6 +119,8 @@
         "id": "wizard-drowned-bellkeeper",
         "kind": "troop",
         "name": "Drowned Bellkeeper",
+        "portraitAlt": "A barnacled skeleton holding a green bronze bell on a crooked staff.",
+        "profile": "The bell went down with its keeper. On foggy nights it still rings from the wreck, and another name washes off a ship’s manifest.",
         "replaces": "wizard-jack-o-lantern",
         "idea": "On arrival, you may choose either deck. Put its top two cards, or as many as remain, in its owner's graveyard.",
         "addition": true
@@ -141,6 +157,8 @@
         "id": "cowboy-switchman",
         "kind": "troop",
         "name": "Switchman",
+        "portraitAlt": "A striped rail cap, a red signal lamp and both hands at a track lever.",
+        "profile": "At Switch Nine, snow can bury the rails by noon. He feels the next train coming through the iron lever before anyone sees its headlamp.",
         "replaces": "cowboy-dynamiter",
         "idea": "Quickdraw. Telegraph the hit with a red lantern and thrown switch."
       },
@@ -148,6 +166,8 @@
         "id": "wizard-whiteout-conductor",
         "kind": "troop",
         "name": "Whiteout Conductor",
+        "portraitAlt": "A spectral conductor in violet uniform holding a punched ticket.",
+        "profile": "The last passenger train disappeared in the whiteout. Its conductor still walks the platform, punched ticket in hand, looking for the soul who missed the call.",
         "replaces": "wizard-wizard",
         "idea": "Raise. Bring the last Undead back on arrival. Use Frostbreak as the visual reference."
       },
@@ -162,6 +182,8 @@
         "id": "cowboy-cinder-stoker",
         "kind": "troop",
         "name": "Cinder Stoker",
+        "portraitAlt": "A goggled rail worker in a leather apron wielding a shovel of live coals.",
+        "profile": "She keeps the stranded engine warm one shovelful at a time. When strangers board the tender, she knows which coals will hold their heat longest.",
         "replaces": "cowboy-sheriff",
         "idea": "After this troop attacks an enemy troop that survives the fight, give that enemy Scorch.",
         "addition": true
@@ -170,6 +192,8 @@
         "id": "wizard-rime-apothecary",
         "kind": "troop",
         "name": "Rime Apothecary",
+        "portraitAlt": "A fur-lined blue hood, a medical satchel and a vial trailing turquoise vapor.",
+        "profile": "She turned the sleeper car into an infirmary. When the coal tender catches fire, she carries her blue salve out to the switch crew herself.",
         "replaces": "wizard-raven-familiar",
         "idea": "On arrival, choose a friendly troop to clear its Scorch and restore one missing health orb.",
         "addition": true

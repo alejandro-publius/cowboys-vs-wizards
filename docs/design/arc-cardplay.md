@@ -2,9 +2,13 @@
 
 Each arc offers four recruits and three support cards. Twelve cards join the original nine. The new land in each arc is a playable Location. Both seats use its rule while it occupies the table’s single location slot. The surrounding region is its battlefield.
 
+The [illustrated character roster](arc-recruits.md) introduces all twelve recruits and their proposed signature movements.
+
 To play offline, sign in to GitHub and open the latest successful PR #288 run under **Actions → Showdown Update Arcs screenshots**. Under **Artifacts**, download `showdown-arc-playtest`, unzip it, and open `Showdown_Arc_Playtest.html` in your browser.
 
-In the illustrated draft, open **Attacks → Update Arcs → Card guide & playtest**. Both versions use the same duel engine. Pick a faction and a practice opening to try the signature interaction immediately. A shuffled opening deals the sixteen-card decks normally. These trials use provisional stats and a public-information bot.
+In the illustrated draft, open **Attacks → Update Arcs → Meet the recruits** for each character’s portrait, story and card ability. To read the complete cast offline, run `node scripts/build-arc-recruits.mjs` and open `dist/Showdown_Arc_Recruits.html`.
+
+The in-game guide also has a **Play a duel** control. Pick a faction and a practice opening to try the signature interaction immediately. A shuffled opening deals the sixteen-card decks normally. These trials use provisional stats and a public-information bot.
 
 ## I · Sundown Mesa
 
