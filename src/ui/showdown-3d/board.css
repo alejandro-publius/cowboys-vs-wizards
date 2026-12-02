@@ -16,7 +16,7 @@
 .sd-world-labels {
   display: none;
 }
-@media (min-width: 800px) {
+@media (min-width: 961px), (min-width: 800px) and (min-height: 481px) {
   .sd-diorama #sd-board button[data-preview-swap="1"] {
     opacity: 0;
   }
@@ -29,7 +29,7 @@
   font-size: 1.03rem;
 }
 
-@media (min-width: 800px) {
+@media (min-width: 961px), (min-width: 800px) and (min-height: 481px) {
   .sd-diorama #sd-board,
   .sd-world-labels {
     position: absolute;
@@ -492,7 +492,7 @@
 }
 .sd-pile-count { font: 700 16px/1 system-ui, sans-serif; }
 .sd-pile-side { grid-column: 1 / -1; font: 600 12px/1.1 Georgia, serif; }
-@media (min-width: 800px) {
+@media (min-width: 961px), (min-width: 800px) and (min-height: 481px) {
   .sd-diorama #sd-zone-rails[data-board-zones],
   .sd-diorama[data-contest-challenge] #sd-zone-rails[data-board-zones] {
     top: 6px;

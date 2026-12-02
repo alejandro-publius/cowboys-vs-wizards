@@ -33,6 +33,8 @@ test("the refusal distinguishes insufficient tribute, a full board and filled tr
 test("gear, location and spell refusals account for the actual board", () => {
   const state = deal();
   assert.match(reason(state, "cowboy-six-shooter-1"), /No troop to carry this gear.*End turn/);
+  // Golden Ward targets no enemy, so the spell fallback would blame a missing enemy instead of a missing ally.
+  assert.match(reason(deal({first: "wizard"}), "wizard-golden-ward-1"), /No troop of yours to ward.*End turn/);
   state.location = {side: "cowboy", cardId: "cowboy-sheriffs-office-1"};
   assert.match(reason(state, "cowboy-sheriffs-office-2"), /already in play.*End turn/);
   // A spell may have no legal target even when an enemy troop is on the board.
