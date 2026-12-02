@@ -2,13 +2,13 @@
 
 A 21.20-second promotional spot for **Cowboys vs. Wizards: Showdown** and **Frontier Kit**. One camera follows the brass selection spur from Billy’s turn-seven shot to the designer’s decision. The game supplied the paintings, actor poses, typefaces, wordmark and spur texture. The numbers come from the recorded paired-seat audit. [Billy and Bone Wall](../../evidence/billy-replay.md) · [Held-out results](../../evidence/billy-seat-audit/README.md)
 
-[Landscape MP4](One_Point_Landscape.mp4) · [Portrait MP4](One_Point_Portrait.mp4) · [Production prompt (PDF)](One_Point_Prompt.pdf) · [Copyable prompt](One_Point_Prompt.md) · [English captions](One_Point.en.srt)
+[Review player](https://alejandro-publius.github.io/cowboys-vs-wizards/docs/submission/one-point/) · [Landscape MP4](One_Point_Landscape.mp4) · [Portrait MP4](One_Point_Portrait.mp4) · [Production prompt (PDF)](One_Point_Prompt.pdf) · [Copyable prompt](One_Point_Prompt.md) · [English captions](One_Point.en.srt)
 
 Both edits contain 1,272 frames at 60 fps. The landscape export is 1920 × 1080. Portrait is recomposed at 1080 × 1920. Press the player’s CC control for the transcript. The [longer judge walkthrough](../showdown-trailer.md) shows the actual game controls.
 
 ## Play the review locally
 
-Serve this checkout and open `/docs/submission/one-point/` to play either format in the browser. The buttons switch layouts at the same point in the film. [Review player](index.html)
+Serve this checkout and open `/docs/submission/one-point/` to play either format in the browser. The buttons switch layouts at the same point in the film.
 
 ## Re-render
 
