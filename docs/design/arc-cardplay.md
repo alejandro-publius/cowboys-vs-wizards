@@ -2,7 +2,9 @@
 
 Each arc offers four recruits and three support cards. Twelve cards join the original nine. The new land in each arc is a playable Location. Both seats use its rule while it occupies the table’s single location slot. The surrounding region is its battlefield.
 
-Open **Attacks → Update Arcs → Card guide & playtest** in the illustrated draft, or open the standalone **Showdown_Arc_Playtest.html**. Both use the same duel engine. Pick a faction and a practice opening to try the signature interaction immediately. A shuffled opening deals the sixteen-card decks normally. These trials use provisional stats and a public-information bot.
+To play offline, sign in to GitHub and open the latest successful PR #288 run under **Actions → Showdown Update Arcs screenshots**. Under **Artifacts**, download `showdown-arc-playtest`, unzip it, and open `Showdown_Arc_Playtest.html` in your browser.
+
+In the illustrated draft, open **Attacks → Update Arcs → Card guide & playtest**. Both versions use the same duel engine. Pick a faction and a practice opening to try the signature interaction immediately. A shuffled opening deals the sixteen-card decks normally. These trials use provisional stats and a public-information bot.
 
 ## I · Sundown Mesa
 
@@ -63,3 +65,9 @@ Codex ran `node scripts/study-arc-cardplay.mjs 730000 400` after tuning the Mesa
 The original Mesa package gave Cowboys 550 wins in 800 exploratory games. Removing the extra Sheriff’s Office, adding Wizard Bone Armor, giving Quartermaster one health orb and making Scribe and Mason tougher kept the tutor choice while improving the matched result. The redesigned trials and their bot differ from the earlier three-card Frostcrown study. Human response and release balance remain open.
 
 The human playtest question for each arc is concrete. In Mesa, did you ever choose a different piece of Gear because of the board? On the Coast, did you change which deck you milled? In Frostcrown, did the burn ever make giving up an attack for cover worthwhile?
+
+### Why the Coast lost to stock Wizards
+
+On 512 fresh seeds with both factions opening each deal, Coast Cowboys won 391 of 1,024 games with Foghorn (38.2%). Replacing that single card in its original position with Bear Trap raised the count to 559 (54.6%). The first Wizard attack against an armed trap targeted a troop in 639 pairs. Foghorn let all 639 attacks through. Bear Trap stopped 244. The result applies to this matchup and practice bot.
+
+To playtest the trade-off, replay training seed 58721010 with Cowboys opening. On turn two, the Wizard’s Imp attacks Covered Wagon. Compare which piece survives with each trap. Run `node experiments/coast-trap.mjs` to reproduce both the training set and holdout. [Experiment](../../experiments/coast-trap.mjs)
