@@ -1,12 +1,14 @@
 # Cowboys vs. Wizards: Showdown
 
+I built **Frontier Kit** for solo card-game designers like me. Kiro proposed taking one point off Billy’s attack. Across **100,000 bot duels**, Cowboy wins fell from **59.8% to 51.9%**. I can replay the shot both ways before I decide what ships. [See the paired results](docs/evidence/billy-seat-audit/README.md)
+
 [![The illustrated Showdown title screen. A cowboy and a wizard face off under a pixel-art marquee.](docs/media/showdown-readme-title.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/)
 
 A haunted Western card duel you can play in your browser. Break the Wizard Base before yours falls. Fight a defender head-on or ride past it to strike the Base. Win on the six-stop Trail, build a 16-card deck, and bring defeated bosses back as playable cards.
 
 <a id="play-showdown"></a>
 
-**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · [Watch the gameplay trailer](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
+**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · [Watch the retro demo · 1:38](docs/media/showdown-trailer.mp4) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
 
 ## Pick a fight
 
@@ -53,6 +55,8 @@ Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After y
 <a id="inside-the-night-shift"></a>
 
 ## How we built it with Kiro
+
+In August 2026, Wizards of the Coast banned three cards from Magic’s Standard format to slow play and make room for more strategies. A small team can test its own rules with the same kit that caught an unfair rule in our standalone Switchyard Draft example. [Wizards’ announcement](https://magic.wizards.com/en/news/announcements/banned-and-restricted-august-10-2026) · [Run Switchyard Draft](examples/frontier-kit-consumer/README.md)
 
 Kiro helps the developers write specs, reproduce bugs, propose updates, and verify builds. Its Rail Yard draft maps how a new battlefield, outlaw, card, and attack could affect 11 existing cards. In a separate 100,000-duel audit on matching deals, a proposed Billy change moved the Cowboys’ bot win rate from 59.792% to 51.920%. Billy’s Trail card still has 2 attack while the proposal awaits a design decision. [Rail Yard review](docs/evidence/showdown-rail-yard-proposal.md) · [Balance audit](docs/evidence/billy-seat-audit/README.md) · [Kiro brag sheet](docs/submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-updates)
 

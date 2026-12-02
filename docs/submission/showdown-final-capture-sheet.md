@@ -1,5 +1,7 @@
 # Showdown final capture sheet
 
+The [current narrated repo demo](../media/showdown-trailer.mp4) runs 1:38.32. This page documents a separate longer edit.
+
 Claude Code drafted this handoff on December 1, 2026, from `232b524`. The planned walkthrough runs 2:44, or 2:36 without the optional sixth shot. It opens with a Boot Hill win and ends with a developer reviewing a Kiro proposal. The first three shots now have a 37.083-second silent take from the illustrated `cf56e93` build. Label each segment by its filmed build. The owner still needs to approve the narration and final cut. [Recording details](#recorded-boot-hill-opening) · [Publication checklist](#left-open-for-the-owner)
 
 The silent 1:51 review export is **reference footage only**. Its parts are mapped in [What the 1:51 reference covers](#what-the-151-reference-covers). Every gameplay clip in it predates this build's Play picker and troop silhouettes.
@@ -31,7 +33,7 @@ The rehearsal and the filmed take used fresh Chrome profiles on seed 0. Both pla
 
 ## Before recording
 
-1. **Stage the pinned build** on the capture machine, using the [trailer's recipe](showdown-trailer.md#recreate-the-cut): `npm ci`, then `node scripts/stage-pages.mjs --commit 232b524998db7a0789383ae0b45184c55b180b9a`, then `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/web`. The root is built with `--diorama --contest` (`scripts/stage-pages.mjs:38`). Open `/build.json` and confirm it names `232b524998db…`. If you film another build, change every caption to match it.
+1. **Stage the pinned build** on the capture machine, using the [trailer's recipe](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/232b524998db7a0789383ae0b45184c55b180b9a/docs/submission/showdown-trailer.md#recreate-the-cut): `npm ci`, then `node scripts/stage-pages.mjs --commit 232b524998db7a0789383ae0b45184c55b180b9a`, then `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/web`. The root is built with `--diorama --contest` (`scripts/stage-pages.mjs:38`). Open `/build.json` and confirm it names `232b524998db…`. If you film another build, change every caption to match it.
 2. **Use a fresh browser profile.** Shot 2's bonus offer is seeded by the saved roll count, so only a new save shows Covered Wagon and Deadeye (`src/game/showdown/progress.js:183-188`). Capture shots 1–3 in one session. Use a 1920×1080 window, the same size as the 1:51 export, and crop the browser's own interface.
 3. **Check the title.** It must show **Play**, **Saloon**, **Camp**, **Attacks** and **•••**. **Ride or Fight?** sits under **•••** and appears only when the Outrider gate verified `case-e` at build time (`src/app.js:298-305`; **•••** is `scripts/build-graybox.mjs:109`). If it is missing, stop: shot 4 has no verified position.
 4. **Play at recorded speed.** Jump cuts and held real frames are allowed. Speed changes, staged frames and mock interfaces are not ([judge demo rules](judge-demo-script.md#before-recording)).
@@ -68,7 +70,7 @@ Clicks are in **bold**. Narration is a draft for the owner, who may re-record it
 - **Picture and clicks.** Cut to a fresh load of `/`. Click **•••** → **Ride or Fight?**. Hold on the lesson "Choose the Outrider. Attack a troop, or ride past it to the Wizard Base." Click **Outrider** → **Skeleton** and let the exchange resolve. Then **Restart this duel** → **Outrider** → **Wizard Base**.
 - **On screen.** Lower third: `Title → ••• → Ride or Fight?`
 - **Narration (33 words).** "Ride or Fight? replays one recorded turn with the Outrider. Strike the Skeleton and it hits back. Ride past it, and you hit the Wizard Base instead. Restart puts the same turn back."
-- **Source.** Lesson and restart text: `src/app.js:286`, `src/match/showdown-outrider.js:27`. The counterattack line comes from the [earlier 1:59 transcript](judge-demo-narration.md#007--fight-then-ride) at `dad6175`, where the Skeleton dropped to two orbs and the Outrider to one. Confirm it on the new frames.
+- **Source.** Lesson and restart text: `src/app.js:286`, `src/match/showdown-outrider.js:27`. The counterattack line comes from the [earlier 1:59 transcript](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/232b524998db7a0789383ae0b45184c55b180b9a/docs/submission/judge-demo-narration.md#007--fight-then-ride) at `dad6175`, where the Skeleton dropped to two orbs and the Outrider to one. Confirm it on the new frames.
 
 ### 5 · 1:02–1:22 · Wanted: scout the Dragon
 
@@ -175,8 +177,8 @@ Composition per the [submission polish record](../evidence/kiro-submission-polis
 
 | 1:51 time | Source | Content | Use here |
 | --- | --- | --- | --- |
-| 0:00–0:36.5 | [Trailer](showdown-trailer.md) master 0:00–0:36.5 | `opening`, Ride or Fight, `book`, `forge`, Boot Hill Poker. Frames from [`timeline.mjs`](../../scripts/trailer/timeline.mjs). | Reference for pace and click paths in shots 4 and 7 |
-| 0:36.5–1:46.3 | November 26 Saloon cut, source 0:07–1:16.8, on public build `b69ca62` | Billy's two shots, the Headless Horseman turn, the Kiro workflow still, the spec and the 100,000-duel audit ([transcript](judge-demo-narration.md#november-26-transcript)) | Not used. It is a different Kiro story, and this cut shows the developer proposal workflow instead. |
+| 0:00–0:36.5 | [Source trailer](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/232b524998db7a0789383ae0b45184c55b180b9a/docs/submission/showdown-trailer.md) master 0:00–0:36.5 | `opening`, Ride or Fight, `book`, `forge`, Boot Hill Poker. Frames from [`timeline.mjs`](../../scripts/trailer/timeline.mjs). | Reference for pace and click paths in shots 4 and 7 |
+| 0:36.5–1:46.3 | November 26 Saloon cut, source 0:07–1:16.8, on public build `b69ca62` | Billy's two shots, the Headless Horseman turn, the Kiro workflow still, the spec and the 100,000-duel audit ([transcript](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/232b524998db7a0789383ae0b45184c55b180b9a/docs/submission/judge-demo-narration.md#november-26-transcript)) | Not used. It is a different Kiro story, and this cut shows the developer proposal workflow instead. |
 | 1:46.3–1:51.3 | Kiro end card | Play URL | Possible reuse for shot 12 |
 
 ## Confirmed routes
@@ -228,7 +230,7 @@ This is the evidence note for this sheet. Everything below ran on December 1 in 
 | Engine: `settle(newSave(), "trail", true)` | Covered Wagon ×2 earned. The deck becomes Sheriff ×6, Billy ×5, Deadeye ×3, Covered Wagon ×2 (16). The offer is Covered Wagon or Deadeye. |
 | Engine: Trail list | Six stops. Raven Roost pays Outrider ×2. |
 | Replay lessons (`apps/replay-room/src/lessons.json`, imported by `src/app.js:9`) | Table A is seed 3 and Table B is seed 70, with the winners quoted in shot 5 |
-| [Trailer](../media/showdown-trailer.mp4) | The MP4 header reads 55.000 s. `timeline.mjs` totals 3,300 frames at 60 fps, with `outrider` at 0:05–0:14 and `poker` at 0:29.5–0:36.5. |
+| [Source trailer](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/232b524998db7a0789383ae0b45184c55b180b9a/docs/media/showdown-trailer.mp4) | The MP4 header reads 55.000 s. `timeline.mjs` totals 3,300 frames at 60 fps, with `outrider` at 0:05–0:14 and `poker` at 0:29.5–0:36.5. |
 | 1:51 composition | 36.5 + 69.8 + 5 = 111.3 s, per the [polish record](../evidence/kiro-submission-polish.md) |
 | Shot timings and narration rate | Shots are contiguous from 0:00 to 2:44, every shot is at or under 2.2 words per second, and the total is 275 words |
 | `node scripts/check-links.mjs` | Recorded in the commit message for this sheet |
