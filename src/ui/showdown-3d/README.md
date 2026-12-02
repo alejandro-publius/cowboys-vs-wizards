@@ -8,9 +8,10 @@ and add `&seed=0` for a reproducible deal. Recorded positions such as
 `?turn=dragon-c5` and `?outrider=case-e` retain their own entry points.
 
 The pixel-rendered terrain fills the battlefield viewport. The Camp and Saloon
-use WebP views of their sets, embedded for offline play. The hand and gallery share one embedded atlas. Wanted bosses and their
-captured cards share the Dragon and Wraith paintings. Attacks use the same contact events as the rules
-engine.
+use WebP views of their sets, embedded for offline play. The hand and gallery
+share one embedded atlas. Each Dragon and Wraith card has its own faction
+painting. The Wanted bills use their transparent poster sprites. Attacks use
+the same contact events as the rules engine.
 
 The Cowboy and Wizard districts frame three troop spaces, two face-down trap
 spaces, a Base, a deck and a graveyard per side, and one shared Location. The
@@ -30,10 +31,25 @@ From the title or a match, open **Card gallery** to rotate each of Showdown's
 the matching subject, scene, and visual cue from
 [Fable's art direction](../../../prototypes/showdown/ART-DIRECTION.md).
 
-The miniatures power the gallery, hand portraits, occupied troop slots,
-revealed traps, spells, gear, and the active Location. The hand atlas is a
-six-column WebP of gallery renders in `TYPES` catalog order. Traps stay face
-down on the game board until Showdown reveals them.
+The gallery and board use the miniatures. Printed cards share a six-column
+portrait sheet in `TYPES` catalog order, including the cards that fly onto the
+table. The source paintings are in `assets/cards/illustrated/`. The captured
+creatures have frontier paintings, and their Wizard forms have moonlit paintings. Golden Ward layers the Attacks gallery’s gold shield over
+the Boneyard painting. Repack the sheet with
+`python3 scripts/pack-card-portraits.py` (Pillow). Traps stay face down on the
+board until Showdown reveals them.
+
+The Character Book shares the Attacks journal’s masthead, faction rail and
+parchment inspector. Its type filters cover every card on the selected shelf.
+Opening a Character Book entry or selecting a card in hand sends one
+reflection across its artwork. The printed stats remain readable during the
+pass. Reduced motion gives the card a static finish. The title painting's
+bullet sparks and crystal glint share a six-second loop.
+
+[Captured Dragon in the Character Book](../../../docs/media/showdown-card-foil.webp) ·
+[Captured Wraith](../../../docs/media/showdown-captured-wraith.webp) ·
+[Cards in a duel](../../../docs/media/showdown-painted-hand.webp) ·
+[Title loop](../../../docs/media/showdown-title-loop.webp)
 
 In **Card gallery**, select a troop to watch its attack, or select
 **Watch all troops** to play the roster in order. Ride and Last Stand have

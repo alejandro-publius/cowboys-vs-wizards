@@ -1,6 +1,6 @@
-:root:has(.sd-attack-gallery[open]) { overflow: hidden; }
+:root:has(.sd-attack-gallery[open], .character-book[open]) { overflow: hidden; }
 
-.sd-attack-gallery {
+:is(.sd-attack-gallery, .character-book) {
   --ag-font: var(--showdown-pixel);
   --ag-cream: var(--showdown-cream);
   --ag-gold: var(--showdown-gold);
@@ -24,7 +24,7 @@
   line-height: 1.05;
 }
 
-.sd-attack-gallery::backdrop { background: #150b19; }
+:is(.sd-attack-gallery, .character-book)::backdrop { background: #150b19; }
 
 .ag-shell {
   --ag-pixel: clamp(1px, .13vw, 2px);

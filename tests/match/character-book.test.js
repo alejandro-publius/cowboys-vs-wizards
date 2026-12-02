@@ -47,3 +47,18 @@ for (const side of ["cowboy", "wizard"]) {
     assert.deepEqual(seen.sort(), roster.map(([id]) => id).sort());
   });
 }
+
+test("the journal keeps playable identities distinct across collections, types and the docked index", () => {
+  const collected = (side, kind, compact) => {
+    const {leaves} = bookSpread(side, 0, undefined, kind, compact);
+    return Array.from({length: leaves}, (_, page) => bookSpread(side, page, undefined, kind, compact))
+      .flatMap(spread => spread.visible.map(([id]) => id));
+  };
+  assert.deepEqual(collected("all").sort(), Object.keys(TYPES).sort());
+  const bountyIds = ["cowboy-captured-dragon", "cowboy-captured-wraith", "wizard-dragon", "wizard-lantern-wraith"];
+  assert.deepEqual(collected("bounties", "troop").sort(), bountyIds);
+  assert.deepEqual(collected("bounties", "spell"), []);
+  assert.deepEqual(collected("wizard", "spell").sort(), Object.keys(TYPES).filter(id => TYPES[id].side === "wizard" && TYPES[id].kind === "spell").sort());
+  assert.deepEqual(collected("all", undefined, true), collected("all"));
+  assert.ok(bookSpread("all", 0, "wizard-golden-ward", "spell").visible.some(([id]) => id === "wizard-golden-ward"));
+});

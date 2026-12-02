@@ -4,7 +4,7 @@ import { cardOf, typeOf } from "../../game/showdown/cards.js";
 import { PixelRenderer } from "./graphics/pixel-renderer.js";
 import { disposeBoard, makeBoard } from "./board.js";
 import { battlefield } from "./battlefields.js";
-import { presentationBeats } from "./event-positions.js";
+import { orbChangesAtContact, presentationBeats } from "./event-positions.js";
 import { replayIntro, showdownPace } from "./pace.js";
 import { createCombatEffects } from "./combat-effects.js";
 import { moveForBattleBeat } from "./attack-gallery-data.js";
@@ -272,6 +272,8 @@ function build(host, canvas, screen, closeup = false) {
   const driftMist = createLocationMist(mistGroup);
   const worldLabels = new Map();
   const sideMarks = new Map();
+  let orbChanges = [];
+  let orbTimeout;
 
   const projection = new T.Vector3();
   let view,
@@ -350,6 +352,30 @@ function build(host, canvas, screen, closeup = false) {
     element.style.left = (projection.x * 0.5 + 0.5) * width + "px";
     element.style.top = (0.5 - projection.y * 0.5) * height + "px";
   }
+  function placeOrbChanges() {
+    for (const {node, mark} of orbChanges) {
+      const [x, , z] = zone(mark.side, mark.at ?? "troop", mark.slot);
+      place(node, x, mark.at === "base" ? 2.8 : 2.55, z + .35);
+    }
+  }
+  function clearOrbChanges() {
+    clearTimeout(orbTimeout);
+    for (const {node} of orbChanges) node.remove();
+    orbChanges = [];
+  }
+  function showOrbChanges(changes) {
+    if (!changes.length) return;
+    clearOrbChanges();
+    orbChanges = changes.map(({mark, delta}) => {
+      const node = document.createElement("span");
+      node.dataset.orbChange = String(delta);
+      node.textContent = (delta > 0 ? "+" : "−") + Math.abs(delta) + " ●";
+      labelLayer.append(node);
+      return {node, mark};
+    });
+    placeOrbChanges();
+    orbTimeout = setTimeout(clearOrbChanges, 950);
+  }
   function placeControl(selector, x, y, z, span = 2.37) {
     const button = host.querySelector(selector);
     if (!button) return null;
@@ -393,6 +419,7 @@ function build(host, canvas, screen, closeup = false) {
   }
   function arrange() {
     if (!display || canvas.hidden) return;
+    placeOrbChanges();
     const opening = !closeup && screen.hasAttribute("data-opening-decision");
     const source = !closeup && host.querySelector("button.sd-pick[data-slot]");
     const [pickedSide, slotIndex] = source ? source.dataset.slot.split("-") : [];
@@ -599,12 +626,14 @@ function build(host, canvas, screen, closeup = false) {
   }
   function paint(next, start) {
     stop();
+    clearOrbChanges();
     view = next;
     canvas.hidden = false;
     synchronize(start && !REDUCED.matches ? start : next);
   }
   function clear() {
     stop();
+    clearOrbChanges();
     view = display = null;
     canvas.hidden = true;
     labelLayer.replaceChildren();
@@ -614,9 +643,16 @@ function build(host, canvas, screen, closeup = false) {
   function animate(trace, finished) {
     stop();
     if (!view) return;
-    const beats = !REDUCED.matches ? presentationBeats(trace, { match: !closeup }) : [];
-    if (!beats.length) {
+    clearOrbChanges();
+    const beats = presentationBeats(trace, { match: !closeup });
+    if (!beats.length || REDUCED.matches) {
       synchronize(view);
+      if (REDUCED.matches) {
+        for (let i = beats.length - 1; i >= 0; i--) {
+          const changes = orbChangesAtContact(beats[i]);
+          if (changes.length) { showOrbChanges(changes); break; }
+        }
+      }
       finished?.();
       return;
     }
@@ -665,6 +701,7 @@ function build(host, canvas, screen, closeup = false) {
         const newBeat = !phase.startsWith(index + ":");
         phase = index + ":" + (hit ? "hit" : "pre");
         synchronize(hit ? beat.hit : beat.pre);
+        if (hit) showOrbChanges(orbChangesAtContact(beat));
         if (newBeat) {
           if (moveBadge) {
             const move = moveForBattleBeat(beat);

@@ -29,7 +29,7 @@ const fixtureAt = process.argv.indexOf("--outrider-fixture");
 const fixture = fixtureAt >= 0 ? process.argv[fixtureAt + 1] : null;
 const outrider = await verifiedForBuild(fixture ? {dir: `${fixture}/decision`, receiptPath: `${fixture}/receipt.json`,
   curated: JSON.parse(await read(`${fixture}/curated.json`))} : {});
-const atlas = diorama ? await readFile(file("assets/cards/showdown-diorama.webp"), "base64").catch((error) => {
+const atlas = diorama ? await readFile(file("assets/cards/showdown-portraits.webp"), "base64").catch((error) => {
   if (error.code === "ENOENT") return "";
   throw error;
 }) : "";
@@ -83,8 +83,8 @@ const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bu
     read("src/ui/showdown-3d/title-opening.css"),
     read("src/ui/showdown-3d/board.css"),
     read("src/ui/showdown-3d/table.css"),
-    read("src/ui/showdown-3d/character-book.css"),
     read("src/ui/showdown-3d/attack-gallery.css"),
+    read("src/ui/showdown-3d/character-book.css"),
     read("src/ui/showdown-3d/update-arcs.css"),
     read("src/ui/showdown-3d/battle-style.css"),
     read("src/ui/showdown-3d/play-flow.css"),
@@ -119,6 +119,8 @@ const titleStage = `<div class="opening-stage" aria-hidden="true">
     <i class="opening-window"></i><i class="opening-window"></i><i class="opening-window"></i>
     <i class="opening-dust"></i><i class="opening-dust"></i>
     <i class="opening-star"></i><i class="opening-star"></i>
+    <span class="opening-bullet"><i></i><i></i><i></i><i></i></span>
+    <span class="opening-crystal"></span>
   </div>
 </div><details class="opening-more"><summary data-title-more aria-label="More" title="More">•••</summary></details>`;
 const body = contest ? `<body data-showdown-retro${saloonBook ? ' data-entry-room="saloon"' : ""}>` : "<body>";
