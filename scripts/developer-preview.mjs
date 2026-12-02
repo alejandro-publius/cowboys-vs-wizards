@@ -13,6 +13,7 @@ const types = {
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json",
   ".mp4": "video/mp4",
+  ".mp3": "audio/mpeg",
 };
 
 export async function createPreviewServer(directory) {

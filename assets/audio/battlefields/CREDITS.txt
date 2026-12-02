@@ -1,0 +1,39 @@
+Showdown battlefield music
+
+The project uses the credited recordings under their individual licences.
+The game versions are 44.1 kHz MP3s with a constant gain adjustment for the background mix.
+Spirits Forest and Battle Theme IV include the opening and one full loop in their first MP3.
+Ghosts of the Plateau opens with the complete first-pass recording. All three then repeat the artist’s separate loop.
+
+Boot Hill — Lasso Lady (cover) composed by congusbongus, arranged by Haley Halcyon
+https://opengameart.org/content/lasso-lady-cover
+CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+Original composition by congusbongus  https://opengameart.org/content/lasso-lady-seamless-loop
+
+Boot Hill — Lasso Lady by congusbongus
+https://opengameart.org/content/lasso-lady-seamless-loop
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+
+Raven Roost — Spirits Forest by HydroGene
+https://hydrogene.itch.io/high-quality-16-bit-music
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+
+The Bone Fence — Ghosts of the Plateau by Kyle Merckx
+https://kyle-merckx.itch.io/spaghetti-western-music-free
+CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+
+Imp Hollow — Goofy Monster by HydroGene
+https://hydrogene.itch.io/high-quality-16-bit-music
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+
+Imp Hollow — Battle Theme IV by HydroGene
+https://hydrogene.itch.io/high-quality-16-bit-music
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+
+The Hexed Mile — Malicious Scheme by HydroGene
+https://hydrogene.itch.io/high-quality-16-bit-music
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+
+Dragon's Roost — The Evil One by HydroGene
+https://hydrogene.itch.io/high-quality-16-bit-music
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/

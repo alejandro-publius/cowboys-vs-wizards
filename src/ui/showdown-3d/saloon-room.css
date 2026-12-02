@@ -1,42 +1,85 @@
-/* The Saloon is a tabletop. Its rail stays reachable while players change stations. */
+/* Apply the Attacks metalwork to the Saloon's own painted room and stations. */
 dialog.outpost-saloon {
-  --saloon-gold: #edcc87;
-  --saloon-cream: #f6e7c6;
+  --saloon-gold: var(--showdown-gold);
+  --saloon-cream: var(--showdown-cream);
+  --saloon-tile: linear-gradient(#2c1d28, #1d131d);
+  --saloon-ink: #392127;
+  --saloon-paper: #f1d9ad;
+  --saloon-paper-frame: #a87449;
   box-sizing: border-box;
-  inline-size: min(1040px, calc(100vw - 28px));
-  block-size: min(762px, calc(100vh - 28px));
-  block-size: min(762px, calc(100dvh - 28px));
+  inline-size: min(1660px, calc(100vw - 16px));
+  block-size: min(1040px, calc(100vh - 16px));
+  block-size: min(1040px, calc(100dvh - 16px));
   max-width: none;
   max-height: none;
   margin: auto;
-  padding: 0;
-  border: 1px solid #b18a54;
+  padding: clamp(4px, .65vw, 10px);
+  gap: clamp(4px, .65vw, 10px);
+  border: 1px solid var(--showdown-copper);
   overflow: hidden;
   color: var(--saloon-cream);
-  background: #251a18;
-  box-shadow: 0 0 0 3px #1a1312, 0 0 0 4px #7f6242, 0 15px 55px #110e15bb;
+  background: repeating-linear-gradient(0deg, #291720 0 1px, #170f17 1px 5px, #1d1019 5px 7px);
+  box-shadow: var(--showdown-trim), 0 14px 44px #0d080ecc;
 }
+dialog.outpost-saloon::backdrop { background: #120b18e8; }
 dialog.outpost-saloon[open] { display: flex; flex-direction: column; }
 dialog.outpost-saloon [hidden] { display: none !important; }
-dialog.outpost-saloon > .saloon-rail {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+
+.outpost-saloon :is(.saloon-rail, .saloon-table-rail) {
+  --frame-accent: var(--saloon-gold);
+  box-sizing: border-box;
   flex: none;
-  padding: 2px clamp(8px, 2vw, 22px);
-  min-height: 46px;
-  gap: .5rem;
-  color: var(--saloon-cream);
-  background: #21191a;
-  border-bottom: 3px double #8c6a45;
+  min-inline-size: 0;
+  border: 1px solid var(--showdown-copper);
+  background: var(--showdown-corners), var(--showdown-panel);
+  background-repeat: no-repeat;
+  box-shadow: var(--showdown-trim);
 }
+
+dialog.outpost-saloon > .saloon-rail {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  padding: 4px clamp(6px, 1.1vw, 18px);
+  min-block-size: clamp(58px, 8.2dvh, 90px);
+  gap: 4px;
+  background: var(--showdown-corners), var(--ag-mesa, none) right center / 41% auto no-repeat, var(--showdown-panel);
+  background-repeat: no-repeat;
+}
+
+.saloon-rail::before {
+  position: absolute;
+  inset-block: 5px;
+  inset-inline-start: clamp(136px, 11vw, 174px);
+  inline-size: min(19vw, 270px);
+  content: "";
+  pointer-events: none;
+  background: var(--ag-brand, none) center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
 #showdown-camp .outpost-saloon > .saloon-rail h2 {
+  position: relative;
+  grid-column: 2;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: max(170px, 49vw);
+  padding: .18em .55em .25em;
   color: var(--saloon-cream);
-  font: 700 clamp(19px, 2.5vw, 30px)/1 var(--frontier-display);
+  border: 1px solid var(--saloon-gold);
+  background: var(--showdown-metal);
+  box-shadow: inset 0 0 0 2px #634139, 0 2px var(--showdown-shadow);
+  font: 400 clamp(23px, min(3vw, 5dvh), 48px)/1 var(--showdown-pixel);
   text-align: center;
-  letter-spacing: .01em;
-  text-shadow: 0 2px #0d0809;
+  text-transform: uppercase;
+  text-wrap: balance;
+  letter-spacing: .035em;
+  text-shadow: 1px 2px var(--showdown-shadow);
+  -webkit-text-stroke: .028em currentColor;
 }
+
 dialog.outpost-saloon .saloon-rail button,
 dialog.outpost-saloon .saloon-table-rail :is(button,a) {
   appearance: none;
@@ -45,34 +88,43 @@ dialog.outpost-saloon .saloon-table-rail :is(button,a) {
   align-items: center;
   justify-content: center;
   gap: .35em;
-  min-height: 44px;
-  padding: 3px clamp(7px, 1.3vw, 18px);
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 4px clamp(6px, 1.25vw, 17px);
   margin: 0;
-  border: none;
+  border: 1px solid var(--showdown-copper);
   border-radius: 0;
-  box-shadow: none;
-  background: transparent;
+  box-shadow: inset 0 0 0 1px #5a373f;
+  background: var(--showdown-metal);
   color: var(--saloon-cream);
   text-decoration: none;
-  font: 700 clamp(14px, 1.55vw, 18px)/1.1 var(--frontier-display);
-  text-shadow: 0 2px #140e0d;
+  text-align: center;
+  font: 400 clamp(13px, 1.7vw, 25px)/1 var(--showdown-pixel);
+  text-transform: uppercase;
+  text-shadow: 1px 2px var(--showdown-shadow);
   cursor: pointer;
 }
-dialog.outpost-saloon .saloon-rail button:first-child { justify-self: start; }
-dialog.outpost-saloon .saloon-rail button:last-child { justify-self: end; }
-.saloon-exit > span:first-child { font: 600 1.45em/.7 Georgia, serif; color: var(--saloon-gold); }
+dialog.outpost-saloon .saloon-rail button:first-child { grid-column: 1; justify-self: start; }
+dialog.outpost-saloon .saloon-rail button:last-child { grid-column: 3; justify-self: end; }
+.saloon-exit > span:first-child { font: 700 1.3em/.75 system-ui, sans-serif; color: var(--saloon-gold); }
 dialog.outpost-saloon :is(.saloon-rail,.saloon-table-rail,.saloon-journal-index) :is(button,a):is(:hover,:focus-visible) {
-  color: #ffda85; background: #61473880;
+  border-color: var(--saloon-gold);
+  color: #ffe3a6;
+  background: linear-gradient(#50313a, #261724);
 }
 dialog.outpost-saloon :is(.saloon-rail,.saloon-table-rail,.saloon-journal-index) :focus-visible {
-  outline: 2px solid var(--saloon-gold); outline-offset: -3px;
+  outline: 2px solid var(--saloon-gold);
+  outline-offset: -3px;
 }
+
 .saloon-booth {
   flex: 1 1 0;
   min-block-size: 0;
   position: relative;
   isolation: isolate;
-  background: radial-gradient(ellipse at 52% 48%, #442d2299, #2a1b16dc 85%), var(--frontier-saloon) center / cover;
+  border: 1px solid var(--showdown-copper);
+  background: radial-gradient(ellipse at 52% 48%, #35212d55, #170f19b0 93%), var(--frontier-saloon) center / cover;
+  box-shadow: var(--showdown-trim);
 }
 .saloon-booth > [data-saloon-page] {
   position: absolute;
@@ -80,15 +132,15 @@ dialog.outpost-saloon :is(.saloon-rail,.saloon-table-rail,.saloon-journal-index)
   min-width: 0;
   min-height: 0;
   box-sizing: border-box;
-  padding: clamp(5px, 1.25vw, 16px);
+  padding: clamp(5px, 1.3vw, 18px);
 }
 .saloon-book-dock { box-sizing: border-box; height: 100%; display: grid; place-items: center; }
 .saloon-book-dock > dialog.character-book[open] {
   position: relative;
   inset: auto;
   box-sizing: border-box;
-  inline-size: min(100%, 930px);
-  block-size: 100%;
+  inline-size: min(100%, 1200px);
+  block-size: min(100%, 740px);
   max-inline-size: 100%;
   max-block-size: 100%;
   margin: 0;
@@ -99,51 +151,152 @@ dialog.outpost-saloon :is(.saloon-rail,.saloon-table-rail,.saloon-journal-index)
   background: transparent;
 }
 .saloon-book-dock .book-close { display: none !important; }
-.saloon-book-dock .book-cover { box-sizing: border-box; height: 100%; max-height: 100%; }
+.saloon-book-dock .book-cover {
+  box-sizing: border-box;
+  height: 100%;
+  max-height: 100%;
+  gap: clamp(4px, .6vw, 10px);
+  padding: clamp(4px, .65vw, 11px);
+  border: 1px solid var(--showdown-copper);
+  background: var(--showdown-panel);
+  box-shadow: var(--showdown-trim);
+  clip-path: none;
+}
+.saloon-book-dock .book-cover::before { content: none; }
+.saloon-book-dock .character-book :is(.book-index, .book-entry) {
+  padding: clamp(6px, 1.1vw, 17px);
+  border: 1px solid var(--showdown-copper);
+  clip-path: none;
+}
+.saloon-book-dock .character-book .book-index {
+  --faint-ink: #e5bd85;
+  --frame-accent: var(--showdown-copper);
+  color: var(--saloon-cream);
+  background: var(--showdown-corners), var(--saloon-tile);
+  background-repeat: no-repeat;
+}
+.saloon-book-dock .book-index::before { content: none; }
+.saloon-book-dock .character-book .book-entry {
+  --ink: var(--saloon-ink);
+  --faint-ink: #674639;
+  --paper: var(--saloon-paper);
+  --fold: radial-gradient(ellipse at center, #fbefd35e, #a96d2f2b 95%);
+  border-color: var(--saloon-paper-frame);
+  background: var(--saloon-paper);
+  box-shadow: inset 0 0 0 3px #c99863;
+}
+.saloon-book-dock .book-entry::before {
+  inset: 4px;
+  box-shadow: inset 0 0 0 1px #b48556;
+}
+
+#showdown-camp .saloon-book-dock .character-book .book-index h2 {
+  color: var(--saloon-cream);
+  padding-inline-end: 0;
+  border-color: var(--showdown-copper);
+  font: 400 clamp(19px, 2.6vw, 36px)/1 var(--showdown-pixel);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  text-shadow: 1px 2px var(--showdown-shadow);
+}
+.saloon-book-dock .character-book :is(.book-tabs button, .book-pages button, .book-practice, .book-watch, .book-build) {
+  border: 1px solid var(--showdown-copper);
+  border-radius: 0;
+  color: var(--saloon-cream);
+  font: 400 clamp(13px, 1.3vw, 20px)/1.05 var(--showdown-pixel);
+  text-transform: uppercase;
+  background: var(--showdown-metal);
+  box-shadow: inset 0 0 0 1px #79543c;
+}
+.saloon-book-dock .character-book :is(.book-tabs button, .book-portrait)[aria-pressed="true"] {
+  border-color: var(--saloon-gold);
+  color: var(--saloon-cream);
+  background: #38243a;
+  box-shadow: inset 0 0 0 1px #d09554;
+}
+.saloon-book-dock .character-book .book-portrait {
+  border: 1px solid #975f42;
+  color: var(--saloon-cream);
+  background: var(--saloon-tile);
+  box-shadow: inset 0 0 0 1px #4a2b39;
+}
+.saloon-book-dock .character-book .book-portrait[aria-pressed="true"]::after { background: var(--saloon-gold); }
+.saloon-book-dock .character-book .book-caption {
+  font: 400 clamp(13px, 1.45vw, 22px)/1 var(--showdown-pixel);
+  text-transform: uppercase;
+  text-shadow: 1px 2px var(--showdown-shadow);
+}
+#showdown-camp .saloon-book-dock .book-hero .sd-card.table-card-painted {
+  transform: none;
+  border-radius: 0;
+  border-color: #805638;
+  box-shadow: 0 0 0 2px #aa794c, 0 4px 0 #48283255;
+}
+.saloon-book-dock .book-hero .table-card-title,
+#showdown-camp .saloon-book-dock .character-book .book-entry h3 {
+  font-family: var(--showdown-pixel);
+  font-weight: 400;
+  letter-spacing: .015em;
+  text-transform: uppercase;
+}
+#showdown-camp .outpost-saloon .book-details > summary {
+  color: #553322;
+  font: 400 clamp(13px, 1.3vw, 20px)/1.05 var(--showdown-pixel);
+  text-transform: uppercase;
+  text-shadow: none;
+}
+#showdown-camp .outpost-saloon .book-details > summary::marker { color: #71512c; }
+.saloon-book-dock .character-book .book-index :focus-visible {
+  outline: 2px solid var(--saloon-gold);
+  outline-offset: -3px;
+}
+
 dialog.outpost-saloon .saloon-table-rail {
   display: flex;
   justify-content: center;
-  flex: none;
-  border-top: 3px double #916e47;
-  background: #2b1e1a;
-  padding: 2px 4px;
+  gap: clamp(3px, .5vw, 8px);
+  padding: 4px 5px;
 }
-dialog.outpost-saloon .saloon-table-rail :is(button,a) {
-  flex: 0 1 145px;
-  position: relative;
-}
-.saloon-table-rail > * + *::before {
-  position: absolute; content: ""; left: 0; width: 1px; height: 1em; background: #776043;
-}
-.saloon-booth [data-saloon-page="journal"] { display: grid; place-content: center; }
-.saloon-journal-index { display: grid; min-width: min(63vw, 390px); gap: 2px; padding: 8px 0; border-block: 3px double #9e7951; }
-.saloon-journal-index button {
-  min-height: 48px; padding: 8px 13px; border: 0; border-bottom: 1px solid #644936;
-  background: #281d1be8; color: var(--saloon-cream); font: 700 1.05rem var(--frontier-display); text-align: left; cursor: pointer;
-}
-.saloon-journal-index button::after { content: "›"; float: right; color: var(--saloon-gold); }
-.saloon-booth > :is([data-saloon-page="shift"],[data-saloon-page="ruling"],[data-saloon-page="rules"],[data-saloon-page="arena"]) { overflow: auto; overscroll-behavior: contain; }
-.saloon-booth > [data-saloon-page="poker"] { padding: 0; }
-.saloon-booth iframe { display: block; width: 100%; height: 100%; border: 0; }
-@media (max-width: 620px), (max-height: 505px) {
-  dialog.outpost-saloon { width: 100%; height: 100vh; height: 100dvh; border: 0; box-shadow: none; }
-  dialog.outpost-saloon > .saloon-rail { min-height: 44px; padding: 0 4px; border-width: 1px; }
-  .saloon-booth > [data-saloon-page] { padding: 4px; }
-  dialog.outpost-saloon .saloon-table-rail { border-width: 1px; padding: 0 max(2px, env(safe-area-inset-right)) env(safe-area-inset-bottom); }
-  .saloon-book-dock > dialog.character-book[open] { width: 100%; }
-}
-@media (max-height: 500px) and (min-width: 620px) {
-  dialog.outpost-saloon { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
-  .saloon-booth > [data-saloon-page="home"] { padding-block: 1px; }
+dialog.outpost-saloon .saloon-table-rail :is(button,a) { flex: 0 1 178px; }
+dialog.outpost-saloon .saloon-table-rail [data-saloon-show="table"] {
+  border-color: #d8a562;
+  color: #fff1c7;
+  background: linear-gradient(#653b69, #2d1834 75%, #221521);
 }
 
-#showdown-camp .outpost-saloon .character-book .book-index h2 {
-  color: var(--ink);
-  font: 800 clamp(1.4rem, 3vw, 2.25rem)/1.05 var(--book-serif);
-  text-shadow: 0 1px #ffebbc;
+.saloon-booth [data-saloon-page="journal"] { display: grid; place-content: center; }
+.saloon-journal-index {
+  --frame-accent: var(--saloon-gold);
+  display: grid;
+  inline-size: min(86vw, 550px);
+  box-sizing: border-box;
+  gap: clamp(5px, .9dvh, 9px);
+  padding: clamp(6px, 1vw, 14px);
+  border: 1px solid var(--showdown-copper);
+  background: var(--showdown-corners), var(--showdown-panel);
+  background-repeat: no-repeat;
+  box-shadow: var(--showdown-trim);
 }
-#showdown-camp .outpost-saloon .book-details > summary { color: #583e25; text-shadow: none; }
-#showdown-camp .outpost-saloon .book-details > summary::marker { color: #71512c; }
+.saloon-journal-index button {
+  min-block-size: clamp(44px, 7dvh, 66px);
+  padding: 6px 13px;
+  border: 1px solid var(--showdown-copper);
+  background: var(--saloon-tile);
+  color: var(--saloon-cream);
+  font: 400 clamp(18px, 2.5vw, 34px)/1 var(--showdown-pixel);
+  text-transform: uppercase;
+  text-shadow: 1px 2px var(--showdown-shadow);
+  text-align: left;
+  cursor: pointer;
+}
+.saloon-journal-index button::after { content: "›"; float: right; color: var(--saloon-gold); }
+.saloon-booth > :is([data-saloon-page="shift"],[data-saloon-page="ruling"],[data-saloon-page="rules"],[data-saloon-page="arena"]) {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.saloon-booth > [data-saloon-page="poker"] { padding: 0; }
+.saloon-booth iframe { display: block; width: 100%; height: 100%; border: 0; }
+
 .character-book .book-entry:not(:has(.book-details[open])) > h3 {
   position: absolute; inline-size: 1px; block-size: 1px;
   margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
@@ -152,7 +305,7 @@ dialog.outpost-saloon .saloon-table-rail :is(button,a) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #3a2929;
+  background: var(--saloon-tile);
 }
 .saloon-billy-table :is([data-shot-card], [data-reply], .saloon-horseman) > .sd-card-art {
   position: absolute; inset: 0; z-index: -2;
@@ -160,21 +313,34 @@ dialog.outpost-saloon .saloon-table-rail :is(button,a) {
 }
 .saloon-billy-table :is([data-shot-card], [data-reply], .saloon-horseman)::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(0deg, #1e1417ed, #1e141760 34%, transparent 62%);
+  background: linear-gradient(0deg, #180e1cee, #21132055 35%, transparent 62%);
 }
 .saloon-booth [data-saloon-page="forge"]:has(.forge-extras[open]),
 .saloon-booth [data-saloon-page="table"]:has(.saloon-bot-finish[open]) { overflow: auto; }
+
 @media (max-width: 610px) {
-  #showdown-camp .outpost-saloon .character-book .book-index h2 { font-size: 1.35rem; }
   .character-book .book-moves button { font-size: .78rem; }
 }
-
-#showdown-camp .outpost-saloon > .saloon-rail {
-  background: var(--showdown-panel);
-  border-color: var(--showdown-copper);
+@media (max-width: 830px) {
+  .saloon-rail::before { content: none; }
 }
-#showdown-camp .outpost-saloon > .saloon-rail h2,
-#showdown-camp .outpost-saloon .saloon-rail button {
-  font-family: var(--showdown-pixel);
-  font-weight: 400;
+@media (max-width: 620px), (max-height: 505px) {
+  dialog.outpost-saloon {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    gap: 3px;
+    padding: 3px max(3px, env(safe-area-inset-right)) max(3px, env(safe-area-inset-bottom)) max(3px, env(safe-area-inset-left));
+    border: 0;
+    box-shadow: none;
+  }
+  dialog.outpost-saloon > .saloon-rail { min-block-size: 46px; padding: 0 3px; }
+  #showdown-camp .outpost-saloon > .saloon-rail h2 { font-size: clamp(19px, 4.6vw, 25px); padding-inline: .3em; }
+  .saloon-booth > [data-saloon-page] { padding: 4px; }
+  dialog.outpost-saloon .saloon-table-rail { padding: 0 2px; }
+  .saloon-book-dock > dialog.character-book[open] { width: 100%; }
+}
+@media (max-height: 500px) and (min-width: 620px) {
+  .saloon-booth > [data-saloon-page="home"] { padding-block: 1px; }
+  .saloon-book-dock .character-book .book-index h2 { min-block-size: 0; }
 }
