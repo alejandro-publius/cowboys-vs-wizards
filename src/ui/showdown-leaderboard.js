@@ -18,7 +18,7 @@ export function mountLeaderboard(board, playtest, {campaign, writeCamp, onDuel})
       <p data-challenge-score></p><p data-challenge-comparison></p>
       <p data-challenge-start tabindex="-1" hidden></p>
       <button type="button" data-play-challenge hidden>Play this challenge</button>
-      <small>Players use their own campaign decks and bonuses.</small>
+      <small>Uses your campaign deck and bonuses.</small>
     </section>
     <p id="camp-leaderboard-empty">Win a campaign duel to post your first score.</p>
     <div id="camp-leaderboard-results" hidden>

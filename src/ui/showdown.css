@@ -99,6 +99,7 @@
 #camp-leaderboard [data-challenge-link] { width: 100%; box-sizing: border-box; }
 #camp-leaderboard .leaderboard-challenge { padding: .75rem; border-inline-start: 3px solid currentColor; }
 #camp-leaderboard .leaderboard-challenge p { margin-block: .4rem; }
+#camp-leaderboard .leaderboard-challenge small { display: block; margin-block-start: .4rem; }
 /* The practice deal links are a row of short links: give each a 44 px tall hit area without restyling the link. */
 #camp-practice .sd-row a, #camp-even-fight a, #ledger-even-fight a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .25rem; }
 #sd-curtain { display: grid; gap: 1rem; justify-items: start; padding: 3rem 0; font-size: 1.15rem; }
