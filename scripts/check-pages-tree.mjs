@@ -7,7 +7,7 @@
 //   - build.json, /index.html and the /3d/ alias pass scripts/verify-build-identity.mjs, which
 //     hashes the served bytes; with --commit the manifest must name that commit
 //   - the tree holds exactly index.html, build.json, graybox/index.html, showdown/index.html,
-//     3d/index.html, replay/index.html, showdown-trailer.mp4, the credited battlefield music,
+//     3d/index.html, replay/index.html, showdown-trailer.mp4, the One Point player and its assets, the credited battlefield music,
 //     and the six Boot Hill Poker browser files under poker/ (index.html with inline
 //     CSS, app.js, controls.js, render.js, engine.js and the shared RNG): no other script file, model, image, video or
 //     wasm, nothing from the retired 3D lane build, and no poker CLI or tests
@@ -77,7 +77,8 @@ const outDir = path.resolve(root, option("--out-dir", arcScreenshots ? ".artifac
   : replayOnly ? ".artifacts/replay-inspector" : ".artifacts/pages-tree"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const types = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary",
-  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".css": "text/css"};
+  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".css": "text/css",
+  ".vtt": "text/vtt", ".woff2": "font/woff2", ".pdf": "application/pdf", ".md": "text/plain; charset=utf-8"};
 const report = {dir: path.relative(root, dir), basePath: BASE_PATH, checks: [], errors: []};
 const check = (name, detail) => { report.checks.push({name, ...(detail === undefined ? {} : {detail})}); console.log(`ok - ${name}`); };
 
@@ -152,8 +153,12 @@ async function checkStagedTree() {
   const files = entries.filter((e) => e.isFile()).map((e) => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join("/")).sort();
   const recordings = Object.values(battlefieldTracks).flat().flatMap(track => track.loop ? [track.id, track.loop] : [track.id]);
   const music = ["CREDITS.txt", "tracks.json", ...recordings.map(id => id + ".mp3")];
+  const onePoint = "docs/submission/one-point/";
+  const playerFiles = ["index.html", "One_Point_Landscape.mp4", "One_Point_Portrait.mp4", "One_Point_Landscape.webp",
+    "One_Point_Portrait.webp", "One_Point.en.vtt", "One_Point_Prompt.pdf", "One_Point_Prompt.md"].map(name => onePoint + name);
+  playerFiles.push("assets/fonts/mek-sans/MEKSans-Regular.woff2");
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
-    ...music.map(name => `music/${name}`), ...POKER_FILES.map((name) => `poker/${name}`),
+    ...music.map(name => `music/${name}`), ...playerFiles, ...POKER_FILES.map((name) => `poker/${name}`),
     "replay/index.html", "showdown-trailer.mp4", "showdown/index.html"].sort(), "staged files");
   for (const name of music) {
     const served = await get(`music/${name}`);
@@ -167,6 +172,12 @@ async function checkStagedTree() {
   assert.ok(trailer.bytes.equals(await readFile(path.join(root, "docs/media/showdown-trailer.mp4"))), "the served trailer matches the master");
   assert.equal(trailer.bytes.toString("ascii", 4, 8), "ftyp", "MP4 container");
   check("the gameplay trailer is available separately from the game");
+  for (const file of playerFiles) {
+    const served = await get(file === onePoint + "index.html" ? onePoint : file);
+    assert.equal(served.status, 200, file);
+    assert.ok(served.bytes.equals(await readFile(path.join(root, file))), file + " matches its source");
+  }
+  check("the One Point review URL serves the player, both edits, posters, English captions, font and prompt files");
   assert.equal((await get("3d", "manual")).location, `${BASE_PATH}3d/`, "/3d redirects to /3d/");
   const showdown = await get("showdown/");
   assert.equal(showdown.status, 200);
