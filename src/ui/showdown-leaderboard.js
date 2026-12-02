@@ -43,7 +43,8 @@ export function mountLeaderboard(board, playtest, {campaign, writeCamp, onDuel})
   const status = board.querySelector("[data-challenge-status]");
   const startNote = board.querySelector("[data-challenge-start]");
   const play = board.querySelector("[data-play-challenge]");
-  const challenge = readChallenge(new URL(window.location.href));
+  let challengeAddress;
+  let challenge;
   let groups = [];
   let expanded = false;
 
@@ -69,6 +70,8 @@ export function mountLeaderboard(board, playtest, {campaign, writeCamp, onDuel})
   }
 
   function refresh() {
+    challengeAddress = window.location.href;
+    challenge = readChallenge(new URL(challengeAddress));
     const previous = groups[select.selectedIndex];
     groups = leaderboard(playtest.entries());
     select.replaceChildren(...groups.map((group, index) => new Option(
@@ -80,8 +83,8 @@ export function mountLeaderboard(board, playtest, {campaign, writeCamp, onDuel})
     else expanded = false;
     empty.hidden = groups.length > 0;
     results.hidden = groups.length === 0;
+    board.querySelector(".leaderboard-challenge").hidden = !challenge;
     if (challenge) {
-      board.querySelector(".leaderboard-challenge").hidden = false;
       board.querySelector("[data-challenge-score]").textContent =
         `${challenge.name} · ${challenge.turns} ${challenge.turns === 1 ? "turn" : "turns"} reported · Seed ${challenge.seed} · Build ${challenge.build}`;
       const best = personalChallengeBest(groups, challenge);
@@ -117,11 +120,13 @@ export function mountLeaderboard(board, playtest, {campaign, writeCamp, onDuel})
   // and recheck before the normal Camp start, which deals the link's seed from the page address.
   play.addEventListener("click", () => writeCamp(() => {
     if (!play.getClientRects().length) return; // the Camp was left while another tab held the save
+    if (!challenge || window.location.href !== challengeAddress) return refresh();
     campaign.refresh();
     if (challengeProblem(challenge, PAGE_BUILD, campaign.progress()) === null) return onDuel(challenge.duel, {});
     refresh();
     startNote.focus();
   }));
+  window.addEventListener("hashchange", refresh);
   board.addEventListener("toggle", () => { if (board.open) refresh(); });
   window.addEventListener("storage", event => {
     if (board.open && (event.key === PLAYTEST_KEY || event.key === null)) refresh();

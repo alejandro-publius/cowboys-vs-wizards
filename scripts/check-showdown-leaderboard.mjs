@@ -147,6 +147,7 @@ async function checkChallengeStart({dir, link, pageBuild, open, evaluate, wait, 
   const reason = () => evaluate('document.querySelector("[data-challenge-start]").innerText');
   async function receive(stored, challenge = score) {
     await evaluate(writeStore(stored));
+    await open(dir + "?menu=1"); // Load a fresh visitor from this stored career.
     const url = new URL(challengeLink(link, challenge));
     await open(dir + url.search + url.hash);
     await wait(visible);
@@ -156,6 +157,13 @@ async function checkChallengeStart({dir, link, pageBuild, open, evaluate, wait, 
   assert.equal(await evaluate(enabled), false, "an archived score can be compared without starting it on a different build");
   assert.match(await reason(), /build 000000000000/i);
   if (pageBuild === score.build) {
+    // Same document and seed, different score fragment, as when following a second link in the same tab.
+    await open(dir + link.search + link.hash);
+    await wait(enabled);
+    assert.match(await evaluate('document.querySelector("[data-challenge-score]").textContent'), new RegExp(score.build));
+    await open(dir + link.search + "#score=invalid");
+    await wait(`!(${visible})`);
+    assert.deepEqual(await evaluate(readStore), fresh);
     await receive([null, CAREER]);
     assert.equal(await evaluate(enabled), false, "a later Trail stop cannot launch a shared Boot Hill duel");
     assert.match(await reason(), /Boot Hill is already won/);
