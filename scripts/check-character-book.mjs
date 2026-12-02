@@ -140,6 +140,30 @@ async function checkPracticeFace({click, evaluate, wait}, id) {
   await wait(`document.querySelector('.character-book[open] .book-portrait[aria-pressed=true]')?.dataset.id === "${id}"`);
 }
 
+// Portrait places the notes beside the card. Short landscape screens have a dedicated sidebar.
+export async function checkLandscapeBookNotes({open, click, evaluate, wait}, width) {
+  await open("?book=1");
+  await wait("document.querySelector('.character-book[open] .book-details > summary')?.checkVisibility()");
+  await click(".character-book .book-details > summary");
+  await wait("document.querySelector('.book-details[open] .book-notes')?.checkVisibility()");
+  const layout = await evaluate(`(() => {
+    const notes = document.querySelector(".character-book .book-notes");
+    const box = notes.getBoundingClientRect();
+    const sidebar = notes.closest(".book-entry").getBoundingClientRect();
+    const tabs = document.querySelector(".character-book .book-tabs").getBoundingClientRect();
+    const index = document.querySelector(".character-book .book-grid").getBoundingClientRect();
+    return {notes: Math.round(box.width), sidebar: Math.round(sidebar.width), index: Math.round(index.width),
+      columnsFit: tabs.right <= index.left + 1 && index.right <= sidebar.left + 1 && index.width > sidebar.width,
+      fitsText: notes.scrollWidth <= notes.clientWidth + 1,
+      onScreen: box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight};
+  })()`);
+  assert.ok(layout.notes >= layout.sidebar * .85,
+    `${width}px landscape: open notes occupy ${layout.notes}px of the ${layout.sidebar}px character sidebar`);
+  assert.ok(layout.columnsFit, `${width}px landscape: the roster has the wide middle column between the tabs and the details`);
+  assert.ok(layout.fitsText && layout.onScreen, `${width}px landscape: all detail columns fit and the notes stay on screen`);
+  return layout;
+}
+
 // Play the staged book through its pages and launchers, including a troop a new player does not own.
 export async function checkCharacterBook({open, click, press, evaluate, wait}) {
   await open("?menu=1");

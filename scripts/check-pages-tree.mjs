@@ -49,7 +49,7 @@ import {createServer} from "node:http";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {verifyLive} from "./verify-build-identity.mjs";
-import {checkCharacterBook} from "./check-character-book.mjs";
+import {checkCharacterBook, checkLandscapeBookNotes} from "./check-character-book.mjs";
 import {checkTitleArt} from "./check-title-art.mjs";
 import {checkWantedCollection} from "./check-wanted-collection.mjs";
 import {checkReplayInspector} from "../apps/replay-inspector/browser-check.mjs";
@@ -382,14 +382,19 @@ async function browserChecks() {
           assert.ok(await visibleWithoutScroll(`[data-arc="${arc}"]`), `${width} x ${height}: ${arc} fits on the first screen`);
         }
         await capture(name);
-        if (width === 1440) {
+        for (const [motion, colors, poster] of [
+          ["no-preference", "none", "--ag-sundown-loop"],
+          ["reduce", "none", "--ag-arc-art"],
+          ["no-preference", "active", "--ag-arc-art"],
+          ["no-preference", "none", "--ag-sundown-loop"],
+        ]) {
           await send("Emulation.setEmulatedMedia", {features: [
-            {name: "prefers-reduced-motion", value: "no-preference"}, {name: "forced-colors", value: "none"},
+            {name: "prefers-reduced-motion", value: motion}, {name: "forced-colors", value: colors},
           ]});
-          assert.ok(await arcPosterUses("--ag-sundown-loop"), "Sundown Mesa opens with the moving poster");
-          await send("Emulation.setEmulatedMedia", {features: [{name: "prefers-reduced-motion", value: "reduce"}]});
-          assert.ok(await arcPosterUses("--ag-arc-art"), "reduced motion restores the original illustration");
-          await send("Emulation.setEmulatedMedia", {features: []});
+          assert.ok(await arcPosterUses(poster), `${width} x ${height}: Sundown Mesa respects ${motion} motion and ${colors} forced colors`);
+        }
+        await send("Emulation.setEmulatedMedia", {features: []});
+        if (width === 1440) {
           await pressSeen(frostcrown);
           assert.ok(await arcPosterUses("--ag-arc-art"), "Frostcrown keeps its own still illustration");
           await pressSeen(".ag-arc-preview-toggle");
@@ -625,6 +630,14 @@ async function browserChecks() {
     }
     clean();
     check("The field guide opens every painted card, shows its rules and tribute cost, and returns from a replay to the selected entry");
+    for (const [width, height] of [[667, 375], [844, 390]]) {
+      await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: true});
+      const layout = await checkLandscapeBookNotes({open, click, evaluate, wait}, width);
+      await click(".character-book .book-details > summary");
+      await wait("!document.querySelector('.character-book .book-details').open");
+      clean();
+      check(`${width} x ${height}: opening Character Book details uses the landscape sidebar`, layout);
+    }
 
     await send("Storage.clearDataForOrigin", {origin: new URL(site).origin, storageTypes: "all"});
     await send("Emulation.setDeviceMetricsOverride", {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
