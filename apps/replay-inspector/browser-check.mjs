@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
+import {gunzipSync} from "node:zlib";
 import {record} from "../../scripts/billy-replay-engine.mjs";
 import {EVENTS} from "../../src/game/showdown/contract.js";
 
@@ -15,6 +16,46 @@ function checkSeat(view) {
   assert.ok(!("seed" in view));
   for (const side of ["cowboy", "wizard"]) assert.ok(!("deck" in view.sides[side]));
   for (const zone of ["hand", "traps"]) assert.ok(!(zone in view.sides.wizard));
+}
+
+async function checkBalanceLab({open, evaluate, wait, activateByKey, send}, recorded) {
+  const resultVisible = "document.querySelector('#lab-result')?.hidden === false";
+  await open("replay/?lab=showdown");
+  await activateByKey("#lab-form button");
+  await wait(resultVisible);
+  await activateByKey("#lab-example a");
+  await wait("document.querySelector('#source-name')?.textContent === 'Seed 726421019 · Cowboy first'");
+  assert.deepEqual(await evaluate("window.showdownReplayComparison"), recorded,
+    "a newly simulated duel reproduces every move and both outcomes of the pinned fixture");
+
+  const displayedPairs = () => evaluate(`Array.from(document.querySelectorAll('.lab-pairs tbody tr'), row =>
+    Array.from(row.cells, cell => cell.textContent.toLowerCase().replace(/^(cowboy|wizard)s$/, '$1')))`);
+  const archive = gunzipSync(readFileSync(new URL("../../docs/evidence/billy-seat-audit/outcomes.csv.gz", import.meta.url)));
+  const expected = archive.toString("utf8").split("\n").slice(1, 33).map(line => line.split(",").slice(0, 4));
+  await open("replay/?lab=showdown&seed=901010000");
+  await wait(resultVisible);
+  assert.deepEqual(await displayedPairs(), expected, "both opening seats match the archived Billy audit on all 16 seeds");
+  assert.equal(await evaluate("document.querySelector('#lab-finding').textContent"), "5 of 32 matchups changed winner");
+
+  await open("replay/?lab=poker&seed=501");
+  await wait(resultVisible);
+  const poker = JSON.parse(execFileSync(process.execPath, ["experiments/boot-hill-poker/balance-evidence.mjs", "standard"],
+    {cwd: root, encoding: "utf8"})).holdout.slice(0, 32);
+  assert.deepEqual(await displayedPairs(), poker.map(row =>
+    [String(row.seed), row.first, row.baseline.winner, row.candidate.winner]), "Poker matches its CLI producer row for row");
+  const firstChange = poker.find(row => row.baseline.winner !== row.candidate.winner);
+  const hand = new URL(await evaluate("document.querySelector('#lab-example a').href"));
+  assert.ok(hand.pathname.endsWith("/poker/"));
+  assert.equal(hand.searchParams.get("seed"), String(firstChange.seed));
+  assert.equal(hand.searchParams.get("first"), firstChange.first);
+  await send("Emulation.setDeviceMetricsOverride", {width: 375, height: 667, deviceScaleFactor: 1, mobile: true});
+  assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"), "the comparison fits a phone viewport");
+  await send("Emulation.setDeviceMetricsOverride", {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
+
+  await open("replay/?lab=showdown&seed=4294967295");
+  await wait("document.querySelector('#lab-status')?.textContent.includes('4294967280')");
+  assert.ok(await evaluate("document.querySelector('#lab-result').hidden && !document.querySelector('#lab-seed').disabled"),
+    "a batch that would wrap around the 32-bit seeds can be corrected");
 }
 
 export async function checkReplayInspector({open, evaluate, wait, send, press, tabTo, activateByKey, axTree, requests}) {
@@ -119,5 +160,6 @@ export async function checkReplayInspector({open, evaluate, wait, send, press, t
   await wait("document.querySelector('#pending-file')?.hidden === false && window.showdownReplayComparison === null");
   await activateByKey("#restore");
   await wait(`location.hash === '#move=${move}' && !document.querySelector('#comparison').hidden`);
+  await checkBalanceLab({open, evaluate, wait, activateByKey, send}, result);
   return {firstDivergence: result.firstDivergence, move, ...outcomes};
 }
