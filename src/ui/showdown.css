@@ -95,7 +95,7 @@
 #camp-leaderboard-group { max-width: 100%; min-height: 44px; font: inherit; }
 #camp-leaderboard-results table { width: 100%; margin-block: .75rem; font-variant-numeric: tabular-nums; }
 #camp-leaderboard-results caption { text-align: left; font-weight: bold; padding-block: .4rem; }
-#camp-leaderboard-results button { min-height: 44px; }
+#camp-leaderboard-results button, #camp-leaderboard [data-play-challenge] { min-height: 44px; }
 #camp-leaderboard [data-challenge-link] { width: 100%; box-sizing: border-box; }
 #camp-leaderboard .leaderboard-challenge { padding: .75rem; border-inline-start: 3px solid currentColor; }
 #camp-leaderboard .leaderboard-challenge p { margin-block: .4rem; }

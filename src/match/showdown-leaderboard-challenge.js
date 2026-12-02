@@ -1,4 +1,5 @@
 import {isCareerDuelId} from "../game/showdown/leaderboard.js";
+import {duelFor, duelList} from "../game/showdown/progress.js";
 import {isDealSeed} from "../game/showdown/seed.js";
 import {buildLabel} from "./showdown-playtest.js";
 
@@ -41,6 +42,19 @@ export function readChallenge(url) {
   const score = {duel, name, build, seed, turns};
   const seeds = url.searchParams.getAll("seed");
   return shareable(score) && seeds.length === 1 && seeds[0] === String(seed) ? score : null;
+}
+
+// Why the normal Camp start cannot play this challenge now, or null when it can: the link's released build, then its
+// exact duel id and encounter name open in this save, then no card waiting on offer. Every Trail stop logs as "trail"
+// and a bounty's hunts share one id, so only the name the start gives the duel tells them apart.
+export function challengeProblem(challenge, build, save) {
+  if (build !== challenge.build) return `This challenge is for build ${challenge.build}. This game is ${build ? `build ${build}` : "an unrecorded build"}.`;
+  const duel = duelFor({...save, offer: null}, challenge.duel); // an unclaimed card only delays the start
+  if (duel?.name === challenge.name) return save.offer ? "Choose your reward in Camp first." : null;
+  const entry = duelList(save).find((each) => each.id === challenge.duel && (each.kind !== "trail" || each.name === challenge.name));
+  const state = !entry ? `This game has no encounter named ${challenge.name}.`
+    : entry.state === "locked" ? `${entry.name} is still locked.` : entry.state === "won" ? `${entry.name} is already won.` : "";
+  return [state, duel && `This save is at ${duel.name}.`].filter(Boolean).join(" ") || "This encounter is unavailable in this save.";
 }
 
 export function personalChallengeBest(groups, challenge) {
