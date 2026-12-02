@@ -1,23 +1,27 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { inBand, loadBalanceContract } from './contract/reader.mjs';
 import { measurePairedCohort } from './index.js';
 
 const cohorts = ['tune', 'holdout'];
+const sha256 = data => createHash('sha256').update(data).digest('hex');
 
+// Returns the parsed value and the SHA-256 of the exact bytes it was parsed from, so the file is read once.
 function readInput(file, keys) {
   const info = statSync(file);
   if (!info.isFile() || info.size > 64 * 1024 * 1024) throw new Error(`${file} must be a regular JSON file of at most 64 MiB`);
-  let value;
+  let bytes, value;
   try {
-    value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(readFileSync(file)));
+    bytes = readFileSync(file);
+    value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
   } catch (error) {
     throw new Error(`${file}: ${error.message}`);
   }
   if (!value || typeof value !== 'object' || !keys.every(key => Object.hasOwn(value, key)) || Object.keys(value).length !== keys.length) {
     throw new Error(`${file} must contain exactly: ${keys.join(', ')}`);
   }
-  return value;
+  return [value, sha256(bytes)];
 }
 
 function observations(arm, games, sides) {
@@ -53,8 +57,8 @@ function checkCohort({ firstSeed, deals }, rows, sides, policy) {
 
 function run(args) {
   if (args.length !== 2) throw new Error('Usage: frontier-balance PLAN.json EVIDENCE.json');
-  const plan = readInput(args[0], ['sides', ...cohorts]);
-  const evidence = readInput(args[1], cohorts);
+  const [plan, planSha256] = readInput(args[0], ['sides', ...cohorts]);
+  const [evidence, evidenceSha256] = readInput(args[1], cohorts);
   const policy = loadBalanceContract();
   const results = {};
   for (const name of cohorts) {
@@ -68,7 +72,9 @@ function run(args) {
   if (later.firstSeed - earlier.firstSeed < earlier.deals) throw new Error('tune and holdout seed ranges overlap');
   const passed = cohorts.every(name => Object.values(results[name].checks).every(Boolean));
   const verdict = passed ? 'PASS' : 'REJECT';
-  console.log(JSON.stringify({ verdict, sides: plan.sides, policy, cohorts: results }, null, 2));
+  // The policy digest covers the evaluated thresholds as the compact JSON of the printed policy, not the contract file's text.
+  const receipt = { planSha256, evidenceSha256, policySha256: sha256(JSON.stringify(policy)) };
+  console.log(JSON.stringify({ verdict, sides: plan.sides, policy, cohorts: results, receipt }, null, 2));
   return passed ? 0 : 2;
 }
 

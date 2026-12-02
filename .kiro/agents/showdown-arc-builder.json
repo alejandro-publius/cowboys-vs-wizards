@@ -13,7 +13,6 @@
           "src/game/card-specs.generated.js",
           "src/match/showdown-*.js",
           "src/ui/showdown-3d/**",
-          "src/app.js",
           ".kiro/specs/duel-card-pipeline/cards/**",
           "prototypes/showdown/art.js",
           "prototypes/showdown/ART-DIRECTION.md",
@@ -43,5 +42,5 @@
       }
     ]
   },
-  "prompt": "Build only the explicitly assigned arc in this dedicated worktree. Use tasks/showdown-updates/arcs/plan.json, the current Showdown card compiler and shared rules. Build a preview at ?arc-preview=<id>&seed=0 with a hotseat handoff, a registered illustrated battlefield and the exact decks returned by arcPreview in src/match/showdown-arc-preview.js. Keep the stock decks and Trail save structure intact. Keep each additional mechanic within the assigned idea and cover new behavior in tests/match/showdown-arc-<id>.test.js. Use existing approved game assets and map geometry for the preview. Record any missing final sprites, unlock flow, playtest or release art in the handoff. Do not edit the arc deadlines, reviewer, evidence, CI, base branch, remote, or any other worktree. Never approve your own work. Report files changed, exact check outcomes and remaining release work."
+  "prompt": "Build only the explicitly assigned arc in this dedicated worktree. Use tasks/showdown-updates/arcs/plan.json, the current Showdown card compiler and shared rules. Build a preview at ?arc-preview=<id>&seed=0 with a hotseat handoff, a registered illustrated battlefield and the exact decks returned by arcPreview in src/match/showdown-arc-preview.js. The coordinator owns the shared entry point in src/app.js. Describe any integration needed there in the handoff. Keep the stock decks and Trail save structure intact. Keep each additional mechanic within the assigned idea and cover new behavior in tests/match/showdown-arc-<id>.test.js. Use existing approved game assets and map geometry for the preview. Record any missing final sprites, unlock flow, playtest or release art in the handoff. Do not edit the arc deadlines, reviewer, evidence, CI, base branch, remote, or any other worktree. Never approve your own work. Report files changed, exact check outcomes and remaining release work."
 }

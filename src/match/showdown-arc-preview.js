@@ -1,8 +1,8 @@
-import {TYPES} from "../game/showdown/cards.js";
+import {PLAYTEST_TYPES} from "../game/showdown/cards.js";
 import {EVEN_FIGHT_DECKS} from "../game/showdown/rules.js";
 import arcs from "../../tasks/showdown-updates/arcs/plan.json" with {type: "json"};
 
-export function arcDecks(cards, stock = EVEN_FIGHT_DECKS, types = TYPES) {
+export function arcDecks(cards, stock = EVEN_FIGHT_DECKS, types = PLAYTEST_TYPES) {
   const decks = structuredClone(stock);
   for (const {id, replaces, kind} of cards) {
     if (!Object.hasOwn(types, id)) throw new Error(`card ${id} is absent from the catalog`);
@@ -22,8 +22,14 @@ export function arcDecks(cards, stock = EVEN_FIGHT_DECKS, types = TYPES) {
 // Preview uses the same fixed decks that the release review simulates.
 export function arcPreview(id) {
   const arc = arcs.find(entry => entry.id === id);
-  if (!arc || !arc.cards.every(card => Object.hasOwn(TYPES, card.id))) return null;
+  if (!arc || !arc.cards.every(card => Object.hasOwn(PLAYTEST_TYPES, card.id) &&
+    (!PLAYTEST_TYPES[card.id].previewArc || PLAYTEST_TYPES[card.id].previewArc === id))) return null;
   return {name: arc.name, battlefield: arc.id, options: {evenFight: true, decks: arcDecks(arc.cards)}};
+}
+
+export function arcPreviewFromQuery(query) {
+  const otherRoutes = ["turn", "outrider", "practice", "wizard", "lesson", "saloon", "replay", "room", "book", "even-fight", "board", "atlas", "gallery"];
+  return otherRoutes.some(key => query.has(key)) ? null : arcPreview(query.get("arc-preview"));
 }
 
 export {arcs};

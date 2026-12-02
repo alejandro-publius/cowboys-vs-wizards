@@ -44,8 +44,6 @@ export const SHOWDOWN_SPECS = [
   {"type":"cowboy-bear-trap","side":"cowboy","name":"Bear Trap","kind":"trap","showdownOnly":true,"rarity":"uncommon","effect":"snare"},
   {"type":"cowboy-six-shooter","side":"cowboy","name":"Six-Shooter","kind":"gear","showdownOnly":true,"rarity":"uncommon","effect":"sixshooter"},
   {"type":"cowboy-sheriffs-office","side":"cowboy","name":"Sheriff's Office","kind":"location","showdownOnly":true,"rarity":"rare","effect":"office"},
-  {"type":"cowboy-switchman","side":"cowboy","name":"Switchman","kind":"troop","stars":3,"attack":1,"health":2,"showdownOnly":true,"rarity":"legendary","tag":"Lawman","keys":["quickdraw"]},
-  {"type":"cowboy-boiler-plate","side":"cowboy","name":"Boiler Plate","kind":"gear","showdownOnly":true,"rarity":"legendary","effect":"bonearmor"},
   {"type":"wizard-bone-wall","side":"wizard","name":"Bone Wall","kind":"troop","stars":3,"attack":0,"health":4,"showdownOnly":true,"rarity":"common","tag":"Undead","keys":["guard"]},
   {"type":"wizard-raven-familiar","side":"wizard","name":"Raven Familiar","kind":"troop","stars":2,"attack":1,"health":1,"showdownOnly":true,"rarity":"common","tag":"Beast","keys":["scout"]},
   {"type":"wizard-headless-horseman","side":"wizard","name":"Headless Horseman","kind":"troop","stars":5,"attack":2,"health":3,"showdownOnly":true,"rarity":"rare","tag":"Undead","keys":["ride"]},
@@ -55,5 +53,11 @@ export const SHOWDOWN_SPECS = [
   {"type":"wizard-bone-armor","side":"wizard","name":"Bone Armor","kind":"gear","showdownOnly":true,"rarity":"uncommon","effect":"bonearmor"},
   {"type":"wizard-boneyard","side":"wizard","name":"Boneyard","kind":"location","showdownOnly":true,"rarity":"rare","effect":"boneyard"},
   {"type":"wizard-golden-ward","side":"wizard","name":"Golden Ward","kind":"spell","showdownOnly":true,"rarity":"rare","effect":"ward"},
-  {"type":"wizard-whiteout-conductor","side":"wizard","name":"Whiteout Conductor","kind":"troop","stars":4,"attack":1,"health":3,"showdownOnly":true,"rarity":"legendary","tag":"Mage","keys":["raise"]},
+];
+
+// Draft cards are playable only in their named arc preview.
+export const ARC_PREVIEW_SPECS = [
+  {"type":"cowboy-switchman","side":"cowboy","name":"Switchman","kind":"troop","stars":3,"attack":1,"health":2,"showdownOnly":true,"previewArc":"frostcrown-divide","rarity":"legendary","tag":"Lawman","keys":["quickdraw"]},
+  {"type":"cowboy-boiler-plate","side":"cowboy","name":"Boiler Plate","kind":"gear","showdownOnly":true,"previewArc":"frostcrown-divide","rarity":"legendary","effect":"bonearmor"},
+  {"type":"wizard-whiteout-conductor","side":"wizard","name":"Whiteout Conductor","kind":"troop","stars":4,"attack":1,"health":3,"showdownOnly":true,"previewArc":"frostcrown-divide","rarity":"legendary","tag":"Mage","keys":["raise"]},
 ];

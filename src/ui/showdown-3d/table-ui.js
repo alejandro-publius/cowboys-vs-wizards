@@ -1,5 +1,6 @@
-import { EFFECTS, KEYWORDS, RARITY, TYPES, typeOf, tributes } from "../../game/showdown/cards.js";
+import { EFFECTS, KEYWORDS, RARITY, cardOf, typeOf, tributes } from "../../game/showdown/cards.js";
 import { portrait as cardArtwork } from "./gallery.js";
+import {arcPortrait} from "./update-arcs.js";
 import { bindAttackForecasts } from "./attack-forecasts.js";
 
 import { FRAMES } from "../card-frames.js";
@@ -74,13 +75,18 @@ function statBadge(stat, text) {
   return badge;
 }
 
-export function paintedFace(type, details = false) {
-  const card = TYPES[type];
+export function paintedFace(type, details = false, battlefield) {
+  const card = cardOf(type);
+  if (card.previewArc && card.previewArc !== battlefield) throw new Error("Missing Showdown illustration: " + type);
   const face = el("span", "table-card-face");
   face.setAttribute("aria-hidden", "true");
   const title = el("span", "table-card-title", card.name);
-  const artwork = cardArtwork(type);
+  const artwork = card.previewArc ? arcPortrait(type) : cardArtwork(type);
   const notes = el("span", "table-card-copy");
+  if (card.previewArc) {
+    artwork?.classList.add("sd-card-art");
+    notes.append(el("span", "table-card-rule", artwork ? "Provisional portrait" : "Art pending"));
+  }
   if (card.kind === "troop") {
     const tags = artwork ?? notes;
     tags.append(el("span", "table-card-kind", card.tag));
@@ -104,26 +110,27 @@ export function paintedFace(type, details = false) {
   return face;
 }
 
-export function paintCardFaces(root, selector, evenFight = false) {
+export function paintCardFaces(root, selector, evenFight = false, battlefield) {
   for (const card of root.querySelectorAll(selector)) {
     if (card.querySelector(".table-card-face")) continue;
     const type = card.dataset.face ?? card.dataset.choose ?? card.dataset.opened ?? typeOf(card.dataset.card);
+    const spec = cardOf(type);
     const inHand = card.dataset.card !== undefined;
     const original = el("span", "table-card-original");
     for (const part of [...card.childNodes]) original.append(part, " ");
     if (inHand) {
       for (const key of original.querySelectorAll(".sd-key[title]")) key.append(". " + key.title);
-      const ruling = handRuling(TYPES[type], evenFight);
+      const ruling = handRuling(spec, evenFight);
       if (ruling) original.append(el("span", "sd-note", ruling));
       original.id = "table-rule-" + card.dataset.card;
-      card.setAttribute("aria-label", "Play " + TYPES[type].name);
+      card.setAttribute("aria-label", "Play " + spec.name);
       card.setAttribute("aria-describedby", original.id);
     } else {
       card.title = original.textContent.replace(/\s+/g, " ").trim();
     }
-    const painted = paintedFace(type, true);
+    const painted = paintedFace(type, true, battlefield);
     card.append(original, painted);
-    card.classList.add("table-card-painted", TYPES[type].rarity);
+    card.classList.add("table-card-painted", spec.rarity);
     card.classList.toggle("table-captured", type.startsWith("cowboy-captured-"));
   }
 }
@@ -247,16 +254,16 @@ export function bindTableUI(root) {
     hand.inert = false;
     table.classList.remove("table-resolved");
     root.classList.remove("table-resolved");
-    if (!goHome.matches("[data-return-wanted], [data-return-book]")) goHome.textContent = "Back to camp";
+    if (!goHome.matches("[data-return-wanted], [data-return-book], [data-return-title]")) goHome.textContent = "Back to camp";
     prompt.textContent = "";
     cover.removeAttribute("title");
     prompt.hidden = turn.hidden = series.hidden = headline.hidden = true;
   }
 
   return {
-    paint(view) {
+    paint(view, battlefield) {
       const ended = Boolean(view.result);
-      paintCardFaces(root, "#sd-hand [data-card], #sd-result [data-choose], #sd-result [data-face]", view.evenFight);
+      paintCardFaces(root, "#sd-hand [data-card], #sd-result [data-choose], #sd-result [data-face]", view.evenFight, battlefield);
       const handCards = [...hand.querySelectorAll("[data-card]")];
       showHandRules(ended ? [] : handCards);
       if (!root.classList.contains("sd-diorama")) return;
@@ -280,7 +287,7 @@ export function bindTableUI(root) {
       headline.textContent = result.querySelector("[data-capture-title]")?.textContent ?? (result.querySelector("[data-choose]")
         ? "Choose a card"
         : (added?.textContent.split(":")[0] ?? status.textContent.split(" · ")[0]));
-      if (!goHome.matches("[data-return-wanted], [data-return-book]")) goHome.textContent = "Camp";
+      if (!goHome.matches("[data-return-wanted], [data-return-book], [data-return-title]")) goHome.textContent = "Camp";
       prompt.textContent = ended ? "" : compactSelectionPrompt(originalPrompt.textContent, view.evenFight);
       prompt.hidden = !prompt.textContent;
       cover.title = cover.hidden || ended ? "" : originalPrompt.textContent;

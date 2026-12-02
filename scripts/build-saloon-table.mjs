@@ -31,6 +31,12 @@ function position(engine, line) {
 export async function buildSaloonTable(options) {
   const scratch = await mkdtemp(join(tmpdir(), "showdown-saloon-"));
   try {
+    // A string define is repeated at every use. Inject one module binding so
+    // the gallery and the animated card faces share the same offline bytes.
+    const {__CVW_DIORAMA_ATLAS__: atlas = '""', ...define} = options.define ?? {};
+    const atlasModule = join(scratch, "card-atlas.mjs");
+    await writeFile(atlasModule, `export const __CVW_DIORAMA_ATLAS__ = ${atlas};\n`);
+    const shared = {...options, define, inject: [...(options.inject ?? []), atlasModule]};
     let urls;
     try {
       urls = prepareEngines(scratch);
@@ -38,7 +44,7 @@ export async function buildSaloonTable(options) {
       // An exported source tree without the historical inputs can still play the normal game.
       if (!error.message.startsWith("Cannot read pinned game inputs.")) throw error;
       console.warn("Saloon duel table unavailable: the pinned Billy rules could not be verified.");
-      return await build(options);
+      return await build(shared);
     }
     const [printed, proposed] = await loadEngines(urls);
     const shot = position(printed, record.baseline);
@@ -51,7 +57,7 @@ export async function buildSaloonTable(options) {
       `export const __CVW_BILLY_TABLE__ = {shot:${JSON.stringify(shot)}, botLevel:${BOT_LEVEL},`,
       "baseline:{applyAction:baseShot,playTurn:baseTurn},candidate:{applyAction:proposedShot,playTurn:proposedTurn,legalActions}};",
     ].join("\n"));
-    return await build({...options, inject: [binding]});
+    return await build({...shared, inject: [...shared.inject, binding]});
   } finally {
     await rm(scratch, {recursive: true, force: true});
   }

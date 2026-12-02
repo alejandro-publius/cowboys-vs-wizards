@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {DECKS, EFFECTS, KEYWORDS, RARITY, TYPES, cardOf, deckIds} from "../../src/game/showdown/cards.js";
+import {DECKS, EFFECTS, KEYWORDS, PLAYTEST_TYPES, RARITY, TYPES, cardOf, deckIds} from "../../src/game/showdown/cards.js";
 import {cardsCsv} from "./export-cards.mjs";
 import {FRAMES, FRAME_BASE, FRAMING, LOOK, MODEL_ORDER, PLACES, STYLE} from "./art.js";
 import {artDirection} from "./export-art.mjs";
@@ -349,10 +349,10 @@ test("the rulebook names every keyword with its exact rule, and every card kind"
 });
 
 test("art direction: every card has a subject, a scene and a cue, and the page is current", () => {
-  assert.deepEqual(Object.keys(LOOK).sort(), Object.keys(TYPES).sort());
+  assert.deepEqual(Object.keys(LOOK).sort(), Object.keys(PLAYTEST_TYPES).sort());
   for (const [type, look] of Object.entries(LOOK)) {
     for (const part of ["subject", "scene", "cue"]) assert.ok(look[part]?.length > 40, `${type} has no ${part}`);
-    assert.ok(FRAMING[TYPES[type].kind], `${type}: no framing for ${TYPES[type].kind}`);
+    assert.ok(FRAMING[PLAYTEST_TYPES[type].kind], `${type}: no framing for ${PLAYTEST_TYPES[type].kind}`);
   }
   // The words go to an image generator: no living artist, studio or other game is named as a style.
   for (const text of [STYLE, FRAME_BASE, ...Object.values(FRAMES), ...Object.values(FRAMING), ...Object.values(PLACES), ...Object.values(LOOK).flatMap((look) => Object.values(look))]) {
@@ -360,6 +360,6 @@ test("art direction: every card has a subject, a scene and a cue, and the page i
   }
   // The model list is every troop except the six that already have a model, each once.
   const modelled = ["cowboy-sheriff", "cowboy-billy", "cowboy-mounted-billy", "wizard-wizard", "wizard-skeleton", "wizard-dragon"];
-  assert.deepEqual([...MODEL_ORDER].sort(), Object.keys(TYPES).filter((type) => TYPES[type].kind === "troop" && !modelled.includes(type)).sort());
+  assert.deepEqual([...MODEL_ORDER].sort(), Object.keys(PLAYTEST_TYPES).filter((type) => PLAYTEST_TYPES[type].kind === "troop" && !modelled.includes(type)).sort());
   assert.equal(readFileSync(new URL("ART-DIRECTION.md", import.meta.url), "utf8"), artDirection(), "run: node prototypes/showdown/export-art.mjs");
 });

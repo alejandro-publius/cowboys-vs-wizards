@@ -75,4 +75,25 @@ npm exec --offline -- frontier-balance plan.json pairs.json
 | 2 | JSON on stdout, `verdict: "REJECT"` | At least one measured check failed. |
 | 1 | `INVALID:` on stderr | The command, input files, pairing or contract could not be validated. |
 
-The report includes `policy` and `cohorts.tune` and `cohorts.holdout` with counts, shares, switched winners and each check. NSB-1 requires both candidate win shares to lie within 45–55%, inclusive, counting draws in the denominator. NSB-2 allows the opener's absolute distance from a 50% win share to grow by at most one percentage point against the paired baseline. The tarball includes the contract at `dist/.kiro/specs/night-shift-balance-contract/requirements.md`. Both thresholds come from the [original requirements on GitHub](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/25dfcf2afef3c03a2046ad8e79cd6f1e6aa9abf2/.kiro/specs/night-shift-balance-contract/requirements.md).
+The report includes `policy` and `cohorts.tune` and `cohorts.holdout` with counts, shares, switched winners and each check. It ends with a `receipt` of its inputs, described below. NSB-1 requires both candidate win shares to lie within 45–55%, inclusive, counting draws in the denominator. NSB-2 allows the opener's absolute distance from a 50% win share to grow by at most one percentage point against the paired baseline. The tarball includes the contract at `dist/.kiro/specs/night-shift-balance-contract/requirements.md`. Both thresholds come from the [original requirements on GitHub](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/25dfcf2afef3c03a2046ad8e79cd6f1e6aa9abf2/.kiro/specs/night-shift-balance-contract/requirements.md).
+
+## Check a report in another repository
+
+The `receipt` holds three SHA-256 digests, each written as 64 lowercase hexadecimal characters. Use them to check a verdict that travels with its inputs to another repository or release.
+
+| Key | SHA-256 of |
+| --- | --- |
+| `planSha256` | The plan file's bytes exactly as read, before UTF-8 decoding and JSON parsing |
+| `evidenceSha256` | The paired-evidence file's bytes exactly as read |
+| `policySha256` | The report's `policy`, written as compact UTF-8 JSON by `JSON.stringify` |
+
+The gate reads each input file once and hashes the same bytes it evaluates. Different whitespace, key order or ending turns change an input digest even when every count stays the same, so carry the files byte for byte. The bundled thresholds serialize as `{"band":[45,55],"seatTolerancePp":1}` and hash to `8491ad4b6bc2bdddc36b7f26ed7aaa8218e6a976a6be6cc2a456907a3997218d`.
+
+Save the report as `report.json` beside the original plan and evidence. From that directory, hash the inputs and the report's policy.
+
+```sh
+shasum -a 256 plan.json pairs.json   # or sha256sum on Linux
+node -p 'require("node:crypto").createHash("sha256").update(JSON.stringify(require("./report.json").policy)).digest("hex")'
+```
+
+Compare the three digests against `planSha256`, `evidenceSha256` and `policySha256`. To check the verdict, run the installed gate on the original files. With the same thresholds it reproduces the verdict, counts and receipt.

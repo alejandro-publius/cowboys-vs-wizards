@@ -10,7 +10,8 @@ import {loadReplayEngines} from "./showdown-replay-engines.mjs";
 const usage = `node scripts/showdown-replay.mjs --billy
 node scripts/showdown-replay.mjs --pair FILE --rulesets billy
 node scripts/showdown-replay.mjs --baseline FILE --candidate FILE --rulesets billy
-Options: --seat cowboy|wizard, --fail-on-divergence. Use FILE - for stdin.`;
+Options: --seat cowboy|wizard, --fail-on-divergence. Use FILE - for stdin.
+--minimize prints the shortest pair with the same first divergence instead of the comparison, e.g. > regression.json`;
 const fixture = new URL("../proof/replays/billy-attack.json", import.meta.url);
 
 function argumentsFor(args) {
@@ -18,7 +19,7 @@ function argumentsFor(args) {
     return parseArgs({args, options: {
       billy: {type: "boolean"}, pair: {type: "string"}, baseline: {type: "string"}, candidate: {type: "string"},
       rulesets: {type: "string"}, seat: {type: "string", default: "cowboy"},
-      "fail-on-divergence": {type: "boolean"}, help: {type: "boolean", short: "h"},
+      "fail-on-divergence": {type: "boolean"}, minimize: {type: "boolean"}, help: {type: "boolean", short: "h"},
     }}).values;
   } catch {
     throw new ReplayInputError("Invalid command arguments. See --help.");
@@ -35,6 +36,7 @@ function readJson(path) {
 
 function inputs(args) {
   if (args.seat !== "cowboy" && args.seat !== "wizard") throw new ReplayInputError("Expected cowboy or wizard for --seat");
+  if (args.minimize && args["fail-on-divergence"]) throw new ReplayInputError("Choose --minimize or --fail-on-divergence");
   if (args.billy && !args.pair && !args.baseline && !args.candidate && (!args.rulesets || args.rulesets === "billy")) {
     return readJson(fixture);
   }
@@ -75,10 +77,21 @@ async function main() {
     const trusted = await loadReplayEngines(scratch);
     const comparison = compareReplayPair(pair, resolveReplayEngines(pair, trusted), {seat: args.seat});
     if (args.billy) verifyBilly(pair, comparison);
+    const illegal = comparison.baseline.illegalAction || comparison.candidate.illegalAction;
+    if (args.minimize && comparison.firstDivergence && !illegal) {
+      // Actions 0..index reproduce the first divergence. A differing deal (-1) keeps none,
+      // and a stream that is missing the action at index already ends there.
+      const keep = replay => ({...replay, actions: replay.actions.slice(0, comparison.firstDivergence.index + 1)});
+      process.stdout.write(JSON.stringify({baseline: keep(pair.baseline), candidate: keep(pair.candidate)}, null, 2) + "\n");
+      return;
+    }
     process.stdout.write(JSON.stringify(comparison) + "\n");
-    if (comparison.baseline.illegalAction || comparison.candidate.illegalAction) {
+    if (illegal) {
       process.stderr.write(JSON.stringify({code: "illegal-action", message: "An action failed legality checks. See the indexed side in stdout."}) + "\n");
       process.exitCode = 2;
+    } else if (args.minimize) {
+      process.stderr.write(JSON.stringify({code: "no-divergence", message: "The streams match, so there is no first divergence to keep. See the comparison in stdout."}) + "\n");
+      process.exitCode = 1;
     } else if (args["fail-on-divergence"] && comparison.firstDivergence) {
       process.exitCode = 1;
     }

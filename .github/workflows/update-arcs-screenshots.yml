@@ -1,0 +1,39 @@
+name: Showdown Update Arcs screenshots
+
+on:
+  pull_request:
+    paths:
+      - 'src/ui/showdown-3d/update-arcs.*'
+      - 'assets/menu/attack-gallery/update-arcs.webp'
+      - '.github/workflows/update-arcs-screenshots.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Render and capture the gallery
+        run: |
+          node scripts/build-graybox.mjs --diorama --contest
+          mkdir -p dist/arc-preview
+          cp dist/cowboys-vs-wizards-showdown-3d.html dist/arc-preview/index.html
+          CHROME="$(command -v google-chrome)" node scripts/check-pages-tree.mjs \
+            --dir dist/arc-preview --arc-screenshots --out-dir dist/arc-screenshots
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: showdown-update-arcs-screenshots
+          path: dist/arc-screenshots/*.png
+          retention-days: 2

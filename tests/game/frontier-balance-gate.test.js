@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
+import {createHash} from "node:crypto";
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
@@ -8,6 +9,9 @@ import {fileURLToPath} from "node:url";
 
 const cli = fileURLToPath(new URL("../../packages/frontier-kit/balance-gate.mjs", import.meta.url));
 const bothPass = {"NSB-1": true, "NSB-2": true};
+const sha256 = text => createHash("sha256").update(text).digest("hex");
+// The repository contract's thresholds, written exactly as the policy fingerprint covers them.
+const policyText = '{"band":[45,55],"seatTolerancePp":1}';
 
 function fixture(deals = 50) {
   const sides = ["ember", "tide"];
@@ -29,10 +33,17 @@ function fixture(deals = 50) {
 function caller(t) {
   const cwd = mkdtempSync(join(tmpdir(), "frontier-caller-"));
   t.after(() => rmSync(cwd, {recursive: true, force: true}));
-  return ({plan, evidence, evidenceText = JSON.stringify(evidence)}) => {
-    writeFileSync(join(cwd, "plan.json"), JSON.stringify(plan));
+  return ({plan, evidence, planText = JSON.stringify(plan), evidenceText = JSON.stringify(evidence)}) => {
+    writeFileSync(join(cwd, "plan.json"), planText);
     writeFileSync(join(cwd, "evidence.json"), evidenceText);
-    return spawnSync(process.execPath, [cli, "plan.json", "evidence.json"], {cwd, encoding: "utf8"});
+    const result = spawnSync(process.execPath, [cli, "plan.json", "evidence.json"], {cwd, encoding: "utf8"});
+    // Every PASS and REJECT must fingerprint the bytes written here and the thresholds it applied.
+    if ([0, 2].includes(result.status)) {
+      assert.deepEqual(JSON.parse(result.stdout).receipt, {
+        planSha256: sha256(planText), evidenceSha256: sha256(evidenceText), policySha256: sha256(policyText),
+      });
+    }
+    return result;
   };
 }
 
@@ -136,6 +147,26 @@ test("a faction below the band rejects even when the opposing share and seat ske
   assert.deepEqual(report.cohorts.tune.candidate.wins, {ember: 50, tide: 44});
   assert.deepEqual(report.cohorts.tune.checks, {"NSB-1": false, "NSB-2": true});
   assert.deepEqual(report.cohorts.holdout.checks, bothPass);
+});
+
+test("an accepted input with new bytes but the same counts gets a new fingerprint", t => {
+  const {plan, evidence} = fixture();
+  const run = caller(t);
+  const report = texts => {
+    const result = run({plan, evidence, ...texts});
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  const original = report({});
+  const indentedPlan = report({planText: JSON.stringify(plan, null, 2)});
+  // Ending turns are validated but never counted.
+  evidence.tune[0].candidate.endTurn = 9;
+  const longerGame = report({});
+  for (const changed of [indentedPlan, longerGame]) assert.deepEqual(changed.cohorts, original.cohorts);
+  assert.notEqual(indentedPlan.receipt.planSha256, original.receipt.planSha256);
+  assert.equal(indentedPlan.receipt.evidenceSha256, original.receipt.evidenceSha256);
+  assert.notEqual(longerGame.receipt.evidenceSha256, original.receipt.evidenceSha256);
+  assert.equal(longerGame.receipt.planSha256, original.receipt.planSha256);
 });
 
 test("invalid plans and incomplete or malformed pairs exit 1 without reporting a verdict", t => {

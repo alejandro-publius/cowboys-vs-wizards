@@ -210,10 +210,15 @@ export function makeBoard(scene, venue, name) {
   const b = new SetBuilder(island);
   addOutskirts(b, venue);
   if (venue) {
-    for (const [profile, layers] of venue.terrain) terrain(island, profile, layers, name);
+    for (const [profile, layers] of venue.terrain) terrain(island, profile, layers, venue.provisional ? null : name);
     fieldDetails(b, venue.ground, venue.creek);
     field(b);
     venue.decorate(b);
+    // The draft switchyard has coloured terrain and static scenery.
+    if (venue.provisional) {
+      b.finish();
+      return island;
+    }
     const motion = venue.motion(b);
     const moving = new T.Group();
     moving.position.set(...motion.center);
@@ -305,7 +310,7 @@ function terrain(group, profile, layers, name) {
     const geometry = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false, steps: 1 });
     geometry.rotateX(-Math.PI / 2);
     geometry.translate(0, top - depth, 0);
-    const map = top === 0 ? illustratedGround(name, topColor) : null;
+    const map = top === 0 && name !== null ? illustratedGround(name, topColor) : null;
     const materials = [new T.MeshStandardMaterial({ color: map ? 0xffffff : topColor, map, roughness: 1, emissive }),
       new T.MeshStandardMaterial({ color: edgeColor, roughness: 1 })];
     const mesh = new T.Mesh(geometry, materials);

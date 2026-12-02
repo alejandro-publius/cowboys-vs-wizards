@@ -81,9 +81,11 @@ const modelFactories = {
   "cowboy-captured-dragon": () => makeDragon({ captured: true }).root,
 };
 
-for (const id of Object.keys(TYPES)) {
+function modelFactory(id) {
   if (!Object.hasOwn(modelFactories, id)) throw new Error("Missing Showdown illustration: " + id);
+  return modelFactories[id];
 }
+for (const id of Object.keys(TYPES)) modelFactory(id);
 const models = new Map();
 function frame(id, root) {
   if (id === "cowboy-sheriff") root.rotation.y = -0.44;
@@ -102,7 +104,7 @@ function frame(id, root) {
 function template(id) {
   if (models.has(id)) return models.get(id);
   const builder = new Miniature();
-  const root = modelFactories[id](builder) ?? builder.root;
+  const root = modelFactory(id)(builder) ?? builder.root;
   root.traverse((mesh) => {
     if (!mesh.isMesh) return;
     mesh.geometry.userData.showdownShared = true;
@@ -128,7 +130,7 @@ export function makeCardModel(cardId, { width = 2.65, height = 1.84, depth = 1.6
 
 export function makeLiveCardModel(cardId, size) {
   const id = typeOf(cardId);
-  if (id !== "cowboy-sheriff" && !id.endsWith("-dragon")) return { model: makeCardModel(cardId, size) };
+  if (!["cowboy-sheriff", "wizard-dragon", "cowboy-captured-dragon"].includes(id)) return { model: makeCardModel(cardId, size) };
   const rig =
     id === "cowboy-sheriff" ? makeSheriff() : makeDragon({ captured: id === "cowboy-captured-dragon" });
   // The Sheriff shares material definitions with the gallery template.

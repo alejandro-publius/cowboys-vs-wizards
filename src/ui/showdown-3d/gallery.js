@@ -492,6 +492,8 @@ export function mountGallery(title, duel, makeAttackStage, soundToggle) {
     active = "wizard-golden-ward";
     open();
     watch(active, "cast");
+  } else if (galleryRoute === "arcs") {
+    openReplay.attacks(null, "arcs");
   } else if (galleryRoute === "wizard" || galleryRoute === "attacks") {
     openReplay.attacks(null, galleryRoute === "wizard" ? "new" : "all");
   }
