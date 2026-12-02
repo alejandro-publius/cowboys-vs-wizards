@@ -114,8 +114,8 @@ function pawn(side, id, battlefield) {
   const tileColor = tileMaterial.color.clone();
   const availableColor = new T.Color(side === "cowboy" ? 0xffdc98 : 0xd9c6f4);
   mesh(group, "box", tileMaterial, [0, 0.112, 0], [2.61, 0.025, 1.7]);
-  const { model: miniature, rig } = battlefield && cardOf(id).previewArc === battlefield
-    ? {model: previewStandee(id, battlefield, 2.41)} : makeBoardCardModel(id);
+  const standee = previewStandee(id, battlefield, 2.41);
+  const { model: miniature, rig } = standee ? {model: standee} : makeBoardCardModel(id);
   const restScale = miniature.scale.x;
   miniature.position.set(0, 0.146, -0.07);
   group.add(miniature);
@@ -213,8 +213,7 @@ function pawn(side, id, battlefield) {
         disposePawn(gear);
         gear.clear();
         troop.gear.forEach((id, i) => {
-          const object = battlefield && cardOf(id).previewArc === battlefield
-            ? previewStandee(id, battlefield, 0.53) : makeCardModel(id, { width: 0.56, height: 0.53, depth: 0.47 });
+          const object = previewStandee(id, battlefield, 0.53) ?? makeCardModel(id, { width: 0.56, height: 0.53, depth: 0.47 });
           object.position.set((i % 2 ? -1 : 1) * 0.98, 0.135, 0.41 - Math.floor(i / 2) * 0.32);
           gear.add(object);
         });

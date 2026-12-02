@@ -527,7 +527,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
         "sd-zone-rails", "sd-zone-move", "sd-cowboy-graveyard", "sd-wizard-graveyard"]) $(id).replaceChildren();
       spoken = -1;
       saidStatus = saidMoves = null;
-      $("sd-curtain-text").textContent = `Pass the screen to the ${FACTION[session.view().active]} player.`;
+      const pass = `Pass the screen to the ${FACTION[session.view().active]} player.`;
+      $("sd-curtain-text").textContent = duel.handoffNote ? `${duel.handoffNote} ${pass}` : pass;
       if (rises && !root.hidden) $("sd-ready").focus();
       return;
     }

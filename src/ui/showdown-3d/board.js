@@ -214,19 +214,17 @@ export function makeBoard(scene, venue, name) {
     fieldDetails(b, venue.ground, venue.creek);
     field(b);
     venue.decorate(b);
-    // The draft switchyard has coloured terrain and static scenery.
-    if (venue.provisional) {
-      b.finish();
-      return island;
+    // The draft switchyard uses its authored terrain colours and static scenery.
+    if (!venue.provisional) {
+      const motion = venue.motion(b);
+      const moving = new T.Group();
+      moving.position.set(...motion.center);
+      const parts = new SetBuilder(moving);
+      motion.build(parts);
+      parts.finish();
+      island.add(moving);
+      island.userData.animateScenery = ms => motion.move(moving, ms);
     }
-    const motion = venue.motion(b);
-    const moving = new T.Group();
-    moving.position.set(...motion.center);
-    const parts = new SetBuilder(moving);
-    motion.build(parts);
-    parts.finish();
-    island.add(moving);
-    island.userData.animateScenery = ms => motion.move(moving, ms);
     b.finish();
     return island;
   }

@@ -99,6 +99,7 @@ function faceTexture(key, battlefield) {
 
 // The playtest stands the same labelled card face on its pad until a final miniature exists.
 export function previewStandee(id, battlefield, height) {
+  if (!battlefield || cardOf(id)?.previewArc !== battlefield) return null;
   const card = new T.Sprite(new T.SpriteMaterial({map: faceTexture(id, battlefield)}));
   card.center.y = 0;
   card.scale.set(height * 180 / 250, height, 1);

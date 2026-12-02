@@ -51,10 +51,11 @@ const entry = ({type, side, name, kind, stars, attack, health, bounty, showdownO
 
 export const TYPES = Object.freeze(Object.fromEntries(SHOWDOWN_SPECS.map(entry)));
 // Stock rosters, saves and atlas indices use TYPES. Explicit playtest decks also resolve their draft cards.
-export const PLAYTEST_TYPES = Object.freeze({...TYPES, ...Object.fromEntries(ARC_PREVIEW_SPECS.map(spec => {
+const previewEntries = ARC_PREVIEW_SPECS.map(spec => {
   const [id, card] = entry(spec);
   return [id, {...card, previewArc: spec.previewArc}];
-}))});
+});
+export const PLAYTEST_TYPES = Object.freeze({...TYPES, ...Object.fromEntries(previewEntries)});
 
 export const typeOf = (cardId) => cardId.replace(/-\d+$/, "");
 export const cardOf = (cardId) => PLAYTEST_TYPES[typeOf(cardId)];

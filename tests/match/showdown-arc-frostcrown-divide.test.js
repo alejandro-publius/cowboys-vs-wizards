@@ -1,10 +1,49 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {arcPreview} from "../../src/match/showdown-arc-preview.js";
+import {Scene} from "three";
+import {arcPreview, arcPreviewFromQuery} from "../../src/match/showdown-arc-preview.js";
+import {TYPES, cardOf} from "../../src/game/showdown/cards.js";
 import {applyAction, createShowdown, legalActions} from "../../src/game/showdown/rules.js";
+import {canonicalAction} from "../../src/game/showdown/wizard-lesson-policy.js";
 import {battlefield} from "../../src/ui/showdown-3d/battlefields.js";
+import {disposeBoard, makeBoard} from "../../src/ui/showdown-3d/board.js";
+import {makeCardModel} from "../../src/ui/showdown-3d/card-models.js";
+import {previewStandee} from "../../src/ui/showdown-3d/table-transfers.js";
 
 const id = "frostcrown-divide";
+const cards = ["cowboy-switchman", "wizard-whiteout-conductor", "cowboy-boiler-plate"];
+
+test("only the illustrated arc link selects the draft decks, and stock routes take precedence", () => {
+  const query = new URLSearchParams({"arc-preview": id, seed: "0"});
+  assert.deepEqual(arcPreviewFromQuery(query), arcPreview(id));
+  for (const key of ["turn", "outrider", "practice", "wizard", "lesson", "saloon", "replay", "room", "book", "even-fight", "board", "atlas", "gallery"]) {
+    const mixed = new URLSearchParams(query);
+    mixed.set(key, "1");
+    assert.equal(arcPreviewFromQuery(mixed), null, key);
+  }
+  assert.equal(arcPreviewFromQuery(new URLSearchParams("arc-preview=unknown")), null);
+});
+
+test("the provisional switchyard builds and disposes without a final terrain painting or motion", () => {
+  const scene = new Scene(), field = battlefield(id);
+  const board = makeBoard(scene, field, id);
+  assert.ok(board.children.some(child => child.isInstancedMesh));
+  disposeBoard(board);
+  assert.equal(scene.children.length, 0);
+  assert.throws(() => makeBoard(scene, {...field, provisional: false}, id), /Missing Showdown ground illustration: frostcrown-divide/);
+});
+
+test("draft card faces belong only to Frostcrown and cannot satisfy production model or lesson checks", () => {
+  for (const type of cards) {
+    assert.equal(cardOf(type).previewArc, id);
+    assert.ok(!Object.hasOwn(TYPES, type));
+    assert.equal(previewStandee(type, "boot-hill", 1), null);
+    assert.throws(() => makeCardModel(type), {message: "Missing Showdown illustration: " + type});
+    const action = cardOf(type).kind === "gear" ? {type: "gear", cardId: type + "-1", slot: 0}
+      : {type: "summon", cardId: type + "-1", tributes: []};
+    assert.throws(() => canonicalAction(action), /unknown card/);
+  }
+});
 
 test("Frostcrown has its own field and both seats use the arc deck", () => {
   const preview = arcPreview(id);

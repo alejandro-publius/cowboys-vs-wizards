@@ -39,6 +39,7 @@ function frameCowboy(battle, id, mode) {
 }
 
 export function portrait(id) {
+  if (!order.has(id)) throw new Error("Missing Showdown portrait: " + id);
   if (!atlas) return null;
   const image = document.createElement("span");
   image.className = "sd-card-art";

@@ -122,7 +122,7 @@ async function main([id, mode, base, extra]) {
   if (mode !== "--preview") {
     if (battlefield(arc.id)?.provisional) problems.push(`${arc.name} uses provisional terrain and static scenery`);
     for (const {id} of arc.cards) {
-      if (PLAYTEST_TYPES[id]?.previewArc && !Object.hasOwn(TYPES, id)) problems.push(`${id} is preview-only and needs final art and production registration`);
+      if (Object.hasOwn(PLAYTEST_TYPES, id) && !Object.hasOwn(TYPES, id)) problems.push(`${id} is preview-only and needs final art and production registration`);
     }
   }
   const today = new Date().toLocaleDateString("sv-SE", {timeZone: "America/Los_Angeles"});

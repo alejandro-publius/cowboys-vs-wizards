@@ -24,7 +24,9 @@ export function arcPreview(id) {
   const arc = arcs.find(entry => entry.id === id);
   if (!arc || !arc.cards.every(card => Object.hasOwn(PLAYTEST_TYPES, card.id) &&
     (!PLAYTEST_TYPES[card.id].previewArc || PLAYTEST_TYPES[card.id].previewArc === id))) return null;
-  return {name: arc.name, battlefield: arc.id, options: {evenFight: true, decks: arcDecks(arc.cards)}};
+  const handoffNote = arc.cards.some(card => PLAYTEST_TYPES[card.id].previewArc)
+    ? `${arc.name} playtest. Card art and scenery are provisional.` : "";
+  return {name: arc.name, battlefield: arc.id, handoffNote, options: {evenFight: true, decks: arcDecks(arc.cards)}};
 }
 
 export function arcPreviewFromQuery(query) {
