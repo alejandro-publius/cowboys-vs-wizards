@@ -1,5 +1,41 @@
 # How Kiro changed Cowboys vs. Wizards
 
+[Download the four-page Kiro brag sheet (PDF)](Kiro_Brag_Sheet.pdf)
+
+## Showdown on December 1
+
+At move 23, Billy fires at a two-orb Bone Wall. His current shot destroys it. With the one-point cut proposed by Kiro, the wall survives and the Wizards win that recorded duel. A solo designer can play both versions, inspect the first changed move, and decide whether the card should ship. Trail Billy still has 2 attack. [Replay the shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Play the Saloon review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review)
+
+The project register has **110 of 130 entries verified**. These are the team's tracked Kiro uses and checks. The latest two completions were a file-save hook witnessed in the native IDE (K-025) and the Hellfire ruling traced to a regression test (K-008). This summary uses the December 1 workbook, version 57, and repository revision [`e36c687`](https://github.com/alejandro-publius/cowboys-vs-wizards/commit/e36c6878a8589c6f73f99768501130d84bede8e5). [Register and outstanding evidence](../design/kiro-130-antigravity-handoff.md) · [IDE save and control](../evidence/kiro-native-ide-hook-130.md)
+
+| What Kiro helped a developer do | What happened in Showdown |
+| --- | --- |
+| Compare a card change with a written balance spec and a separate Workflow reviewer | Across 25,000 held-out seeds, both starting seats and both Billy versions produced 100,000 level-2 bot duels. Cowboy wins went from **59.792% to 51.920%**. The opening player still won **58.136%** with the proposal. A separate native run let Kiro pick its own edits and rejected all six. [Balance contract, recorded outcomes and verdicts](../evidence/billy-seat-audit/README.md) |
+| Turn a disputed rule into a player answer | Alex ruled that Hellfire needs an eligible enemy troop. Kiro CLI drafted the rule and test. Antigravity updated the independent Python referee and Codex integrated both. The engine and referee then agreed after all **154,202 actions in 2,500 seeded duels**. The Rules Desk answers the same question in the game. [Ruling, regression and independent comparison](../evidence/showdown-hellfire-decision-packet.md#december-1-ruling-and-verification) |
+| Catch stale evidence at a save, in a replay and during a Crew run | A Kiro CLI save hook marked ten Outrider positions stale after a rules edit and fresh after the revert. An installed Power using MCP passed a 15-action Boot Hill replay and flagged an older 23-action replay, even though both still ended in Cowboy wins. Crew kept a valid baseline and reran only the stale candidate. [Hook receipts](../evidence/outrider-gate/hook-receipts.jsonl) · [Installed Power](../evidence/showdown-installed-power.md#december-1-candidate-replay) · [Crew retry](../evidence/kiro-crew-selective-retry-native.json) |
+| Review new cards, battlefields and attacks before committing to them | Kiro's review Skill and queue flag changed proposals. The Rail Yard draft names 11 affected cards. Moving Singularity's contact by 50 ms invalidated its recorded approval in a test copy. Rail Yard's effects on play and win rates still need measurement. [Proposal review](../evidence/showdown-rail-yard-proposal.md) · [Native Skill and controls](../evidence/kiro-deep-capabilities.md) · [Singularity replay](../evidence/kiro-singularity-contact-1854a80.md) |
+| Reuse the method in Boot Hill Poker | Frontier Kit supplies seeded deals and paired comparisons to both games. In 1,000 held-out Poker games the Cowboy won **308** by keeping all five cards and **500** with the standard discard policy. Kiro and the coordinator each passed the same 39 focused checks. [Native Kiro run](../evidence/kiro-swarm-followthrough-1130/frontier-kit-verified.json) · [Two-game comparison](../evidence/frontier-kit-two-games.md) · [Play Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) |
+
+## What still needs finishing
+
+| Priority and owner | Action and evidence that closes it |
+| --- | --- |
+| First-time players and a moderator · K-005, K-092 | Document 3–5 first-time players on a named build. Start from Play and let each player try Ride or Fight? without hints. Record first summon time, any assistance, and how they explain the target choice. Recover notes from earlier sessions where available. Use the observed stumbling points to revise How to Play. [Playtest protocol](../../prototypes/showdown/PLAYTEST.md#first-time-session-results) · [Playtest issue](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/20) · [Copy revision](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/23) |
+| iPhone owner and a player · K-006, K-098 | On physical iPhone Safari, try the deck editor and an attack in portrait and landscape. Save, reload, and use the edited deck in a duel. Record the device, build and what VoiceOver actually says for selection, result and a private handoff. Desktop Safari and emulated touch already have receipts. [Device checklist](../evidence/human-device-check.md#first-time-iphone-session) |
+| Alex and the release reviewer · K-101, K-102, K-103 | Pin the submission revision, replay the release checks and verify the served build. Confirm both application folders, credits and disclosures. Review the existing **1:38 narrated demo**, add Alex's own Kiro reflection, and check the final public YouTube URL signed out. The **0:21 One Point** spot is available for promotion. The submission deadline is **December 4 at 2 p.m. Pacific**. [Demo and captions](showdown-trailer.md) · [One Point](one-point/README.md) · [Owner fields](devpost-packet.md#required-form-fields-and-owner-inputs-still-open) · [Official rules](https://kiroween.devpost.com/rules) |
+
+Seven register entries cover the player, device and submission work above. Three further demonstrations would bring the total to 120 if completed. They cover the separate Crew bonus entry (K-079), reading the shared spec with the Kiro VS Code extension (K-113), and reproducing Billy's two gate verdicts inside an interactive Kiro Dev Container (K-114). Nine other entries cover optional integrations. The lane-trap entry (K-007) is deferred. [Outstanding entries and completion criteria](../design/kiro-130-antigravity-handoff.md#2-finishing-at-120-verified-capabilities)
+
+### Refinements already in review
+
+| Candidate examined December 1 | What would settle the decision |
+| --- | --- |
+| **Card-design R&D** · `c1008a6` | The Sheriff’s Office trial recorded 73 extra Cowboy wins across 1,000 matched bot games when the location replaced one Sheriff. Draft #290 adds picks per offer, deck prevalence and wins when drawn. Three Kiro profiles validated, but the signed-in model request ended before an answer. Run one native review against the recorded example. Save its recommendation, one changed matchup and the explicit limits on human pick rates. [Card-review draft](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/290) |
+| **Playable balance comparison** · `31c58ff` | Draft #292 lets a designer choose 16 deals, compare both seats and replay the first changed move in Showdown or choose the discards in Poker. Have a second designer reproduce one outcome from the seed alone. Keep this exploratory sample labeled alongside the separate 100,000-duel Billy audit. [Balance Lab draft](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/292) |
+| **Character Book and title** · `2251616` | #291 supplies the matched card faces and a six-second bullet-spark and staff-crystal loop. Its checks covered all 30 book entries and a keyboard playthrough that saved both captured bosses in one 16-card deck. Alex can compare the captured Dragon and Wraith in the book and hand and review the title with motion on and reduced. Record visual approval on the exact revision intended for submission. [Book, hand and title captures](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/291) |
+
+For the next expansion, run one Rail Yard change on the same deals from both seats and attach a replay to the ship, revise or decline decision. The current first-seat advantage and the opt-in beginner Wizard remain separate design questions. The Frostcrown PR has an internal readiness target and leaves the public release date open. [Proposal queue](../design/showdown-update-proposals.md#pick-up-the-next-draft) · [Beginner Wizard decision](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/223) · [Frostcrown playtest](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/274)
+
 ## Try the Dragon decision
 
 [Open the experiment on turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5). Select the Ranger, then the resting Dragon. Restart the duel and target Jack-o’-Lantern instead. Open the [second Dragon position](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5-70) and compare the Cowboy support troop before choosing a target. Both decisions open from Camp. The experiment leaves your saved career alone.
@@ -48,7 +84,7 @@ The [judge walkthrough](../JUDGE-GUIDE.md) shows the current illustrated challen
 
 ## How Kiro reviews Showdown updates
 
-The November 30 register reached **100 of 122 Kiro implementations and checks verified**. The latest six entries cover the work a developer does before changing Showdown. Kiro CLI on Claude Opus 5.5 built the four new checks in parallel. The two review and replay workflows already had receipts.
+The [December 1 summary](#showdown-on-december-1) covers the current 110 of 130 verified project entries. On November 30 the register stood at **100 of 122**. The six entries from that milestone cover the work a developer does before changing Showdown. Kiro CLI on Claude Opus 5.5 built four of the checks in parallel. The two review and replay workflows already had receipts.
 
 | What the developer can do | Recorded result |
 | --- | --- |
