@@ -97,7 +97,9 @@ export function mountSaloonRoom({room, ledger, book, pokerURL}) {
     const home = page === "home";
     back.lastElementChild.textContent = home ? "Map" : archived.includes(page) ? "Journal" : "Saloon";
     back.setAttribute("aria-label", home ? "Back to map" : archived.includes(page) ? "Back to journal" : "Back to Saloon");
-    title.textContent = home ? "Night Shift Saloon" : stations[page];
+    const stationName = home ? "Night Shift Saloon" : stations[page];
+    title.textContent = stationName;
+    title.setAttribute("aria-label", stationName);
     enterStation(page);
     const focus = returningFrom ? pageControl(returningFrom) : null;
     (focus ?? (page === "home" ? dock.querySelector('[aria-pressed="true"][data-id]') : back) ?? back).focus({preventScroll: true});

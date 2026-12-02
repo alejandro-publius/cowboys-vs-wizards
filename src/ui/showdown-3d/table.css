@@ -593,7 +593,7 @@
     padding: 0.25rem;
   }
 }
-@media (orientation: landscape) and (max-width: 799px) and (max-height: 570px) {
+@media (orientation: landscape) and (max-width: 799px) and (max-height: 570px), (orientation: landscape) and (max-width: 960px) and (max-height: 480px) {
   /* Share the band above the hand so the comparison button clears the troop hit areas. */
   .sd-diorama .table-pick:has(.table-compare:not([hidden])) {
     bottom: 170px;
@@ -742,7 +742,7 @@
   opacity: 0.4;
 }
 
-@media (max-width: 799px) {
+@media (max-width: 799px), (orientation: landscape) and (max-width: 960px) and (max-height: 480px) {
   .sd-diorama .sd-world {
     height: max(570px, 96svh);
   }
@@ -806,8 +806,10 @@
   }
 }
 /* Short landscape gives the hand its own strip below the playfield. The canvas, its
-   projected controls and world labels share the same dimensions through the camera resize. */
-@media (orientation: landscape) and (min-width: 550px) and (max-width: 799px) and (max-height: 480px) {
+   projected controls and world labels share the same dimensions through the camera resize.
+   Landscape phones up to 960px wide count as phones: every max-width: 799px block also matches
+   them and every min-width: 800px block leaves them out, so they get the tested 740x375 layout. */
+@media (orientation: landscape) and (min-width: 550px) and (max-width: 960px) and (max-height: 480px) {
   .sd-diorama #sd-table {
     min-height: 100svh;
     background: #142033;

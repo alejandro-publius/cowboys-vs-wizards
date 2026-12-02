@@ -1,6 +1,6 @@
-# Showdown (prototype)
+# Showdown reference application
 
-The reference page at [`/showdown/`](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown/) opens in Camp. You can play the Trail, build a deck, or hunt the Lantern Wraith and Graveyard Dragon after the Trail. The illustrated game at the site root and the lightweight version at [`/graybox/`](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/) share the same rules, progression and save codes in [`src/game/showdown/`](../../src/game/showdown/). This directory contains the reference screen, rulebook and offline build.
+The reference page at [`/showdown/`](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown/) opens in Camp. You can play the Trail, build a deck, or hunt the Lantern Wraith and Graveyard Dragon after the Trail. The [illustrated game at the site root](https://alejandro-publius.github.io/cowboys-vs-wizards/) and the lightweight version at [`/graybox/`](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/) share the same rules, progression and save codes in [`src/game/showdown/`](../../src/game/showdown/). This directory contains the reference screen, rulebook and offline build. The second Skeleton Crew application is [Boot Hill Poker](../../experiments/boot-hill-poker/README.md). Both use [Frontier Kit](../../packages/frontier-kit/README.md).
 
 ```sh
 node prototypes/showdown/build.mjs        # writes dist/showdown.html; open it in a browser
@@ -22,13 +22,13 @@ node prototypes/showdown/campaign-browser-check.mjs   # Trail, a rival, packs an
 
 The full rules are in [RULEBOOK.md](RULEBOOK.md). Every card is in [cards.csv](cards.csv). The look of every card and place, written for an image generator, is in [ART-DIRECTION.md](ART-DIRECTION.md).
 
-To test it on people, follow [PLAYTEST.md](PLAYTEST.md). To build it into the game, Kiro follows [the integration brief](../../docs/design/showdown-integration-kiro-brief.md); `contract.js` is what a screen may see and must show.
+The [playtest protocol](PLAYTEST.md) records what first-time players try. The [original integration brief](../../docs/design/showdown-integration-kiro-brief.md) explains how Kiro connected the reference rules to the released duel. The seat contract defines what each screen can show.
 
 ## What is in it
 
 **Rules**
 
-- Five card kinds: troops, spells, traps, gear and locations. 29 cards, 15 Cowboy and 14 Wizard. Eleven are new here.
+- The catalog has 30 cards, 15 per faction, across five kinds of card: troops, spells, traps, gear and locations.
 - Eight keywords with one fixed meaning each: Guard, Quickdraw, Ride, Scout, Raise, Sweep, Last Stand, Ghostly. One status: Stunned.
 - A type on every troop (Lawman, Outlaw, Rig, Beast, Undead, Mage, Fiend). Raise and both locations read it.
 - Two stances: a troop attacks, or takes cover to keep damage off the Base at the price of not hitting back.
@@ -53,6 +53,8 @@ To test it on people, follow [PLAYTEST.md](PLAYTEST.md). To build it into the ga
 
 ## The ladder, measured
 
+These results are from the November 18 prototype and its player models. [Current balance evidence](../../docs/evidence/billy-seat-audit/README.md)
+
 How often a bot player wins each duel on the first try, 300 deals each, November 18 (`trail-sim.mjs`). "Careless" takes any legal action, "simple" takes the best single action, "careful" plans the whole turn. A person should land between simple and careful. The player's deck is the one the Trail builds, with no cards from offers or packs.
 
 | Duel | Careless | Simple | Careful |
@@ -75,13 +77,15 @@ A test holds the shape: a sure win twice, a careful player winning most of every
 
 **The even match** over 2,000 bot games with the two starter decks: the first player won 57.5%, the Cowboys won 59.3%, and a game took 13.4 turns on average and 27 at most. That is tilted toward the Cowboys and toward the first seat; it has not been retuned since cover was added.
 
-These are all bot numbers. No person has played these rules.
+These figures measure bot play. Alex later recorded two human Trail wins, at Boot Hill and Raven Roost. The independent first-time study still needs participant observations. [Playtest record](../../docs/submission/devpost-packet.md#what-has-been-played-by-whom)
 
 ## Reviewed by two fresh agents, November 18
 
 Neither had seen the code being written. One checked the rules against the rulebook and fuzzed 2,590 games; it found the fight engine clean and eleven defects around it, all fixed and tested since. Among them: a card offer could be lost by starting another duel, gear and locations could arrive before the rival that teaches them, the view meant to hide cards carried the deal's seed, a finished two-player game showed the other hand, and the Dragon almost never appeared in its own bounty. The other played three duels knowing only what the screen showed; its notes led to the plain-words cost lines, the reasons on greyed cards and the reward confirmation.
 
 ## Known gaps
+
+The November 18 review recorded the following limitations of that prototype. The [current build](../../docs/PROJECT-STATUS.md#current-build) tracks the release.
 
 - The simple player model falls off sharply at the first rival and the last one. Real players may find the same wall.
 - Two players means one screen. There is no play over a network: that needs a server.
@@ -92,4 +96,4 @@ Neither had seen the code being written. One checked the rules against the ruleb
 - The bot can take most of a second to plan a turn on a full board; the page pauses for that long.
 - The bot can see the top of its own deck when it plays a Scout.
 - Alex approved the eleven new card names on November 18. Keyword wording, duel names, reward order and the frame looks are still first drafts.
-- Nothing here is in the main game yet. Its deck builder, bounties and rivals still run on the lane duel.
+- The deck builder, bounties and rivals subsequently shipped in Showdown. [Integration history](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/143)

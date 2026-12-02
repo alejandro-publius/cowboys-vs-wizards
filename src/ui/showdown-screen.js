@@ -126,6 +126,7 @@ export function blockedReason(view, seat, cardId) {
   if (view.castUsed) return "One spell, gear or location a turn. Use a ready troop or press End turn.";
   return card.kind === "location" ? "That haunted ground is already in play. Play another card if you can, or press End turn."
     : card.kind === "gear" ? "No troop to carry this gear. Summon one if you can, or press End turn."
+    : card.effect === "ward" ? "No troop of yours to ward. Summon one if you can, or press End turn."
     : "No enemy troop this spell can hit. Hold it and press End turn.";
 }
 
@@ -580,7 +581,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
           if (tribute) { cls = pick.tributes.includes(slot) ? " sd-chosen" : " sd-can"; data = `data-own="${slot}"` + (raising ? ' aria-describedby="sd-prompt"' : ""); note = "Tribute"; }
           else if (carriers.has(slot)) { cls = " sd-can"; data = `data-own="${slot}"`; note = "Give it the gear"; }
           else if (pick?.troop === slot) { cls = " sd-pick"; note = ready ? "Choose a target, or take cover" : "It can take cover"; }
-          else if (!pick && actable) { cls = " sd-can"; data = `data-own="${slot}"`; note = ready ? "Can attack" : "Can take cover"; }
+          else if ((!pick || attacking) && actable) { cls = " sd-can"; data = `data-own="${slot}"`; note = ready ? "Can attack" : "Can take cover"; }
           else if (troop.arrived === view.turn && !ready && !troop.attacked) note = note || "Rests the turn it arrives";
           else if (troop.attacked && !troop.cover) note = "Has attacked";
         } else if (!isOwn && aims.has(slot)) {
@@ -647,6 +648,9 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     // The cover choice comes after the attack's trap hint, so the hint reads as part of the attack. With no attack, it starts with the button's name.
     if (canCover) $("sd-prompt").append(` ${aims.size ? "Or take" : "Take"} cover: until your next turn it keeps extra damage off your Base, but it will not hit back.`);
     if (canCover && view.evenFight) $("sd-prompt").append(" Spells cannot hit a troop in cover.");
+    if (canCover && !aims.size && $("sd-board").querySelector("[data-own]")) {
+      $("sd-prompt").append(" You can also select another troop.");
+    }
     $("sd-end").hidden = Boolean(r);
     $("sd-end").disabled = !options.some((a) => a.type === "end");
     $("sd-end").toggleAttribute("data-only-action", options.length === 1 && options[0].type === "end");
@@ -690,7 +694,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   function refocus(key, before) {
     if (root.hidden) return;
     if (curtain) return $("sd-ready").focus();
-    const next = (pickStarted(before) ? usable("#sd-board button", "#sd-cover", "#sd-cancel") : null)
+    const choices = pick?.troop !== undefined ? "#sd-board [data-enemy]" : "#sd-board button";
+    const next = (pickStarted(before) ? usable(choices, "#sd-cover", "#sd-cancel") : null)
       ?? (before && !pick ? usable(origin) : null) ?? usable(key)
       ?? usable("#sd-hand button", "#sd-board [data-own]", "#sd-end", "#sd-result button", "#sd-home");
     if (next && next !== document.activeElement) next.focus();

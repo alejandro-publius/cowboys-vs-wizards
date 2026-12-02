@@ -28,6 +28,7 @@ export function compactSelectionPrompt(text, evenFight = false) {
     .replace(" Take cover:", " · Take cover:")
     .replace("cover: until your next turn it keeps extra damage off your Base, but it will not hit back.", "cover")
     .replace(" Spells cannot hit a troop in cover.", " (avoids spells)")
+    .replace(" You can also select another troop.", " or switch troops")
     .replace(/^Choose an enemy troop for (.+)\.$/, evenFight ? "$1 · Pick an uncovered enemy troop" : "$1 · Pick an enemy troop")
     .replace(/^Choose one of your troops to carry (.+)\.$/, "$1 · Pick your troop")
     .replace(/^Choose (\d+) of your troops to send to the graveyard as payment for (.+)\.$/, "$2 · Pay with $1 of your troops");

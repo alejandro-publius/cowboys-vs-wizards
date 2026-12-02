@@ -7,7 +7,8 @@
 //   - build.json, /index.html and the /3d/ alias pass scripts/verify-build-identity.mjs, which
 //     hashes the served bytes; with --commit the manifest must name that commit
 //   - the tree holds exactly index.html, build.json, graybox/index.html, showdown/index.html,
-//     3d/index.html, replay/index.html, showdown-trailer.mp4 and the six Boot Hill Poker browser files under poker/ (index.html with inline
+//     3d/index.html, replay/index.html, showdown-trailer.mp4, the credited battlefield music,
+//     and the six Boot Hill Poker browser files under poker/ (index.html with inline
 //     CSS, app.js, controls.js, render.js, engine.js and the shared RNG): no other script file, model, image, video or
 //     wasm, nothing from the retired 3D lane build, and no poker CLI or tests
 //   - the root and /3d/ carry illustrated Showdown; /graybox/ remains lightweight
@@ -55,6 +56,7 @@ import {checkReplayInspector} from "../apps/replay-inspector/browser-check.mjs";
 import {shuffleDeck, newDeal} from "../experiments/boot-hill-poker/engine.js";
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
 import {newSave, settle} from "../src/game/showdown/progress.js";
+import battlefieldTracks from "../assets/audio/battlefields/tracks.json" with {type: "json"};
 
 const BASE_PATH = "/cowboys-vs-wizards/";
 const POKER_FILES = ["app.js", "controls.js", "engine.js", "frontier-kit/seeded-rng.js", "index.html", "render.js"];
@@ -75,7 +77,7 @@ const outDir = path.resolve(root, option("--out-dir", arcScreenshots ? ".artifac
   : replayOnly ? ".artifacts/replay-inspector" : ".artifacts/pages-tree"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const types = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary",
-  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".css": "text/css"};
+  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".css": "text/css"};
 const report = {dir: path.relative(root, dir), basePath: BASE_PATH, checks: [], errors: []};
 const check = (name, detail) => { report.checks.push({name, ...(detail === undefined ? {} : {detail})}); console.log(`ok - ${name}`); };
 
@@ -148,8 +150,18 @@ async function checkStagedTree() {
 
   const entries = await readdir(dir, {recursive: true, withFileTypes: true});
   const files = entries.filter((e) => e.isFile()).map((e) => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join("/")).sort();
+  const recordings = Object.values(battlefieldTracks).flat().flatMap(track => track.loop ? [track.id, track.loop] : [track.id]);
+  const music = ["CREDITS.txt", "tracks.json", ...recordings.map(id => id + ".mp3")];
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
-    ...POKER_FILES.map((name) => `poker/${name}`), "replay/index.html", "showdown-trailer.mp4", "showdown/index.html"], "staged files");
+    ...music.map(name => `music/${name}`), ...POKER_FILES.map((name) => `poker/${name}`),
+    "replay/index.html", "showdown-trailer.mp4", "showdown/index.html"].sort(), "staged files");
+  for (const name of music) {
+    const served = await get(`music/${name}`);
+    assert.equal(served.status, 200);
+    assert.ok(served.bytes.equals(await readFile(path.join(root, "assets/audio/battlefields", name))), name);
+    if (name.endsWith(".mp3")) assert.ok(!rootText.includes(served.bytes.subarray(0, 90).toString("base64")), name + " stays external");
+  }
+  check("the battlefield recordings and credits are served separately from the illustrated game");
   const trailer = await get("showdown-trailer.mp4");
   assert.equal(trailer.status, 200);
   assert.ok(trailer.bytes.equals(await readFile(path.join(root, "docs/media/showdown-trailer.mp4"))), "the served trailer matches the master");
@@ -174,7 +186,7 @@ async function checkStagedTree() {
     assert.ok(head.includes('name="twitter:card" content="summary_large_image"'));
   }
   assert.equal(descriptions.size, pages.length, "the three playable pages have distinct descriptions");
-  check("the four single-file game pages include no retired lane game or separate assets", {files});
+  check("the four game pages contain Showdown and the staged files match the allowlist", {files});
   check("the published game pages expose their own canonical URLs, descriptions and screenshot previews before JavaScript runs");
 
   // Boot Hill Poker, the experimental second game, staged as its six browser files.
@@ -421,6 +433,18 @@ async function browserChecks() {
     await open("?board=1");
     await waitForBootHill();
     check("The direct board route opens a fresh Trail at Boot Hill");
+    assert.ok(!requests.some(url => url.startsWith(site + "music/")), "fresh boards load no soundtrack");
+    await pressSeen(".sd-battlefield-music");
+    const playingScore = id => wait(`(() => {
+      const a = document.querySelector("#showdown audio");
+      return a && !a.paused && a.currentTime > 0 && a.currentSrc.endsWith("/music/" + ${JSON.stringify(id)} + ".mp3");
+    })()`);
+    await playingScore("boot-hill-band");
+    await pressSeen("#sd-restart");
+    await playingScore("boot-hill-chip");
+    await pressSeen(".sd-battlefield-music");
+    await wait("document.querySelector('#showdown audio').paused");
+    check("Boot Hill starts music on request, changes arrangement on a new deal, and mutes independently");
 
     const checkOpeningAt = async (width, height) => {
       await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: width < 1000});
@@ -598,7 +622,7 @@ async function browserChecks() {
     await tap('[data-saloon-show="forge"]');
     await wait(`document.querySelector("${witness} [data-cowboy]")?.textContent.includes("3 orbs")`);
     const forgeOrbs = () => evaluate(`Array.from(document.querySelectorAll("${witness} .forge-troop-state"), troop => troop.textContent)`);
-    const paintedForgeCards = await evaluate(`[...document.querySelectorAll("${witness} [data-painting][aria-hidden=true] .table-card-face")].map(face => face.querySelector(".table-card-title").innerText)`);
+    const paintedForgeCards = await evaluate(`[...document.querySelectorAll("${witness} [data-painting][aria-hidden=true] .table-card-face")].map(face => face.querySelector(".table-card-title").textContent.trim())`);
     assert.deepEqual(paintedForgeCards, ["Hellfire", "Hellfire", "Sheriff", "Skeleton"]);
     const openingTroops = ["Cowboys · Sheriff · 3 orbs", "Wizards · Skeleton · 3 orbs"];
     const afterHellfire = ["Cowboys · Sheriff · 3 → 2 orbs", "Wizards · Skeleton · 3 → 3 orbs"];
@@ -1097,6 +1121,31 @@ async function browserChecks() {
     await wait(`document.querySelector('#frontier-play [data-stage="boot-hill"]')?.checkVisibility()`);
     await activateByKey('#frontier-play [data-stage="boot-hill"]');
     await waitForBootHill();
+    // Seed zero deals two Sheriffs. On turn three the first can attack and the recruit can only cover.
+    await open("?practice=0");
+    const sheriffCard = '#sd-hand [data-card*="sheriff"]:enabled';
+    await wait(`document.querySelector('${sheriffCard}')`);
+    await click(sheriffCard);
+    await click("#sd-end");
+    await wait(`document.querySelector('${sheriffCard}')`);
+    await click(sheriffCard);
+    const beforePick = await evaluate("document.getElementById('sd-log').textContent");
+    await click('[data-own="1"]');
+    const guideTop = () => evaluate("document.querySelector('.table-ride-guide').style.top");
+    const recruitRow = await guideTop();
+    assert.equal(await evaluate("document.querySelector('#sd-board [data-enemy]')"), null);
+    assert.match(await evaluate("document.querySelector('.table-selection').textContent"), /Take cover or switch troops/);
+    await activateByKey('[data-own="0"]');
+    assert.ok(await evaluate(`document.activeElement.matches('#sd-board [data-enemy]')`));
+    assert.notEqual(await guideTop(), recruitRow, "the forward arrow follows the selected Sheriff");
+    await click('[data-own="1"]');
+    assert.equal(await guideTop(), recruitRow);
+    assert.equal(await evaluate(`document.querySelector('#sd-board .sd-pick').dataset.slot`), "cowboy-1");
+    assert.equal(await evaluate("document.getElementById('sd-log').textContent"), beforePick);
+    await press("Escape", 27);
+    assert.ok(await evaluate(`!document.querySelector('#sd-board .sd-pick') && document.querySelector('.table-ride-guide').hidden`));
+    check("Two Sheriffs can trade selection without acting. Targets and the brass arrow follow the active troop.");
+
     await open("?outrider=case-e");
     await challengeOpens(activateByKey);
     const openingPosition = () => evaluate(`({
@@ -1285,6 +1334,19 @@ async function browserChecks() {
     clean();
     await send("Emulation.setDeviceMetricsOverride", {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
     check(`740 x 375 keyboard: after the Fight, Tab reaches Continue to Boot Hill on screen (y ${keyed.top}-${keyed.bottom}, scroll ${keyed.scrollY}); Boot Hill keeps its control row and Enter plays the focused card`);
+
+    // Wider landscape phones (up to 960 x 480) get the same compact layout, so the duel starts with the hand in view.
+    for (const [width, height] of [[844, 390], [932, 430]]) {
+      await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: true});
+      await open("?practice=0");
+      await wait("document.querySelector('#sd-hand [data-card]:not(:disabled)')?.checkVisibility() && !document.querySelector('#showdown .sd-world')?.dataset.motion");
+      for (const selector of ["#sd-end", "#sd-hand [data-card]:not(:disabled)"]) {
+        assert.ok(await firstScreen(selector), `${width} x ${height}: ${selector} is on top and reachable before scrolling`);
+      }
+    }
+    clean();
+    await send("Emulation.setDeviceMetricsOverride", {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
+    check("844 x 390 and 932 x 430: End turn and a playable hand card are on the first screen, as at 740 x 375");
   } finally {
     cdp?.close();
     if (child.exitCode === null) {

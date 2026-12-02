@@ -1,10 +1,12 @@
 # Kiroween submission packet: Showdown
 
-Draft for Alex’s review. The pitch and Built With tags below are ready to paste into Devpost. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Judge walkthrough](../JUDGE-GUIDE.md) · [Watch the gameplay trailer](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Demo transcript and captions](judge-demo-narration.md)
+Draft for Alex’s review. The pitch and Built With tags below are ready to paste into Devpost. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Judge walkthrough](../JUDGE-GUIDE.md) · [Watch the retro demo · 1:38](../media/showdown-trailer.mp4) · [Demo transcript and captions](judge-demo-narration.md)
 
 ## Pitch
 
 In Cowboys vs. Wizards, your Outrider can shoot the Skeleton blocking the road or ride past it to hit the Wizard Base. If you ride, the Skeleton lives to fight again. Start with a 16-card deck at Boot Hill and fight through six Trail battlefields. When the Graveyard Dragon burns your whole line, learn its moves and come back with a better deck. Win five hunts against it and you can play the Dragon yourself. [Try Ride or Fight?](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e) · [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
+
+Frontier Kit gives solo game designers a way to see what a balance edit changes before shipping it. When Kiro proposed reducing Billy’s attack from two to one, the replay showed the first affected shot and a held-out audit measured the effect across both starting seats. Boot Hill Poker uses the same kit to test which cards the Cowboy should discard. [Inspect Billy on move 23](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Play Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) · [Compare the two games](../evidence/frontier-kit-two-games.md)
 
 ## What a judge can try
 
@@ -14,7 +16,7 @@ In Cowboys vs. Wizards, your Outrider can shoot the Skeleton blocking the road o
 | Technological implementation | Follow one [recorded Kiro review](../evidence/kiro-contest-run.md#balance-run) from a proposed card edit to a reviewer’s decision. The [paired-seed audit](../evidence/billy-seat-audit/README.md) lets another developer repeat the larger experiment. |
 | Design | The same Dragon appears as a bounty poster, an opponent and an earned deck card. [See the hunt and deck on real screens](../../README.md#from-a-wanted-poster-to-your-deck). |
 | Innovation / idea | Take the Ranger’s turn in a recorded Dragon hunt. Try a different target and see how the choice changes the fight. [Play the turn](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5). |
-| Presentation | The [judge walkthrough](../JUDGE-GUIDE.md) opens on a playable choice and links to the original Kiro evidence. The public video link is still pending. |
+| Presentation | The [judge walkthrough](../JUDGE-GUIDE.md) opens on a playable choice and links to the original Kiro evidence. The narrated [repo video](../media/showdown-trailer.mp4) shows the turn and both outcomes. |
 
 ## Built With
 
@@ -59,11 +61,11 @@ The two replays match for the first 29 events. The balance tests used level-2 bo
 | Bot | The balance results in the table above. Earlier, Night Watch's scheduled Crew run on November 20 played 2,000 bot games: the first player won 57.1% and the Cowboys 59.4%. | [Seat audit](../evidence/billy-seat-audit/README.md) · [Scheduled run receipt](../evidence/night-shift/crew-scheduled-2026-11-20.json) |
 | Native Kiro | See [How Kiro was used](#how-kiro-was-used-on-showdown). | |
 
-The current 1:20 review cut follows Billy’s shot and the turn-nine choice. It shows the Kiro CLI workflow record, the actual balance spec and the held-out bot results. The 1:59 cut from the earlier release also covers Camp and the referee. [Transcript, captions and footage sources](judge-demo-narration.md)
+The 1:38.32 film opens on the illustrated frontier, replays Billy’s proposed change, and ends with Boot Hill Poker and a held-out Switchyard Draft result. [Transcript, captions and footage sources](judge-demo-narration.md)
 
 ## Project
 
-Play opens Campaign and Even Fight. Win Trail duels to earn cards in Camp, unlock Wanted hunts, or challenge someone in a local two-player match. The character book and Attacks gallery let you study a move before using it. Wins, rewards, and decks share a browser save. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Lightweight Camp](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
+On a fresh save, Play opens Ride or Fight. Modes opens Campaign and Even Fight. Win Trail duels to earn cards in Camp, unlock Wanted hunts, or challenge someone in a local two-player match. The character book and Attacks gallery let you study a move before using it. Wins, rewards, and decks share a browser save. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Lightweight Camp](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
 
 The recorded Saloon review is a development exhibit. Try Billy’s proposed attack and then take over a losing deal against the Headless Horseman. The developer live feed runs on a local witness build. [Recorded review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Local live feed](../evidence/kiro-saloon-live-witness.md)
 
@@ -71,7 +73,7 @@ The recorded Saloon review is a development exhibit. Try Billy’s proposed atta
 
 - **Fable 5.2** (Claude Code) designed Showdown: rules, cards, Trail, bots and art direction ([rulebook](../../prototypes/showdown/RULEBOOK.md), PR [#142](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/142)). Fable also wrote the lane engine, its CPU, and the lane judge script and playtest protocol. Fable owns game design, wording rulings, balance, and the approval of any card change.
 - **Kiro** (CLI workers, native Workflows and Crew) moved Showdown into the game with its Trail, Camp and saves. Kiro built the 29-card catalog, the combat cues, the fair Scout bot, the property tests, the `showdown-presenter` profile, the MCP seat tools and Power 1.3.0. For the contest it built the Outrider gate and its save hook, the contest task and save checks, and the Billy proposal run. It also ran the Saloon lifecycle and live-feed checks. Kiro changed no rule, card number or wording. Earlier, Kiro built the lane match presentation and its spec, and imported and rigged the characters ([character evidence](../evidence/kiro-character-assets.md)).
-- **Codex** coordinated workers, wrote the always-on `build-evidence.md` steering file and checked frozen candidates independently. It staged the illustrated release, measured the fresh-seed Billy sample, integrated the playable Saloon table with both pinned engines, and recorded the November 26 demo. [Saloon implementation](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/225)
+- **Codex** coordinated workers, wrote the always-on `build-evidence.md` steering file and checked frozen candidates independently. It staged the illustrated release, measured the fresh-seed Billy sample, integrated the playable Saloon table with both pinned engines, and captured the illustrated build for the current film. [Saloon implementation](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/225)
 - **Claude Code** (Opus 5.5) drafted the Billy Ledger interaction, its focused tests and the first verifier ([Billy replay](../evidence/billy-replay.md)). On November 23 it ran the referee and Wizard-lesson sessions ([handoff](../evidence/claude-cli-followup-20261123.md)) and wrote the recording script.
 - **Rachel Selbrede** (`rachelselbrede`) has 13 commits under her account, all on November 16 during the lane era. They include the rules check (PR [#58](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/58), produced in a Claude Code session), CI on every pull request (#31), the opt-in clash log, the WebKit smoke check, the docs link check, the `?cpu=` levels and the first eight-topic Kiro write-up. **OWNER:** confirm how Rachel wants to be credited, and whether she is a teammate on the form.
 - **Alex** chose Showdown after playing it, asked for the illustrated Showdown as the public game, directs the visuals, supplied the Tripo exports, approved the illustrated title and Sheriff idle, and merges. The title illustration came from GPT Image in ChatGPT ([title provenance](../../assets/menu/README.md), [Sheriff idle](../evidence/kiro-approved-sheriff-idle.md)). **OWNER:** confirm any other artist credits and the source of the card illustrations.
@@ -111,7 +113,8 @@ On November 26, GitHub served the repository publicly and identified its root li
 
 ## Category and bonuses
 
-**Category: Skeleton Crew.** Showdown and Boot Hill Poker use Frontier Kit to deal reproducible games from a seed. Judges can play both games, then run the same balance gate on Poker’s recorded deals. [Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) · [Run the kit example](../../packages/frontier-kit/README.md)
+**Skeleton Crew.** The [Showdown application](../../prototypes/showdown/) and [Boot Hill Poker application](../../experiments/boot-hill-poker/) use Frontier Kit to reproduce a deal from its seed. Judges can play both games, then run the same balance gate on Poker’s recorded deals. [Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) · [Run the kit example](../../packages/frontier-kit/README.md)
+
 - **Crew bonus.** Night Watch compares two game commits on the same deals. [Crew bonus write-up and recorded runs](night-watch-crew-writeup.md) · [Standalone app](https://github.com/alejandro-publius/cowboys-vs-wizards-night-watch)
 - **Blog bonus:** requires a public third-party post that mentions Kiroween 2026. The publishable [build story](build-story.md) opens with the Billy audit. The earlier lane version is archived below its end marker.
 - **Social bonus:** optional. A person must write it; no agent should. Nothing has been posted.
@@ -124,11 +127,13 @@ Official rules: https://kiroween.devpost.com/rules. Deadlines: credit requests b
 [Devpost gallery images, captions and alt text](devpost-gallery.md) follow the same Dragon from scouting to a saved deck.
 
 - Game: https://alejandro-publius.github.io/cowboys-vs-wizards/
+- [Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)
+- [Replay Inspector at Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23)
 - Build manifest: https://alejandro-publius.github.io/cowboys-vs-wizards/build.json
 - Source: https://github.com/alejandro-publius/cowboys-vs-wizards
 - Judge guide: https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/docs/JUDGE-GUIDE.md
 - Crew app: https://github.com/alejandro-publius/cowboys-vs-wizards-night-watch
-- Demo video (public YouTube, under three minutes) **OWNER, PENDING.** The 1:20 Saloon cut has English narration and captions. Alex reviews the cut and asset credits before publication. [Transcript and caption file](judge-demo-narration.md) The [official rules](https://kiroween.devpost.com/rules) specify permission for third-party material in the video.
+- Demo video (public YouTube, under three minutes) **OWNER, PENDING.** The 1:38.32 illustrated demo includes English narration and captions. Alex reviews the cut and asset credits before publication. [Transcript and caption file](judge-demo-narration.md) The [official rules](https://kiroween.devpost.com/rules) specify permission for third-party material in the video.
 - Third-party blog: **OWNER, PENDING.**
 
 ## Required form fields and owner inputs still open
@@ -138,7 +143,7 @@ Official rules: https://kiroween.devpost.com/rules. Deadlines: credit requests b
 - Personal reflection on using Kiro, and the spec-versus-direct comparison in the builder's words (none should be generated)
 - Pre-existing work disclosure: when the board demo and the Tripo exports were made
 - Artist credits, the source of the card illustrations, and asset provenance for the illustrated build; missing Tripo and Mixamo license metadata
-- Team: current enrollment if claiming student status, every teammate joined on Devpost, Rachel's credit, and credit requests by December 1
+- Team: current enrollment if claiming student status, every teammate joined on Devpost, Rachel's credit, and final entrant credits
 - Individual playtest observations for any claim about clarity or fun
 - Design approval or rejection of Billy attack 2 → 1; Fable's approval of the Camp, Ledger and Saloon wording ([release line](../design/release-line.md))
 - A deploy of the submitted revision, and a final check of the served build and these links on submission day

@@ -1,0 +1,73 @@
+{
+  "boot-hill": [
+    {
+      "id": "boot-hill-band",
+      "title": "Lasso Lady (cover)",
+      "artist": "congusbongus · arranged by Haley Halcyon",
+      "source": "https://opengameart.org/content/lasso-lady-cover",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "boot-hill-chip",
+      "title": "Lasso Lady",
+      "artist": "congusbongus",
+      "source": "https://opengameart.org/content/lasso-lady-seamless-loop",
+      "license": "CC0 1.0"
+    }
+  ],
+  "raven-roost": [
+    {
+      "id": "raven-roost",
+      "title": "Spirits Forest",
+      "artist": "HydroGene",
+      "source": "https://hydrogene.itch.io/high-quality-16-bit-music",
+      "license": "CC0 1.0",
+      "loop": "raven-roost-loop"
+    }
+  ],
+  "bone-fence": [
+    {
+      "id": "bone-fence",
+      "title": "Ghosts of the Plateau",
+      "artist": "Kyle Merckx",
+      "source": "https://kyle-merckx.itch.io/spaghetti-western-music-free",
+      "license": "CC BY 4.0",
+      "loop": "bone-fence-loop"
+    }
+  ],
+  "imp-hollow": [
+    {
+      "id": "imp-hollow",
+      "title": "Goofy Monster",
+      "artist": "HydroGene",
+      "source": "https://hydrogene.itch.io/high-quality-16-bit-music",
+      "license": "CC0 1.0"
+    },
+    {
+      "id": "imp-hollow-rematch",
+      "title": "Battle Theme IV",
+      "artist": "HydroGene",
+      "source": "https://hydrogene.itch.io/high-quality-16-bit-music",
+      "license": "CC0 1.0",
+      "loop": "imp-hollow-rematch-loop"
+    }
+  ],
+  "hexed-mile": [
+    {
+      "id": "hexed-mile",
+      "title": "Malicious Scheme",
+      "artist": "HydroGene",
+      "source": "https://hydrogene.itch.io/high-quality-16-bit-music",
+      "license": "CC0 1.0"
+    }
+  ],
+  "dragons-roost": [
+    {
+      "id": "dragons-roost",
+      "title": "The Evil One",
+      "artist": "HydroGene",
+      "source": "https://hydrogene.itch.io/high-quality-16-bit-music",
+      "license": "CC0 1.0"
+    }
+  ]
+}

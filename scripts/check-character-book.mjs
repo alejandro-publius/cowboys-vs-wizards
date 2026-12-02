@@ -3,11 +3,14 @@ import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import {EFFECTS, KEYWORDS, TYPES, tributes} from "../src/game/showdown/cards.js";
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
+import {BOUNTIES} from "../src/game/showdown/progress.js";
 import {replayCards} from "../src/ui/showdown-3d/replay-cards.js";
 import {attackExample} from "../src/ui/showdown-3d/attack-preview.js";
+import {BOUNTY_PAINTINGS} from "../src/ui/showdown-3d/bounty-art.js";
 
-const handAtlasHash = readFile(new URL("../assets/cards/showdown-diorama.webp", import.meta.url))
+const artHash = file => readFile(new URL(`../assets/cards/${file}`, import.meta.url))
   .then(bytes => createHash("sha256").update(bytes).digest("hex"));
+const handAtlasHash = artHash("showdown-diorama.webp");
 
 // Also used on arrival from a Wanted paper or capture, before touching the index.
 export async function checkBookEntry(evaluate, id) {
@@ -19,7 +22,7 @@ export async function checkBookEntry(evaluate, id) {
     const sprite = getComputedStyle(face);
     const thumb = getComputedStyle(portrait.querySelector(".sd-card-art"));
     const data = sprite.backgroundImage.match(/^url\\("data:image[/]webp;base64,([^"]+)"\\)$/);
-    if (!data) throw new Error("Missing duel hand atlas");
+    if (!data) throw new Error("Missing card painting");
     const bytes = Uint8Array.from(atob(data[1]), c => c.charCodeAt(0));
     const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
       .map(n => n.toString(16).padStart(2, "0")).join("");
@@ -44,8 +47,11 @@ export async function checkBookEntry(evaluate, id) {
   assert.equal(entry.name, card.name);
   assert.ok(entry.painted && entry.fits, `${id} shows its painting and fits the spread`);
   const tile = Object.keys(TYPES).indexOf(id);
-  assert.equal(entry.hash, await handAtlasHash, `${id} uses the battle hand atlas`);
-  assert.equal(entry.cell, `${(tile % 6) * 20}% ${Math.floor(tile / 6) * 20}%`, `${id} shows its own character`);
+  const bounty = BOUNTIES.find(bounty => BOUNTY_PAINTINGS.has(bounty.id) && (id === bounty.boss || id === bounty.reward));
+  assert.equal(entry.hash, await (bounty ? artHash(`painted-${bounty.id}.webp`) : handAtlasHash),
+    `${id} uses its battle hand painting`);
+  assert.equal(entry.cell, bounty ? "50% 50%" : `${(tile % 6) * 20}% ${Math.floor(tile / 6) * 20}%`,
+    `${id} shows its own character`);
   assert.equal(entry.printed, card.name);
   if (card.kind === "troop") {
     assert.deepEqual(entry.stats, {Attack: card.attack, Orbs: card.health, Stars: card.stars, Tribute: tributes(id)});

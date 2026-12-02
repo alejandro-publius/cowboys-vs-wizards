@@ -9,7 +9,7 @@
 //                experiments/boot-hill-poker/ copied as is (index.html with inline CSS, app.js and its
 //                imports controls.js, render.js, engine.js); cli.mjs, tests and README stay source-only.
 //                The import map loads the shared RNG staged beside them. The Camp saloon links here from / and /3d/.
-//   /showdown-trailer.mp4  the 55-second gameplay trailer, streamed independently of game startup
+//   /showdown-trailer.mp4  the narrated gameplay trailer, streamed independently of game startup
 //   /build.json  with --commit: the release identity of /index.html (scripts/write-build-identity.mjs)
 // dist/web/ is deleted first, so nothing from an earlier layout survives.
 import {spawnSync} from "node:child_process";
@@ -36,10 +36,11 @@ await rm(web, {recursive: true, force: true});
 run("scripts/build-graybox.mjs", "--hosted");
 await mkdir(new URL("graybox/", web), {recursive: true});
 await cp(new URL("index.html", web), new URL("graybox/index.html", web));
-run("scripts/build-graybox.mjs", "--diorama", "--contest");
+run("scripts/build-graybox.mjs", "--diorama", "--contest", "--external-music");
 await cp(new URL("../dist/cowboys-vs-wizards-showdown-3d.html", import.meta.url), new URL("index.html", web));
 await mkdir(new URL("3d/", web), {recursive: true});
 await cp(new URL("index.html", web), new URL("3d/index.html", web));
+await cp(new URL("../assets/audio/battlefields/", import.meta.url), new URL("music/", web), {recursive: true});
 run("prototypes/showdown/build.mjs");
 await mkdir(new URL("showdown/", web), {recursive: true});
 await cp(new URL("../dist/showdown.html", import.meta.url), new URL("showdown/index.html", web));
