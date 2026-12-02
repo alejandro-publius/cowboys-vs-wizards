@@ -2,13 +2,22 @@
 
 [Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Watch the retro demo · 1:38](media/showdown-trailer.mp4) · [Narration and timestamps](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
 
+## Try the two Skeleton Crew applications
+
+| Open | What to look for |
+| --- | --- |
+| [Showdown Replay Inspector](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) | On move 23 the same Billy shot destroys Bone Wall in the original and leaves it at one orb in the proposal. Step back once to see the boards before the hit. |
+| [Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) | Choose which cards to keep and replay the deal. The same Frontier Kit code also checks discard policies with both opening seats. [Two-game audit](evidence/frontier-kit-two-games.md) |
+
+A developer can install the kit and run the same checks on Switchyard Draft, a separate six-turn freight game. [Showdown source](../prototypes/showdown/) · [Poker source](../experiments/boot-hill-poker/) · [Standalone installation](../examples/frontier-kit-consumer/README.md)
+
 ## Play the frontier
 
 From a fresh save, **Play** opens Ride or Fight. Attack the Skeleton or ride past it to hit the Wizard Base, then replay the decision or continue to Boot Hill. Choose **Modes** to open Campaign or Even Fight directly. [Play the Outrider turn](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e)
 
 1. From the Night Shift Saloon, open **Wanted**. The posters name two bosses. Choose **Scout the Graveyard Dragon**. This works on a fresh save. [Open the Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Direct Wanted board](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
 2. Pick whom the Ranger should shoot. Reveal the recorded outcomes, switch to the second deal, or take the turn yourself. **Back to Wanted** returns you to the poster. Scouting leaves your career untouched.
-3. To earn the card, start at **Play → Campaign → Boot Hill** and clear the six-stop Trail. Win five real hunts against one boss. On the fifth victory, **Build with Captured Dragon** or **Build with Captured Wraith** opens that card in the deck builder. Choose what to replace before saving your 16. [Campaign and capture images](../README.md#from-a-wanted-poster-to-your-deck)
+3. On a fresh save, open **Modes → Campaign → Boot Hill**. Clear the six-stop Trail to unlock hunts. Win five real hunts against one boss. On the fifth victory, **Build with Captured Dragon** or **Build with Captured Wraith** opens that card in the deck builder. Choose what to replace before saving your 16. [Campaign and capture images](../README.md#from-a-wanted-poster-to-your-deck)
 
 The capture images come from a staged browser game. A legal post-Trail save supplied the starting collection. The fifth Dragon fight was won through the board controls and the 16-card deck was saved and reopened. For the full browser check, the runner plays all five hunts and checks the save after each one. [Browser acceptance script](../scripts/browser-showdown-bounty-journey.mjs)
 
@@ -32,7 +41,7 @@ Open the Saloon and use **Play** or **Step** at the bar to follow its recorded s
 - **Written gate.** The rules live in the [balance contract spec](../.kiro/specs/night-shift-balance-contract/requirements.md). NSB-1 keeps each faction between 45% and 55%. NSB-2 lets the opening player's distance from 50% grow by at most 1 point. The balancing agent never edits that file, and the reviewer records the file's hash. Two of the economist review's findings, E1 and E3, are still [open](../.kiro/specs/night-shift-balance-contract/game-economist-review.md).
 - **Measured.** The [seat audit](evidence/billy-seat-audit/README.md) ran 100,000 duels in the Node engine on 25,000 held-out seeds, with level-2 bots and the fixed decks from `eedab93`. Cowboy share fell from 59.792% to 51.920%. The first player's share fell from 59.412% to 58.136%, so an opening advantage remains. The gate can re-derive both decisions from the tracked outcomes. The baseline exits 2 and the candidate exits 0.
 - **Independent review.** A separate reviewer step makes each decision ([workflow](../.kiro/workflows/night-shift-review.workflow.json)). The audit Workflow `wf_27f8bf0bb063c889` completed, and all four of its commands exited 0. A read-only Kiro CLI review checked the replay turn, both endings, the win totals and how the verifier hashes each pair. Codex measured a separate 10,000-game sample on fresh seeds. Cowboy share went from 61.04% to 52.92%, and Kiro reran the full replay verifier successfully. [Billy replay](evidence/billy-replay.md) · [Native verifier record](evidence/billy-seat-audit/kiro-run.json)
-- **Rules check.** In Claude Code’s referee audit of 100 frozen duels, the engine and Python referee agreed on all 5,086 played positions. The audit checked 274,273 alternate moves at 4,986 positions and classified all 6,775 disagreements. The empty-board Hellfire ruling remains open. [Referee report](evidence/claude-referee-legal-branches.md)
+- **Independent referee.** The original audit classified 6,775 alternate-move disagreements. One exposed an empty-board Hellfire discrepancy. Alex kept the eligible-target rule, and the corrected referee matched the game after all 154,202 recorded actions in 2,500 seeded duels. [Original audit](evidence/claude-referee-legal-branches.md) · [December 1 ruling and repeat run](evidence/showdown-hellfire-decision-packet.md#december-1-ruling-and-verification)
 - **Design approval is pending.** Billy still has 2 attack.
 - **Control run.** In native Workflow `wf_3e26f2fcd93c25a1`, Kiro picked the card and the number in six attempts. The reviewer rejected all six and the workflow stopped at its attempt limit. One proposal failed only NSB-2 ([six attempts](evidence/billy-seat-audit/README.md#native-free-choice-workflow-six-proposals-six-rejections)).
 
@@ -50,7 +59,7 @@ The [Kiro brag sheet](submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-up
 
 ## Submission status
 
-The November 26 Saloon cut opens in the running game and shows the recorded Kiro workflow, the tracked spec and the measured bot result. English narration and captions run 1:20. Public YouTube publication, the Devpost submission and documented first-time-player observations are pending. [Transcript and captions](submission/judge-demo-narration.md) · [Submission packet](submission/devpost-packet.md)
+The [1:38 retro demo](media/showdown-trailer.mp4) shows Billy’s two shots, Boot Hill Poker and Switchyard Draft. The public YouTube URL, completed Devpost submission and documented first-time player observations remain open. [Narration and captions](submission/judge-demo-narration.md) · [Submission checklist](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/38)
 
 ## Archive
 
