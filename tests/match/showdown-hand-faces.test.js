@@ -39,23 +39,14 @@ test("all painted cards share the hand and book layout, original art, and compac
   const { paintedFace, paintCardFaces } = await import("../../src/ui/showdown-3d/table-ui.js");
   const cards = Object.entries(TYPES);
   assert.equal(cards.length, 30);
-  const paintings = {
-    "wizard-dragon": "graveyard-dragon", "cowboy-captured-dragon": "graveyard-dragon",
-    "wizard-lantern-wraith": "lantern-wraith", "cowboy-captured-wraith": "lantern-wraith",
-  };
-
   for (const [index, [type, card]] of cards.entries()) {
     const book = paintedFace(type);
     const [title, art, copy] = book.children;
     assert.equal(book["aria-hidden"], "true", type);
     assert.equal(title.textContent, card.name);
     assert.equal(art.className, "sd-card-art");
-    if (paintings[type]) {
-      assert.equal(art.dataset.creatureArt, paintings[type], type);
-      assert.equal(art.style["--sd-creature-art"], `var(--showdown-bounty-${paintings[type]})`, type);
-    } else {
-      assert.equal(art.style.backgroundPosition, `${index % 6 * 20}% ${Math.floor(index / 6) * 20}%`, type);
-    }
+    assert.equal(art.dataset.creatureArt, undefined, `${type} uses its full card painting`);
+    assert.equal(art.style.backgroundPosition, `${index % 6 * 20}% ${Math.floor(index / 6) * 20}%`, type);
     if (card.kind === "troop") {
       const [stats, rule] = copy.children;
       assert.deepEqual(stats.children.map(node => [node.dataset.stat, node.textContent]),

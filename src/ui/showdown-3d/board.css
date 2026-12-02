@@ -168,19 +168,19 @@
   background-color: #2d2135;
 }
 /* Fill differently shaped print windows without stretching a subject or showing adjacent cells. */
-:is(.table-card-face, .book-portrait) .sd-card-art:not([data-creature-art]) {
+:is(.table-card-face, .book-portrait) .sd-card-art {
   position: relative;
   container-type: size;
   overflow: hidden;
   background-size: 0 0;
 }
-:is(.table-card-face, .book-portrait) .sd-card-art:not([data-creature-art])::before {
+:is(.table-card-face, .book-portrait) .sd-card-art::before {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
-  width: max(100cqw, 93.75cqh);
-  aspect-ratio: 15 / 16;
+  width: max(100cqw, 75cqh);
+  aspect-ratio: 3 / 4;
   translate: -50% -50%;
   background-image: inherit;
   background-position: inherit;

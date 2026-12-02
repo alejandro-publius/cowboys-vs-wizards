@@ -3,14 +3,11 @@ import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import {EFFECTS, KEYWORDS, TYPES, tributes} from "../src/game/showdown/cards.js";
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
-import {BOUNTIES} from "../src/game/showdown/progress.js";
 import {replayCards} from "../src/ui/showdown-3d/replay-cards.js";
 import {attackExample} from "../src/ui/showdown-3d/attack-preview.js";
-import {BOUNTY_PAINTINGS} from "../src/ui/showdown-3d/bounty-art.js";
 
-const artHash = file => readFile(new URL(`../assets/cards/${file}`, import.meta.url))
+const handAtlasHash = readFile(new URL("../assets/cards/showdown-portraits.webp", import.meta.url))
   .then(bytes => createHash("sha256").update(bytes).digest("hex"));
-const handAtlasHash = artHash("showdown-portraits.webp");
 
 // Also used on arrival from a Wanted paper or capture, before touching the index.
 export async function checkBookEntry(evaluate, id) {
@@ -52,11 +49,8 @@ export async function checkBookEntry(evaluate, id) {
   assert.equal(entry.interceptsInput, false);
   assert.ok(entry.painted && entry.fits, `${id} shows its painting and fits the spread`);
   const tile = Object.keys(TYPES).indexOf(id);
-  const bounty = BOUNTIES.find(bounty => BOUNTY_PAINTINGS.has(bounty.id) && (id === bounty.boss || id === bounty.reward));
-  assert.equal(entry.hash, await (bounty ? artHash(`painted-${bounty.id}.webp`) : handAtlasHash),
-    `${id} uses its battle hand painting`);
-  assert.equal(entry.cell, bounty ? "50% 50%" : `${(tile % 6) * 20}% ${Math.floor(tile / 6) * 20}%`,
-    `${id} shows its own character`);
+  assert.equal(entry.hash, await handAtlasHash, `${id} uses the printed card sheet`);
+  assert.equal(entry.cell, `${(tile % 6) * 20}% ${Math.floor(tile / 6) * 20}%`, `${id} shows its own painting`);
   assert.equal(entry.printed, card.name);
   if (card.kind === "troop") {
     assert.deepEqual(entry.stats, {Attack: card.attack, Orbs: card.health, Stars: card.stars, Tribute: tributes(id)});
