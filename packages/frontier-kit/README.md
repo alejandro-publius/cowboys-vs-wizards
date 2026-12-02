@@ -2,6 +2,8 @@
 
 Showdown and Boot Hill Poker share two dependency-free modules. Each game owns its rules. The optional Node CLI and GitHub Action below review paired outcomes from any deterministic two-sided game.
 
+For a new card or map, ask Kiro which decks gained, how quickly games ended and where a player could respond. The developer review summarizes recorded matchups, flags missing battlefield evidence, and can include real deck choices and card events. [First study in your game](API.md#review-a-card-or-battlefield-update) · [Showdown balance bulletin](../../docs/evidence/showdown-balance-brief.md)
+
 ## Install Frontier Kit 0.1.0
 
 With Node 22.18+ and npm, install the tarball in your game's directory with `npm install ./frontier-kit-0.1.0.tgz`. The package includes the seeded generator, paired-cohort API, TypeScript declarations and `frontier-balance` CLI. The CLI reads the balance policy bundled with that version. [Package API and packing instructions](API.md)

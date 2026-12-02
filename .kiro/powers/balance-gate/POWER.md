@@ -11,6 +11,12 @@ keywords: ["balance gate", "paired balance", "holdout seeds", "first-player adva
 
 Try asking Kiro, “Run the paired balance gate on ci/plan.json and pairs.json. Which cohort and rule explain the verdict?”
 
+## Explain a card or battlefield update
+
+When a developer asks what an expansion changes, use the kit's study manifest and the recorded pairs. In a checkout with developer reviews, run `node "$KIT/balance-gate.mjs" --review path/to/study.json`. The installed package also accepts `frontier-balance --review path/to/study.json`. The [study format](../../../packages/frontier-kit/API.md#review-a-card-or-battlefield-update) names the reference decks, other matchups, battlefields and pilot policies.
+
+Lead with the printed decision and quote the failed cells from the release-check table. The percentage band applies to faction wins. Opening-seat bias has a separate relative-growth check. Give the designer one matchup swing, the residual opening advantage and the first changed seed. Explain a counter or deck popularity only when the report contains event or field observations. If a planned matchup is missing, name it. Treat a passing change as a candidate for the designer's decision. The original JSON mode and its three exit codes are documented below. Review mode also returns 3 for incomplete coverage when the reference passes.
+
 The gate compares two versions of a deterministic two-sided game, a **baseline** (what ships now) and a **candidate** (your change), on the same seeds and the same opening sides. It reads recorded outcomes only. It never runs or edits your game.
 
 - **NSB-1, faction band:** in each cohort, each side's candidate win share is inside 45–55% inclusive.

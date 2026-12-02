@@ -3,13 +3,16 @@ description: Check both sides and opening-seat skew on matched tune and holdout 
 inputs:
   plan:
     description: Path to the caller's JSON seed plan
-    required: true
+    required: false
   evidence:
     description: Path to the caller's recorded pairs in JSON
-    required: true
+    required: false
+  review:
+    description: Path to a developer study manifest, as an alternative to the plan and evidence inputs
+    required: false
 outputs:
   exit-code:
-    description: "0 for a pass, 2 for a measured rejection, 1 for invalid evidence"
+    description: "0 for a pass, 1 for invalid inputs, 2 for a measured rejection, 3 for planned matchups still missing from a review"
     value: ${{ steps.gate.outputs.exit-code }}
 runs:
   using: composite
@@ -21,8 +24,20 @@ runs:
         GATE_DIR: ${{ github.action_path }}
         PLAN: ${{ inputs.plan }}
         EVIDENCE: ${{ inputs.evidence }}
+        REVIEW: ${{ inputs.review }}
       run: |
         status=0
-        node "$GATE_DIR/balance-gate.mjs" "$PLAN" "$EVIDENCE" || status=$?
+        if [[ -n "$REVIEW" && -z "$PLAN" && -z "$EVIDENCE" ]]; then
+          summary=$(mktemp)
+          trap 'rm -f "$summary"' EXIT
+          node "$GATE_DIR/balance-gate.mjs" --review "$REVIEW" > "$summary" || status=$?
+          cat "$summary"
+          cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+        elif [[ -z "$REVIEW" && -n "$PLAN" && -n "$EVIDENCE" ]]; then
+          node "$GATE_DIR/balance-gate.mjs" "$PLAN" "$EVIDENCE" || status=$?
+        else
+          echo 'Supply either review, or both plan and evidence.' >&2
+          status=1
+        fi
         printf 'exit-code=%s\n' "$status" >> "$GITHUB_OUTPUT"
         exit "$status"

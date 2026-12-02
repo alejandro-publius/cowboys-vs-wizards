@@ -1,6 +1,8 @@
 # Cowboys vs. Wizards: Showdown
 
-I built **Frontier Kit** for solo card-game designers like me. Kiro proposed taking one point off Billy’s attack. Across **100,000 bot duels**, Cowboy wins fell from **59.8% to 51.9%**. I can replay the shot both ways before I decide what ships. [See the paired results](docs/evidence/billy-seat-audit/README.md)
+I built **Frontier Kit** so one card-game designer can do balance R&D with Kiro. For a new card or battlefield, the kit turns recorded games into a developer update. It shows who gained, what happened to the opening advantage, where the first result changed, and which matchups still need evidence. I decide what ships. [Read the Showdown balance bulletin](docs/evidence/showdown-balance-brief.md) · [Use it with your game](packages/frontier-kit/API.md#review-a-card-or-battlefield-update)
+
+Kiro proposed three one-card edits. Two missed the tuning target. Billy’s one-point attack reduction passed, and a separate **100,000-duel** comparison moved Cowboy wins from **59.8% to 51.9%**. The opening player still won **58.1%**. [Paired results and decision record](docs/evidence/billy-seat-audit/README.md)
 
 [![The illustrated Showdown title screen. A cowboy and a wizard face off under a pixel-art marquee.](docs/media/showdown-readme-title.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/)
 
