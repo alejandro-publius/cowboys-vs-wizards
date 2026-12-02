@@ -1368,6 +1368,8 @@ async function browserChecks() {
     check("844 x 390 and 932 x 430: End turn and a playable hand card are on the first screen, as at 740 x 375");
   } finally {
     cdp?.close();
+    // Chrome helpers can inherit stderr and keep Node alive after the browser exits.
+    child.stderr.destroy();
     if (child.exitCode === null) {
       const exited = new Promise((resolve) => child.once("exit", resolve));
       child.kill("SIGTERM");
