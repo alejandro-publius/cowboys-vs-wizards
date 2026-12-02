@@ -1,6 +1,6 @@
 import test, {after} from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -127,6 +127,33 @@ test("an unsupported status or a directory cannot raise the verified count", () 
     assert.equal(reg.totals.verified, 129);
     assert.equal(reg.rows.find(row => row.id === "K-030").state, "open");
   }
+});
+
+test("empty, out-of-repo linked and dangling proof never award a capability", () => {
+  const appendix = full130((id) => (id === "K-030" ? "Open" : "Verified"));
+  const closures = "| 1 | K-030 Governance | Observe the permitted policy. | Org admin, optional |";
+  const outside = join(scratch, "outside-proof.md");
+  writeFileSync(outside, "real content");
+  for (const kind of ["empty", "outside-link", "dangling-link"]) {
+    const f = fixture({appendix, closures, files: ["ok.md"],
+      overrides: [{id: "K-030", status: "Verified", note: "n", proof: ["p.md"]}]});
+    if (kind === "empty") writeFileSync(join(f.root, "p.md"), "");
+    if (kind === "outside-link") symlinkSync(outside, join(f.root, "p.md"));
+    if (kind === "dangling-link") symlinkSync(join(scratch, "no-such-file"), join(f.root, "p.md"));
+    const reg = buildRegister(f);
+    assert.ok(reg.errors.includes("K-030: broken proof link: p.md"), kind);
+    assert.equal(reg.totals.verified, 129, kind);
+    assert.equal(reg.rows.find((row) => row.id === "K-030").state, "open", kind);
+  }
+});
+
+test("nonempty in-repo symlinked proof still counts", () => {
+  const f = fixture({appendix: full130((id) => (id === "K-030" ? "Open" : "Verified")), files: ["real.md"],
+    overrides: [{id: "K-030", status: "Verified", note: "n", proof: ["link.md"]}]});
+  symlinkSync(join(f.root, "real.md"), join(f.root, "link.md"));
+  const reg = buildRegister(f);
+  assert.deepEqual(reg.errors, []);
+  assert.equal(reg.totals.verified, 130);
 });
 
 test("override on an already verified ID and unknown ID are rejected", () => {

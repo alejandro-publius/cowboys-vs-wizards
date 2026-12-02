@@ -11,9 +11,9 @@
 // with relative proof files that must exist.
 //
 // Exit codes: 0 consistent; 1 integrity failure (reported); 2 usage error.
-// Link checks cover file existence only, not #anchors.
+// Link checks require nonempty files inside the repository. The Markdown checker verifies anchors.
 
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -40,12 +40,24 @@ export const CURRENT_STATUS_OVERRIDES = [
 const ID_RE = /^K-\d{3}$/;
 const BASELINE_STATES = new Set(["Verified", "Verified with gaps", "Open", "Partial", "Research only"]);
 
+function isInside(root, file) {
+  const within = relative(root, file);
+  return within !== ".." && !within.startsWith(".." + sep) && !isAbsolute(within);
+}
+
+// A proof file must be a nonempty regular file whose real path (symlinks
+// followed) stays inside the repository root.
 function isProofFile(root, from, target) {
   if (typeof target !== "string" || !target.trim() || isAbsolute(target)) return false;
   const file = resolve(from, target);
-  const within = relative(root, file);
-  return within !== ".." && !within.startsWith(".." + sep) && !isAbsolute(within) &&
-    statSync(file, {throwIfNoEntry: false})?.isFile() === true;
+  if (!isInside(root, file)) return false;
+  try {
+    if (!isInside(realpathSync(root), realpathSync(file))) return false;
+    const st = statSync(file);
+    return st.isFile() && st.size > 0;
+  } catch {
+    return false;
+  }
 }
 
 function cells(line) {
