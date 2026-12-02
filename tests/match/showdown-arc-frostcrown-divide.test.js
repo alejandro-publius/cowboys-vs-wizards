@@ -45,6 +45,37 @@ test("draft card faces belong only to Frostcrown and cannot satisfy production m
   }
 });
 
+test("Frostcrown standees draw the two approved portrait crops and label the gear with pending art", (t) => {
+  const crops = [], labels = [], images = [];
+  const ctx = {fillRect() {}, strokeRect() {}, fillText: text => labels.push(text),
+    drawImage: (image, x, y, w, h) => crops.push([x, y, w, h])};
+  globalThis.document = {documentElement: {}, createElement: () => ({getContext: () => ctx})};
+  globalThis.getComputedStyle = () => ({getPropertyValue(key) {
+    assert.equal(key, "--ag-arc-art");
+    return 'url("mockup.webp")';
+  }});
+  globalThis.Image = class { constructor() { images.push(this); } };
+  t.after(() => { delete globalThis.document; delete globalThis.getComputedStyle; delete globalThis.Image; });
+
+  let redraws = 0;
+  for (const type of cards) {
+    const standee = previewStandee(type, id, 2, () => redraws++);
+    assert.ok(standee.children[0].material.map.isCanvasTexture, type);
+    assert.ok(labels.includes(cardOf(type).name));
+    assert.throws(() => makeCardModel(type), {message: "Missing Showdown illustration: " + type});
+  }
+  for (const image of images) {
+    assert.equal(image.src, "mockup.webp");
+    Object.assign(image, {complete: true, naturalWidth: 1672});
+    image.onload();
+  }
+  assert.deepEqual(crops, [[927, 192, 184, 146], [926, 355, 183, 161]]);
+  assert.equal(redraws, 2);
+  assert.ok(labels.includes("Troop · Provisional"));
+  assert.ok(labels.includes("Gear · Provisional"));
+  assert.ok(labels.includes("Art pending"));
+});
+
 test("Frostcrown has its own field and both seats use the arc deck", () => {
   const preview = arcPreview(id);
   assert.equal(preview.name, "Frostcrown Divide");

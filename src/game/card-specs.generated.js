@@ -21,7 +21,7 @@ export const CARD_SPECS = [
   {"type":"wizard-imp","side":"wizard","order":6,"name":"Imp","kind":"troop","stars":2,"health":1,"attack":3,"copies":0,"limit":1},
 ];
 
-// Every Showdown card: the lane cards above, then the cards only Showdown has.
+// Production Showdown cards: the lane cards above, then the cards only Showdown has.
 export const SHOWDOWN_SPECS = [
   {"type":"cowboy-sheriff","side":"cowboy","name":"Sheriff","kind":"troop","stars":2,"attack":1,"health":3,"rarity":"basic","tag":"Lawman","keys":[]},
   {"type":"cowboy-billy","side":"cowboy","name":"Billy","kind":"troop","stars":5,"attack":2,"health":4,"rarity":"basic","tag":"Outlaw","keys":[]},

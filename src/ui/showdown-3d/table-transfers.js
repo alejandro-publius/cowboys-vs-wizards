@@ -46,7 +46,7 @@ function backTexture() {
   textures.set("back", texture);
   return texture;
 }
-function faceTexture(key, battlefield) {
+function faceTexture(key, battlefield, redraw) {
   if (!key) return backTexture();
   const id = typeOf(key), data = cardOf(id);
   if (!data) return backTexture();
@@ -85,7 +85,7 @@ function faceTexture(key, battlefield) {
   draw();
   if (crop && (data.previewArc || atlas)) {
     const art = new Image();
-    art.onload = () => draw(art);
+    art.onload = () => { draw(art); redraw?.(); };
     if (data.previewArc) {
       // build-graybox embeds this approved mockup once as a quoted CSS URL.
       const url = getComputedStyle(document.documentElement).getPropertyValue("--ag-arc-art").trim();
@@ -98,9 +98,9 @@ function faceTexture(key, battlefield) {
 }
 
 // The playtest stands the same labelled card face on its pad until a final miniature exists.
-export function previewStandee(id, battlefield, height) {
+export function previewStandee(id, battlefield, height, redraw) {
   if (!battlefield || cardOf(id)?.previewArc !== battlefield) return null;
-  const card = new T.Sprite(new T.SpriteMaterial({map: faceTexture(id, battlefield)}));
+  const card = new T.Sprite(new T.SpriteMaterial({map: faceTexture(id, battlefield, redraw)}));
   card.center.y = 0;
   card.scale.set(height * 180 / 250, height, 1);
   return new T.Group().add(card);

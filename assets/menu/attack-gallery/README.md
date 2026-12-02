@@ -10,3 +10,7 @@ followed by the two filter hats.
 The Update Arcs portraits and landscapes come from Alex's approved December 1
 Showdown mockup. The game embeds the WebP and draws each piece of art from its
 original crop, with live labels from the Showdown arc plan.
+
+The Frostcrown playtest reuses the Switchman and Whiteout Conductor crops for
+provisional card faces and board standees. Boiler Plate uses a text card while
+its gear illustration is pending.

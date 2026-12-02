@@ -1,6 +1,6 @@
 // Validates .kiro/specs/duel-card-pipeline/cards/*.json and writes
 // src/game/card-specs.generated.js: CARD_SPECS for the lane duel and SHOWDOWN_SPECS
-// for Showdown (every card, with its rarity, tag, keywords or effect). With --check it only compares and exits 1
+// for the production Showdown catalog. ARC_PREVIEW_SPECS holds validated draft cards. With --check it only compares and exits 1
 // when the generated file is stale. Nothing is written if any spec is invalid.
 import { readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -183,7 +183,7 @@ function render(specs) {
     ...lines,
     "];",
     "",
-    "// Every Showdown card: the lane cards above, then the cards only Showdown has.",
+    "// Production Showdown cards: the lane cards above, then the cards only Showdown has.",
     "export const SHOWDOWN_SPECS = [",
     ...showdown.filter((spec) => !spec.previewArc).map(row),
     "];",
