@@ -205,9 +205,9 @@ dialog.character-book::backdrop {
 }
 
 .character-book .book-portrait[aria-pressed="true"] {
-  border-color: #732e1c;
+  border-color: #4c301e;
   background: #f4dba1;
-  box-shadow: inset 0 0 0 2px #9f522f, 0 2px #997044;
+  box-shadow: inset 0 0 0 3px #db9c42, 0 2px #79552f;
 }
 
 .character-book .book-portrait[aria-pressed="true"]::after {
@@ -264,8 +264,9 @@ dialog.character-book::backdrop {
   width: min(94cqw, 68cqh);
   height: auto;
   padding: clamp(3px, 1cqw, 6px);
-  transform: rotate(-2deg);
+  border-radius: 3px;
 }
+.character-book .book-hero .sd-card-art { border: 2px solid #392635; }
 .character-book .book-hero .table-card-title { font-size: clamp(10px, 5cqw, 23px); }
 .character-book .book-hero .table-card-copy { font-size: clamp(9px, 3.25cqw, 15px); }
 .character-book .book-hero .table-card-kind { font-size: clamp(8px, 2.6cqw, 12px); }

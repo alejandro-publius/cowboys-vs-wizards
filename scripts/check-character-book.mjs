@@ -10,7 +10,7 @@ import {BOUNTY_PAINTINGS} from "../src/ui/showdown-3d/bounty-art.js";
 
 const artHash = file => readFile(new URL(`../assets/cards/${file}`, import.meta.url))
   .then(bytes => createHash("sha256").update(bytes).digest("hex"));
-const handAtlasHash = artHash("showdown-diorama.webp");
+const handAtlasHash = artHash("showdown-portraits.webp");
 
 // Also used on arrival from a Wanted paper or capture, before touching the index.
 export async function checkBookEntry(evaluate, id) {
@@ -20,6 +20,7 @@ export async function checkBookEntry(evaluate, id) {
     const face = book.querySelector(".book-hero .table-card-face .sd-card-art");
     const portrait = book.querySelector('.book-portrait[aria-pressed="true"]');
     const sprite = getComputedStyle(face);
+    const finish = getComputedStyle(face, "::after");
     const thumb = getComputedStyle(portrait.querySelector(".sd-card-art"));
     const data = sprite.backgroundImage.match(/^url\\("data:image[/]webp;base64,([^"]+)"\\)$/);
     if (!data) throw new Error("Missing card painting");
@@ -33,6 +34,8 @@ export async function checkBookEntry(evaluate, id) {
       spread: [...book.querySelectorAll(".book-portrait")].map(button => button.dataset.id),
       name: book.querySelector("h3").textContent,
       hash, cell: sprite.backgroundPosition,
+      foil: finish.animationName, motion: matchMedia("(prefers-reduced-motion: no-preference)").matches,
+      interceptsInput: finish.pointerEvents !== "none",
       printed: face.closest(".table-card-face").querySelector(".table-card-title").textContent,
       painted: face.checkVisibility() && portrait.checkVisibility() && sprite.backgroundImage === thumb.backgroundImage && sprite.backgroundPosition === thumb.backgroundPosition,
       fits: book.scrollWidth <= book.clientWidth + 1,
@@ -45,6 +48,8 @@ export async function checkBookEntry(evaluate, id) {
   assert.equal(entry.side, card.side, id);
   assert.equal(entry.portrait, id, "the selected portrait is on the current spread");
   assert.equal(entry.name, card.name);
+  assert.equal(entry.foil, entry.motion ? "card-foil-pass" : "none", `${id} respects the motion preference`);
+  assert.equal(entry.interceptsInput, false);
   assert.ok(entry.painted && entry.fits, `${id} shows its painting and fits the spread`);
   const tile = Object.keys(TYPES).indexOf(id);
   const bounty = BOUNTIES.find(bounty => BOUNTY_PAINTINGS.has(bounty.id) && (id === bounty.boss || id === bounty.reward));

@@ -30,10 +30,22 @@ From the title or a match, open **Card gallery** to rotate each of Showdown's
 the matching subject, scene, and visual cue from
 [Fable's art direction](../../../prototypes/showdown/ART-DIRECTION.md).
 
-The miniatures power the gallery, hand portraits, occupied troop slots,
-revealed traps, spells, gear, and the active Location. The hand atlas is a
-six-column WebP of gallery renders in `TYPES` catalog order. Traps stay face
-down on the game board until Showdown reveals them.
+The gallery and board use the miniatures. Printed cards share a six-column
+portrait sheet in `TYPES` catalog order, including the cards that fly onto the
+table. The source paintings are in `assets/cards/illustrated/`. The four bounty
+cards reuse the two [bounty sprites](../../../assets/cards/BOUNTY-ART.md) and
+Golden Ward uses its original dome portrait. Repack the sheet with
+`python3 scripts/pack-card-portraits.py` (Pillow). Traps stay face down on the
+board until Showdown reveals them.
+
+Opening a Character Book entry or selecting a card in hand sends one
+reflection across its artwork. The printed stats remain readable during the
+pass. Reduced motion gives the card a static finish. The title painting's
+bullet sparks and crystal glint share a six-second loop.
+
+[Character Book foil](../../../docs/media/showdown-card-foil.webp) ·
+[Cards in a duel](../../../docs/media/showdown-painted-hand.webp) ·
+[Title loop](../../../docs/media/showdown-title-loop.webp)
 
 In **Card gallery**, select a troop to watch its attack, or select
 **Watch all troops** to play the roster in order. Ride and Last Stand have

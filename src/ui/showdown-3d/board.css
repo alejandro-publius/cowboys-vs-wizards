@@ -167,6 +167,26 @@
   background-size: contain;
   background-color: #2d2135;
 }
+/* Fill differently shaped print windows without stretching a subject or showing adjacent cells. */
+:is(.table-card-face, .book-portrait) .sd-card-art:not([data-creature-art]) {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  background-size: 0 0;
+}
+:is(.table-card-face, .book-portrait) .sd-card-art:not([data-creature-art])::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 93.75cqh);
+  aspect-ratio: 15 / 16;
+  translate: -50% -50%;
+  background-image: inherit;
+  background-position: inherit;
+  background-size: 600% 600%;
+  pointer-events: none;
+}
 .sd-diorama #sd-hand .sd-card[data-frame="troop"] {
   border-color: #9b7a4b;
 }
@@ -336,7 +356,7 @@
 .sd-gallery-attack:is([data-spell="singularity"], [data-spell="hellfire"], [data-spell="frontier-study"]) {
   background-image: linear-gradient(rgb(8 9 21 / var(--spell-darkness, 0)), rgb(8 9 21 / var(--spell-darkness, 0)));
 }
-.sd-gallery-attack[data-spell="singularity"] .sd-world-labels span:not([data-piece-label], [data-vortex-orbs], [data-grave-label]) {
+.sd-gallery-attack[data-spell="singularity"] .sd-world-labels span:not([data-piece-label], [data-vortex-orbs], [data-grave-label], [data-orb-change]) {
   display: none;
 }
 .sd-gallery-attack[data-spell="singularity"] .sd-world-labels span[data-vortex-orbs] {

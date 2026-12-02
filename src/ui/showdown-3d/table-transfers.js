@@ -63,7 +63,12 @@ function faceTexture(key) {
     if (art?.complete && art.naturalWidth) {
       const index = ids.indexOf(id);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(art, (index % 6) * 132, Math.floor(index / 6) * 100, 132, 100, 10, 43, 160, 152);
+      const cellWidth = art.naturalWidth / 6;
+      const cellHeight = art.naturalHeight / 6;
+      const cropHeight = cellWidth * 152 / 160;
+      const left = (index % 6) * cellWidth;
+      const top = Math.floor(index / 6) * cellHeight + (cellHeight - cropHeight) / 2;
+      ctx.drawImage(art, left, top, cellWidth, cropHeight, 10, 43, 160, 152);
     }
     ctx.strokeStyle = cowboy ? "#d9ad75" : "#c7afd9";
     ctx.lineWidth = 2;

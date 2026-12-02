@@ -91,6 +91,24 @@ export function attackAnimation(event, to, standing, turn, { match, spellStudy, 
   return { kind: attackKind(event.cardId, to, standing) };
 }
 
+// Only compare recipients present on both sides of the contact. A summon or burial isn't damage.
+export function orbChangesAtContact({targets, pre, hit}) {
+  const changes = [];
+  for (const mark of targets) {
+    const before = pre.sides[mark.side];
+    const after = hit.sides[mark.side];
+    let delta;
+    if (mark.at === "base") delta = after.base - before.base;
+    else if (mark.slot !== undefined && !mark.at) {
+      const troop = before.board[mark.slot];
+      const struck = after.board[mark.slot];
+      if (troop && troop.cardId === struck?.cardId) delta = struck.health - troop.health;
+    }
+    if (delta) changes.push({mark, delta});
+  }
+  return changes;
+}
+
 export function presentationBeats(trace, { match = false } = {}) {
   const beats = [];
   for (const { before, after, events, spellStudy, lastCall } of trace) {

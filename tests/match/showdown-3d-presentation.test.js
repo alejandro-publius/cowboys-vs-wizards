@@ -8,7 +8,7 @@ import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { LAST_CALL_TIMING, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { LAST_CALL_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
@@ -34,6 +34,8 @@ test("Last Call has one Sheriff hit followed by the Wizard's Rune Cannon counter
   assert.equal(counter.counter, true);
   assert.equal(counter.pre.sides.cowboy.board[0].health, 3);
   assert.equal(counter.hit.sides.cowboy.board[0].health, 1);
+  assert.deepEqual(orbChangesAtContact(shot), [{mark: {side: "wizard", slot: 0}, delta: -1}]);
+  assert.deepEqual(orbChangesAtContact(counter), [{mark: {side: "cowboy", slot: 0}, delta: -2}]);
   assert.equal(presentationBeats(attackExample("cowboy-sheriff", "attack").trace)[0].kind, "gun");
 });
 
@@ -119,6 +121,7 @@ test("the Hellfire gallery casts one real spell and strikes all three troops tog
   const start = example.before.sides.cowboy.board;
   const end = example.end.sides.cowboy.board;
   assert.deepEqual(end.map((troop) => troop.health), start.map((troop) => troop.health - 1));
+  assert.deepEqual(beats.flatMap(orbChangesAtContact), [0, 1, 2].map(slot => ({mark: {side: "cowboy", slot}, delta: -1})));
 });
 
 test("the Cowboy replays use actual attack targets and preserve the Lasso's orbs", () => {
@@ -141,6 +144,7 @@ test("the Cowboy replays use actual attack targets and preserve the Lasso's orbs
   assert.equal(start.stunned, false);
   assert.equal(end.stunned, true);
   assert.equal(end.health, start.health);
+  assert.deepEqual(beats.flatMap(orbChangesAtContact), []);
 });
 function present(before, action, options) {
   assert.ok(legalActions(before).some((a) => JSON.stringify(a) === JSON.stringify(action)));
