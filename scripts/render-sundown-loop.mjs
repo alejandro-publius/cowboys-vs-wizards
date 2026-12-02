@@ -82,8 +82,20 @@ function ripple(pixels, still, columns, phase) {
   }
 }
 
-function glow(pixels, still, width, cx, cy, phase) {
+function glintRay(along, across, length) {
+  const taper = Math.max(0, 1 - Math.abs(along) / length);
+  return Math.sqrt(taper) * Math.max(0, 1 - Math.abs(across) / (.55 + 1.8 * taper));
+}
+
+function lightOrb(pixels, still, width, cx, cy, phase) {
   const light = (1 - Math.cos(phase)) / 2;
+  // The glass catches light on its upper rim. The small reflection sweeps back
+  // into the shadow after its four tapered points reach their full length.
+  const sweep = (1 + Math.sin(phase + .4)) / 2;
+  const angle = Math.PI * (1.03 + .88 * sweep);
+  const glintX = 6.5 * Math.cos(angle), glintY = 7 * Math.sin(angle);
+  const alignment = (1 + Math.cos(phase - .35)) / 2;
+  const flare = alignment ** 8;
   for (let dy = -21; dy <= 21; dy++) {
     for (let dx = -21; dx <= 21; dx++) {
       const radius = Math.hypot(dx, dy);
@@ -93,9 +105,20 @@ function glow(pixels, still, width, cx, cy, phase) {
       // Preserve the ink of the orb's dark rim while lifting the painted violet and white.
       const rim = radius < 8 && still[at + 1] < 55 ? .35 : 1;
       const bloom = light * edge * rim;
-      pixels[at] = Math.round(still[at] + (255 - still[at]) * .57 * bloom);
-      pixels[at + 1] = Math.round(still[at + 1] + (255 - still[at + 1]) * .31 * bloom);
-      pixels[at + 2] = Math.round(still[at + 2] + (255 - still[at + 2]) * .83 * bloom);
+      const x = dx - glintX, y = dy - glintY;
+      const distance2 = x * x + y * y;
+      const u = .94 * x - .34 * y, v = .34 * x + .94 * y;
+      const rays = Math.max(glintRay(u, v, 3 + 13 * flare), glintRay(v, u, 3 + 8 * flare));
+      const rimBand = Math.max(0, 1 - 5 * Math.abs(Math.hypot(dx / 6.5, dy / 7) - 1));
+      const gleam = Math.min(1, (21 - radius) / 2) * Math.min(1,
+        (.25 + .55 * alignment) * Math.exp(-distance2 / 3)
+        + .32 * alignment * rimBand * Math.exp(-distance2 / 36) + 1.2 * flare * rays);
+      // Screen the violet bloom first, then catch the edge in pearl-white.
+      const channel = (value, halo, highlight) =>
+        Math.round(255 - (255 - value) * (1 - halo * bloom) * (1 - highlight * gleam));
+      pixels[at] = channel(still[at], .57, 1);
+      pixels[at + 1] = channel(still[at + 1], .31, .85 + .15 * flare);
+      pixels[at + 2] = channel(still[at + 2], .83, 1);
     }
   }
 }
@@ -126,7 +149,7 @@ function render(full, output) {
       const phase = tau * frame / frameCount;
       const pixels = Buffer.from(still);
       ripple(pixels, still, columns, phase);
-      glow(pixels, still, width, 1524 - x, 293 - y, phase);
+      lightOrb(pixels, still, width, 1524 - x, 293 - y, phase);
       const filename = path.join(temp, `frame-${frame}.ppm`);
       writeFileSync(filename, Buffer.concat([header, pixels]));
       frames.push(filename);

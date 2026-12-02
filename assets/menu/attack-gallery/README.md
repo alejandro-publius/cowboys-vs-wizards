@@ -13,6 +13,7 @@ original crop, with live labels from the Showdown arc plan.
 
 The Sundown Mesa inspector plays a 4.8-second loop made from that same
 painting. A traveling fold moves the cowboy's cape from shoulder to hem, and
-the violet light on the wizard's orb rises and falls once per loop.
+the violet light on the wizard's orb rises and falls once per loop. A pearl-white
+reflection follows the orb's upper rim and briefly opens into a four-point glint.
 Reduced motion displays the original painted crop. Rebuild the lossless
 WebP with `node scripts/render-sundown-loop.mjs` and the libwebp tools.
