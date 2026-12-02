@@ -1,8 +1,12 @@
 # Cowboys vs. Wizards — quick judge review
 
-[Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Watch the retro demo · 1:38](media/showdown-trailer.mp4) · [Narration and timestamps](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
+[Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Watch the retro demo · 1:38](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Narration, timestamps and English captions](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
+
+Watch the 21-second spot in landscape or portrait and open its production prompt PDF from the player. [Watch One Point](https://alejandro-publius.github.io/cowboys-vs-wizards/docs/submission/one-point/)
 
 ## Try the two Skeleton Crew applications
+
+Choose a starting seed in the [Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown). Run both versions on the same 16 deals from both seats. Open a changed Showdown duel, then switch the lab to Poker and try the discard decision on a measured hand.
 
 | Open | What to look for |
 | --- | --- |

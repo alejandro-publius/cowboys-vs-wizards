@@ -138,6 +138,37 @@ pre { max-height: 22rem; overflow: auto; border: 1px solid var(--line); padding:
 .sources dd { margin: 0; overflow-wrap: anywhere; }
 a { color: var(--brass); text-underline-offset: .18em; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tool-nav { display: flex; flex-wrap: wrap; column-gap: 1.4rem; border-bottom: 1px solid var(--line); }
+.tool-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+.tool-nav a[aria-current] { color: var(--ink); box-shadow: inset 0 -2px var(--brass); }
+.tool-nav a:hover { text-decoration: underline; }
+#lab-view { max-width: 53rem; margin: 1.75rem auto; }
+#lab-question { font-size: clamp(1.55rem, 3.5vw, 2.25rem); }
+#lab-description { max-width: 65ch; margin: .65rem 0 1.35rem; }
+#lab-form { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem 1rem; }
+#lab-form label { display: grid; gap: .3rem; font-size: .85rem; color: var(--muted); }
+#lab-form input, #lab-form select {
+  box-sizing: border-box; min-height: 2.75rem; max-width: 100%; padding: .45rem .7rem;
+  border: 1px solid #8f735b; border-radius: 2px; background: var(--well); color: var(--ink); font: inherit; font-size: 1rem;
+}
+#lab-seed { width: 10.5rem; font-variant-numeric: tabular-nums; }
+#lab-form button { color: #271c20; background: #efc78f; border-color: var(--brass); }
+#lab-form button:enabled:hover { background: #f9dbaa; }
+#lab-method, #lab-scope, .lab-source { color: var(--muted); font-size: .9rem; }
+#lab-method { margin-top: .8rem; max-width: 66ch; }
+#lab-status:not(:empty) { margin-top: .85rem; }
+#lab-result { margin: 1.1rem 0; border-block: 3px double #77634e; padding: 1.1rem 0 .25rem; }
+#lab-finding { font: 400 clamp(1.45rem, 3vw, 1.95rem)/1.2 var(--display); color: #fff0d1; }
+#lab-scope { margin: .3rem 0 1rem; }
+.lab-totals th:first-child, .lab-totals td:first-child { width: 34%; }
+.lab-totals thead th:nth-child(2) { color: var(--brass); }
+.lab-totals thead th:nth-child(3) { color: var(--violet); }
+.lab-totals td { font-weight: 600; }
+#lab-example { margin: .9rem 0 .25rem; }
+#lab-example a { display: inline-block; }
+.lab-pairs table { margin-bottom: .8rem; }
+.lab-pairs th:first-child, .lab-pairs td:first-child { width: 29%; }
+.lab-source { margin-top: 1rem; }
 @media (max-width: 44rem) {
   .masthead { grid-template-columns: minmax(0, 1fr) 29%; }
   .mesa { height: 3.75rem; background-position-x: 54%; }

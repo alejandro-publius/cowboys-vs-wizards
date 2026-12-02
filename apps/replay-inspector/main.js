@@ -7,6 +7,8 @@ import {cardOf as candidateCard} from "billy-candidate-public/cards.js";
 import {compareReplayPair} from "../../src/game/showdown/portable-replay.js";
 import billyPair from "../../proof/replays/billy-attack.json";
 import {drawComparison, preparePanels} from "./render.js";
+import {openBalanceLab, runSimulation} from "./balance-lab.js";
+import {readSeed} from "./balance-range.js";
 
 const byId = id => document.getElementById(id);
 const sides = ["baseline", "candidate"];
@@ -147,11 +149,35 @@ byId("pair-file").addEventListener("change", async event => {
   }
 });
 
-preparePanels({baseline: baselineCard("cowboy-billy").attack, candidate: candidateCard("cowboy-billy").attack}, __BILLY_SOURCE__);
-try {
-  sample = {name: "Billy and Bone Wall", comparison: runPair(billyPair)};
-  followLink();
-  window.addEventListener("hashchange", followLink);
-} catch (error) {
-  byId("import-error").textContent = `Billy sample could not open. ${error.message}`;
+async function openInspector(params) {
+  preparePanels({baseline: baselineCard("cowboy-billy").attack, candidate: candidateCard("cowboy-billy").attack}, __BILLY_SOURCE__);
+  try {
+    if (params.has("deal")) {
+      const seed = readSeed(params.get("deal")), first = params.get("first") ?? "cowboy";
+      if (!["cowboy", "wizard"].includes(first)) throw new Error("Use cowboy or wizard as the opening seat.");
+      byId("source-name").textContent = `Playing seed ${seed}…`;
+      byId("pair-file").disabled = true;
+      const actions = await runSimulation({type: "replay", seed, first});
+      const pair = {};
+      for (const side of sides) {
+        const arm = billyPair[side];
+        pair[side] = {...arm, setup: {...arm.setup, seed, options: {...arm.setup.options, first}}, actions: actions[side]};
+      }
+      sample = {name: `Seed ${seed} · ${first === "cowboy" ? "Cowboy" : "Wizard"} first`, comparison: runPair(pair)};
+      byId("restore").textContent = "Restore this deal";
+    } else {
+      sample = {name: "Billy and Bone Wall", comparison: runPair(billyPair)};
+    }
+    followLink();
+    window.addEventListener("hashchange", followLink);
+  } catch (error) {
+    byId("source-name").textContent = "Replay unavailable";
+    byId("import-error").textContent = error.message;
+  } finally {
+    byId("pair-file").disabled = false;
+  }
 }
+
+const params = new URLSearchParams(location.search);
+if (params.has("lab")) openBalanceLab(params);
+else void openInspector(params);
