@@ -8,6 +8,8 @@ In the illustrated draft, open **Attacks → Update Arcs → Card guide & playte
 
 ## I · Sundown Mesa
 
+![Sundown Mesa roster. Mesa Scout, Faultline Mason, Express Quartermaster and Mirage Scribe stand above Canyon Hideout, Survey Satchel, Last Chance Exchange and the sunset mesa.](arc-art/sundown-mesa.webp)
+
 A frontier outpost keeps the mail moving while claim wizards rewrite the cargo manifests. The Cowboy chooses the right tool for this fight. The Wizard decides what their next two draws are worth.
 
 | # | New card | What it does | Decision it creates |
@@ -23,6 +25,8 @@ A frontier outpost keeps the mail moving while claim wizards rewrite the cargo m
 
 ## II · The Veiled Coast
 
+![The Veiled Coast roster. Wreck Diver, Tidecaller, Lantern Smuggler and Drowned Bellkeeper stand above Foghorn, Message in a Bottle, Shipbreak Cove and the lighthouse.](arc-art/veiled-coast.webp)
+
 Cowboys haul contraband from wrecks. Wizards ring a drowned bell to call up the names of the dead. To **mill** is to put cards from the top of a deck straight into its owner’s graveyard. Cards there can become a resource, and an exhausted deck costs Base orbs on normal draws.
 
 | # | New card | What it does | Decision it creates |
@@ -37,6 +41,8 @@ Cowboys haul contraband from wrecks. Wizards ring a drowned bell to call up the 
 **First play.** As Wizards, summon Drowned Bellkeeper and mill your own deck. In the practice opening, Headless Horseman and Imp go to your graveyard. Message in a Bottle can bring Horseman to your hand for a later tribute summon.
 
 ## III · Frostcrown Divide
+
+![Frostcrown Divide roster. Switchman, Whiteout Conductor, Cinder Stoker and Rime Apothecary stand above Boiler Plate, Witchfire Ticket, Switch Nine Roundhouse and the frozen rail pass.](arc-art/frostcrown-divide.webp)
 
 A steam train is stranded on the pass. The Cowboys work the furnace and the Wizards bring witchfire and frost medicine. **Scorch** costs a troop one orb at the end of each of its next two owner turns. A fresh mark refreshes the two-turn timer. Taking cover puts it out and spends that troop’s action.
 

@@ -11,6 +11,7 @@ on:
       - 'scripts/build-arc-cardplay.mjs'
       - 'docs/design/arc-cardplay.md'
       - 'assets/menu/attack-gallery/update-arcs.webp'
+      - 'assets/menu/attack-gallery/arcs/**'
       - '.github/workflows/update-arcs-screenshots.yml'
 
 permissions:
