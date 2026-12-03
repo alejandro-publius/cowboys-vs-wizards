@@ -1,6 +1,7 @@
 import { EFFECTS, KEYWORDS, RARITY, TYPES, typeOf, tributes } from "../../game/showdown/cards.js";
 import { portrait as cardArtwork } from "./gallery.js";
 import { bindAttackForecasts } from "./attack-forecasts.js";
+import { handSprite } from "./card-sprites.js";
 
 import { FRAMES } from "../card-frames.js";
 
@@ -75,12 +76,20 @@ function statBadge(stat, text) {
   return badge;
 }
 
-export function paintedFace(type, details = false) {
+export function paintedFace(type, details = false, inHand = false) {
   const card = TYPES[type];
   const face = el("span", "table-card-face");
+  face.dataset.cardType = type;
   face.setAttribute("aria-hidden", "true");
   const title = el("span", "table-card-title", card.name);
   const artwork = cardArtwork(type);
+  if (inHand && artwork) {
+    const sprite = handSprite(type);
+    if (sprite) {
+      artwork.dataset.handArt = card.kind;
+      artwork.append(sprite);
+    }
+  }
   const notes = el("span", "table-card-copy");
   if (card.kind === "troop") {
     const tags = artwork ?? notes;
@@ -122,7 +131,7 @@ export function paintCardFaces(root, selector, evenFight = false) {
     } else {
       card.title = original.textContent.replace(/\s+/g, " ").trim();
     }
-    const painted = paintedFace(type, true);
+    const painted = paintedFace(type, true, inHand);
     card.append(original, painted);
     card.classList.add("table-card-painted", TYPES[type].rarity);
     card.classList.toggle("table-captured", type.startsWith("cowboy-captured-"));
@@ -282,7 +291,7 @@ export function bindTableUI(root) {
         ? "Choose a card"
         : (added?.textContent.split(":")[0] ?? status.textContent.split(" · ")[0]));
       if (!goHome.matches("[data-return-wanted], [data-return-book], [data-return-title]")) goHome.textContent = "Camp";
-      prompt.textContent = ended ? "" : compactSelectionPrompt(originalPrompt.textContent, view.evenFight);
+      prompt.textContent = ended || root.hasAttribute("data-ride-choice") ? "" : compactSelectionPrompt(originalPrompt.textContent, view.evenFight);
       prompt.hidden = !prompt.textContent;
       cover.title = cover.hidden || ended ? "" : originalPrompt.textContent;
       finish();

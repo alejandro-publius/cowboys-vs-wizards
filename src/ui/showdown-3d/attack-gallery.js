@@ -1,9 +1,11 @@
 import { ATTACK_MOVES } from "./attack-gallery-data.js";
+import { attackSprite } from "./card-sprites.js";
 import { mountUpdateArcs } from "./update-arcs.js";
+
+export { attackSprite };
 
 const movesById = new Map(ATTACK_MOVES.map(move => [move.id, move]));
 const defaultReel = ["rune-cannon", "hellfire", "tempest", "prism", "chains", "void"].map(id => movesById.get(id));
-const spriteKeys = [...ATTACK_MOVES.map(move => move.id), "cowboy-hat", "wizard-hat"];
 const filters = [
   ["all", "All moves"],
   ["cowboy", "Cowboys", "cowboy-hat"],
@@ -12,16 +14,6 @@ const filters = [
   ["new", "New spells", "cage"],
   ["arcs", "Update Arcs"],
 ];
-
-export function attackSprite(id) {
-  const index = spriteKeys.indexOf(id);
-  const picture = document.createElement("span");
-  picture.className = "ag-sprite";
-  picture.setAttribute("aria-hidden", "true");
-  picture.style.setProperty("--ag-x", `${index % 6 * 20}%`);
-  picture.style.setProperty("--ag-y", `${Math.floor(index / 6) * 20}%`);
-  return picture;
-}
 
 function control(style, label, artwork) {
   const button = document.createElement("button");

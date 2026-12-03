@@ -31,7 +31,9 @@ From the title or a match, open **Card gallery** to rotate each of Showdown's
 the matching subject, scene, and visual cue from
 [Fable's art direction](../../../prototypes/showdown/ART-DIRECTION.md).
 
-The gallery and board use the miniatures. Printed cards share a six-column
+The gallery and board use the miniatures. In the hand, troops use their
+Character Book sprites. Spells and traps use their Attack Journal artwork.
+Gear and locations keep their paintings. The book inspector and other printed cards share a six-column
 portrait sheet in `TYPES` catalog order, including the cards that fly onto the
 table. The source paintings are in `assets/cards/illustrated/`. The captured
 creatures have frontier paintings, and their Wizard forms have moonlit paintings. Golden Ward layers the Attacks gallery’s gold shield over
@@ -42,11 +44,11 @@ board until Showdown reveals them.
 The Character Book shares the Attacks journal’s masthead, faction rail and
 parchment inspector. Its type filters cover every card on the selected shelf.
 Opening a Character Book entry or selecting a card in hand sends one
-reflection across its artwork. The printed stats remain readable during the
-pass. Reduced motion gives the card a static finish. The title painting's
+reflection across its artwork. Captured Dragon catches the strongest light along
+the edges of its painting, leaving the face and wings legible. Reduced motion gives the card a static finish. The title painting's
 bullet sparks and crystal glint share a six-second loop.
 
-[Captured Dragon in the Character Book](../../../docs/media/showdown-card-foil.webp) ·
+[Captured Dragon foil comparison](../../../docs/media/showdown-card-foil.webp) ·
 [Captured Wraith](../../../docs/media/showdown-captured-wraith.webp) ·
 [Cards in a duel](../../../docs/media/showdown-painted-hand.webp) ·
 [Title loop](../../../docs/media/showdown-title-loop.webp)
