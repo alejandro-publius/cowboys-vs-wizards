@@ -4,16 +4,9 @@ import {ledgerSectionHtml} from "./night-shift-saloon.js";
 import {mountFrontierAtlas} from "./frontier-atlas.js";
 import {mountSaloonRoom} from "./saloon-room.js";
 
-// Pure: where the staged Boot Hill Poker page sits for a page served at `base`. This build is
-// staged at the site root and at its /3d/ copy; both reach the one poker/ next to the root.
-// Opened straight from disk, a directory has no index page, so the file is named.
-export function pokerHref(base) {
-  const url = new URL(base);
-  url.search = "";
-  url.hash = "";
-  url.pathname = url.pathname.replace(/[^/]*$/, "").replace(/3d\/$/, "") + "poker/" + (url.protocol === "file:" ? "index.html" : "");
-  return url.href;
-}
+import {sitePageHref} from "./site-page.js";
+
+export const pokerHref = base => sitePageHref(base, "poker/");
 
 const RIVAL_ART = {
   stargazer: "wizard-wizard",

@@ -634,6 +634,8 @@ async function browserChecks() {
       await wait("document.querySelector('.sd-attack-gallery')?.open");
       await pressSeen('[data-filter="arcs"]');
       await wait("document.querySelector('.ag-arc-card[data-arc=\"frostcrown-divide\"]')?.checkVisibility()");
+      assert.equal(await evaluate("document.querySelector('.ag-arc-trial').href"), site + "playtests/arcs/");
+      assert.ok(await evaluate("document.querySelector('.ag-arc-trial').checkVisibility()"), "gallery playtest link is visible");
       assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-number')].map(el => el.textContent)"), arcPlan.map(arc => arc.numeral));
       assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-date')].map(el => el.textContent)"), dates);
       const movingPoster = await evaluate("matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)').matches");

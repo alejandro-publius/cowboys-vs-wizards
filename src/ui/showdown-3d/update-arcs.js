@@ -1,3 +1,4 @@
+import {sitePageHref} from "./site-page.js";
 import arcs from "../../../tasks/showdown-updates/arcs/plan.json" with {type: "json"};
 
 // Art crops are in the approved Update Arcs mockup's 1672 × 941 source coordinates.
@@ -81,6 +82,7 @@ export function mountUpdateArcs(dialog) {
     </aside>`);
   dialog.querySelector(".ag-footer").insertAdjacentHTML("afterend", `
     <footer class="ag-footer ag-arc-footer" hidden>
+      <a class="ag-arc-trial" target="_blank" rel="noopener" aria-label="Playtest the arcs (opens in a new tab)">Playtest the arcs</a>
       <a class="ag-arc-atlas" href="?atlas=1" target="_blank" rel="noopener"
         aria-label="Frontier Atlas (opens in a new tab)">Frontier Atlas</a>
     </footer>`);
@@ -91,6 +93,7 @@ export function mountUpdateArcs(dialog) {
   const poster = inspector.querySelector(".ag-arc-poster");
   const button = inspector.querySelector(".ag-arc-preview-toggle");
   const footer = dialog.querySelector(".ag-arc-footer");
+  footer.querySelector(".ag-arc-trial").href = sitePageHref(window.location.href, "playtests/arcs/");
 
   function previewing(on) {
     roster.hidden = on;
