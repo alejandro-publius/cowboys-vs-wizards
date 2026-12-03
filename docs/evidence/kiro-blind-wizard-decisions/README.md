@@ -16,7 +16,9 @@ Kiro returned legal choices for **2 of 36** primary positions and **1 of 12** di
 
 The two primary boards gave the same final winner for every legal opening in each world under the fixed continuation. On the diagnostic board, Kiro chose one of the two best-tied summons. Both baselines also chose a best-tied summon. These three decisions show Kiro made legal choices from masked material. A comparative strength claim would need many more informative positions.
 
-The seat-private baseline is the opt-in beginner that hashes the same seat view as the screen. The historical responses preserve the original JSON, session ID, model, effort and native metering. Rows marked `not-dispatched-budget` have no native session. A preflight failure means the account or service did not confirm the requested configuration before a decision prompt was sent. The model and effort fields on unrun rows identify the requested settings. [Primary responses](decisions.json) · [Challenge responses](challenge-decisions.json)
+In this study, “released” means the beginner before the December 2 fix. “Seat-private” means the experimental opponent that chose from the same information the player could see. New duels now use the acting seat’s view, with an opening attack lesson at Boot Hill. [Shipped behavior and replay checks](../beginner-wizard-privacy/README.md)
+
+The historical responses preserve the original JSON, session ID, model, effort and native metering. Rows marked `not-dispatched-budget` have no native session. A preflight failure means the account or service did not confirm the requested configuration before a decision prompt was sent. The model and effort fields on unrun rows identify the requested settings. [Primary responses](decisions.json) · [Challenge responses](challenge-decisions.json)
 
 ## What the full engine screen showed
 
@@ -26,14 +28,15 @@ Swapping two unseen Cowboy draw cards changed the released beginner's opening on
 
 For the diagnostic, the engine screened a separate **384 seeds**. There were 47 without two summon types and 106 repeated public positions. Of the 231 remaining, 182 had the same paired Wizard win total for every legal action, and 49 had at least one action that changed it. The preregistered ordering selected 12 of those 49. The diagnostic deliberately emphasizes outcome-sensitive choices. Counts from it are reported separately. [Diagnostic protocol](challenge-protocol.md) · [Fixed population and per-action results](challenge-registration.json)
 
-Each worker received the Wizard's visible hand and board, the opponent's public zones, the relevant printed card text, and all legal actions. The engine asserted byte-identical material and legal mappings before and after every hidden swap. Starting positions and continuations use the existing game code. The Cowboy follows the published first-legal practice policy. The Wizard uses the seat-private beginner after the single action being evaluated. People may choose different continuations. Alex and Fable retain the decision about the released beginner. [Original issue](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/223)
+Each worker received the Wizard's visible hand and board, the opponent's public zones, the relevant printed card text, and all legal actions. The engine asserted byte-identical material and legal mappings before and after every hidden swap. Starting positions and continuations use the existing game code. The Cowboy follows the published first-legal practice policy. The Wizard uses the seat-private beginner after the single action being evaluated. Players may choose different continuations. [Release decision](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/223)
 
 ## Reproduce
 
-Use Node 22.18+ in the checkout that contains this evidence and the pinned engine inputs. These commands regenerate the public packets, check the registration fingerprints, replay each legal opening and score the saved native answers. Add `--all` to the scoring commands for each action and both finishing outcomes.
+From the repository root, use Node 22.18 or later and open the revision that contains the three native answers and their original rules. These commands regenerate the public packets, check the registration fingerprints, replay each legal opening and score the saved native answers. Add `--all` to the scoring commands for each action and both finishing outcomes.
 
 ```sh
-cd docs/evidence/kiro-blind-wizard-decisions
+git worktree add --detach ../showdown-kiro-wizard-study b1364fa73f934f11aa1fedaad20134c209a0e68a
+cd ../showdown-kiro-wizard-study/docs/evidence/kiro-blind-wizard-decisions
 node positions.mjs
 node score.mjs
 node challenge.mjs --score
