@@ -28,7 +28,7 @@ The beginner Wizard now chooses from its own seat’s view. Swapping two hidden 
 
 On the published build, native desktop Safari rendered the illustrated board and played through the Wizard’s turn. Physical phone input and readability still need a device check. [Safari results](evidence/human-device-check.md)
 
-The [1:38 retro demo](media/showdown-trailer.mp4) shows Billy’s replay, Poker and the held-out Switchyard Draft result. The submission packet identifies **Skeleton Crew**, with Showdown and Boot Hill Poker as the two applications. The final public YouTube URL, contributor credits, first-time player observations and a physical phone session are still outstanding. [Submission checklist](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/38) · [Submission packet](submission/devpost-packet.md) · [Two-game evidence](evidence/frontier-kit-two-games.md)
+The 1:38 film shows Billy’s replay, Poker and the held-out Switchyard Draft result. The public player offers English captions. The submission packet identifies **Skeleton Crew**, with Showdown and Boot Hill Poker as the two applications. The final public YouTube URL, contributor credits, first-time player observations and a physical phone session are still outstanding. [Submission checklist](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/38) · [Submission packet](submission/devpost-packet.md) · [Two-game evidence](evidence/frontier-kit-two-games.md) · [Watch the film](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/)
 
 ## November 23, 2026 integration
 

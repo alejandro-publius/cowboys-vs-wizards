@@ -37,6 +37,8 @@ npm test
 
 From a fresh save, **Play** opens Ride or Fight. Attack the Skeleton or ride past it to hit the Wizard Base, then replay the decision or continue to Boot Hill. Choose **Modes** to open Campaign or Even Fight directly. [Play the Outrider turn](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e)
 
+For the expansion preview, choose a region and then a faction. Search the deck for Gear in Sundown Mesa, recover a card on the Veiled Coast, or cast Scorch in Frostcrown Divide. These practice games run separately from your saved Trail. [Play the three regions](https://alejandro-publius.github.io/cowboys-vs-wizards/playtests/arcs/)
+
 1. From the Night Shift Saloon, open **Wanted**. The posters name two bosses. On **The Graveyard Dragon** poster, choose **Scout with the Ranger**. This works on a fresh save. [Open the Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Direct Wanted board](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
 2. Pick whom the Ranger should shoot. Reveal the recorded outcomes, switch to the second deal, or take the turn yourself. **Back to Wanted** returns you to the poster. Scouting leaves your career untouched.
 3. On a fresh save, open **Modes → Campaign → Boot Hill**. Clear the six-stop Trail to unlock hunts. Win five real hunts against one boss. On the fifth victory, **Build with Captured Dragon** or **Build with Captured Wraith** opens that card in the deck builder. Choose what to replace before saving your 16. [Campaign and capture images](../README.md#from-a-wanted-poster-to-your-deck)
@@ -81,7 +83,7 @@ The [Kiro brag sheet](submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-up
 
 ## Submission status
 
-The [1:38 retro demo](media/showdown-trailer.mp4) shows Billy’s two shots, Boot Hill Poker and Switchyard Draft. The public YouTube URL, completed Devpost submission and documented first-time player observations remain open. [Narration and captions](submission/judge-demo-narration.md) · [Submission checklist](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/38)
+The 1:38 film shows Billy’s two shots, Boot Hill Poker and Switchyard Draft. Select **English** in the player for captions. The public YouTube URL, completed Devpost submission and documented first-time player observations remain open. [Narration and captions](submission/judge-demo-narration.md) · [Submission checklist](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/38) · [Watch the film](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/)
 
 ## Archive
 
