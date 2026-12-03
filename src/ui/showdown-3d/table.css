@@ -965,6 +965,10 @@
   z-index: 0;
 }
 .sd-card-art[data-hand-art] > .ag-sprite { width: min(100cqw, 160cqh); }
+/* A full-width troop stamp covers the actor's hat in a phone hand. Keep the mark beside its portrait. */
+@container (max-width: 82px) {
+  .sd-card-art[data-hand-art="troop"] .hand-frame-name { display: none; }
+}
 @keyframes card-foil-pass {
   from { transform: translateX(-62%); }
   to { transform: translateX(62%); }

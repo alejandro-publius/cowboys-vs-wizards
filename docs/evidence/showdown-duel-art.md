@@ -5,7 +5,7 @@ Codex checked the illustrated game in Chrome against the opening deal at `?outri
 | In-game view | What to look for |
 | --- | --- |
 | [Phone board](../media/showdown-readme-outrider-mobile.webp) · [Desktop board](../media/showdown-readme-outrider.webp) | Selecting Outrider dims the scenery. Brass corners mark the Skeleton and a mint oval marks the Wizard Base. The gold spur and arrow stay with the rider. |
-| [Opening hand](../media/showdown-painted-hand.webp) | Billy is on foot, Outrider is on horseback and Deadeye shows its crosshair. Troop stats, spell effects and tribute costs stay on the cards. |
+| [Opening hand](../media/showdown-painted-hand.webp) | Billy is on foot, Outrider is on horseback and Deadeye shows its crosshair. Narrow troop cards use the circular type stamp so the full hat stays in view. Troop stats, spell effects and tribute costs stay on the cards. |
 | [Captured Dragon foil comparison](../media/showdown-card-foil.webp) | Both images are paused 440 milliseconds into the same 930-millisecond Character Book reflection. The wing, eye and fire remain visible under the new finish. |
 
 ## Art sources

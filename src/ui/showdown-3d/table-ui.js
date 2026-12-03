@@ -105,7 +105,9 @@ export function paintedFace(type, details = false, inHand = false) {
   }
   if (details) {
     const frame = FRAMES[card.kind];
-    (artwork ?? notes).append(el("span", "hand-type-seal", frame.mark + " " + frame.line));
+    const seal = el("span", "hand-type-seal", frame.mark);
+    seal.append(el("span", "hand-frame-name", " " + frame.line));
+    (artwork ?? notes).append(seal);
     notes.append(el("span", "hand-rarity", RARITY[card.rarity][0]));
   }
   face.append(title);

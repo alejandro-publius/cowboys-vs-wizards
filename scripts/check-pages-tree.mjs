@@ -595,6 +595,8 @@ async function browserChecks() {
       await open("?outrider=case-e");
       await waitForChallenge();
       await selectOutrider(pressSeen);
+      const stamp = await evaluate(`document.querySelector('#sd-hand [data-card^="cowboy-billy-"] .hand-frame-name')?.checkVisibility()`);
+      assert.equal(stamp, width >= 1000, "Billy's compact hand shows the type symbol and leaves his hat visible");
       await pressSeen('[data-base="wizard"]');
       await shotShown("Outrider struck the Wizards' Base for 1", "Try fighting instead");
       check(`${width} x ${height}: the Outrider challenge opens Bone Fence and Ride hits the Base`);
