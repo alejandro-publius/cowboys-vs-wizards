@@ -40,7 +40,7 @@ On a fresh save, **Play** takes you straight to the Outrider’s decision. Selec
 | --- | --- |
 | [Boot Hill campaign](https://alejandro-publius.github.io/cowboys-vs-wizards/?board=1) | Clear the Trail, earn cards, and build your deck in Camp. Your progress saves in the browser. |
 | [Even Fight](https://alejandro-publius.github.io/cowboys-vs-wizards/?even-fight=1) | Pick a battlefield and duel the Wizard, or [pass the screen](https://alejandro-publius.github.io/cowboys-vs-wizards/?even-fight=two) for local two-player. |
-| [Update Arcs](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) | Browse the illustrated rosters and battlefield previews for Sundown Mesa, The Veiled Coast and Frostcrown Divide. The gallery shows the release dates as TBA. |
+| [Update Arcs](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) | Browse Sundown Mesa, The Veiled Coast and Frostcrown Divide. Their release dates are open. [Meet the twelve proposed recruits](docs/design/arc-recruits.md). |
 
 [Rules and cards](prototypes/showdown/RULEBOOK.md) · [Lightweight version](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
 
