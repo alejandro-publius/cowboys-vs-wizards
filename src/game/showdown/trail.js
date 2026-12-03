@@ -11,7 +11,7 @@ export const STARTER = Object.freeze({"cowboy-sheriff": 8, "cowboy-billy": 5, "c
 // reward: [card earned, card it replaces, copies].
 export const TRAIL = Object.freeze([
   {id: "boot-hill", name: "Boot Hill", lesson: "Win by removing every orb from the Wizard Base. You can strike it only when the Wizards have no troops: pick one of your troops, then the enemy troop it hits.",
-    level: 0, base: 3, first: "cowboy", deck: {"wizard-skeleton": 16},
+    level: 0, botOptions: {openingLesson: true}, base: 3, first: "cowboy", deck: {"wizard-skeleton": 16},
     reward: [["cowboy-covered-wagon", "cowboy-sheriff", 2]]},
   {id: "raven-roost", name: "Raven Roost", lesson: "Their cards now have keywords, listed under the board. A Jack-o'-Lantern has Last Stand: when it falls in a fight, your troop loses an orb.",
     level: 0, base: 4, first: "cowboy", deck: {"wizard-skeleton": 9, "wizard-raven-familiar": 4, "wizard-jack-o-lantern": 3},

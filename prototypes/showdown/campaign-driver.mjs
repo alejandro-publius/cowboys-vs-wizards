@@ -37,7 +37,7 @@ export function mirrorDuel(save, id, seed) {
   const duel = duelFor(save, id);
   if (!duel) throw new Error(`${id} is not playable for this save`);
   let state = createShowdown(seed, duel.options);
-  const wizards = () => { while (!state.result && state.active === "wizard") state = playTurn(state, duel.level).state; };
+  const wizards = () => { while (!state.result && state.active === "wizard") state = playTurn(state, duel.level, undefined, duel.botOptions).state; };
   wizards();
   return {duel, get state() { return state; }, act(action) { state = applyAction(state, action).state; wizards(); }};
 }
