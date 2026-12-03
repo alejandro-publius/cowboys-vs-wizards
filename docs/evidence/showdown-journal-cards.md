@@ -1,9 +1,13 @@
-# Showdown card faces
+# Showdown’s illustrated parchment cards
 
-![Eight cards captured from playable Showdown practice hands](../media/showdown-journal-cards.webp)
+![Eight playing cards captured in their practice duels](../media/showdown-journal-cards.webp)
 
-Each card is a screenshot of the button in its own Field Guide practice duel at a 1440 × 900 viewport. The sheet brings both factions and four card types together. The [opening battle](../media/showdown-journal-battle.webp) shows the four-card hand at its normal size.
+Each of the 30 playable cards has a new illustration. The character poses follow the Update Arcs roster. Spells and traps borrow the visual cues of the Attacks journal, including Deadeye’s red shot through a crosshair and the open iron jaws of Bear Trap. The Field Guide, duel hand and deck builder use the same print. On the Wanted board, winning the fifth hunt switches the boss portrait to its captured Cowboy form. [All 30 playing cards](../media/showdown-scroll-collection.webp) · [Artwork sources and layout](../../assets/cards/SCROLL-ART.md)
 
-Troops use the Field Guide sprites over the three landscape crops from Update Arcs. Deadeye, Hellfire and Bear Trap use their Attacks journal illustrations. Bone Armor uses its equipment painting. The cards share the journal lettering, stepped corners and parchment title strip.
+| Game view | What it shows |
+| --- | --- |
+| [Opening duel](../media/showdown-journal-battle.webp) · [Phone](../media/showdown-scroll-phone.webp) | The four cards in hand while Outrider chooses between the Skeleton and the Wizard Base. |
+| [Character Book](../media/showdown-scroll-field-guide.webp) | The Cowboy roster beside the selected Wraith and its playable card. |
+| [Captured Wraith close-up](../media/showdown-scroll-detail.webp) | Its brass lantern, sheriff’s star, Ghostly keyword and complete ruling on the scroll. |
 
-Codex checked the Ride or Fight opening with keyboard and touch at 1440 × 900, 390 × 844, 320 × 568 and 844 × 390 in Chromium, and at 390 × 844 in WebKit. The rider reached the Wizard Base in each run. The card-face test checked all 30 cards against their rules data.
+Codex captured the cards from the actual buttons in all 30 Field Guide practice duels at 1440 × 900. It also checked all 30 practice hands at 320 × 568, 390 × 844 and 844 × 390. The layout checks verify the visible drawing, title order and room for printed stats. Keyboard and touch both completed Outrider’s opening decision. A separate WebKit run completed the same decision at 390 × 844. [Browser checks](../../scripts/check-character-book.mjs)

@@ -1,5 +1,7 @@
 # Outrider, hand art and Captured Dragon
 
+For the current parchment cards, see the [playable hand and full collection](showdown-journal-cards.md).
+
 Codex checked the illustrated game in Chrome against the opening deal at `?outrider=case-e`. The same four cards were in hand on both builds.
 
 | In-game view | What to look for |

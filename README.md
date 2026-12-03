@@ -33,8 +33,8 @@ On a fresh save, **Play** takes you straight to the Outrider’s decision. Selec
 
 <a href="https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e">
   <picture>
-    <source media="(max-width: 640px)" srcset="docs/media/showdown-readme-outrider-mobile.webp">
-    <img src="docs/media/showdown-readme-outrider.webp" alt="The selected Outrider on Bone Fence. The Skeleton is marked Fight and the Wizard Base is marked Ride past.">
+    <source media="(max-width: 640px)" srcset="docs/media/showdown-scroll-phone.webp">
+    <img src="docs/media/showdown-journal-battle.webp" alt="The selected Outrider on Bone Fence. The Skeleton is marked Fight and the Wizard Base is marked Ride past.">
   </picture>
 </a>
 
@@ -70,7 +70,7 @@ Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After y
   <img src="docs/media/frontier-dragon-capture.webp" alt="Scout the Graveyard Dragon from Wanted, win five hunts to earn the Captured Dragon, then add the card to your deck.">
 </picture>
 
-The Character Book pairs each of the 19 troop sprites with its printed card. Select the captured Wraith to compare its lantern with the original, or open its move from the same entry. [Open the Character Book](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1) · [See both shelves](docs/evidence/character-book-sprites.md) · [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5) · [Hunt and deck screenshots](docs/submission/devpost-gallery.md)
+The Character Book shows all 30 parchment cards. Select the Captured Wraith to see its sheriff’s star and brass lantern, then choose **Play card** to find the same illustration in your hand. [Open the Character Book](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1) · [See all 30 cards](docs/evidence/showdown-journal-cards.md) · [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5) · [Hunt and deck screenshots](docs/submission/devpost-gallery.md)
 
 <details>
 <summary>See the six Trail battlefields</summary>
@@ -168,4 +168,4 @@ The seeded engine decides legal moves, damage, and rewards. The session manages 
 
 ### Assets and attribution
 
-Michael Alexander’s MEK Sans sets the pixel lettering in the title and Attacks gallery. The December 1 title capture shows the first-play menu. The December 2 Outrider captures show the brass corners around the Skeleton and the mint oval around the Wizard Base. The Attacks capture comes from staged build `b717ad7`. The Billy still comes from the [December 1 film](docs/submission/showdown-trailer.md). The Dragon walkthrough combines approved project artwork. [Font and CC0 license](assets/fonts/mek-sans/README.md) · [Title and Modes](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/277) · [Outrider captures and hand art](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/8a52b8a7a93668bf600de3c4ce80ac940336bff8/docs/evidence/showdown-duel-art.md) · [Build credits](docs/kiro-build-log.md) · [Title art provenance](assets/menu/README.md) · [License](LICENSE)
+Michael Alexander’s MEK Sans sets the pixel lettering in the title and Attacks gallery. The December 1 title capture shows the first-play menu. The December 2 Outrider captures show the brass corners around the Skeleton and the mint oval around the Wizard Base. The Attacks capture comes from staged build `b717ad7`. The Billy still comes from the [December 1 film](docs/submission/showdown-trailer.md). The Dragon walkthrough combines approved project artwork. [Font and CC0 license](assets/fonts/mek-sans/README.md) · [Title and Modes](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/277) · [Card art and Outrider captures](docs/evidence/showdown-journal-cards.md) · [Build credits](docs/kiro-build-log.md) · [Title art provenance](assets/menu/README.md) · [License](LICENSE)
