@@ -23,7 +23,7 @@ Pick a starting seed in the **Balance Lab**. Test Billy’s one-point change or 
 | Showdown | At move 23, Billy’s two-attack shot drops Bone Wall. At one attack it survives with one orb. Two attack is still the campaign rule. | [Showdown application](prototypes/showdown/) · [Duel engine](src/game/showdown/) |
 | Boot Hill Poker | Keep all five cards or choose discards. On the 1,000 held-out games, the Cowboy won 308 with the keep-all policy and 500 with the standard discard policy. | [Poker application](experiments/boot-hill-poker/) · [Paired results](docs/evidence/frontier-kit-two-games.md) |
 
-To try the kit in your own project, start with Switchyard Draft. It installs the package from a tarball and exercises a passing rule, a biased rule and incomplete evidence. [Standalone example](examples/frontier-kit-consumer/README.md) · [Package API](packages/frontier-kit/API.md)
+Download Switchyard Draft to try the kit offline. The starter includes the npm package and a six-turn game. Run its tests to see a fair rule pass, a biased rule fail and an incomplete record rejected. [Download the starter](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/switchyard-draft.tgz) · [Download Frontier Kit](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/frontier-kit.tgz) · [SHA-256 checksums](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/SHA256SUMS) · [Installation and commands](examples/frontier-kit-consumer/README.md)
 
 ## Pick a fight
 
@@ -44,7 +44,7 @@ On a fresh save, **Play** takes you straight to the Outrider’s decision. Selec
 
 [Rules and cards](prototypes/showdown/RULEBOOK.md) · [Lightweight version](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
 
-Open **Leaderboard** in Camp to see your solo Cowboy wins ranked by fewest turns for each encounter and game build. **Copy challenge link** lets a friend compare their best win on the same encounter, build and seed. Each player uses their own campaign deck and keeps their save in their browser. [Example standings](docs/evidence/showdown-camp-leaderboard.md) · [Open the leaderboard](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=leaderboard)
+Open **Leaderboard** in Camp to see your solo Cowboy wins ranked by fewest turns for each encounter and build. Send a challenge link to a friend. Once that Trail stop is unlocked, **Play this challenge** opens the same seed with their own campaign deck. [Open the leaderboard](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=leaderboard) · [Example standings](docs/evidence/showdown-camp-leaderboard.md)
 
 ## Attacks
 
@@ -68,7 +68,7 @@ Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After y
   <img src="docs/media/frontier-dragon-capture.webp" alt="Scout the Graveyard Dragon from Wanted, win five hunts to earn the Captured Dragon, then add the card to your deck.">
 </picture>
 
-[Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5) · [Character book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play) · [Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) · [Hunt and deck screenshots](docs/submission/devpost-gallery.md)
+The Character Book pairs each of the 19 troop sprites with its printed card. Select the captured Wraith to compare its lantern with the original, or open its move from the same entry. [Open the Character Book](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1) · [See both shelves](docs/evidence/character-book-sprites.md) · [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5) · [Hunt and deck screenshots](docs/submission/devpost-gallery.md)
 
 <details>
 <summary>See the six Trail battlefields</summary>
@@ -82,9 +82,9 @@ Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After y
 
 ## How we built it with Kiro
 
-In August 2026, Wizards of the Coast banned three cards from Magic’s Standard format to slow play and make room for more strategies. A small team can test its own rules with the same kit that caught an unfair rule in our standalone Switchyard Draft example. [Wizards’ announcement](https://magic.wizards.com/en/news/announcements/banned-and-restricted-august-10-2026) · [Run Switchyard Draft](examples/frontier-kit-consumer/README.md)
+When a deck wins more often, Frontier Kit can show how much of the difference comes from facing a different mix of opponents or maps. In one controlled example the deck gained six percentage points with identical rules. The report also names any matchup whose results are missing. [Worked field comparison](docs/evidence/kiro-field-mix.md) · [Review a card or battlefield](packages/frontier-kit/API.md#review-a-card-or-battlefield-update)
 
-Kiro helps the developers write specs, reproduce bugs, propose updates, and verify builds. Its Rail Yard draft maps how a new battlefield, outlaw, card, and attack could affect 11 existing cards. In a separate 100,000-duel audit on matching deals, a proposed Billy change moved the Cowboys’ bot win rate from 59.792% to 51.920%. Billy’s Trail card still has 2 attack while the proposal awaits a design decision. [Rail Yard review](docs/evidence/showdown-rail-yard-proposal.md) · [Balance audit](docs/evidence/billy-seat-audit/README.md) · [Kiro brag sheet](docs/submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-updates)
+Kiro also reviews changes to the tools a designer uses to make that call. In a blinded review it caught a replay from the wrong ruleset. On a later pair of unseen changes, the guided reviewer cleared a faulty checksum change. The shipped writer passed the independent check. [Replay review](docs/evidence/kiro-native-review-study/README.md) · [Checksum experiment](docs/evidence/kiro-review-guide-holdout/README.md) · [Kiro capability scorecard](docs/evidence/kiro-capability-register.md) · [Kiro brag sheet](docs/submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-updates)
 
 <details>
 <summary>Night Shift development workflows and recorded test replays</summary>
