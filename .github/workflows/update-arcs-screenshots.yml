@@ -4,7 +4,14 @@ on:
   pull_request:
     paths:
       - 'src/ui/showdown-3d/update-arcs.*'
+      - 'src/ui/showdown-3d/arc-cardplay.*'
+      - 'src/match/showdown-arc-cardplay.js'
+      - 'src/game/showdown/arc-cardplay-*.js'
+      - 'tasks/showdown-updates/arcs/plan.json'
+      - 'scripts/build-arc-cardplay.mjs'
+      - 'docs/design/arc-cardplay.md'
       - 'assets/menu/attack-gallery/update-arcs.webp'
+      - 'assets/menu/attack-gallery/arcs/**'
       - '.github/workflows/update-arcs-screenshots.yml'
 
 permissions:
@@ -24,6 +31,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Build the standalone arc playtest
+        run: node scripts/build-arc-cardplay.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: showdown-arc-playtest
+          path: dist/Showdown_Arc_Playtest.html
+          retention-days: 14
+          if-no-files-found: error
       - name: Render and capture the gallery
         run: |
           node scripts/build-graybox.mjs --diorama --contest

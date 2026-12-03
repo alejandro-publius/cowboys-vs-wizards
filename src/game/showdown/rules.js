@@ -14,7 +14,11 @@
 // Drawing from an empty deck costs your Base one orb instead. A seventh card is discarded.
 import {mulberry32} from "../frontier-kit/seeded-rng.js";
 
-import {DECKS, EFFECTS, cardOf, deckIds, has, tributes} from "./cards.js";
+import {DECKS, effectFor, cardOf, deckIds, has, tributes} from "./cards.js";
+
+import {chooseArcMove} from "./arc-cardplay-policy.js";
+import {arcChoices, beginArcChoice, beforeArcDraw, canBottle, coveredInArc, makeTrade, resolveArcChoice,
+  scorch, tickScorch, tradeActions} from "./arc-cardplay-rules.js";
 
 export const BOARD_SIZE = 3;
 export const OPENING_HAND = 4;
@@ -75,8 +79,8 @@ export function createShowdown(seed, {baseOrbs, first, secondPlayerCards = SECON
 // A troop's attack now: its card, its gear, and the location if the location names its tag.
 export function attackOf(state, troop) {
   const card = cardOf(troop.cardId);
-  const gear = troop.gear.reduce((sum, id) => sum + EFFECTS[cardOf(id).effect].attack, 0);
-  const aura = state.location && EFFECTS[cardOf(state.location.cardId).effect].tag === card.tag ? 1 : 0;
+  const gear = troop.gear.reduce((sum, id) => sum + effectFor(cardOf(id).effect).attack, 0);
+  const aura = state.location && effectFor(cardOf(state.location.cardId).effect).tag === card.tag ? 1 : 0;
   return card.attack + gear + aura;
 }
 
@@ -103,10 +107,11 @@ const exposedToSpell = (state, troop) => troop && !(state.evenFight && troop.cov
 // Every action the active side may take now. One entry per card type, so copies are not listed twice.
 export function legalActions(state) {
   if (state.result) return [];
+  if (state.arc?.choice) return arcChoices(state);
   const own = state.sides[state.active];
   const enemy = state.sides[opponent(state.active)];
   const slots = [...own.board.keys()];
-  const actions = [];
+  const actions = state.arc ? tradeActions(state) : [];
   const seen = new Set();
   for (const cardId of state.attacking ? [] : own.hand) {
     const card = cardOf(cardId);
@@ -119,9 +124,11 @@ export function legalActions(state) {
       }
     }
     if (card.kind === "spell" && !state.castUsed) {
-      if (card.effect === "ward") {
+      if (state.arc && card.effect === "bottle") {
+        if (canBottle(state)) actions.push({type: "spell", cardId});
+      } else if (card.effect === "ward") {
         if (own.board.some(Boolean)) actions.push({type: "spell", cardId});
-      } else if (!EFFECTS[card.effect].target) {
+      } else if (!effectFor(card.effect).target) {
         if (enemy.board.some((troop) => exposedToSpell(state, troop))) actions.push({type: "spell", cardId});
       } else {
         enemy.board.forEach((troop, target) => {
@@ -222,12 +229,13 @@ function attack(next, action, events) {
   const attacker = own.board[action.slot];
   attacker.attacked = true;
   next.attacking = true;
-  if (enemy.traps.length) {
-    const trapId = enemy.traps.shift();
+  const trapAt = next.arc ? enemy.traps.findIndex(id => cardOf(id).effect !== "foghorn" || action.target === "base") : (enemy.traps.length ? 0 : -1);
+  if (trapAt >= 0) {
+    const [trapId] = enemy.traps.splice(trapAt, 1);
     enemy.discard.push(trapId);
     const effect = cardOf(trapId).effect;
     const broke = effect === "snare" ? hurt(attacker, 2, side) : [];
-    const stopped = effect === "hex" || attacker.health === 0;
+    const stopped = effect === "hex" || effect === "foghorn" || attacker.health === 0;
     events.push({type: "trap", side: enemySide, cardId: trapId, target: attacker.cardId, left: attacker.health, stopped}, ...broke);
     if (attacker.health === 0) defeat(own, action.slot);
     if (stopped) return;
@@ -286,7 +294,11 @@ export function applyAction(state, action) {
   const enemy = next.sides[enemySide];
   const events = [];
   const fromHand = () => own.hand.splice(own.hand.indexOf(action.cardId), 1);
-  if (action.type === "summon") {
+  if (action.type === "choose") {
+    resolveArcChoice(next, action.pick, events, draw, random);
+  } else if (action.type === "trade") {
+    makeTrade(next, action.cardId, events, draw);
+  } else if (action.type === "summon") {
     for (const slot of action.tributes) {
       events.push({type: "tribute", side, cardId: own.board[slot].cardId});
       defeat(own, slot);
@@ -302,11 +314,20 @@ export function applyAction(state, action) {
       own.board[own.board.indexOf(null)] = arrive(cardId, next.turn, {health: 1});
       events.push({type: "raise", side, cardId});
     }
+    if (next.arc) beginArcChoice(next, cardOf(action.cardId).ability);
   } else if (action.type === "spell") {
     const effect = cardOf(action.cardId).effect;
     fromHand();
     own.discard.push(action.cardId);
     next.castUsed = true;
+    if (next.arc && effect === "bottle") {
+      beginArcChoice(next, "bottle");
+      return {state: next, events};
+    }
+    if (next.arc && effect === "witchfire") {
+      scorch(next, enemySide, action.target, events);
+      return {state: next, events};
+    }
     // Golden Ward: every friendly troop on the board now gets one charge (a recast refreshes it to one).
     if (effect === "ward") {
       for (const troop of own.board.filter(Boolean)) {
@@ -326,9 +347,10 @@ export function applyAction(state, action) {
     const troop = own.board[action.slot];
     fromHand();
     troop.gear.push(action.cardId);
-    troop.health += EFFECTS[cardOf(action.cardId).effect].orbs;
+    troop.health += effectFor(cardOf(action.cardId).effect).orbs;
     next.castUsed = true;
     events.push({type: "gear", side, cardId: action.cardId, target: troop.cardId});
+    if (next.arc && cardOf(action.cardId).effect === "satchel") draw(next, side, events);
   } else if (action.type === "location") {
     fromHand();
     // One location for the whole table: a new one sends the old one to its owner's graveyard.
@@ -346,10 +368,16 @@ export function applyAction(state, action) {
     troop.cover = troop.attacked = true;
     next.attacking = true;
     events.push({type: "cover", side, cardId: troop.cardId});
+    if (next.arc) coveredInArc(next, action.slot, events);
   } else if (action.type === "attack") {
+    const stokes = next.arc && cardOf(own.board[action.slot].cardId).ability === "stoke";
     attack(next, action, events);
+    if (stokes && action.target !== "base" && events.some(event => event.type === "attack")) {
+      scorch(next, enemySide, action.target, events);
+    }
     finish(next);
   } else {
+    if (next.arc) tickScorch(next, events, hurt, defeat);
     for (const troop of own.board) if (troop) troop.stunned = false;
     next.active = enemySide;
     next.turn += 1;
@@ -374,6 +402,7 @@ export function applyAction(state, action) {
       const [a, b] = [next.sides.cowboy.base, next.sides.wizard.base];
       next.result = {winner: a === b ? null : a > b ? "cowboy" : "wizard", reason: "turn-cap"};
     } else {
+      if (next.arc) beforeArcDraw(next, events);
       draw(next, enemySide, events, {fatigue: true});
       finish(next);
     }
@@ -424,6 +453,7 @@ function hideDraw(next, side, events) {
 // set, because it cannot see them. A plan ends with {type: "end"}, or stops right after a Scout
 // that draws, scored without the unseen card; playTurn plans again once the card is in hand.
 export function planTurn(state) {
+  if (state.arc) return state.result ? [] : [chooseArcMove(viewFor(state, state.active), legalActions(state), attackOf, attackOutcome)];
   const side = state.active;
   let best = null;
   const seen = new Set();
@@ -522,6 +552,7 @@ export function playTurn(state, level = 2, onAction, botOptions) {
   if (state.result) return {state, events: []};
   const side = state.active;
   // Level 1.5 plans every other turn of its own and plays the rest as level 1.
+  if (state.arc) level = 2; // Every trial uses the same public-information policy.
   if (level === 1.5) level = Math.floor(state.turn / 2) % 2 ? 1 : 2;
   const events = [];
   let plan = level === 2 ? planTurn(state) : [simpleStep(state, level, botOptions)];
