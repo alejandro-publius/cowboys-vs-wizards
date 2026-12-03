@@ -39,7 +39,7 @@
   border-block: 1px solid #c9a776;
   color: #3e2530;
   background: linear-gradient(to right, transparent, #e3bc8252 22% 78%, transparent);
-  font: 400 clamp(12px, 14cqw, 36px)/.99 var(--showdown-pixel);
+  font: 400 clamp(12px, 13.2cqw, 34px)/.99 var(--showdown-pixel);
   text-shadow: 0 1px #fff1c8;
   text-transform: none;
   letter-spacing: .01em;
@@ -76,7 +76,7 @@
   border-radius: 0;
   background: none;
   clip-path: none;
-  font: 400 clamp(10px, 10.8cqw, 26px)/1 var(--showdown-pixel);
+  font: 400 clamp(10px, 9.7cqw, 24px)/1 var(--showdown-pixel);
   letter-spacing: .075em;
   text-transform: uppercase;
   color: var(--scroll-rarity, #624332);
@@ -96,7 +96,13 @@
 .scroll-ledger [data-stat="health"] { grid-column: 3; color: #453351; }
 .scroll-ledger .table-card-rule { grid-row: 1; color: #512e43; line-height: 1; }
 .scroll-ledger:has(.table-card-stats) .table-card-rule { grid-column: 2; }
-.scroll-reading { display: none; }
+.scroll-reading {
+  display: none;
+  padding-inline: 2%;
+  color: #492f30;
+  font: 400 clamp(13px, 5.6cqw, 18px)/1.12 var(--showdown-pixel);
+  text-wrap: pretty;
+}
 .scroll-imprint {
   display: flex;
   justify-content: center;
@@ -104,7 +110,7 @@
   flex-wrap: wrap;
   gap: .08em .38em;
   color: #644c3d;
-  font: 400 clamp(9px, 8.7cqw, 18px)/1 var(--showdown-pixel);
+  font: 400 clamp(9px, 7.4cqw, 16px)/1 var(--showdown-pixel);
 }
 :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .scroll-imprint .hand-type-seal {
   position: static;
@@ -120,13 +126,14 @@
 
 @container scroll-card (min-width: 230px) {
   .table-card-painted .table-card-face { gap: 2cqw; }
-  .scroll-reading {
-    display: block;
-    padding-inline: 2%;
-    color: #492f30;
-    font: 400 clamp(13px, 5.6cqw, 18px)/1.12 var(--showdown-pixel);
-    text-wrap: pretty;
-  }
+  .scroll-reading { display: block; }
+}
+/* Print the ruling once. Smaller Field Guide entries move it beside the card. */
+.character-book .book-entry { container: book-entry / size; }
+.character-book .book-hero .scroll-reading { display: none; }
+@container book-entry (min-width: 320px) and (min-height: 460px) {
+  .character-book .book-hero .scroll-reading { display: block; }
+  .character-book .book-description { display: none; }
 }
 /* The small hand keeps type and tribute on the rarity line, leaving the middle to the drawing. */
 @container scroll-card (max-width: 99px) {
