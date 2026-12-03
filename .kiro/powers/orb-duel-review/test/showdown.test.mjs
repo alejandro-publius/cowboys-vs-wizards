@@ -110,6 +110,7 @@ test("server plays Boot Hill through the tools, reveals the seed only at the end
   }
   assert.equal(one.last.result.winner, "cowboy");
   assert.equal(one.last.proof.seed, 60);
+  assert.equal(one.last.proof.version, 2);
   assert.equal(one.last.proof.commitment, one.first.commitment);
   assert.deepEqual(replayProof(engine, one.last.proof), one.last.result);
   // Two servers, same debug seed, same observations: the transcript is reproducible.
@@ -138,6 +139,7 @@ test("the Kiro CLI Boot Hill receipt replays to the same result", async () => {
   const receipt = JSON.parse(readFileSync(join(root, "docs/evidence/kiro-showdown-mcp-boot-hill.json"), "utf8"));
   assert.equal(receipt.debugSeed, false);
   assert.equal(receipt.proof.actions.length, receipt.surfacedToolCalls["@orb-duel-review/act_showdown"]);
+  assert.equal(receipt.proof.version, undefined);
   assert.deepEqual(replayProof(engine, receipt.proof), receipt.result);
 });
 
@@ -198,6 +200,8 @@ test("inspect_showdown_receipt: pass on the same engine, stale or rejected when 
   assert.equal((await check()).replay.illegalActionAt, 0);
   write({...good, proof: {...good.proof, engine: {...fingerprint, sha256: "0".repeat(64)}}});
   assert.equal((await check()).verdict, "stale");
+  write({...good, proof: {...good.proof, version: 999}});
+  assert.equal((await check()).verdict, "malformed");
   write({proof: {}});
   assert.equal((await check()).verdict, "malformed");
 

@@ -38,7 +38,7 @@ function playLine(duel, dealSeed) {
   const prefix = [...(duel.prefix ?? [])];
   while (!state.result) {
     if (state.active === "wizard") {
-      state = playTurn(state, duel.level).state;
+      state = playTurn(state, duel.level, undefined, duel.botOptions).state;
       continue;
     }
     const scripted = prefix.length > 0;

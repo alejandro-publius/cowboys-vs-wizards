@@ -24,7 +24,7 @@ export function createShowdownSession({seed, duel, seat = "cowboy", players = 1,
   const opponentTurns = (observe) => {
     const events = [];
     while (solo && !state.result && state.active !== seat) {
-      const played = playTurn(state, duel.level, observe);
+      const played = playTurn(state, duel.level, observe, duel.botOptions);
       state = played.state;
       events.push(...played.events);
     }

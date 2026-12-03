@@ -119,6 +119,8 @@ At the Saloon, fire Billy’s **current two-damage shot** and watch Bone Wall fa
 | **Power and MCP** | Kiro played Boot Hill with legal moves and one seat’s view. Changing the rules file marked a saved replay stale. [Installed Power runs](docs/evidence/showdown-installed-power.md) |
 | **Crew and release review** | A scheduled Crew job compared two revisions on the same 1,000 deals from both seats. A separate CLI release reviewer refused a mismatched commit before running tests. [Crew record](docs/evidence/night-shift/crew-scheduled-2026-11-20.json) · [Release review](docs/evidence/showdown-native-release-workflow/positive-report.md) |
 
+The beginner Wizard chooses from the same information a player can see. Swap two hidden Cowboy cards and its decision stays the same. The Cowboy still wins 36 of the original 40 Boot Hill test deals, and all ten Outrider recordings replay. [Reproduce the hidden-card check and three-map comparison](docs/evidence/beginner-wizard-privacy/README.md)
+
 An independent Python referee found a disagreement about empty-board Hellfire. Alex ruled that the spell needs an eligible enemy troop. The engine and the updated referee then agreed after every one of **154,202 recorded actions in 2,500 seeded duels**. [Original audit](docs/evidence/claude-referee-legal-branches.md) · [Ruling and repeat run](docs/evidence/showdown-hellfire-decision-packet.md#december-1-ruling-and-verification)
 
 [Native Kiro CLI record](docs/evidence/kiro-night-shift-native.png) · [Observed Kiro usage](docs/KIRO_USAGE.md)

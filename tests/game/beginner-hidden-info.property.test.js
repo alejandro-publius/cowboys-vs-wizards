@@ -1,11 +1,12 @@
-// BSP-1..BSP-4 (issue #223): fast-check catches and shrinks the unflagged level-0 hidden-deck dependency in
-// playTurn(state, 0), and proves hidden-information invariance across levels 0, 1, 1.5, and 2 under {seatPrivate: true}.
+// BSP-1..4: new opponents use only the acting seat's information. The archived policy is a positive control.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fc from "fast-check";
 import {practiceDuel} from "../../src/match/showdown-practice.js";
 import {viewFor} from "../../src/game/showdown/contract.js";
 import {applyAction, createShowdown, legalActions, opponent, playTurn} from "../../src/game/showdown/rules.js";
+
+const openingLesson = practiceDuel(0).duel.botOptions;
 
 function inferAction(before, applied) {
   return legalActions(before).find((action) => {
@@ -58,38 +59,34 @@ const CORPUS = (() => {
   return out;
 })();
 
-test("BSP-2 & BSP-3: seed 6 reproduces the snapshot leak without flag and is invariant with {seatPrivate: true} (issue #223)", () => {
+test("BSP-2 & BSP-3: seed 6 reproduces the archived leak and keeps new beginner choices independent of hidden cards (issue #223)", () => {
   const first = createShowdown(6, {first: "wizard"});
   const second = structuredClone(first);
   const pile = second.sides.cowboy.deck;
   [pile[0], pile[1]] = [pile[1], pile[0]];
   assert.deepEqual(viewFor(first, "wizard"), viewFor(second, "wizard"));
 
-  // Snapshot default preserves November 20 behavior (where seed 6 diverges on unseen Cowboy draw order):
+  // Keep the original diagnostic as a positive control for an actual historical recording.
   let snapA, snapB;
-  playTurn(first, 0, (_before, applied) => { snapA ??= applied.events[0]; });
-  playTurn(second, 0, (_before, applied) => { snapB ??= applied.events[0]; });
+  playTurn(first, 0, (_before, applied) => { snapA ??= applied.events[0]; }, {seatPrivate: false});
+  playTurn(second, 0, (_before, applied) => { snapB ??= applied.events[0]; }, {seatPrivate: false});
   assert.equal(snapA.cardId, "wizard-jack-o-lantern-1");
   assert.equal(snapB.cardId, "wizard-skeleton-1");
 
-  // Candidate {seatPrivate: true} selects the exact same opening summon and turn prefix on both:
-  let privA, privB;
-  playTurn(first, 0, (_before, applied) => { privA ??= applied.events[0]; }, {seatPrivate: true});
-  playTurn(second, 0, (_before, applied) => { privB ??= applied.events[0]; }, {seatPrivate: true});
-  assert.deepEqual(privA, privB);
-  assert.deepEqual(
-    collectPreRevealActions(first, 0, {seatPrivate: true}),
-    collectPreRevealActions(second, 0, {seatPrivate: true}),
-  );
+  for (const options of [undefined, openingLesson, {seatPrivate: true}, {seatPrivate: null}]) {
+    assert.deepEqual(collectFirstStep(first, 0, options), collectFirstStep(second, 0, options));
+    assert.deepEqual(collectPreRevealActions(first, 0, options), collectPreRevealActions(second, 0, options));
+  }
 });
 
 // Follow the same first-legal Cowboy clicks as showdown-session.test.js, through each recorded practice deal.
-test("the two Boot Hill practice deals replay under the snapshot and candidate beginner policies", () => {
+test("the two Boot Hill practice deals replay under the archived, experimental and current policies", () => {
   function play(seed, options) {
-    let state = createShowdown(seed, practiceDuel(seed).duel.options);
+    const {duel} = practiceDuel(seed);
+    let state = createShowdown(seed, duel.options);
     while (!state.result) {
       if (state.active === "wizard") {
-        state = playTurn(state, 0, undefined, options).state;
+        state = playTurn(state, 0, undefined, options ?? duel.botOptions).state;
       } else {
         const legal = legalActions(state);
         const action = legal.find((move) => move.type === "attack")
@@ -100,16 +97,17 @@ test("the two Boot Hill practice deals replay under the snapshot and candidate b
     }
     return [state.result.winner, state.turn];
   }
-  for (const [seed, snapshot, candidate] of [
-    [0, ["cowboy", 26], ["cowboy", 28]],
-    [60, ["cowboy", 26], ["wizard", 26]],
+  for (const [seed, snapshot, candidate, current] of [
+    [0, ["cowboy", 26], ["cowboy", 28], ["wizard", 20]],
+    [60, ["cowboy", 26], ["wizard", 26], ["cowboy", 24]],
   ]) {
-    assert.deepEqual(play(seed), snapshot);
+    assert.deepEqual(play(seed), current);
+    assert.deepEqual(play(seed, {seatPrivate: false}), snapshot);
     assert.deepEqual(play(seed, {seatPrivate: true}), candidate);
   }
 });
 
-test("BSP-1 & BSP-3: fast-check hidden-information invariance holds across levels 0, 1, 1.5 and 2 under {seatPrivate: true}", () => {
+test("BSP-1 & BSP-3: fast-check hidden-information invariance holds across levels 0, 1, 1.5 and 2 for new games and the recorded seat-view experiment", () => {
   const arbCase = fc.record({
     posIndex: fc.integer({min: 0, max: CORPUS.length - 1}),
     level: fc.constantFrom(0, 1, 1.5, 2),
@@ -139,20 +137,16 @@ test("BSP-1 & BSP-3: fast-check hidden-information invariance holds across level
       own.deck = permuteByKey(own.deck, ownDeckKeys);
 
       assert.deepEqual(viewFor(perturbed, side), viewFor(base, side));
-      assert.deepEqual(
-        collectFirstStep(perturbed, level, {seatPrivate: true}),
-        collectFirstStep(base, level, {seatPrivate: true}),
-      );
-      assert.deepEqual(
-        collectPreRevealActions(perturbed, level, {seatPrivate: true}),
-        collectPreRevealActions(base, level, {seatPrivate: true}),
-      );
+      for (const options of [undefined, openingLesson, {seatPrivate: true}]) {
+        assert.deepEqual(collectFirstStep(perturbed, level, options), collectFirstStep(base, level, options));
+        assert.deepEqual(collectPreRevealActions(perturbed, level, options), collectPreRevealActions(base, level, options));
+      }
     }),
     {numRuns: 200, seed: 20261126},
   );
 });
 
-test("BSP-4: fast-check catches and shrinks the live unflagged level-0 hidden-deck dependency to an adjacent top-of-deck swap", (t) => {
+test("BSP-4: fast-check catches and shrinks the archived level-0 hidden-deck dependency to an adjacent top-of-deck swap", (t) => {
   const arbSwap = fc.record({
     seed: fc.integer({min: 0, max: 50}),
     first: fc.constantFrom("cowboy", "wizard"),
@@ -171,12 +165,12 @@ test("BSP-4: fast-check catches and shrinks the live unflagged level-0 hidden-de
         swapped.sides[enemySide].deck[j],
         swapped.sides[enemySide].deck[i],
       ];
-      return JSON.stringify(collectFirstStep(base, 0)) === JSON.stringify(collectFirstStep(swapped, 0));
+      return JSON.stringify(collectFirstStep(base, 0, {seatPrivate: false})) === JSON.stringify(collectFirstStep(swapped, 0, {seatPrivate: false}));
     }),
     {numRuns: 150, seed: 20261126},
   );
 
-  assert.equal(check.failed, true, "expected fast-check to catch the unflagged level-0 blind.sides leak");
+  assert.equal(check.failed, true, "expected fast-check to catch the archived level-0 hidden-deck leak");
   assert.ok(check.numShrinks >= 1, `expected fast-check shrinking, got numShrinks=${check.numShrinks}`);
   const [counterexample] = check.counterexample;
   t.diagnostic(`shrunk counterexample (${check.numShrinks} shrinks): ${JSON.stringify(counterexample)}`);
@@ -185,6 +179,7 @@ test("BSP-4: fast-check catches and shrinks the live unflagged level-0 hidden-de
   const swapped = structuredClone(base);
   const enemyDeck = swapped.sides[opponent(base.active)].deck;
   [enemyDeck[counterexample.i], enemyDeck[counterexample.j]] = [enemyDeck[counterexample.j], enemyDeck[counterexample.i]];
+  assert.deepEqual(collectFirstStep(base, 0), collectFirstStep(swapped, 0));
   assert.deepEqual(
     collectFirstStep(base, 0, {seatPrivate: true}),
     collectFirstStep(swapped, 0, {seatPrivate: true}),
