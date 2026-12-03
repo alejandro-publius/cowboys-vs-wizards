@@ -25,6 +25,8 @@ Pick a starting seed in the **Balance Lab**. Test Billy’s one-point change or 
 
 Download Switchyard Draft to try the kit offline. The starter includes the npm package and a six-turn game. Run its tests to see a fair rule pass, a biased rule fail and an incomplete record rejected. [Download the starter](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/switchyard-draft.tgz) · [Download Frontier Kit](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/frontier-kit.tgz) · [SHA-256 checksums](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/SHA256SUMS) · [Installation and commands](examples/frontier-kit-consumer/README.md)
 
+Eight independent Kiro sessions used the packaged API guide to write small game and reporting tools. Their submissions passed all 50 hidden fixtures. [Consumer tasks and results](docs/evidence/frontier-kit-cold-adoption/README.md)
+
 ## Pick a fight
 
 On a fresh save, **Play** takes you straight to the Outrider’s decision. Select the rider, then choose the Skeleton to fight or the Wizard Base to ride past. Replay the turn to see what the other choice costs. **Modes** opens Campaign and Even Fight. During a duel, select another ready troop to move the brass spur to it. Turn on **Music** for the battlefield score or **Sound** for attack cues. Boot Hill and Imp Hollow have alternate arrangements for rematches. [Soundtrack credits](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/8a606f222aa09d5dfebbd402bfc017423c5e9ce8/assets/audio/battlefields/CREDITS.txt)
@@ -84,7 +86,7 @@ The Character Book pairs each of the 19 troop sprites with its printed card. Sel
 
 When a deck wins more often, Frontier Kit can show how much of the difference comes from facing a different mix of opponents or maps. In one controlled example the deck gained six percentage points with identical rules. The report also names any matchup whose results are missing. [Worked field comparison](docs/evidence/kiro-field-mix.md) · [Review a card or battlefield](packages/frontier-kit/API.md#review-a-card-or-battlefield-update)
 
-Kiro also reviews changes to the tools a designer uses to make that call. In a blinded review it caught a replay from the wrong ruleset. On a later pair of unseen changes, the guided reviewer cleared a faulty checksum change. The shipped writer passed the independent check. [Replay review](docs/evidence/kiro-native-review-study/README.md) · [Checksum experiment](docs/evidence/kiro-review-guide-holdout/README.md) · [Kiro capability scorecard](docs/evidence/kiro-capability-register.md) · [Kiro brag sheet](docs/submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-updates)
+Kiro also reviews changes to the tools a designer uses to make that call. In a blinded review it caught a replay from the wrong ruleset. On six further unseen changes, the guided reviewer reached five correct decisions and missed a faulty checksum change. The unguided reviewer reached all six. The shipped writer passed the independent check. [Replay review](docs/evidence/kiro-native-review-study/README.md) · [Six paired reviews](docs/evidence/kiro-review-guide-holdout/README.md) · [Kiro capability scorecard](docs/evidence/kiro-capability-register.md) · [Kiro brag sheet](docs/submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-updates)
 
 <details>
 <summary>Night Shift development workflows and recorded test replays</summary>
