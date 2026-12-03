@@ -25,7 +25,7 @@ export function applyKey(session, key) {
     if (action?.type === 'quit') return session;
     return { ...session, hungUp: false, notice: `Carrier restored. ${session.state.phase === 'draw' ? turnNotice(session.state) : HAND_OVER}` };
   }
-  if (!action) return { ...session, notice: 'Keys: 1-5 toss/hold, ENTER draw, R replay, N new deal, Q hang up.' };
+  if (!action) return { ...session, notice: 'Keys: 1-5 toss/hold, D draw, R replay, N new deal, Q hang up.' };
 
   const view = viewState(session.state);
   switch (action.type) {
@@ -67,5 +67,5 @@ function turnNotice(state) {
   const lead = view.opponentDrew === null
     ? ''
     : view.opponentDrew === 0 ? `The ${opp} stood pat. ` : `The ${opp} drew ${view.opponentDrew}. `;
-  return `${lead}Your draw: press 1-5 to mark cards to toss, then ENTER.`;
+  return `${lead}Your draw: press 1-5 to mark cards to toss, then D to draw.`;
 }
