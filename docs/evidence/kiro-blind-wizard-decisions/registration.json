@@ -1,0 +1,546 @@
+{
+  "base": "7d3df2bab010b19debe3f9fa1952de5ba5b3ed8b",
+  "fingerprints": {
+    "positions.mjs": "29cecf67ffde0888db265485da0a7e91ebcd94ca4d54217940247d30148f8d67",
+    "score.mjs": "272acb6d7d51ec46130d67c1df641c003505c2fa7e28eddeb383c7ed81b7c1c4",
+    "protocol.md": "132f3f6eb088a2ad3991a75d6eb203ec93c6de7110586a519dffce23df4dc644",
+    "../../../src/game/showdown/rules.js": "19a32f086179d4c4937002ef09cb26276974ab7c9a6456f2e87eaeed8b46d1d6",
+    "../../../src/game/showdown/cards.js": "9d9f8f9b687be6946b22656ba29b0252947faeec4608f7a34b13233051b92321",
+    "../../../src/game/showdown/trail.js": "8fa27db59ee2d6cceaecd72012c198c6ef00d98c88994866509cfe51704fd528",
+    "../../../src/game/card-specs.generated.js": "45bccec5c5ce49e06e622cd8bd2490b50d81a54b055d173c7a370b77f1ac4644",
+    "../../../src/game/frontier-kit/seeded-rng.js": "cf065f21ed8011ec9c40576605c8f9daffea2a0dc1f284970e9b1a7e754ee59a"
+  },
+  "taskSha256": "5274ff3fa65a3cbb08a543cee17f8c5e65056d3ec0dce2b2e586330a2d6f1d4e",
+  "counts": [
+    {
+      "table": "standard",
+      "first": "wizard",
+      "wizardTurn": 1,
+      "examined": 8,
+      "noDecision": 2,
+      "noSwap": 0,
+      "duplicate": 0,
+      "selected": 6
+    },
+    {
+      "table": "standard",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "examined": 6,
+      "noDecision": 0,
+      "noSwap": 0,
+      "duplicate": 0,
+      "selected": 6
+    },
+    {
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "examined": 7,
+      "noDecision": 0,
+      "noSwap": 0,
+      "duplicate": 1,
+      "selected": 6
+    },
+    {
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "examined": 6,
+      "noDecision": 0,
+      "noSwap": 0,
+      "duplicate": 0,
+      "selected": 6
+    },
+    {
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "examined": 6,
+      "noDecision": 0,
+      "noSwap": 0,
+      "duplicate": 0,
+      "selected": 6
+    },
+    {
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "examined": 6,
+      "noDecision": 0,
+      "noSwap": 0,
+      "duplicate": 0,
+      "selected": 6
+    }
+  ],
+  "positions": [
+    {
+      "id": "wizard-e298f5509bfc",
+      "sha256": "e298f5509bfc04c197377e0e41a8c7339f9c22f2d344bd846ed2c704b461586c",
+      "table": "standard",
+      "first": "wizard",
+      "wizardTurn": 1,
+      "turn": 1,
+      "seed": 22300,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-2d7c091c6db1",
+      "sha256": "2d7c091c6db1dc383f411e0c038e7ad8d33a2d9ff2f89b774de55f987681c196",
+      "table": "standard",
+      "first": "wizard",
+      "wizardTurn": 1,
+      "turn": 1,
+      "seed": 22301,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-3f97c94dfa79",
+      "sha256": "3f97c94dfa79083b163f0b6510273269582ae3017952d2e277033a6a7a0de480",
+      "table": "standard",
+      "first": "wizard",
+      "wizardTurn": 1,
+      "turn": 1,
+      "seed": 22304,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-5131aeb80aee",
+      "sha256": "5131aeb80aee9d91b852da8f0c02fc1592b1a168bba36057c8aeda166c0a1484",
+      "table": "standard",
+      "first": "wizard",
+      "wizardTurn": 1,
+      "turn": 1,
+      "seed": 22305,
+      "swap": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "wizard-263a426bf517",
+      "sha256": "263a426bf5173f23b60f06b3236e006b51ebff65e06ff78c0d919619c2057463",
+      "table": "standard",
+      "first": "wizard",
+      "wizardTurn": 1,
+      "turn": 1,
+      "seed": 22306,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-e6618129abb7",
+      "sha256": "e6618129abb72682616d5aacd55742a3430db7528e95a4f437e3722de1b3135c",
+      "table": "standard",
+      "first": "wizard",
+      "wizardTurn": 1,
+      "turn": 1,
+      "seed": 22307,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-d1a1c3e1e873",
+      "sha256": "d1a1c3e1e873b209a42c886d8c73805dfef192fdedf6306e15aa4688564455a0",
+      "table": "standard",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 22550,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-94a779fdf877",
+      "sha256": "94a779fdf877029795a3e382abfdb582a380deb91ca7b80250374d5816d62294",
+      "table": "standard",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 22551,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-310b5982cdb8",
+      "sha256": "310b5982cdb81aeb1f370407da64502ffeb85b7a75fa1779555a00e0376a6194",
+      "table": "standard",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 22552,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-331043a217f7",
+      "sha256": "331043a217f7cefa904db0fddb6aa0449a62cf59a47f1f4a0db878c4d4c27afd",
+      "table": "standard",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 22553,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-066a195c0d43",
+      "sha256": "066a195c0d439be7b55228c72ce403fbf9a0b85ed0d1fc3665a99ca2f9ab222c",
+      "table": "standard",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 22554,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-f666242d5e9b",
+      "sha256": "f666242d5e9bcd271691e8a53d91d1f73aeccbbe8b44d809b284699069792c77",
+      "table": "standard",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 22555,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-11c45148d3c6",
+      "sha256": "11c45148d3c6b299411c8c81df16167bb94900b43d293dd4770443dc54e93cf6",
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 22800,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-f85b22115a18",
+      "sha256": "f85b22115a18bf229f649b0507be5a1cfa68cbc2e15dc0066591ff2072877ad4",
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 22801,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-33d37d3ba060",
+      "sha256": "33d37d3ba060d8e1b790c98f4e1f98b12d8e3ed20f99652ff4d31b4b4e3da963",
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 22802,
+      "swap": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "wizard-14437b9f9c55",
+      "sha256": "14437b9f9c55230ecb488aaca58882bdbcd0f37281cf9741b196c3cc5fdce2fc",
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 22804,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-38e2a1eea4ed",
+      "sha256": "38e2a1eea4edca1e89f3e7ffc9ed745264315a4eee127242d145675ca1c430eb",
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 22805,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-4d7379fec6a8",
+      "sha256": "4d7379fec6a825438c2ed986f309dfd6be9705285f7c13f16b385cccb3ebc8d8",
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 22806,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-182bfaf0d599",
+      "sha256": "182bfaf0d599300580991d40186a6304aac548b70c7256e41e305e55813f0493",
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "turn": 4,
+      "seed": 23050,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-9d755c6ee7da",
+      "sha256": "9d755c6ee7dacee2755e26409540c68e34a62cf8f55f5dacc17e27d5adfb0ec6",
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "turn": 4,
+      "seed": 23051,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-a103f2e07191",
+      "sha256": "a103f2e07191f4099ac6c7a6a17783f186d382aeb88760a196d0f1e140f99c13",
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "turn": 4,
+      "seed": 23052,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-a3e786b9dfe9",
+      "sha256": "a3e786b9dfe999d978bb5a5278cb89f8c86eee9d785ac23132812ebe06071f1b",
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "turn": 4,
+      "seed": 23053,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-0422edc94d17",
+      "sha256": "0422edc94d17a04199a7fc98fed8367a20d8c4a218b372450f5e6fcddd42ed13",
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "turn": 4,
+      "seed": 23054,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-d1fc0c272a77",
+      "sha256": "d1fc0c272a770e06891e59c781ee2f050748ac8d44b5b6447c2b3a82718bb6f8",
+      "table": "raven-roost",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "turn": 4,
+      "seed": 23055,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-3e1ea4310b28",
+      "sha256": "3e1ea4310b28922390a649a8a71ec8267fd3205f248a0cbdb29c7c840993eb97",
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 23300,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-464b73b5aa13",
+      "sha256": "464b73b5aa13a403249aebe1c0f43b448b804e027e91cc41c4cdfc45d235ed3e",
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 23301,
+      "swap": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "wizard-415a12605e61",
+      "sha256": "415a12605e61ed03a6dbeb5d64bf6bc90e4911aed379ed6319406940cf430b22",
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 23302,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-3d20858bebc6",
+      "sha256": "3d20858bebc66abf5de4331d68db04d6d99e6a68e0f6a5ab464cfe19171a8fef",
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 23303,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-20caa774846d",
+      "sha256": "20caa774846d2742285983ad4d982eba1ebbd678f0907d12382866f9dac56663",
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 23304,
+      "swap": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "wizard-ef798fec3bc1",
+      "sha256": "ef798fec3bc1ed2fd9dbee5ba54ce641912fffa0a94ce36ea6960fae505c0d80",
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 1,
+      "turn": 2,
+      "seed": 23305,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-b7ec649bbfc4",
+      "sha256": "b7ec649bbfc4a90e3f079103990155b5774c241e7718b6a7414bce5bb4ce3789",
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "turn": 4,
+      "seed": 23550,
+      "swap": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "wizard-f712938e0717",
+      "sha256": "f712938e07176e0da87e7f2e1092a9f5c109fa078b5e2e044c5dc7ff3d8042f7",
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "turn": 4,
+      "seed": 23551,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-44aacb20a2d5",
+      "sha256": "44aacb20a2d5917d74d7b0e58e831b9dffc78920e7c0165667f4f922b970ee3a",
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "turn": 4,
+      "seed": 23552,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-1a9dd9b38d36",
+      "sha256": "1a9dd9b38d369b8ce28730b609f05c11622a28d39abeea1fe8334d66beb817cc",
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "turn": 4,
+      "seed": 23553,
+      "swap": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "wizard-f458f1c08779",
+      "sha256": "f458f1c08779e694e44c66627df0301395b705fc3f5d99ccbd1616dfdd20d0be",
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "turn": 4,
+      "seed": 23554,
+      "swap": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "wizard-dff82093da34",
+      "sha256": "dff82093da348de1646d701768c3ba05584bc8e180ad6f755a39b92509a496d9",
+      "table": "bone-fence",
+      "first": "cowboy",
+      "wizardTurn": 2,
+      "turn": 4,
+      "seed": 23555,
+      "swap": [
+        0,
+        3
+      ]
+    }
+  ]
+}

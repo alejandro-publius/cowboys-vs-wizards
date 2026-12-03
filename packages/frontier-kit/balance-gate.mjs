@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { inBand, loadBalanceContract } from './contract/reader.mjs';
 import { measurePairedCohort } from './index.js';
+import { developerReview } from './review.mjs';
 
 const cohorts = ['tune', 'holdout'];
 const sha256 = data => createHash('sha256').update(data).digest('hex');
@@ -18,7 +20,8 @@ function readInput(file, keys) {
   } catch (error) {
     throw new Error(`${file}: ${error.message}`);
   }
-  if (!value || typeof value !== 'object' || !keys.every(key => Object.hasOwn(value, key)) || Object.keys(value).length !== keys.length) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${file} must contain a JSON object`);
+  if (keys && (!keys.every(key => Object.hasOwn(value, key)) || Object.keys(value).length !== keys.length)) {
     throw new Error(`${file} must contain exactly: ${keys.join(', ')}`);
   }
   return [value, sha256(bytes)];
@@ -55,10 +58,9 @@ function checkCohort({ firstSeed, deals }, rows, sides, policy) {
   return { firstSeed, deals, gamesPerArm, baseline: base, candidate: next, switchedWinners, seatSkewGrowthPp, checks };
 }
 
-function run(args) {
-  if (args.length !== 2) throw new Error('Usage: frontier-balance PLAN.json EVIDENCE.json');
-  const [plan, planSha256] = readInput(args[0], ['sides', ...cohorts]);
-  const [evidence, evidenceSha256] = readInput(args[1], cohorts);
+function evaluate(planPath, evidencePath) {
+  const [plan, planSha256] = readInput(planPath, ['sides', ...cohorts]);
+  const [evidence, evidenceSha256] = readInput(evidencePath, cohorts);
   const policy = loadBalanceContract();
   const results = {};
   for (const name of cohorts) {
@@ -74,8 +76,20 @@ function run(args) {
   const verdict = passed ? 'PASS' : 'REJECT';
   // The policy digest covers the evaluated thresholds as the compact JSON of the printed policy, not the contract file's text.
   const receipt = { planSha256, evidenceSha256, policySha256: sha256(JSON.stringify(policy)) };
-  console.log(JSON.stringify({ verdict, sides: plan.sides, policy, cohorts: results, receipt }, null, 2));
-  return passed ? 0 : 2;
+  return {report: { verdict, sides: plan.sides, policy, cohorts: results, receipt }, rows: evidence.holdout};
+}
+
+function run(args) {
+  if (args.length !== 2) throw new Error('Usage: frontier-balance PLAN.json EVIDENCE.json | --review STUDY.json');
+  if (args[0] === '--review') {
+    const [study] = readInput(args[1]);
+    const {markdown, verdict} = developerReview(study, dirname(resolve(args[1])), evaluate);
+    console.log(markdown);
+    return {PASS: 0, REJECT: 2, INCOMPLETE: 3}[verdict];
+  }
+  const {report} = evaluate(args[0], args[1]);
+  console.log(JSON.stringify(report, null, 2));
+  return report.verdict === 'PASS' ? 0 : 2;
 }
 
 try {

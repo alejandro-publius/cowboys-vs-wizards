@@ -1,51 +1,102 @@
 1
-00:00:00,200 --> 00:00:06,122
-Cowboys versus Wizards lets card players test a balance change before it hits their deck.
+00:00:00,160 --> 00:00:03,456
+I built Frontier Kit for solo card-game designers like
+me.
 
 2
-00:00:06,152 --> 00:00:10,554
-Billy breaks Bone Wall. Kiro wants to take one point off that shot.
+00:00:03,516 --> 00:00:07,355
+Kiro is my R&D team. It proposed cutting Billy’s attack.
 
 3
-00:00:10,880 --> 00:00:16,506
-Try the shot again. Same Billy, same wall. This time it survives with one orb.
+00:00:07,415 --> 00:00:13,492
+In 100,000 bot duels, Cowboy wins fell from 59.8% to
+51.9%.
 
 4
-00:00:16,536 --> 00:00:20,448
-Let the bots play on, and the Wizards win on turn twenty.
+00:00:13,552 --> 00:00:14,832
+I decide what ships.
 
 5
-00:00:21,160 --> 00:00:26,074
-But you can take Billy’s next turn. The Headless Horseman is right in front of him.
+00:00:15,100 --> 00:00:17,510
+On Boot Hill, the spur follows my pick.
 
 6
-00:00:26,104 --> 00:00:29,485
-Shoot, and the Wizards still win. Two turns sooner.
+00:00:17,600 --> 00:00:20,915
+The new Sheriff takes cover. The other can still fire.
 
 7
-00:00:30,200 --> 00:00:35,815
-Back up to that same turn and take cover. Now the Cowboys win on turn twenty-one.
+00:00:23,380 --> 00:00:26,199
+Open the Attacks journal and pick Rune Cannon.
 
 8
-00:00:35,845 --> 00:00:38,094
-The weaker Billy still had a way out.
+00:00:26,289 --> 00:00:28,827
+The Wizard fires a bolt through three rings.
 
 9
-00:00:38,800 --> 00:00:44,944
-That shot began in a Kiro workflow. One agent could change one number on one card.
+00:00:31,380 --> 00:00:35,261
+The Graveyard Dragon and Lantern Wraith have their own
+bounties.
 
 10
-00:00:45,680 --> 00:00:53,574
-A separate reviewer used this spec. Each faction had to win between forty-five and fifty-five percent of the bot games.
+00:00:35,351 --> 00:00:38,302
+Win five hunts against a boss to earn its card.
 
 11
-00:00:54,280 --> 00:01:00,738
-We tested twenty-five thousand unseen deals, from both seats, with both versions of Billy.
+00:00:38,740 --> 00:00:44,396
+The Update Arcs gallery previews new characters and
+battlefields, including Frostcrown Divide.
 
 12
-00:01:00,768 --> 00:01:10,748
-Across a hundred thousand bot duels, Cowboy wins fell from fifty-nine point eight percent to fifty-one point nine. The first player still had an edge.
+00:00:44,740 --> 00:00:48,895
+Back in the Night Shift Saloon, it’s time to try Kiro’s
+proposal.
 
 13
-00:01:11,480 --> 00:01:19,806
-Billy still hits for two on the Trail. At the Night Shift Saloon, you can play the proposed change before it ever reaches your deck.
+00:00:49,780 --> 00:00:52,153
+Billy’s two-point shot breaks Bone Wall.
+
+14
+00:00:52,243 --> 00:00:55,648
+Replay the same deal with one attack. The wall holds.
+
+15
+00:00:58,700 --> 00:01:04,431
+Take over on turn nine. Shoot the Headless Horseman, and
+the Wizards win on turn eighteen.
+
+16
+00:01:04,521 --> 00:01:07,613
+Take cover, and the Cowboys win on turn twenty-one.
+
+17
+00:01:08,100 --> 00:01:13,195
+Kiro proposed the change. A separate reviewer checked it
+against the written rules.
+
+18
+00:01:13,780 --> 00:01:16,686
+We tested 25,000 unseen deals from both seats.
+
+19
+00:01:16,776 --> 00:01:20,182
+The opening player still won 58 percent with the
+proposed Billy.
+
+20
+00:01:20,500 --> 00:01:25,163
+Step once in the Replay Inspector. Under the proposal,
+Bone Wall survives.
+
+21
+00:01:25,500 --> 00:01:29,991
+Boot Hill Poker uses Frontier Kit to deal this same hand
+again.
+
+22
+00:01:30,500 --> 00:01:33,655
+Give only Copper the better cart in Switchyard Draft.
+
+23
+00:01:33,745 --> 00:01:38,005
+It wins all 200 held-out games. The kit rejects that
+rule.

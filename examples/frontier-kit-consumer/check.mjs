@@ -11,6 +11,7 @@ try {
   const file = join(scratch, "pairs.json");
   // npm runs the installed bin on each platform, including its Windows shim.
   const gate = () => spawnSync(process.execPath, [process.env.npm_execpath, "run", "--silent", "balance", "--", "plan.json", file], {encoding: "utf8"});
+  let sharedPriorityPairs;
   for (const [priority, verdict, exit] of [["both", "PASS", 0], ["copper", "REJECT", 2]]) {
     const evidence = record(priority);
     assert.equal(record(priority), evidence, "the same plan and rules reproduce every pair");
@@ -19,6 +20,7 @@ try {
     assert.equal(result.status, exit, result.stderr || result.stdout);
     const report = JSON.parse(result.stdout);
     assert.equal(report.verdict, verdict);
+    if (priority === "both") sharedPriorityPairs = evidence;
     for (const name of ["tune", "holdout"]) {
       const cohort = report.cohorts[name];
       assert.equal(cohort.gamesPerArm, 200);
@@ -31,7 +33,7 @@ try {
     }
   }
 
-  const incomplete = JSON.parse(record("both"));
+  const incomplete = JSON.parse(sharedPriorityPairs);
   incomplete.holdout.pop();
   writeFileSync(file, JSON.stringify(incomplete));
   const invalid = gate();
@@ -39,6 +41,7 @@ try {
   assert.equal(invalid.stdout, "");
   assert.match(invalid.stderr, /^INVALID: holdout:/);
   console.log("missing holdout pair / INVALID (exit 1)");
+  if (process.env.FRONTIER_REVIEW_PAIRS) writeFileSync(process.env.FRONTIER_REVIEW_PAIRS, sharedPriorityPairs);
 } finally {
   rmSync(scratch, {recursive: true, force: true});
 }

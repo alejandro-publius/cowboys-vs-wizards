@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#21151e">
+  <title>One Point · Cowboys vs. Wizards: Showdown</title>
+  <style>
+    @font-face {font-family:Mek;src:url(../../../assets/fonts/mek-sans/MEKSans-Regular.woff2) format("woff2");font-display:swap}
+    :root {color-scheme:dark;font:16px/1.45 system-ui,sans-serif;color:#ffe7be;background:#1c131c}
+    * {box-sizing:border-box}
+    body {margin:0}
+    main {width:min(1024px,100%);margin:0 auto;padding:clamp(14px,3vw,34px)}
+    header {display:flex;justify-content:space-between;align-items:end;gap:16px;padding-bottom:14px;flex-wrap:wrap}
+    h1 {font:clamp(32px,5vw,52px)/1.1 Mek,Georgia,serif;margin:0}
+    nav {display:flex;gap:6px}
+    button {appearance:none;border:1px solid #946c48;border-radius:2px;min-height:44px;padding:6px 15px;background:#2a1c26;color:#eed9bb;font:inherit;cursor:pointer}
+    button[aria-pressed=true] {background:#ffcf89;color:#2a1b23;border-color:#ffcf89}
+    :focus-visible {outline:3px solid #f9dfa7;outline-offset:3px}
+    #frame {display:grid;place-items:center;background:#100c11;border-block:1px solid #886145}
+    video {display:block;max-height:74vh;max-width:100%;width:auto;height:auto}
+    #frame[data-layout=landscape] video {width:100%;aspect-ratio:16/9}
+    #frame[data-layout=portrait] video {aspect-ratio:9/16;height:74vh}
+    footer {display:flex;align-items:baseline;gap:9px 20px;flex-wrap:wrap;padding-top:15px}
+    a {color:#f4cf92;text-underline-offset:3px}
+    footer span {color:#d2bcab}
+    @media(max-width:480px) {footer{font-size:14px} header{align-items:center} button{padding-inline:10px}}
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>One Point</h1><nav aria-label="Choose video layout">
+    <button type="button" data-layout="landscape" aria-pressed="true">Landscape</button>
+    <button type="button" data-layout="portrait" aria-pressed="false">Portrait</button>
+  </nav></header>
+  <div id="frame" data-layout="landscape">
+    <video controls playsinline preload="metadata" aria-label="One Point, landscape" poster="One_Point_Landscape.webp" src="One_Point_Landscape.mp4">
+      <track src="One_Point.en.vtt" kind="captions" srclang="en" label="English">
+    </video>
+  </div>
+  <footer><a href="One_Point_Prompt.pdf">Production prompt (PDF)</a><a href="One_Point_Prompt.md">Copyable prompt</a><span>21.20 seconds · 60 fps</span></footer>
+</main>
+<script>
+  const player=document.querySelector("video");
+  const frame=document.querySelector("#frame");
+  const choices=[...document.querySelectorAll("button[data-layout]")];
+  function select(layout) {
+    if(frame.dataset.layout===layout) return;
+    const playing=!player.paused && !player.ended;
+    const seek=player.currentTime;
+    const captions=player.textTracks[0]?.mode;
+    const label=layout==="portrait"?"Portrait":"Landscape";
+    frame.dataset.layout=layout;
+    for(const b of choices) b.setAttribute("aria-pressed",String(b.dataset.layout===layout));
+    player.setAttribute("aria-label","One Point, "+layout);
+    player.poster="One_Point_"+label+".webp";
+    player.onloadedmetadata=()=>{
+      if(frame.dataset.layout!==layout) return;
+      player.currentTime=Math.min(seek, player.duration || 0);
+      if(captions && player.textTracks[0]) player.textTracks[0].mode=captions;
+      if(playing) player.play().catch(()=>{});
+    };
+    player.src="One_Point_"+label+".mp4";
+  }
+  for(const b of choices) b.addEventListener("click",()=>select(b.dataset.layout));
+  if(location.hash==="#portrait" || (!location.hash && matchMedia("(max-width: 600px)").matches)) select("portrait");
+</script>
+</body>
+</html>

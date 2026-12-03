@@ -15,7 +15,7 @@ const landscapes = {
   "veiled-coast": [590, 534, 313, 170],
   "frostcrown-divide": [928, 534, 321, 170],
 };
-const sundownPoster = [1299, 127, 335, 377];
+const sundownPoster = [1292, 130, 342, 290];
 const releaseDate = new Intl.DateTimeFormat("en-US", {dateStyle: "medium", timeZone: "UTC"});
 
 function artwork([left, top, width, height]) {
@@ -90,6 +90,7 @@ export function mountUpdateArcs(dialog) {
   const roster = main.querySelector(".ag-arc-roster");
   const preview = main.querySelector(".ag-arc-preview");
   const inspector = dialog.querySelector(".ag-arc-inspector");
+  const poster = inspector.querySelector(".ag-arc-poster");
   const button = inspector.querySelector(".ag-arc-preview-toggle");
   const footer = dialog.querySelector(".ag-arc-footer");
 
@@ -112,7 +113,8 @@ export function mountUpdateArcs(dialog) {
     const characters = arc.cards.filter(({kind}) => kind === "troop").length;
     const landscape = landscapes[arc.id];
     for (const card of roster.children) card.setAttribute("aria-pressed", String(card.dataset.arc === arc.id));
-    inspector.querySelector(".ag-arc-poster").replaceChildren(...optionalArtwork(arc.id === "sundown-mesa" ? sundownPoster : landscape));
+    poster.classList.toggle("ag-sundown-poster", arc.id === "sundown-mesa");
+    poster.replaceChildren(...optionalArtwork(arc.id === "sundown-mesa" ? sundownPoster : landscape));
     inspector.querySelector(".ag-name").textContent = arc.name;
     inspector.querySelector(".ag-kind").textContent = `${characters} recruits · ${arc.cards.length} draft cards`;
     inspector.querySelector(".ag-arc-public-date").textContent = dateFor(arc);

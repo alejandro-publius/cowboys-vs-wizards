@@ -1,23 +1,18 @@
 # Boot Hill Poker
 
-Two-seat five-card draw dressed as a haunted Western BBS. You play the Cowboy
-against a deterministic local Wizard bot. No accounts, cash, betting, network
-or frameworks. This is a standalone experiment and does not touch Showdown.
+At the Saloon’s back table you play five-card draw against the Wizard. Boot Hill Poker is the second Skeleton Crew application. It shares the seeded deal and paired balance checks with Showdown, and implements its own draw rules, discard policy and hand evaluator. [Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/?seed=17) · [Two-game audit](../../docs/evidence/frontier-kit-two-games.md)
 
 ## Play
 
-Terminal:
+From the repository root, start the browser version with `npm run dev` and open `/poker/?seed=17` at the printed address. For the same deal in the terminal, run the following command.
 
-    node experiments/boot-hill-poker/cli.mjs --seed 17 [--first wizard] [--strategy pat] [--no-color]
+```sh
+node experiments/boot-hill-poker/cli.mjs --seed 17
+```
 
-Browser: serve this folder over local http (module scripts do not load from
-`file://`), for example `python3 -m http.server` inside it, then open
-`index.html?seed=17`. If your checkout disables symbolic links, stage the site with
-`node scripts/stage-pages.mjs` at the repo root and serve `dist/web`, then open `/poker/?seed=17`.
-
-Keys (both front ends): `1`-`5` mark or unmark a card to toss, `Enter` (or `D`)
-draws, `R` replays the same seed, `N` deals a new hand from a derived seed with
-the other seat drawing first, `Q` hangs up.
+Use `1`–`5` to mark cards and `D` to draw. In the browser, Enter or Space activates
+the focused button. Enter also draws when no button has focus and in the terminal.
+`R` replays the seed, `N` deals a new hand with the other seat drawing first, and `Q` hangs up.
 
 ## Rules
 

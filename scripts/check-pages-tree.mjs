@@ -7,7 +7,9 @@
 //   - build.json, /index.html and the /3d/ alias pass scripts/verify-build-identity.mjs, which
 //     hashes the served bytes; with --commit the manifest must name that commit
 //   - the tree holds exactly index.html, build.json, graybox/index.html, showdown/index.html,
-//     3d/index.html, replay/index.html, showdown-trailer.mp4 and the six Boot Hill Poker browser files under poker/ (index.html with inline
+//     3d/index.html, replay/index.html, showdown-trailer.mp4, the kit downloads and checksums,
+//     the One Point player and its assets, the credited battlefield music,
+//     and the six Boot Hill Poker browser files under poker/ (index.html with inline
 //     CSS, app.js, controls.js, render.js, engine.js and the shared RNG): no other script file, model, image, video or
 //     wasm, nothing from the retired 3D lane build, and no poker CLI or tests
 //   - the root and /3d/ carry illustrated Showdown; /graybox/ remains lightweight
@@ -48,13 +50,15 @@ import {createServer} from "node:http";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {verifyLive} from "./verify-build-identity.mjs";
-import {checkCharacterBook} from "./check-character-book.mjs";
+import {checkCharacterBook, checkLandscapeBookNotes} from "./check-character-book.mjs";
+import {checkShowdownLeaderboard} from "./check-showdown-leaderboard.mjs";
 import {checkTitleArt} from "./check-title-art.mjs";
 import {checkWantedCollection} from "./check-wanted-collection.mjs";
 import {checkReplayInspector} from "../apps/replay-inspector/browser-check.mjs";
 import {shuffleDeck, newDeal} from "../experiments/boot-hill-poker/engine.js";
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
 import {newSave, settle} from "../src/game/showdown/progress.js";
+import battlefieldTracks from "../assets/audio/battlefields/tracks.json" with {type: "json"};
 
 const BASE_PATH = "/cowboys-vs-wizards/";
 const POKER_FILES = ["app.js", "controls.js", "engine.js", "frontier-kit/seeded-rng.js", "index.html", "render.js"];
@@ -65,13 +69,19 @@ const option = (name, fallback) => { const i = args.indexOf(name); return i < 0 
 const dir = path.resolve(root, option("--dir", "dist/web"));
 const commit = option("--commit");
 const browser = args.includes("--browser");
+const arc = option("--arc");
+if (args.includes("--arc") && (!browser || !/^[a-z][a-z0-9-]*$/.test(arc ?? ""))) {
+  throw new Error("--arc requires --browser and a valid arc ID");
+}
 const replayOnly = args.includes("--replay-only");
+const leaderboardOnly = args.includes("--leaderboard-only");
 const arcScreenshots = args.includes("--arc-screenshots");
 const outDir = path.resolve(root, option("--out-dir", arcScreenshots ? ".artifacts/update-arc-screenshots"
   : replayOnly ? ".artifacts/replay-inspector" : ".artifacts/pages-tree"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const types = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary",
-  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".css": "text/css"};
+  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".css": "text/css",
+  ".vtt": "text/vtt", ".woff2": "font/woff2", ".pdf": "application/pdf", ".md": "text/plain; charset=utf-8"};
 const report = {dir: path.relative(root, dir), basePath: BASE_PATH, checks: [], errors: []};
 const check = (name, detail) => { report.checks.push({name, ...(detail === undefined ? {} : {detail})}); console.log(`ok - ${name}`); };
 
@@ -96,23 +106,26 @@ const server = createServer(async (request, response) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const site = `http://127.0.0.1:${server.address().port}${BASE_PATH}`;
 report.site = site;
-const get = async (rel, redirect = "follow") => { const r = await fetch(site + rel, {redirect}); return {status: r.status, location: r.headers.get("location"), bytes: Buffer.from(await r.arrayBuffer())}; };
+const get = async (rel, redirect = "follow") => { const r = await fetch(site + rel, {redirect, signal: AbortSignal.timeout(20000)}); return {status: r.status, location: r.headers.get("location"), bytes: Buffer.from(await r.arrayBuffer())}; };
 let failed = null;
 
 try {
-  if (!arcScreenshots) {
+  if (!arcScreenshots && !leaderboardOnly) {
     const replay = await get("replay/");
     assert.equal(replay.status, 200, "/replay/ is served under the project path");
     assert.match(replay.bytes.toString("utf8"), /<main id="replay-inspector">/);
     check("/replay/ serves the Replay Inspector");
     if (!replayOnly) await checkStagedTree();
   }
-  if (browser || replayOnly || arcScreenshots) await browserChecks();
+  if (browser || replayOnly || leaderboardOnly || arcScreenshots) await browserChecks();
 } catch (error) {
   failed = error;
   report.failure = error.stack ?? String(error);
 } finally {
-  server.close();
+  await new Promise((done) => {
+    server.close(done);
+    server.closeAllConnections();
+  });
 }
 await mkdir(outDir, {recursive: true});
 await writeFile(path.join(outDir, "pages-tree.json"), JSON.stringify(report, null, 2) + "\n");
@@ -141,13 +154,45 @@ async function checkStagedTree() {
 
   const entries = await readdir(dir, {recursive: true, withFileTypes: true});
   const files = entries.filter((e) => e.isFile()).map((e) => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join("/")).sort();
+  const recordings = Object.values(battlefieldTracks).flat().flatMap(track => track.loop ? [track.id, track.loop] : [track.id]);
+  const music = ["CREDITS.txt", "tracks.json", ...recordings.map(id => id + ".mp3")];
+  const onePoint = "docs/submission/one-point/";
+  const playerFiles = ["index.html", "One_Point_Landscape.mp4", "One_Point_Portrait.mp4", "One_Point_Landscape.webp",
+    "One_Point_Portrait.webp", "One_Point.en.vtt", "One_Point_Prompt.pdf", "One_Point_Prompt.md"].map(name => onePoint + name);
+  playerFiles.push("assets/fonts/mek-sans/MEKSans-Regular.woff2");
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
-    ...POKER_FILES.map((name) => `poker/${name}`), "replay/index.html", "showdown-trailer.mp4", "showdown/index.html"], "staged files");
+    ...music.map(name => `music/${name}`), ...playerFiles, ...POKER_FILES.map((name) => `poker/${name}`),
+    "kit/frontier-kit.tgz", "kit/switchyard-draft.tgz", "kit/SHA256SUMS",
+    "replay/index.html", "showdown-trailer.mp4", "showdown/index.html"].sort(), "staged files");
+  const checksumLines = [];
+  for (const name of ["frontier-kit.tgz", "switchyard-draft.tgz"]) {
+    const response = await get(`kit/${name}`);
+    assert.equal(response.status, 200, `kit/${name}`);
+    const sha = createHash("sha256").update(response.bytes).digest("hex");
+    checksumLines.push(`${sha}  ${name}`);
+  }
+  const sums = await get("kit/SHA256SUMS");
+  assert.equal(sums.status, 200);
+  assert.equal(sums.bytes.toString("utf8"), checksumLines.join("\n") + "\n");
+  check("both Frontier Kit downloads match the published SHA-256 checksums");
+  for (const name of music) {
+    const served = await get(`music/${name}`);
+    assert.equal(served.status, 200);
+    assert.ok(served.bytes.equals(await readFile(path.join(root, "assets/audio/battlefields", name))), name);
+    if (name.endsWith(".mp3")) assert.ok(!rootText.includes(served.bytes.subarray(0, 90).toString("base64")), name + " stays external");
+  }
+  check("the battlefield recordings and credits are served separately from the illustrated game");
   const trailer = await get("showdown-trailer.mp4");
   assert.equal(trailer.status, 200);
   assert.ok(trailer.bytes.equals(await readFile(path.join(root, "docs/media/showdown-trailer.mp4"))), "the served trailer matches the master");
   assert.equal(trailer.bytes.toString("ascii", 4, 8), "ftyp", "MP4 container");
   check("the gameplay trailer is available separately from the game");
+  for (const file of playerFiles) {
+    const served = await get(file === onePoint + "index.html" ? onePoint : file);
+    assert.equal(served.status, 200, file);
+    assert.ok(served.bytes.equals(await readFile(path.join(root, file))), file + " matches its source");
+  }
+  check("the One Point review URL serves the player, both edits, posters, English captions, font and prompt files");
   assert.equal((await get("3d", "manual")).location, `${BASE_PATH}3d/`, "/3d redirects to /3d/");
   const showdown = await get("showdown/");
   assert.equal(showdown.status, 200);
@@ -167,7 +212,7 @@ async function checkStagedTree() {
     assert.ok(head.includes('name="twitter:card" content="summary_large_image"'));
   }
   assert.equal(descriptions.size, pages.length, "the three playable pages have distinct descriptions");
-  check("the four single-file game pages include no retired lane game or separate assets", {files});
+  check("the four game pages contain Showdown and the staged files match the allowlist", {files});
   check("the published game pages expose their own canonical URLs, descriptions and screenshot previews before JavaScript runs");
 
   // Boot Hill Poker, the experimental second game, staged as its six browser files.
@@ -220,14 +265,14 @@ async function browserChecks() {
   const profile = await mkdtemp("/tmp/kiro-pages-chrome-");
   const child = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
     "--no-default-browser-check", "--mute-audio", "--hide-scrollbars", "--window-size=1440,900", "about:blank"], {stdio: ["ignore", "ignore", "pipe"]});
-  let stderr = "";
+  let stderr = "", cdp;
   try {
     const ws = await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error(`no DevTools URL from Chrome in 30 s:\n${stderr}`)), 30000);
       child.stderr.on("data", (chunk) => { stderr += chunk; const m = stderr.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(timer); resolve(m[1]); } });
       child.once("exit", (code) => { clearTimeout(timer); reject(new Error(`Chrome exited with ${code}`)); });
     });
-    const cdp = await connect(ws);
+    cdp = await connect(ws);
     const {targetId} = await cdp.send("Target.createTarget", {url: "about:blank"});
     const {sessionId} = await cdp.send("Target.attachToTarget", {targetId, flatten: true});
     const send = (method, params) => cdp.send(method, params, sessionId);
@@ -324,6 +369,13 @@ async function browserChecks() {
       const at = await seen(selector);
       return at?.onScreen && !at.scrolled;
     };
+    const arcPosterUses = property => evaluate(`(() => {
+      const art = document.querySelector('.ag-arc-poster .ag-arc-image');
+      if (!art?.checkVisibility()) return false;
+      const style = getComputedStyle(art);
+      const painting = style.getPropertyValue(${JSON.stringify(property)}).trim();
+      return painting.startsWith('url(') && style.backgroundImage === painting;
+    })()`);
 
     if (arcScreenshots) {
       await mkdir(outDir, {recursive: true});
@@ -345,8 +397,21 @@ async function browserChecks() {
           assert.ok(await visibleWithoutScroll(`[data-arc="${arc}"]`), `${width} x ${height}: ${arc} fits on the first screen`);
         }
         await capture(name);
+        for (const [motion, colors, poster] of [
+          ["no-preference", "none", "--ag-sundown-loop"],
+          ["reduce", "none", "--ag-arc-art"],
+          ["no-preference", "active", "--ag-arc-art"],
+          ["no-preference", "none", "--ag-sundown-loop"],
+        ]) {
+          await send("Emulation.setEmulatedMedia", {features: [
+            {name: "prefers-reduced-motion", value: motion}, {name: "forced-colors", value: colors},
+          ]});
+          assert.ok(await arcPosterUses(poster), `${width} x ${height}: Sundown Mesa respects ${motion} motion and ${colors} forced colors`);
+        }
+        await send("Emulation.setEmulatedMedia", {features: []});
         if (width === 1440) {
           await pressSeen(frostcrown);
+          assert.ok(await arcPosterUses("--ag-arc-art"), "Frostcrown keeps its own still illustration");
           await pressSeen(".ag-arc-preview-toggle");
           await wait("document.querySelector('#ag-arc-preview')?.checkVisibility()");
           await capture("Showdown_Frostcrown_Preview.png");
@@ -354,14 +419,44 @@ async function browserChecks() {
         clean();
         check(`${width} x ${height}: the Update Arcs roster fits and was captured`);
       }
-      cdp.close();
       return;
     }
 
+    if (leaderboardOnly || (!replayOnly && !arc)) {
+      await checkShowdownLeaderboard({open, click, press, evaluate, wait});
+      clean();
+      check("The Camp leaderboard ranks saved wins in both builds and restores keyboard focus");
+      if (leaderboardOnly) return;
+    }
     const replay = await checkReplayInspector({open, evaluate, wait, send, press, tabTo, activateByKey, axTree, requests});
     clean();
     check("Replay Inspector matches the Billy CLI on every move, the first divergence and both endings", replay);
-    if (replayOnly) { cdp.close(); return; }
+    if (replayOnly) return;
+
+    if (arc) {
+      const world = `document.querySelector('#showdown:not([hidden]) #sd-field[data-battlefield="${arc}"] canvas.sd-world')?.width > 0`;
+      for (const [width, height] of [[1440, 900], [390, 844]]) {
+        await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: width < 600});
+        await open(`?arc-preview=${arc}&seed=0`);
+        await wait(shown("sd-curtain"));
+        const opening = await evaluate("document.getElementById('sd-curtain-text').textContent");
+        await activateByKey("#sd-ready");
+        await wait(world);
+        for (const side of ["cowboy", "wizard"]) {
+          const slots = await evaluate(`document.querySelectorAll('#sd-board [data-slot^="${side}-"]').length`);
+          assert.equal(slots, 3, `${side} gets the full board on ${arc}`);
+        }
+        await activateByKey("#sd-end");
+        await wait(shown("sd-curtain"));
+        assert.notEqual(await evaluate("document.getElementById('sd-curtain-text').textContent"), opening);
+        await activateByKey("#sd-ready");
+        await wait(world);
+        await wait("document.querySelector('#sd-hand button[data-card]:not(:disabled)')");
+        clean();
+        check(`${arc} renders at ${width} × ${height}, with three pads per side and a keyboard handoff`);
+      }
+      return;
+    }
 
     const saloonRoom = "#room-for-night-shift-saloon";
     const homeBook = '[data-saloon-page="home"] .character-book';
@@ -390,6 +485,18 @@ async function browserChecks() {
     await open("?board=1");
     await waitForBootHill();
     check("The direct board route opens a fresh Trail at Boot Hill");
+    assert.ok(!requests.some(url => url.startsWith(site + "music/")), "fresh boards load no soundtrack");
+    await pressSeen(".sd-battlefield-music");
+    const playingScore = id => wait(`(() => {
+      const a = document.querySelector("#showdown audio");
+      return a && !a.paused && a.currentTime > 0 && a.currentSrc.endsWith("/music/" + ${JSON.stringify(id)} + ".mp3");
+    })()`);
+    await playingScore("boot-hill-band");
+    await pressSeen("#sd-restart");
+    await playingScore("boot-hill-chip");
+    await pressSeen(".sd-battlefield-music");
+    await wait("document.querySelector('#showdown audio').paused");
+    check("Boot Hill starts music on request, changes arrangement on a new deal, and mutes independently");
 
     const checkOpeningAt = async (width, height) => {
       await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: width < 1000});
@@ -446,6 +553,8 @@ async function browserChecks() {
       await wait("document.querySelector('.ag-arc-card[data-arc=\"frostcrown-divide\"]')?.checkVisibility()");
       assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-number')].map(el => el.textContent)"), arcPlan.map(arc => arc.numeral));
       assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-date')].map(el => el.textContent)"), dates);
+      const movingPoster = await evaluate("matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)').matches");
+      assert.ok(await arcPosterUses(movingPoster ? "--ag-sundown-loop" : "--ag-arc-art"), "Sundown Mesa respects the motion preference");
       await pressSeen('[data-arc="frostcrown-divide"]');
       await wait("document.querySelector('.ag-arc-inspector .ag-name')?.textContent === 'Frostcrown Divide'");
       await pressSeen(".ag-arc-preview-toggle");
@@ -542,6 +651,14 @@ async function browserChecks() {
     }
     clean();
     check("The field guide opens every painted card, shows its rules and tribute cost, and returns from a replay to the selected entry");
+    for (const [width, height] of [[667, 375], [844, 390]]) {
+      await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: true});
+      const layout = await checkLandscapeBookNotes({open, click, evaluate, wait}, width);
+      await click(".character-book .book-details > summary");
+      await wait("!document.querySelector('.character-book .book-details').open");
+      clean();
+      check(`${width} x ${height}: opening Character Book details uses the landscape sidebar`, layout);
+    }
 
     await send("Storage.clearDataForOrigin", {origin: new URL(site).origin, storageTypes: "all"});
     await send("Emulation.setDeviceMetricsOverride", {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
@@ -567,7 +684,7 @@ async function browserChecks() {
     await tap('[data-saloon-show="forge"]');
     await wait(`document.querySelector("${witness} [data-cowboy]")?.textContent.includes("3 orbs")`);
     const forgeOrbs = () => evaluate(`Array.from(document.querySelectorAll("${witness} .forge-troop-state"), troop => troop.textContent)`);
-    const paintedForgeCards = await evaluate(`[...document.querySelectorAll("${witness} [data-painting][aria-hidden=true] .table-card-face")].map(face => face.querySelector(".table-card-title").innerText)`);
+    const paintedForgeCards = await evaluate(`[...document.querySelectorAll("${witness} [data-painting][aria-hidden=true] .table-card-face")].map(face => face.querySelector(".table-card-title").textContent.trim())`);
     assert.deepEqual(paintedForgeCards, ["Hellfire", "Hellfire", "Sheriff", "Skeleton"]);
     const openingTroops = ["Cowboys · Sheriff · 3 orbs", "Wizards · Skeleton · 3 orbs"];
     const afterHellfire = ["Cowboys · Sheriff · 3 → 2 orbs", "Wizards · Skeleton · 3 → 3 orbs"];
@@ -1066,6 +1183,31 @@ async function browserChecks() {
     await wait(`document.querySelector('#frontier-play [data-stage="boot-hill"]')?.checkVisibility()`);
     await activateByKey('#frontier-play [data-stage="boot-hill"]');
     await waitForBootHill();
+    // Seed zero deals two Sheriffs. On turn three the first can attack and the recruit can only cover.
+    await open("?practice=0");
+    const sheriffCard = '#sd-hand [data-card*="sheriff"]:enabled';
+    await wait(`document.querySelector('${sheriffCard}')`);
+    await click(sheriffCard);
+    await click("#sd-end");
+    await wait(`document.querySelector('${sheriffCard}')`);
+    await click(sheriffCard);
+    const beforePick = await evaluate("document.getElementById('sd-log').textContent");
+    await click('[data-own="1"]');
+    const guideTop = () => evaluate("document.querySelector('.table-ride-guide').style.top");
+    const recruitRow = await guideTop();
+    assert.equal(await evaluate("document.querySelector('#sd-board [data-enemy]')"), null);
+    assert.match(await evaluate("document.querySelector('.table-selection').textContent"), /Take cover or switch troops/);
+    await activateByKey('[data-own="0"]');
+    assert.ok(await evaluate(`document.activeElement.matches('#sd-board [data-enemy]')`));
+    assert.notEqual(await guideTop(), recruitRow, "the forward arrow follows the selected Sheriff");
+    await click('[data-own="1"]');
+    assert.equal(await guideTop(), recruitRow);
+    assert.equal(await evaluate(`document.querySelector('#sd-board .sd-pick').dataset.slot`), "cowboy-1");
+    assert.equal(await evaluate("document.getElementById('sd-log').textContent"), beforePick);
+    await press("Escape", 27);
+    assert.ok(await evaluate(`!document.querySelector('#sd-board .sd-pick') && document.querySelector('.table-ride-guide').hidden`));
+    check("Two Sheriffs can trade selection without acting. Targets and the brass arrow follow the active troop.");
+
     await open("?outrider=case-e");
     await challengeOpens(activateByKey);
     const openingPosition = () => evaluate(`({
@@ -1254,8 +1396,23 @@ async function browserChecks() {
     clean();
     await send("Emulation.setDeviceMetricsOverride", {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
     check(`740 x 375 keyboard: after the Fight, Tab reaches Continue to Boot Hill on screen (y ${keyed.top}-${keyed.bottom}, scroll ${keyed.scrollY}); Boot Hill keeps its control row and Enter plays the focused card`);
-    cdp.close();
+
+    // Wider landscape phones (up to 960 x 480) get the same compact layout, so the duel starts with the hand in view.
+    for (const [width, height] of [[844, 390], [932, 430]]) {
+      await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: true});
+      await open("?practice=0");
+      await wait("document.querySelector('#sd-hand [data-card]:not(:disabled)')?.checkVisibility() && !document.querySelector('#showdown .sd-world')?.dataset.motion");
+      for (const selector of ["#sd-end", "#sd-hand [data-card]:not(:disabled)"]) {
+        assert.ok(await firstScreen(selector), `${width} x ${height}: ${selector} is on top and reachable before scrolling`);
+      }
+    }
+    clean();
+    await send("Emulation.setDeviceMetricsOverride", {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
+    check("844 x 390 and 932 x 430: End turn and a playable hand card are on the first screen, as at 740 x 375");
   } finally {
+    cdp?.close();
+    // Chrome helpers can inherit stderr and keep Node alive after the browser exits.
+    child.stderr.destroy();
     if (child.exitCode === null) {
       const exited = new Promise((resolve) => child.once("exit", resolve));
       child.kill("SIGTERM");
@@ -1270,24 +1427,43 @@ function connect(url) {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url);
     const waiting = new Map(), listeners = new Set();
-    let next = 0;
+    let next = 0, closed;
+    const opening = setTimeout(() => disconnect(new Error("Chrome DevTools did not connect in 20 s")), 20000);
+    function disconnect(error) {
+      if (closed) return;
+      closed = error;
+      clearTimeout(opening);
+      reject(error);
+      for (const entry of waiting.values()) entry.reject(error);
+      waiting.clear();
+      ws.close();
+    }
     ws.addEventListener("message", ({data}) => {
       const message = JSON.parse(data);
       if (message.id === undefined) { for (const listener of listeners) listener(message); return; }
       const entry = waiting.get(message.id);
-      waiting.delete(message.id);
       if (message.error) entry?.reject(new Error(`${entry.method}: ${message.error.message}`));
       else entry?.resolve(message.result);
     });
-    ws.addEventListener("error", () => reject(new Error(`WebSocket error on ${url}`)));
-    ws.addEventListener("open", () => resolve({
-      send(method, params = {}, sessionId) {
-        const id = ++next;
-        ws.send(JSON.stringify({id, method, params, ...(sessionId ? {sessionId} : {})}));
-        return new Promise((ok, fail) => waiting.set(id, {resolve: ok, reject: fail, method}));
-      },
-      on: (listener) => listeners.add(listener),
-      close: () => ws.close(),
-    }));
+    ws.addEventListener("error", () => disconnect(new Error("Chrome DevTools WebSocket failed")));
+    ws.addEventListener("close", () => disconnect(new Error("Chrome DevTools disconnected")));
+    ws.addEventListener("open", () => {
+      if (closed) return;
+      clearTimeout(opening);
+      resolve({
+        async send(method, params = {}, sessionId) {
+          if (closed) throw closed;
+          const id = ++next;
+          const response = new Promise((ok, fail) => {
+            waiting.set(id, {resolve: ok, reject: fail, method});
+            ws.send(JSON.stringify({id, method, params, ...(sessionId ? {sessionId} : {})}));
+          });
+          const timer = setTimeout(() => waiting.get(id)?.reject(new Error(`Chrome timed out: ${method}`)), 20000);
+          try { return await response; } finally { clearTimeout(timer); waiting.delete(id); }
+        },
+        on: (listener) => listeners.add(listener),
+        close: () => disconnect(new Error("Chrome DevTools connection closed by the Pages check")),
+      });
+    });
   });
 }

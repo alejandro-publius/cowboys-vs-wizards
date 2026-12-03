@@ -10,11 +10,15 @@ const badges = {
   office: "▰ Lawman +1", boneyard: "▰ Undead +1",
 };
 
+class Style {
+  setProperty(name, value) { this[name] = value; }
+}
+
 class Element {
   className = "";
   childNodes = [];
   dataset = {};
-  style = {};
+  style = new Style();
   classList = { add() {}, toggle() {} };
   get children() { return this.childNodes.filter(node => node instanceof Element); }
   get textContent() { return this.childNodes.map(node => node.textContent ?? node).join(""); }
@@ -35,13 +39,13 @@ test("all painted cards share the hand and book layout, original art, and compac
   const { paintedFace, paintCardFaces } = await import("../../src/ui/showdown-3d/table-ui.js");
   const cards = Object.entries(TYPES);
   assert.equal(cards.length, 30);
-
   for (const [index, [type, card]] of cards.entries()) {
     const book = paintedFace(type);
     const [title, art, copy] = book.children;
     assert.equal(book["aria-hidden"], "true", type);
     assert.equal(title.textContent, card.name);
     assert.equal(art.className, "sd-card-art");
+    assert.equal(art.dataset.creatureArt, undefined, `${type} uses its full card painting`);
     assert.equal(art.style.backgroundPosition, `${index % 6 * 20}% ${Math.floor(index / 6) * 20}%`, type);
     if (card.kind === "troop") {
       const [stats, rule] = copy.children;

@@ -1,0 +1,131 @@
+dialog.outpost-wanted {
+  box-sizing: border-box;
+  width: min(1120px, calc(100vw - 16px));
+  max-width: none;
+  max-height: calc(100dvh - 16px);
+  padding: clamp(4px, .7vw, 10px);
+  border: 1px solid var(--showdown-copper);
+  color: var(--showdown-cream);
+  background: var(--showdown-panel);
+  box-shadow: var(--showdown-trim), 0 14px 44px #0d080ecc;
+}
+.outpost-wanted::backdrop { background: #120b18e8; }
+.outpost-wanted > header {
+  --frame-accent: var(--showdown-gold);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 6px clamp(8px, 1.8vw, 22px);
+  border: 1px solid var(--showdown-copper);
+  background: var(--showdown-corners), var(--ag-mesa) right center / 44% auto no-repeat, var(--showdown-panel);
+  background-repeat: no-repeat;
+  box-shadow: var(--showdown-trim);
+}
+.outpost-wanted > header::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: min(92%, 226px);
+  height: clamp(24px, 5vw, 50px);
+  background: var(--ag-brand) left center / contain no-repeat;
+  image-rendering: pixelated;
+}
+#showdown-camp .outpost-wanted > header h2 {
+  grid-area: 1 / 2;
+  padding: .18em .55em .24em;
+  border: 1px solid var(--showdown-gold);
+  background: var(--showdown-metal);
+  box-shadow: inset 0 0 0 2px #634139, 0 2px var(--showdown-shadow);
+  color: var(--showdown-cream);
+  font: 400 clamp(23px, 4vw, 42px)/1 var(--showdown-pixel);
+  text-shadow: 1px 2px var(--showdown-shadow);
+  text-transform: uppercase;
+}
+.outpost-wanted > header button {
+  grid-area: 1 / 3;
+  justify-self: end;
+  min-height: 44px;
+  padding: 3px clamp(6px, 1.4vw, 15px);
+  border: 1px solid var(--showdown-copper);
+  color: var(--showdown-cream);
+  background: var(--showdown-metal);
+  font: 400 clamp(12px, 1.6vw, 19px)/1 var(--showdown-pixel);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.outpost-wanted .outpost-room {
+  --frame-accent: #8c5d42;
+  margin-block-start: clamp(4px, .7vw, 10px);
+  padding: clamp(10px, 2.4vw, 30px);
+  border: 1px solid var(--showdown-copper);
+  background: var(--showdown-corners), repeating-linear-gradient(0deg, #291720 0 1px, #170f17 1px 5px, #1d1019 5px 7px);
+  background-repeat: no-repeat;
+  box-shadow: var(--showdown-trim);
+}
+#showdown-camp .outpost-wanted #camp-bounties {
+  max-width: none;
+  gap: clamp(10px, 1.8vw, 22px);
+}
+#showdown-camp .outpost-wanted [data-wanted-bounty] {
+  gap: 6px;
+  padding: clamp(8px, 1.25vw, 16px);
+  border: 1px solid var(--showdown-copper);
+  color: #332026;
+  background: var(--showdown-corners), radial-gradient(ellipse at 42% 36%, #fae7bb, #dfba83);
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 3px #a5704955;
+  filter: none;
+  font-family: var(--showdown-pixel);
+}
+.outpost-wanted [data-wanted-bounty]::before,
+.outpost-wanted [data-wanted-bounty]::after,
+.outpost-wanted :is(.wanted-masthead, .wanted-terms) { display: none; }
+.outpost-wanted .wanted-portrait {
+  --frame-accent: var(--showdown-gold);
+  aspect-ratio: auto;
+  height: clamp(146px, 37dvh, 330px);
+  border: 1px solid #765035;
+  background: var(--showdown-corners), linear-gradient(#25192b44, #1c142880), var(--wanted-scene) center / cover no-repeat, var(--showdown-tile);
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 2px #1c1621;
+  mix-blend-mode: normal;
+}
+.outpost-wanted .wanted-portrait[data-portrait="wizard-dragon"] { --wanted-scene: var(--frontier-dragons-roost); }
+.outpost-wanted .wanted-portrait[data-portrait="wizard-lantern-wraith"] { --wanted-scene: var(--frontier-bone-fence); }
+.outpost-wanted .wanted-portrait > [data-creature-art] { background-color: transparent; }
+.outpost-wanted .wanted-name {
+  margin: .15em 0;
+  font-size: clamp(20px, 6.7cqi, 36px);
+  font-weight: 400;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.outpost-wanted .wanted-tally { color: #67364d; font: 400 14px/1 var(--showdown-pixel); }
+.outpost-wanted .wanted-tally i { width: 7px; height: 10px; transform: none; }
+.outpost-wanted .wanted-stamp { font: 400 clamp(16px, 3vw, 30px)/1 var(--showdown-pixel); }
+.outpost-wanted .wanted-action {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 4px 6px;
+  border: 1px solid #a16b58;
+  background: linear-gradient(#522f58, #271727);
+  color: var(--showdown-cream);
+  font: 400 clamp(14px, 1.8vw, 21px)/1.1 var(--showdown-pixel);
+  text-transform: uppercase;
+}
+#showdown-camp .outpost-wanted [data-wanted-bounty]:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--showdown-gold);
+  box-shadow: 0 0 0 2px var(--showdown-gold), inset 0 0 0 3px #a5704955;
+}
+.outpost-wanted #wanted-hunt-condition {
+  margin-bottom: clamp(7px, 1.35vw, 15px);
+  border: 1px solid #8c5d42;
+  background: var(--showdown-metal);
+  font: 400 clamp(13px, 1.75vw, 18px)/1.12 var(--showdown-pixel);
+}
+
+@media (max-width: 620px) {
+  .outpost-wanted .wanted-portrait { height: clamp(160px, 27dvh, 240px); }
+}

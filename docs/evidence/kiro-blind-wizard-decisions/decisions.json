@@ -1,0 +1,326 @@
+[
+  {
+    "id": "wizard-e298f5509bfc",
+    "status": "preflight-failed",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-2d7c091c6db1",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-3f97c94dfa79",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-5131aeb80aee",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-263a426bf517",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-e6618129abb7",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-d1a1c3e1e873",
+    "status": "success",
+    "session": "sess_806e32b0-384d-43fd-b3d5-fe4132053e33",
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": "{\"choice\":\"A06\"}",
+    "credits": 14.258084064676613
+  },
+  {
+    "id": "wizard-94a779fdf877",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-310b5982cdb8",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-331043a217f7",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-066a195c0d43",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-f666242d5e9b",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-11c45148d3c6",
+    "status": "success",
+    "session": "sess_ee0a8909-57ca-4599-a675-39d9f9f3e557",
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": "{\"choice\":\"A02\"}",
+    "credits": 15.508832641459373
+  },
+  {
+    "id": "wizard-f85b22115a18",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-33d37d3ba060",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-14437b9f9c55",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-38e2a1eea4ed",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-4d7379fec6a8",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-182bfaf0d599",
+    "status": "preflight-failed",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-9d755c6ee7da",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-a103f2e07191",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-a3e786b9dfe9",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-0422edc94d17",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-d1fc0c272a77",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-3e1ea4310b28",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-464b73b5aa13",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-415a12605e61",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-3d20858bebc6",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-20caa774846d",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-ef798fec3bc1",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-b7ec649bbfc4",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-f712938e0717",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-44aacb20a2d5",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-1a9dd9b38d36",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-f458f1c08779",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-dff82093da34",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  }
+]

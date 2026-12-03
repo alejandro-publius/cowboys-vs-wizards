@@ -180,7 +180,7 @@ async function paidHunts(page) {
   assert.match(await poster.innerText(), /captured/i);
   await poster.press("Enter");
   const book = page.locator(".character-book[open]");
-  assert.equal(await book.locator("h3").innerText(), TYPES[boss.reward].name);
+  assert.equal(await book.locator("h3").textContent(), TYPES[boss.reward].name);
   await page.keyboard.press("Escape");
   await focusIs(page, `[data-wanted-bounty="${boss.id}"]`);
   await page.keyboard.press("Escape");
@@ -211,7 +211,7 @@ async function wraithFieldGuide(page) {
   const poster = page.locator(wraithPoster);
   assert.equal(await poster.getAttribute("data-book-card"), wraith.boss);
   assert.equal(await poster.getAttribute("data-duel"), null, "a fresh career cannot start the Wraith hunt");
-  assert.match(await poster.innerText(), /Inspect in Field Guide/);
+  assert.match(await poster.getAttribute("aria-label"), /Inspect in Field Guide/);
   await tabTo(page, wraithPoster);
   await page.keyboard.press("Enter");
   await page.locator(book).waitFor();
@@ -241,7 +241,7 @@ async function wraithCapture(page, dragonSave) {
   assert.ok(dragonSave.offer?.length, "the Dragon's bonus card is still unclaimed");
   assert.equal(await poster.getAttribute("data-duel"), wraithHunt);
   assert.ok(await poster.isDisabled(), "an unclaimed bonus blocks the Wraith hunt");
-  assert.match(await poster.innerText(), /Claim your Camp reward first/);
+  assert.match(await poster.getAttribute("aria-label"), /Claim your Camp reward first/);
   await page.keyboard.press("Escape");
   await page.locator(`#camp-claim [data-choose="${dragonSave.offer[0]}"]`).click();
   await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key)).offer === null, SAVE_KEY);
@@ -268,7 +268,7 @@ async function wraithCapture(page, dragonSave) {
   await page.goto(new URL(`?room=wanted&seed=${wraithSeed}`, site).href);
   assert.equal(await poster.getAttribute("data-wanted-wins"), String(HUNTS - 1));
   assert.equal(await page.locator(`[data-wanted-bounty="${boss.id}"]`).getAttribute("data-wanted-wins"), String(HUNTS));
-  assert.match(await poster.innerText(), new RegExp(`Start hunt ${HUNTS}`));
+  assert.match(await poster.getAttribute("aria-label"), new RegExp(`Start hunt ${HUNTS}`));
   await page.locator(`[data-duel="${wraithHunt}"]`).click();
   const duel = duelFor(seeded, wraithHunt);
   assert.ok((await page.locator("#sd-status").innerText()).includes(duel.name));

@@ -1,0 +1,52 @@
+name: Showdown arc review
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      arc:
+        description: Arc to verify on the selected candidate branch
+        required: true
+        type: choice
+        options: [sundown-mesa, veiled-coast, frostcrown-divide]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: showdown-arc-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arc:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'kiro/arc-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Test the arc on both opening seats
+        env:
+          ARC_INPUT: ${{ inputs.arc }}
+          ARC_BRANCH: ${{ github.head_ref }}
+          BASE_COMMIT: ${{ github.event.pull_request.base.sha }}
+        run: |
+          arc="${ARC_INPUT:-${ARC_BRANCH#kiro/arc-}}"
+          base="${BASE_COMMIT:-$(git merge-base HEAD origin/main)}"
+          CHROME="$(command -v google-chrome)" node scripts/check-showdown-arc.mjs "$arc" --release "$base"
+      - name: Upload build, browser and balance evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: showdown-arc-review
+          path: .artifacts/showdown-arcs/
+          include-hidden-files: true
+          if-no-files-found: ignore

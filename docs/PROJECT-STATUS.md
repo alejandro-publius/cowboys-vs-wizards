@@ -4,13 +4,13 @@
 
 For the commit and HTML checksum currently served to players, open the [live deployment manifest](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json). The [Pages workflow](../.github/workflows/pages.yml) verifies them after deployment.
 
-The December 1 review candidate fixes an off-center phone tap that could damage the wrong Skeleton and makes the Rules Desk answer Hellfire questions. Its developer-facing Wanted verifier also flags rewards that could reset a player’s save. The 37-second Boot Hill opening is ready for editing. The first-time iPhone session and the narrated submission cut remain open. [Phone regression](evidence/human-device-check.md) · [Wanted review](design/showdown-update-proposals.md#test-a-wanted-reward-and-its-counterplay) · [Video capture](submission/showdown-final-capture-sheet.md#recorded-boot-hill-opening)
+On December 1, the first-play Outrider decision, Wanted progression, illustrated Update Arcs gallery, reusable replay export, and shared offline card atlas reached main. The Rules Desk explains the Hellfire ruling and the phone targeting regression covers overlapping Skeletons. [Outrider](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/279) · [Portable review](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/282) · [Rules Desk and referee](evidence/showdown-hellfire-decision-packet.md) · [Phone check](evidence/human-device-check.md)
 
-On the retro title screen, **Play** opens Campaign and Even Fight, followed by the battlefield picker. **Attacks** opens the replay gallery, **Camp** opens progression, and **Saloon** opens the playable character book. Open **Ride or Fight?** under More to try the recorded Outrider turn. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Open the book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play)
+On a fresh career, **Play** opens **Ride or Fight?** Choose the Skeleton or Wizard Base, replay the shot, or continue to Boot Hill. **Modes** opens Campaign and Even Fight. Once your Trail advances, **Play** opens the mode picker. **Attacks → Update Arcs** previews the planned rosters and battlefields. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Arc gallery](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) · [Character book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play)
 
 Choose **Wanted** in the Saloon to scout the Graveyard Dragon or read the Lantern Wraith’s entry. Each poster tracks five campaign wins. The fifth awards the Cowboy version of that boss, whose field-guide page opens its move replay and the 16-card deck builder. [Campaign screenshots](../README.md#from-a-wanted-poster-to-your-deck) · [Browser check](../scripts/browser-showdown-bounty-journey.mjs)
 
-The archived [Saloon table](evidence/showdown-saloon-billy-table.png) shows the player taking over turn nine after Kiro’s proposed shot. The Bone Fence screenshot captures an earlier November 26 build. At that time the root and `/3d/` matched GitHub commit `094af9b` and SHA-256 `d0fdf866772500eafdb418d9ed9b9ec951cae62fb3dcfe7f5cfaed8a87c57190`. [Screenshot](evidence/showdown-bone-fence-094af9b.png) · [Source revision](https://github.com/alejandro-publius/cowboys-vs-wizards/commit/094af9bee94a5f5d545ff24e67c6e0437a420a4c)
+The [Replay Inspector](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) opens on Billy’s first changed shot. The replay CLI can export both recordings through that move so another developer can reproduce it locally. [Portable replay format and commands](../proof/replays/README.md)
 
 | In the public game | Where to see it |
 | --- | --- |
@@ -28,7 +28,7 @@ On seed 6, the released beginner Wizard can change its first summon when two hid
 
 On the published build, native desktop Safari rendered the illustrated board and played through the Wizard’s turn. Physical phone input and readability still need a device check. [Safari results](evidence/human-device-check.md)
 
-The November 26 judge cut runs 1:20. It follows the Saloon decision with narration, captions, the Kiro workflow record and the written balance spec. A public video URL, documented first-time player observations and human assistive-technology feedback are still outstanding. Alex confirms the submission category and contributor credits. [Submission packet](submission/devpost-packet.md) · [Design and release history](design/release-line.md)
+The [1:38 retro demo](media/showdown-trailer.mp4) shows Billy’s replay, Poker and the held-out Switchyard Draft result. The submission packet identifies **Skeleton Crew**, with Showdown and Boot Hill Poker as the two applications. The final public YouTube URL, contributor credits, first-time player observations and a physical phone session are still outstanding. [Submission checklist](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/38) · [Submission packet](submission/devpost-packet.md) · [Two-game evidence](evidence/frontier-kit-two-games.md)
 
 ## November 23, 2026 integration
 
@@ -67,7 +67,7 @@ The November 26 judge cut runs 1:20. It follows the Saloon decision with narrati
 
 ### Proposals recorded on November 16
 
-1. **New-player clarity / public demo.** Run the blank [playtest protocol](submission/judge-demo-script.md#three-first-time-players) with a real first-time player and publish the final assembled demo. [Real 43.67-second gameplay footage](evidence/gameplay-demo/seed60-599450a.mp4) is captured at `599450a`; new deck/Workflow footage and public YouTube upload remain separate. [Recording plan](kiroween-research-and-recording.md).
+1. **New-player clarity / public demo.** Run the blank [playtest protocol](submission/judge-demo-script.md#three-first-time-players) with a real first-time player and review the [current narrated film](media/showdown-trailer.mp4) for submission. The final YouTube upload is pending.
 2. **Fire-reaction acting.** [Retired lane prototype #10](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/10) preserves the procedural Firebolt experiment. The team closed it after retiring the lane game.
 3. **Additional readable spell moments.** Use [Small Magic](https://patch.gg/play/blendi/small-magic) as a presentation reference. Choose one spell and agree on its visual direction with the user. Set rules, costs, targeting and acceptance tests before adding card mechanics. Connect the chosen effect to existing events where possible.
 4. **Art known limitations.** The Sheriff has a fused open gun hand and no holster on its original mesh; [measured integration note](evidence/fable-sheriff-integration.md). The selected Dragon wing root has known distortion under some frames; attempted smoothing made the silhouette worse, so the released rig was retained. [Comparison](evidence/dragon-wing-root-skinning.md).

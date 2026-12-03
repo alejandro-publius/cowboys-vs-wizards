@@ -3,7 +3,8 @@
   "description": "Fenced Showdown balancer: in one contest-balance attempt, edits exactly one number on one whitelisted troop card inside the attempt's scratch snapshot. Cannot run shell, code or MCP tools, and cannot write simulations, receipts or the real cards.",
   "tools": ["read", "write"],
   "resources": [
-    "file://./AGENTS.md"
+    "file://./AGENTS.md",
+    "file://./.kiro/steering/card-balance-review.md"
   ],
   "permissions": {
     "rules": [

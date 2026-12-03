@@ -22,6 +22,14 @@ node record.mjs both > pairs.json
 npm run --silent balance -- plan.json pairs.json
 ```
 
+With a Frontier Kit build that includes developer reviews, use the same recorded pairs to get a plain-English ruling and a seed to inspect.
+
+```sh
+npm run --silent balance -- --review study.json
+```
+
+To adapt the study to your game, replace the two deck names and map, keep both opening seats for each seed, and name the candidate rule you actually recorded. The workflow uses the recorded shared-priority pairs for its job summary. In your repository, set `FRONTIER_KIT_REF` to a producer revision that includes developer reviews. [Study format and optional matchup, field and card measurements](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/codex/card-rd-report/packages/frontier-kit/API.md#review-a-card-or-battlefield-update)
+
 ## Run as a separate repository
 
 Copy this directory, including its hidden workflow, to the new repository root. On push, pull request or manual dispatch, the workflow packs Frontier Kit from its public source into `vendor/` and runs the same offline install and tests. It uses the producer's `main` by default. Set the repository variable `FRONTIER_KIT_REF` to the full commit that supplies the package to pin subsequent runs. The game itself imports only its installed dependency. [Consumer workflow](.github/workflows/check.yml)

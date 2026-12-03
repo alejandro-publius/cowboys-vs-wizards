@@ -28,7 +28,7 @@
 }
 
 #showdown.sd-diorama :is(header > .book-launch, header > .sd-open-gallery, header > .sd-open-attacks, #sd-home, #sd-restart:not([data-replay-choice]), .table-hand-rules > summary),
-#showdown.sd-diorama > header :is(.sd-combat-sound, #sd-listen),
+#showdown.sd-diorama > header :is(.sd-combat-sound, .sd-battlefield-music, #sd-listen),
 #showdown.sd-diorama #sd-zone-rails[data-board-zones] :is(summary, button) {
   border: 1px solid transparent;
   border-radius: 0;
@@ -37,7 +37,7 @@
   color: var(--showdown-cream);
 }
 
-#showdown.sd-diorama > header :is(.sd-open-attacks, .sd-combat-sound) {
+#showdown.sd-diorama > header :is(.sd-open-attacks, .sd-combat-sound, .sd-battlefield-music) {
   box-sizing: border-box;
   min-height: 44px;
   padding: 0 5px;
@@ -51,10 +51,19 @@
 }
 
 #showdown.sd-diorama > header .sd-open-attacks { width: var(--duel-attack-width); }
-#showdown.sd-diorama > header .sd-combat-sound[aria-pressed="true"] {
+#showdown.sd-diorama > header :is(.sd-combat-sound, .sd-battlefield-music)[aria-pressed="true"] {
   color: var(--duel-gold);
   box-shadow: inset 0 -2px var(--duel-gold);
 }
+
+#sd-music-credit {
+  margin: 0;
+  padding: .5rem 1rem;
+  text-align: center;
+  color: var(--showdown-cream);
+  font: 500 .85rem/1.4 system-ui, sans-serif;
+}
+#sd-music-credit a { color: inherit; }
 
 #showdown.sd-diorama #sd-zone-rails[data-board-zones] [data-graveyard="wizard"] {
   color: #ead5ff;
@@ -156,6 +165,20 @@
 }
 #showdown.sd-diorama #sd-field .sd-world-labels > span[data-piece-selected]:not(:empty) {
   color: #ffe098;
+}
+#showdown.sd-diorama #sd-field .sd-world-labels > [data-orb-change]:not(:empty),
+.sd-gallery-attack .sd-world-labels > [data-orb-change] {
+  z-index: 2;
+  display: block;
+  padding: 2px 5px;
+  translate: -50% -100%;
+  color: #ffedc6;
+  background: #382127;
+  border-bottom: 2px solid #df9b64;
+  border-radius: 0;
+  font: 700 clamp(13px, 1.3vw, 19px)/1.1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 .sd-diorama :is([data-fight-destination], [data-rider-ready], [data-rider-aiming])::after {
   color: #ffe0a0;
