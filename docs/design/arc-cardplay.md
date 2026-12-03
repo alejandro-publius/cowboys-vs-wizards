@@ -81,3 +81,16 @@ The human playtest question for each arc is concrete. In Mesa, did you ever choo
 On 512 fresh seeds with both factions opening each deal, Coast Cowboys won 391 of 1,024 games with Foghorn (38.2%). Replacing that single card in its original position with Bear Trap raised the count to 559 (54.6%). The first Wizard attack against an armed trap targeted a troop in 639 pairs. Foghorn let all 639 attacks through. Bear Trap stopped 244. The result applies to this matchup and practice bot.
 
 To playtest the trade-off, replay training seed 58721010 with Cowboys opening. On turn two, the Wizard’s Imp attacks Covered Wagon. Compare which piece survives with each trap. Run `node experiments/coast-trap.mjs` to reproduce both the training set and holdout. [Experiment](../../experiments/coast-trap.mjs)
+
+### Keeping Foghorn and packing a second trap
+
+The next comparison left the Coast’s signature Foghorn in the deck and replaced its single Lasso with Bear Trap. This keeps the card that protects an undefended Base and adds one that can stop a troop attack. Every other card stayed in its original dealt position. The same public-information bot played both versions on seeds 947200–947455, once with each side opening.
+
+| Wizard deck | Original Coast Cowboy wins / 512 | Coast with both traps / 512 | Losses turned into wins | Wins turned into losses |
+| --- | ---: | ---: | ---: | ---: |
+| Stock | 209 | 290 | 99 | 18 |
+| Sundown Mesa | 212 | 279 | 96 | 29 |
+| The Veiled Coast | 236 | 308 | 93 | 21 |
+| Frostcrown Divide | 242 | 311 | 88 | 19 |
+
+The extra trap helped against stock Wizards, but Cowboy wins in the Coast’s own matchup rose from 46.1% to 60.2%. Frostcrown reached 60.7%. The published regional playtest keeps its original paired decks. Reproduce the four comparisons with `node experiments/coast-double-trap.mjs`. [Regional playtest](https://alejandro-publius.github.io/cowboys-vs-wizards/playtests/arcs/)
