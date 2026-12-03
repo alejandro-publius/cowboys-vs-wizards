@@ -175,6 +175,15 @@ async function checkChallengeStart({dir, link, pageBuild, open, evaluate, wait, 
     await receive([null, JSON.stringify(reward)], {...score, name: "Raven Roost"});
     assert.equal(await evaluate(enabled), false);
     assert.match(await reason(), /choose your reward/i);
+
+    // Another tab claims the offered card while this player is looking at the challenge.
+    await evaluate(writeStore([null, JSON.stringify(choose(reward, reward.offer[0]))]));
+    await evaluate(`window.dispatchEvent(new StorageEvent("storage", {key: ${JSON.stringify(SAVE_KEY)}}))`);
+    await wait(enabled);
+    await evaluate(`(${button}).focus()`);
+    await press("Enter", 13);
+    await wait('!document.getElementById("showdown").hidden && document.querySelector("#sd-hand [data-card]")');
+    assert.match(await evaluate('document.getElementById("sd-status").textContent'), /^Raven Roost · turn 1/);
   }
   await receive(fresh);
   if (pageBuild !== score.build) {
