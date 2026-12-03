@@ -97,6 +97,20 @@ const server = createServer(async (request, response) => {
   try {
     const body = await readFile(file);
     response.setHeader("content-type", types[path.extname(file)] ?? "application/octet-stream");
+    if (file.endsWith(".mp4")) {
+      response.setHeader("accept-ranges", "bytes");
+      const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? "");
+      if (range && (range[1] || range[2])) {
+        const start = range[1] ? Number(range[1]) : Math.max(0, body.length - Number(range[2]));
+        const end = range[1] && range[2] ? Math.min(body.length - 1, Number(range[2])) : body.length - 1;
+        if (start > end) {
+          response.writeHead(416, {"content-range": `bytes */${body.length}`});
+          return response.end();
+        }
+        response.writeHead(206, {"content-range": `bytes ${start}-${end}/${body.length}`, "content-length": end - start + 1});
+        return response.end(body.subarray(start, end + 1));
+      }
+    }
     response.end(body);
   } catch (error) {
     if (error.code === "EISDIR") { response.statusCode = 301; response.setHeader("location", url.pathname + "/"); return response.end(); }
@@ -163,7 +177,7 @@ async function checkStagedTree() {
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
     ...music.map(name => `music/${name}`), ...playerFiles, ...POKER_FILES.map((name) => `poker/${name}`),
     "kit/frontier-kit.tgz", "kit/switchyard-draft.tgz", "kit/SHA256SUMS",
-    "replay/index.html", "showdown-trailer.mp4", "showdown/index.html"].sort(), "staged files");
+    "replay/index.html", "showdown-trailer.mp4", "showdown/index.html", "trailer/index.html", "trailer/english.vtt"].sort(), "staged files");
   const checksumLines = [];
   for (const name of ["frontier-kit.tgz", "switchyard-draft.tgz"]) {
     const response = await get(`kit/${name}`);
@@ -186,7 +200,25 @@ async function checkStagedTree() {
   assert.equal(trailer.status, 200);
   assert.ok(trailer.bytes.equals(await readFile(path.join(root, "docs/media/showdown-trailer.mp4"))), "the served trailer matches the master");
   assert.equal(trailer.bytes.toString("ascii", 4, 8), "ftyp", "MP4 container");
-  check("the gameplay trailer is available separately from the game");
+  const tail = await fetch(site + "showdown-trailer.mp4", {headers: {Range: "bytes=-16"}, signal: AbortSignal.timeout(20000)});
+  assert.equal(tail.status, 206);
+  assert.equal(tail.headers.get("content-range"), `bytes ${trailer.bytes.length - 16}-${trailer.bytes.length - 1}/${trailer.bytes.length}`);
+  assert.deepEqual(Buffer.from(await tail.arrayBuffer()), trailer.bytes.subarray(-16));
+  const trailerPlayer = await get("trailer/");
+  assert.equal(trailerPlayer.status, 200);
+  assert.ok(trailerPlayer.bytes.equals(await readFile(path.join(root, "docs/submission/trailer/index.html"))));
+  const captions = await get("trailer/english.vtt");
+  assert.equal(captions.status, 200);
+  const webVtt = captions.bytes.toString("utf8");
+  assert.ok(webVtt.startsWith("WEBVTT\n\n"));
+  const srt = await readFile(path.join(root, "docs/submission/night-shift-demo.en.srt"), "utf8");
+  // The browser format differs only in its header and the fractional-second separator in cue times.
+  const cueTimes = /^(\d{2}:\d{2}:\d{2})\.(\d{3}) --> (\d{2}:\d{2}:\d{2})\.(\d{3})/gm;
+  const timingCount = srt.split("\n").filter(line => line.includes(" --> ")).length;
+  assert.ok(timingCount > 0);
+  assert.equal([...webVtt.matchAll(cueTimes)].length, timingCount, "all caption timings are browser-readable");
+  assert.equal(webVtt.slice("WEBVTT\n\n".length).replace(cueTimes, "$1,$2 --> $3,$4"), srt);
+  check("the judge player serves the original film with its English captions");
   for (const file of playerFiles) {
     const served = await get(file === onePoint + "index.html" ? onePoint : file);
     assert.equal(served.status, 200, file);
@@ -457,6 +489,29 @@ async function browserChecks() {
       }
       return;
     }
+
+    await open("trailer/");
+    assert.equal(await evaluate("document.querySelector('video[controls]')?.currentSrc"), site + "showdown-trailer.mp4");
+    await send("Page.bringToFront");
+    const english = "document.querySelector('video track[srclang=en]').track";
+    assert.deepEqual(await evaluate(`[${english}.kind, ${english}.language, ${english}.label]`), ["captions", "en", "English"]);
+    await evaluate(`${english}.mode = "showing"`);
+    await wait(`${english}.cues?.length > 0`);
+    const playback = await send("Runtime.evaluate", {userGesture: true, awaitPromise: true, returnByValue: true,
+      expression: `(async () => {
+        const video = document.querySelector('video');
+        video.muted = true;
+        const timeout = new Promise((_, reject) => setTimeout(() => reject(Error(
+          'Playback did not start. readyState=' + video.readyState + ', networkState=' + video.networkState +
+          ', error=' + (video.error?.message || 'none') + ', visibility=' + document.visibilityState
+        )), 15000));
+        await Promise.race([video.play(), timeout]);
+      })()`});
+    if (playback.exceptionDetails) throw Error(playback.exceptionDetails.exception?.description ?? playback.exceptionDetails.text);
+    await wait(`${english}.activeCues?.[0] === ${english}.cues[0]`);
+    await evaluate("document.querySelector('video').pause()");
+    clean();
+    check("the judge film exposes English captions and shows the opening cue");
 
     const saloonRoom = "#room-for-night-shift-saloon";
     const homeBook = '[data-saloon-page="home"] .character-book';
