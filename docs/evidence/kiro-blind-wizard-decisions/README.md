@@ -16,7 +16,7 @@ Kiro returned legal choices for **2 of 36** primary positions and **1 of 12** di
 
 The two primary boards gave the same final winner for every legal opening in each world under the fixed continuation. On the diagnostic board, Kiro chose one of the two best-tied summons. Both baselines also chose a best-tied summon. These three decisions show Kiro made legal choices from masked material. A comparative strength claim would need many more informative positions.
 
-In this study, “released” means the beginner before the December 2 fix. “Seat-private” means the experimental opponent that chose from the same information the player could see. New duels now use the acting seat’s view, with an opening attack lesson at Boot Hill. [Shipped behavior and replay checks](../beginner-wizard-privacy/README.md)
+In this study, “released” means the beginner before the December 2 fix. “Seat-private” means the experimental opponent that chose from the same information the player could see. New duels now use the acting seat’s view, with an opening attack lesson at Boot Hill. [Shipped behavior and replay checks](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/172fd07e36fce5400c8911e705456cbd80383900/docs/evidence/beginner-wizard-privacy/README.md)
 
 The historical responses preserve the original JSON, session ID, model, effort and native metering. Rows marked `not-dispatched-budget` have no native session. A preflight failure means the account or service did not confirm the requested configuration before a decision prompt was sent. The model and effort fields on unrun rows identify the requested settings. [Primary responses](decisions.json) · [Challenge responses](challenge-decisions.json)
 
