@@ -4,10 +4,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {existsSync, readFileSync} from "node:fs";
+import {pokerHref, sitePageHref} from "../../src/ui/showdown-3d/site-page.js";
 import {FIELD_TRIAL} from "../../src/ui/field-trial-data.js";
 
 const outpost = readFileSync("src/ui/showdown-3d/camp-outpost.js", "utf8");
-const pokerHref = new Function(`${outpost.match(/export function pokerHref[\s\S]*?\n}\n/)[0].replace(/^export /, "")}; return pokerHref;`)();
 const POKER_FILES = ["index.html", "app.js", "controls.js", "render.js", "engine.js", "frontier-kit/seeded-rng.js"];
 
 test("FIELD_TRIAL is exactly the two checked-in evidence files", () => {
@@ -19,6 +19,9 @@ test("FIELD_TRIAL is exactly the two checked-in evidence files", () => {
 
 test("the poker link reaches the one poker/ page from /, /3d/, a local server and the staged files on disk", () => {
   const base = "https://alejandro-publius.github.io/cowboys-vs-wizards/";
+  assert.equal(sitePageHref(base, "playtests/arcs/"), base + "playtests/arcs/");
+  assert.equal(sitePageHref(base + "3d/?gallery=arcs", "playtests/arcs/"), base + "playtests/arcs/");
+  assert.equal(sitePageHref("file:///staged/3d/index.html", "playtests/arcs/"), "file:///staged/playtests/arcs/index.html");
   assert.equal(pokerHref(base), `${base}poker/`);
   assert.equal(pokerHref(`${base}3d/?outrider=case-a#camp`), `${base}poker/`);
   assert.equal(pokerHref(`${base}index.html?practice=0`), `${base}poker/`);

@@ -4,9 +4,9 @@ import {ledgerSectionHtml} from "./night-shift-saloon.js";
 import {mountFrontierAtlas} from "./frontier-atlas.js";
 import {mountSaloonRoom} from "./saloon-room.js";
 
-import {sitePageHref} from "./site-page.js";
+import {pokerHref} from "./site-page.js";
 
-export const pokerHref = base => sitePageHref(base, "poker/");
+export {pokerHref};
 
 const RIVAL_ART = {
   stargazer: "wizard-wizard",
