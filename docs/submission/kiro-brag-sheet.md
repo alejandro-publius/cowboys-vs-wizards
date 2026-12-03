@@ -1,7 +1,5 @@
 # How Kiro changed Cowboys vs. Wizards
 
-[Download the December 1 four-page snapshot (PDF)](Kiro_Brag_Sheet.pdf)
-
 <a id="showdown-on-december-1"></a>
 
 ## Showdown on December 2
