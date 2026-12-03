@@ -54,7 +54,9 @@ function inspectedSide({initialView, steps, result}) {
 
 let sample, imported, current;
 let move = 0, lastMove = 0, divergenceMove = null;
-let fileRequest = 0;
+let fileRequest = 0, linkTimer;
+const linkBurst = 8, linkIntervalMs = 450;
+let availableLinkWrites = linkBurst, lastRefill = performance.now();
 Object.defineProperty(window, "showdownReplayComparison", {get() {
   if (!current) return null;
   const {baseline, candidate, firstDivergence} = current.comparison;
@@ -69,6 +71,23 @@ function linkedPosition() {
   return {local: params.get("source") === "local", move: /^\d+$/.test(raw) && Number.isSafeInteger(n) ? n : null};
 }
 
+function writeMoveLink(duringInput = false) {
+  clearTimeout(linkTimer);
+  const hash = `#move=${move}${current === imported ? "&source=local" : ""}`;
+  if (location.hash === hash) return;
+  // Ordinary keys and clicks update immediately. Sustained input must stay below browser history limits.
+  const now = performance.now();
+  availableLinkWrites = Math.min(linkBurst, availableLinkWrites + (now - lastRefill) / linkIntervalMs);
+  lastRefill = now;
+  const wait = Math.max(duringInput ? 100 : 0, (1 - availableLinkWrites) * linkIntervalMs);
+  if (wait > 0) {
+    linkTimer = setTimeout(() => writeMoveLink(), Math.ceil(wait));
+    return;
+  }
+  history.replaceState(null, "", hash);
+  availableLinkWrites--;
+}
+
 function showMove(requested, writeLink) {
   move = Math.max(0, Math.min(requested, lastMove));
   const range = byId("move");
@@ -80,10 +99,7 @@ function showMove(requested, writeLink) {
   byId("previous").disabled = move === 0;
   byId("next").disabled = move === lastMove;
   drawComparison(current.comparison, move, move === divergenceMove);
-  if (writeLink) {
-    const hash = `#move=${move}${current === imported ? "&source=local" : ""}`;
-    if (location.hash !== hash) history.replaceState(null, "", hash);
-  }
+  if (writeLink) writeMoveLink();
 }
 
 function select(recording, requested, writeLink) {
@@ -110,17 +126,27 @@ function select(recording, requested, writeLink) {
 }
 
 function followLink() {
+  clearTimeout(linkTimer);
   fileRequest++;
   const link = linkedPosition();
   byId("import-error").textContent = "";
-  select(link.local ? imported : sample, link.move, false);
+  // A local link names a move, but carries no identity for the file it came from.
+  select(link.local ? null : sample, link.move, false);
 }
 
 byId("previous").addEventListener("click", () => showMove(move - 1, true));
 byId("next").addEventListener("click", () => showMove(move + 1, true));
-byId("move").addEventListener("input", event => showMove(event.target.valueAsNumber, true));
+byId("move").addEventListener("input", event => {
+  showMove(event.target.valueAsNumber, false);
+  writeMoveLink(true);
+});
+byId("move").addEventListener("change", () => writeMoveLink());
 byId("jump").addEventListener("click", () => showMove(divergenceMove, true));
 byId("restore").addEventListener("click", () => {
+  if (!sample) {
+    location.assign(byId("replay-link").href);
+    return;
+  }
   fileRequest++;
   byId("import-error").textContent = "";
   select(sample, null, true);
@@ -173,6 +199,7 @@ async function openInspector(params) {
   } catch (error) {
     byId("source-name").textContent = "Replay unavailable";
     byId("import-error").textContent = error.message;
+    byId("restore").hidden = !params.has("deal");
   } finally {
     byId("pair-file").disabled = false;
   }

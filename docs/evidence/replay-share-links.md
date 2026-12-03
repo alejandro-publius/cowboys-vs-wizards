@@ -1,0 +1,9 @@
+# Opening the move that another player shared
+
+On December 2, 2026, Kiro CLI's Opus 5.5 maximum-effort replay session `sess_1503dc04-bd88-4e70-9e0c-5b8e5078f2a3` identified two ways Replay Inspector could open a different move or recording. Kiro traced the source and proposed a browser probe. Codex reproduced both cases on the published site at `7d3df2ba`, implemented the fixes, and ran the browser checks.
+
+In Chrome 158.0.8127.91 with its normal history rate limit enabled, four round trips on the native slider followed by a release produced 351 trusted input events in about 5.9 seconds. The board stopped on move 21 of 66. The copied address still opened move 46 in a new tab. Two individual arrow-key presses updated the address correctly. On the patched build, the same pointer sequence showed move 21 on release, and the copied link reopened move 21. Two quick arrow presses still updated the address immediately. A separate burst of 501 dispatched inputs settled on its final move 7. When the allowance for rapid navigation has been used, the address can take roughly 450 ms to catch up.
+
+For the local-file case, one tab shared move 7 from a 12-action recording. Opening its address in a tab holding a different, 66-action recording showed move 7 of the wrong file. Choosing the intended file then opened at move 0. A fresh tab prompted for the file and opened move 7 of 12. With the fix, both fresh and previously used tabs asked for the file and opened its linked move. The shared address contains no file identity or contents.
+
+Run `node apps/replay-inspector/build.mjs` and `node scripts/check-pages-tree.mjs --dir dist --replay-only` from the repository root. The new scrub regression failed on the original build with `#move=1` while move 7 was visible. It passed on the corrected build along with the local-file checks and the full historical browser/CLI replay comparison.

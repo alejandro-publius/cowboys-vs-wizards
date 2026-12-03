@@ -1,0 +1,54 @@
+{
+  "preReviewCommit": "9e66509e69d20f11e16779798633780e8b68e97b",
+  "partialClosureRule": "After the coordinator declares which slots received no further dispatch and every admitted job settles, record each actually returned outcome and the number of scheduled-but-unrun slots. Show complete case/repetition pairs only in comparisons. An unpaired observed verdict may be listed as such. A returned malformed answer is an abstention; an unstarted session is unrun. Distinguish failures or unresolved jobs.",
+  "coverage": {
+    "scheduledSessions": 40,
+    "returnedSessions": 4,
+    "unrunSessions": 36,
+    "independentlyVerifiedCases": 10,
+    "casesReviewed": 2,
+    "completePairs": 2
+  },
+  "selection": "The first two pairs in the predetermined assignment order were admitted. The second repetition was not run for either case. The budget stop was decided without reading answers.",
+  "retry": {
+    "scheduled": "holdout-80e0ed642d",
+    "executed": "holdout-80e0ed642d-retry",
+    "receiptForOriginalAttempt": null,
+    "originalAndRetryPromptSha256AfterIdNormalization": "b96fea9a487a9f4e5700e0705f08b8e1bbcdf02ab0988df17d498c60fb630dbc"
+  },
+  "receiptSource": "Native Kiro V3 stream-json. Model and effort were read from config_option_update at first agent output. Cost is top-level per-turn metadata.meteringUsage in credits. Stored reasoning is the reviewer’s final explanation.",
+  "slots": [
+    {
+      "scheduledJob": "holdout-566c59ed1d",
+      "job": "holdout-566c59ed1d",
+      "case": "A9",
+      "arm": "baseline",
+      "repetition": 1,
+      "session": "sess_8022de0e-bf10-4fb2-8828-8c6931f8a127"
+    },
+    {
+      "scheduledJob": "holdout-43930d8149",
+      "job": "holdout-43930d8149",
+      "case": "A9",
+      "arm": "production",
+      "repetition": 1,
+      "session": "sess_9a3941cd-81e5-4380-8ec9-097d9a70ccea"
+    },
+    {
+      "scheduledJob": "holdout-80e0ed642d",
+      "job": "holdout-80e0ed642d-retry",
+      "case": "F8",
+      "arm": "baseline",
+      "repetition": 1,
+      "session": "sess_14202711-758c-4ccf-b533-03f15b31168e"
+    },
+    {
+      "scheduledJob": "holdout-847d2531a6",
+      "job": "holdout-847d2531a6",
+      "case": "F8",
+      "arm": "production",
+      "repetition": 1,
+      "session": "sess_d97243bd-2b92-472b-9c01-7a4d85b455de"
+    }
+  ]
+}

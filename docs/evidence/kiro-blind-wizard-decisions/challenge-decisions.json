@@ -1,0 +1,110 @@
+[
+  {
+    "id": "wizard-6f82b57322f7",
+    "status": "success",
+    "session": "sess_d21a856f-b7d4-47e9-a440-8cb61c628298",
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": "{\"choice\":\"A02\"}",
+    "credits": 12.2517367854063
+  },
+  {
+    "id": "wizard-b388ae618f6d",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-ad4edc3a747b",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-910c337a48c3",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-59da316e1fc7",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-81ed5ceba886",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-a450e6ff74bd",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-99fd0d84e662",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-b2f1788509d6",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-10e4cd70fb5f",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-e2e853437b07",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  },
+  {
+    "id": "wizard-b06c1ab68622",
+    "status": "not-dispatched-budget",
+    "session": null,
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "response": null,
+    "credits": null
+  }
+]

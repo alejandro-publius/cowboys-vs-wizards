@@ -9,7 +9,8 @@
 //                experiments/boot-hill-poker/ copied as is (index.html with inline CSS, app.js and its
 //                imports controls.js, render.js, engine.js); cli.mjs, tests and README stay source-only.
 //                The import map loads the shared RNG staged beside them. The Camp saloon links here from / and /3d/.
-//   /trailer/  judge film with selectable English captions; /showdown-trailer.mp4 is the original download
+//   /kit/        Frontier Kit, the offline Switchyard starter and their SHA-256 checksums
+//   /trailer/    judge film with selectable English captions and a link to the original MP4
 //   /docs/submission/one-point/  the landscape and portrait player with captions and the production prompt
 //   /build.json  with --commit: the release identity of /index.html (scripts/write-build-identity.mjs)
 // dist/web/ is deleted first, so nothing from an earlier layout survives.
@@ -17,6 +18,7 @@ import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {cp, mkdir, readFile, rm, writeFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
+import {stageFrontierKit} from "./stage-frontier-kit.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const web = new URL("../dist/web/", import.meta.url);
@@ -63,6 +65,7 @@ const onePointFiles = ["index.html", "One_Point_Landscape.mp4", "One_Point_Portr
 for (const file of [...onePointFiles.map(name => `docs/submission/one-point/${name}`), "assets/fonts/mek-sans/MEKSans-Regular.woff2"]) {
   await cp(new URL(`../${file}`, import.meta.url), new URL(file, web));
 }
+await stageFrontierKit({repo: root, output: fileURLToPath(new URL("kit/", web))});
 if (commit !== undefined) run("scripts/write-build-identity.mjs", "--commit", commit, "--dir", "dist/web");
 const digest = createHash("sha256").update(await readFile(new URL("index.html", web))).digest("hex");
 console.log(`Staged illustrated Showdown at / and /3d/, with /graybox/, /showdown/, /poker/ and /replay/. Root HTML SHA-256 ${digest}`);

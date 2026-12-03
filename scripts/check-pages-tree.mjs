@@ -7,7 +7,8 @@
 //   - build.json, /index.html and the /3d/ alias pass scripts/verify-build-identity.mjs, which
 //     hashes the served bytes; with --commit the manifest must name that commit
 //   - the tree holds exactly index.html, build.json, graybox/index.html, showdown/index.html,
-//     3d/index.html, replay/index.html, showdown-trailer.mp4, the One Point player and its assets, the credited battlefield music,
+//     3d/index.html, replay/index.html, showdown-trailer.mp4, the kit downloads and checksums,
+//     the One Point player and its assets, the credited battlefield music,
 //     and the six Boot Hill Poker browser files under poker/ (index.html with inline
 //     CSS, app.js, controls.js, render.js, engine.js and the shared RNG): no other script file, model, image, video or
 //     wasm, nothing from the retired 3D lane build, and no poker CLI or tests
@@ -161,7 +162,19 @@ async function checkStagedTree() {
   playerFiles.push("assets/fonts/mek-sans/MEKSans-Regular.woff2");
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
     ...music.map(name => `music/${name}`), ...playerFiles, ...POKER_FILES.map((name) => `poker/${name}`),
+    "kit/frontier-kit.tgz", "kit/switchyard-draft.tgz", "kit/SHA256SUMS",
     "replay/index.html", "showdown-trailer.mp4", "showdown/index.html", "trailer/index.html", "trailer/english.vtt"].sort(), "staged files");
+  const checksumLines = [];
+  for (const name of ["frontier-kit.tgz", "switchyard-draft.tgz"]) {
+    const response = await get(`kit/${name}`);
+    assert.equal(response.status, 200, `kit/${name}`);
+    const sha = createHash("sha256").update(response.bytes).digest("hex");
+    checksumLines.push(`${sha}  ${name}`);
+  }
+  const sums = await get("kit/SHA256SUMS");
+  assert.equal(sums.status, 200);
+  assert.equal(sums.bytes.toString("utf8"), checksumLines.join("\n") + "\n");
+  check("both Frontier Kit downloads match the published SHA-256 checksums");
   for (const name of music) {
     const served = await get(`music/${name}`);
     assert.equal(served.status, 200);
@@ -445,8 +458,14 @@ async function browserChecks() {
     assert.deepEqual(await evaluate(`[${english}?.kind, ${english}?.language, ${english}?.label]`), ["captions", "en", "English"]);
     await evaluate(`${english}.mode = "showing"`);
     await wait(`${english}.cues?.length > 0`);
-    await evaluate(`document.querySelector('video').currentTime = ${english}.cues[0].startTime + 0.05`);
-    await wait(`${english}.activeCues?.length > 0`);
+    // Exercise caption display during normal playback, even on a server without byte-range seeking.
+    await evaluate(`(async () => {
+      const video = document.querySelector('video');
+      video.muted = true;
+      await video.play();
+    })()`);
+    await wait(`${english}.activeCues?.[0]?.id === ${english}.cues[0].id`);
+    await evaluate("document.querySelector('video').pause()");
     clean();
     check("the judge film exposes English captions and shows the opening cue");
 
