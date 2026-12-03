@@ -659,6 +659,9 @@ async function browserChecks() {
         await open("?atlas=1");
         await wait("document.querySelector('.frontier-atlas[open]')?.checkVisibility()");
         check("The Update Arcs and Frontier Atlas deep links open the corresponding screens");
+        await open("?gallery=1");
+        await wait("document.querySelector('.character-book[open]')?.checkVisibility()");
+        check("The Card gallery deep link opens the Character Book");
         await open("?menu=1");
         await waitForTitle();
       }
@@ -669,10 +672,10 @@ async function browserChecks() {
       await pressSeen(more);
       assert.ok(await visibleWithoutScroll("#title-screen details[open] .book-launch"), "More reveals the book on the first screen");
       await pressSeen(gallery);
-      await wait("document.querySelector('.sd-gallery[open]')?.checkVisibility()");
-      assert.ok(axNamed(await axTree(), "dialog", /^Card gallery$/), "the title opens the card gallery");
+      await wait("document.querySelector('.character-book[open]')?.checkVisibility()");
+      assert.ok(axNamed(await axTree(), "dialog", /^Character book$/), "Card gallery opens the Character Book");
       await press("Escape", 27);
-      await wait(`!document.querySelector('.sd-gallery').open && document.activeElement.matches('${gallery}')`);
+      await wait(`!document.querySelector('.character-book').open && document.activeElement.matches('${gallery}')`);
       await pressSeen(more);
       await pressSeen("#menu-saloon");
       await waitForSaloonHome();

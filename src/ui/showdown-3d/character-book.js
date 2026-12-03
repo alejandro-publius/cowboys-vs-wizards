@@ -82,6 +82,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
                 <dl class="book-stats" aria-label="Troop stats"></dl>
                 <div class="book-rule"></div>
                 <p class="book-ownership"></p>
+                <button class="book-models" type="button">3D models</button>
               </div>
             </details>
           </div>
@@ -107,6 +108,8 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
   let goPractice, canPractice, reopenOrigin;
   const ownership = find(".book-ownership");
   const details = find(".book-details");
+  const models = find(".book-models");
+  models.addEventListener("click", () => openReplay.model(selected, models));
   const build = element("button", "book-build");
   build.type = "button";
   const [back, next] = book.querySelectorAll(".book-pages button");
@@ -266,20 +269,15 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     show(watch.hidden ? find('.book-portrait[aria-pressed="true"]') : watch);
   }
   for (const gallery of [title, duel].map(screen => screen.querySelector(".sd-open-gallery")).filter(Boolean)) {
-    const button = element("button", "book-launch", "Character book");
-    button.type = "button";
-    button.onclick = () => open(undefined, button);
-    button.setAttribute("aria-label", "Character book");
-    button.title = "Character book";
+    gallery.classList.add("book-launch");
+    gallery.onclick = () => open(undefined, gallery);
+    gallery.title = "Character book";
     const icon = '<svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true" shape-rendering="crispEdges"><path fill="#80512f" d="M0 2h9v1h6V2h9v15H14v1h-4v-1H0z"/><path fill="#f2d49b" d="M2 0h7v1h2v13H9v-1H2zm11 1h2V0h7v13h-7v1h-2z"/><path fill="#987043" d="M4 4h4v1H4zm12 0h4v1h-4zM4 7h5v1H4zm11 0h5v1h-5z"/></svg>';
-    button.innerHTML = icon;
+    gallery.insertAdjacentHTML("afterbegin", icon + " ");
     if (title.contains(gallery)) {
       const shelf = element("div", "book-shelf");
-      button.append(" Character book");
       gallery.before(shelf);
-      shelf.append(button, gallery);
-    } else {
-      gallery.before(button);
+      shelf.append(gallery);
     }
   }
   open.dock = host => {
@@ -306,6 +304,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     canPractice = available;
     if (selected) practice.hidden = !available();
   };
-  if (new URLSearchParams(location.search).get("book") === "1") open(undefined, title.querySelector(".book-launch"));
+  const route = new URLSearchParams(location.search);
+  if (route.get("book") === "1" || route.get("gallery") === "1") open(undefined, title.querySelector(".book-launch"));
   return open;
 }
