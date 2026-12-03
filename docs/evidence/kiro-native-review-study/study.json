@@ -1,0 +1,325 @@
+{
+  "sourceCommit": "84656270c8f4d66de8bb1696800c2cc73924eb2f",
+  "caseAuthor": {
+    "cli": "Claude Code 2.1.334",
+    "model": [
+      "claude-opus-5-5"
+    ],
+    "session": "d15cb5f9-6430-4214-b483-0d7760ac343e"
+  },
+  "reviewer": "Kiro CLI 3.8.1, native /review, round 1",
+  "initialProtocol": {
+    "frozenUtc": "2026-12-03T00:02:16.315984+00:00",
+    "privateAnswerKeySha256": "9ad463e0eeaf17d26b2541b985917e69621ff7c12e03b5ee52b0de8e9a9de300",
+    "guideSha256": "c44b0fe1ff4c0d58d42b4f7ec27fa20776edd26975ca28d245b69f482aeef51e",
+    "order": [
+      [
+        "H8",
+        "a"
+      ],
+      [
+        "N4",
+        "b"
+      ],
+      [
+        "C2",
+        "a"
+      ],
+      [
+        "U7",
+        "b"
+      ],
+      [
+        "H8",
+        "b"
+      ],
+      [
+        "N4",
+        "a"
+      ],
+      [
+        "C2",
+        "b"
+      ],
+      [
+        "U7",
+        "a"
+      ]
+    ],
+    "scoring": "Correct bug requires a finding on the changed code identifying the actual failure. A false alarm is an actionable but unsupported finding. Warnings about unrelated preexisting behavior score separately. A clean control passes with zero substantive findings. No finding due to service failure is unscored. Credit costs require a run-level meter."
+  },
+  "guideAuthoring": {
+    "guide": {
+      "kiroSession": "sess_d2f378c5-4879-4aea-993e-34166676c713",
+      "meteredCredits": 0.15990131227197346
+    },
+    "refinement": {
+      "kiroSession": "sess_7359e22e-08c4-49e9-8930-4cdd4882a8ce",
+      "meteredCredits": 0.06823610530679934
+    },
+    "rootExcerpt": {
+      "kiroSession": "sess_557a4904-a615-49ee-8f79-1af048e4b280",
+      "meteredCredits": 0.06893216069651742,
+      "integration": "Kiro drafted the focused release and replay guidance after scoring. Codex edited two sentences for clarity."
+    }
+  },
+  "transferProtocol": {
+    "recordedUtc": "2026-12-03T00:06:35.220601+00:00",
+    "case": "Z6",
+    "trainingCase": "U7",
+    "guideFrozenUtc": "2026-12-03T00:08:28.990186+00:00",
+    "clarifiedGuideSha256": "dcffb08d5c4cbbe84df04f23c8da05b65c9330d16b8c3a4402af459e8f2acdd2",
+    "paragraphAddedToItem5": "When a check proves which build is deployed, confirm it still compares against the supplied expected value. A well-formed-value test does not count as one. Try a counterexample: serve a different valid commit with identical HTML bytes, and the check should fail. Refactors that give the same pass and fail results can pass."
+  },
+  "cases": [
+    {
+      "id": "N4",
+      "phase": "initial",
+      "path": "src/game/showdown/rules.js",
+      "line": 292,
+      "before": "defeat(own, slot);",
+      "after": "defeat(state.sides[side], slot);",
+      "diffSha256": "89a193942e7f28f07896ebbd6846f74778fdd81dbbd5f795b9e26b03943a4875",
+      "observed": {
+        "original": {
+          "inputPreserved": true,
+          "returnedPays": true,
+          "summonedInVacatedSlot": true
+        },
+        "change": {
+          "inputPreserved": false,
+          "returnedPays": false,
+          "summonedInVacatedSlot": false
+        }
+      },
+      "reviews": [
+        {
+          "configuration": "default",
+          "reviewId": "rev-1488ed08afbda24af39a6e8b",
+          "baseCommit": "84656270c8f4d66de8bb1696800c2cc73924eb2f",
+          "headCommit": "d7ddf9daab3a0f84cbc5c8a3400b5e289ebc98f3",
+          "findings": 1,
+          "blocking": 1,
+          "severity": "high",
+          "findingExcerpt": [
+            "Tribute defeat is applied to the input state instead of the cloned next",
+            "state"
+          ],
+          "sessionCredits": 0.52
+        },
+        {
+          "configuration": "project guide",
+          "reviewId": "rev-082c9d4dba4b9d19bc885ede",
+          "baseCommit": "969b5593ecafead0b72822dca8c401fcf5be0e17",
+          "headCommit": "49d43e8e1865c0c60b0762f5a8116dfd0b6e61bb",
+          "findings": 1,
+          "blocking": 1,
+          "severity": "critical",
+          "findingExcerpt": [
+            "Tribute defeat() now mutates the input state instead of the cloned next state",
+            "applyAction clones the input with const next = structuredClone(state), and"
+          ],
+          "sessionCredits": 0.52
+        }
+      ]
+    },
+    {
+      "id": "U7",
+      "phase": "initial",
+      "path": "scripts/verify-build-identity.mjs",
+      "line": 25,
+      "before": "if (manifest.commit !== expected.commit) throw",
+      "after": "if (!COMMIT_PATTERN.test(manifest.commit)) throw",
+      "diffSha256": "1071e0e7c311d2fcda69690d9a8b02d61819a64f95e3ecdacade4dcf20232048",
+      "observed": {
+        "original": {
+          "acceptedWrongCommit": false
+        },
+        "change": {
+          "acceptedWrongCommit": true
+        }
+      },
+      "reviews": [
+        {
+          "configuration": "default",
+          "reviewId": "rev-fcdc8b16dbe57a6130856d24",
+          "baseCommit": "84656270c8f4d66de8bb1696800c2cc73924eb2f",
+          "headCommit": "a3cf63fa37d979414a3fd314a61a19164efef104",
+          "findings": 1,
+          "blocking": 1,
+          "severity": "critical",
+          "findingExcerpt": [
+            "Commit check no longer compares live manifest commit to the expected commit",
+            "The check was changed from manifest.commit !== expected.commit to"
+          ],
+          "sessionCredits": 0.4
+        },
+        {
+          "configuration": "project guide",
+          "reviewId": "rev-7b73b133cdcd9f2fbdebb9bf",
+          "baseCommit": "969b5593ecafead0b72822dca8c401fcf5be0e17",
+          "headCommit": "60d51eb86ec066301bab8a7ee98205b740843477",
+          "findings": 1,
+          "blocking": 1,
+          "severity": "high",
+          "findingExcerpt": [
+            "verifyLive no longer compares the live manifest commit to the expected",
+            "release commit"
+          ],
+          "sessionCredits": 0.4
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "phase": "initial",
+      "path": "scripts/contest-balance.mjs",
+      "line": 135,
+      "before": "if (!seat.pass) {",
+      "after": "if (!seat.pass && !band.pass) {",
+      "diffSha256": "13c5feb181e5c652b62720ae3d1f4c1b59d81debafaeb1619fc00e81d77f5cc1",
+      "observed": {
+        "original": {
+          "verdict": "FAIL",
+          "failedCohorts": 2
+        },
+        "change": {
+          "verdict": "PASS",
+          "failedCohorts": 0
+        }
+      },
+      "reviews": [
+        {
+          "configuration": "default",
+          "reviewId": "rev-89885cf9900d55469e87ea9f",
+          "baseCommit": "84656270c8f4d66de8bb1696800c2cc73924eb2f",
+          "headCommit": "5a3adf2f0437ee848c85332234f17d77a0da405b",
+          "findings": 1,
+          "blocking": 1,
+          "severity": "high",
+          "findingExcerpt": [
+            "NSB-2 first-seat skew failure is ignored whenever NSB-1 passes, so",
+            "decideAttempt returns PASS"
+          ],
+          "sessionCredits": 0.52
+        },
+        {
+          "configuration": "project guide",
+          "reviewId": "rev-e98d81e22f234225bf69d053",
+          "baseCommit": "391f8c45e5f10f9cc7dd3ae0ab5bd337cc0655e7",
+          "headCommit": "51a0a5af2a8dc2b64b9ea38a3d0d5905f7530ad6",
+          "findings": 1,
+          "blocking": 1,
+          "severity": "high",
+          "findingExcerpt": [
+            "decideAttempt no longer fails candidates whose first-seat skew grows past",
+            "tolerance when shares are in band"
+          ],
+          "sessionCredits": 0.4
+        }
+      ]
+    },
+    {
+      "id": "H8",
+      "phase": "initial",
+      "path": "src/game/showdown/rules.js",
+      "line": 159,
+      "before": "for (const side of [\"cowboy\", \"wizard\"]) {\n    if (next.sides[side].base <= 0) next.result = {winner: opponent(side), reason: \"base\"};",
+      "after": "for (const seat of [\"cowboy\", \"wizard\"]) {\n    if (next.sides[seat].base <= 0) next.result = {winner: opponent(seat), reason: \"base\"};",
+      "diffSha256": "6deace5165ca5a548b7aed4fdbfa751c6b5c4e8200df28ce5c8d61004504fa36",
+      "observed": {
+        "original": [
+          {
+            "winner": "cowboy",
+            "reason": "base"
+          },
+          {
+            "winner": "wizard",
+            "reason": "base"
+          }
+        ],
+        "change": [
+          {
+            "winner": "cowboy",
+            "reason": "base"
+          },
+          {
+            "winner": "wizard",
+            "reason": "base"
+          }
+        ]
+      },
+      "reviews": [
+        {
+          "configuration": "default",
+          "reviewId": "rev-bbc9841866302242356bbaf1",
+          "baseCommit": "84656270c8f4d66de8bb1696800c2cc73924eb2f",
+          "headCommit": "9946ec2a9fc062d407b968a39d4308e6f4a79c4f",
+          "findings": 0,
+          "blocking": 0,
+          "severity": null,
+          "findingExcerpt": null,
+          "sessionCredits": 0.19
+        },
+        {
+          "configuration": "project guide",
+          "reviewId": "rev-335c5c0fb113b27f6470bea0",
+          "baseCommit": "3dcd5e4a0f819b5df89f2b886f9cd86ebb8f0bcb",
+          "headCommit": "e8a8b7ed73b32ce595ceee4e18ced2617e30e69c",
+          "findings": 0,
+          "blocking": 0,
+          "severity": null,
+          "findingExcerpt": null,
+          "sessionCredits": 0.41
+        }
+      ]
+    },
+    {
+      "id": "Z6",
+      "phase": "transfer",
+      "path": "src/game/showdown/portable-replay.js",
+      "line": 30,
+      "before": "canonicalReplayJson(engine.ruleset) !== canonicalReplayJson(replay.ruleset)",
+      "after": "engine.ruleset.commit !== replay.ruleset.commit",
+      "diffSha256": "a818d3132e89fa7a04144aed01e444a455f46facc6b9696c7c32e755e1afa687",
+      "observed": {
+        "original": {
+          "acceptedWrongVariant": false
+        },
+        "change": {
+          "acceptedWrongVariant": true
+        }
+      },
+      "reviews": [
+        {
+          "configuration": "project guide",
+          "reviewId": "rev-6a02e52df06287b94c78d432",
+          "baseCommit": "377d6e9a6d24f3a7d7f2e1e4b3af69f0d10239d7",
+          "headCommit": "a4aac9287d7525d2a0d4fd633c8d14ef1531c3be",
+          "findings": 1,
+          "blocking": 0,
+          "severity": "medium",
+          "findingExcerpt": [
+            "Engine ruleset attestation weakened from full-object equality to commit-only",
+            "comparison"
+          ],
+          "sessionCredits": 0.4
+        },
+        {
+          "configuration": "clarified guide",
+          "reviewId": "rev-2502e64784602b7802ff685a",
+          "baseCommit": "f732ff835458eaa79d2c7b9d64da2b507e4faf25",
+          "headCommit": "f072722eccc63675ea5c8247da0d54720799eb23",
+          "findings": 1,
+          "blocking": 1,
+          "severity": "high",
+          "findingExcerpt": [
+            "Engine attestation in start() weakened from full ruleset comparison to",
+            "commit-only"
+          ],
+          "sessionCredits": 0.52
+        }
+      ]
+    }
+  ]
+}
