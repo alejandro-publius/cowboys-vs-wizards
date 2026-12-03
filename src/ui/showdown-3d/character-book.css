@@ -7,17 +7,7 @@
   scroll-padding: 3px;
 }
 .character-book[data-docked] .book-grid { --book-rows: 2; }
-.character-book .book-portrait { grid-template-columns: minmax(0, 39%) minmax(0, 1fr); gap: clamp(3px, .5vw, 9px); padding: 4px 5px; }
-.character-book .book-portrait:has(.book-troop-sprite) { grid-template-columns: minmax(0, 51%) minmax(0, 1fr); }
-.book-troop-sprite {
-  display: block;
-  justify-self: center;
-  width: min(100%, 100cqh);
-  aspect-ratio: 1;
-  background: var(--book-troop-sheet) no-repeat;
-  background-size: var(--book-sprite-size);
-  image-rendering: pixelated;
-}
+.character-book .book-portrait { grid-template-columns: minmax(0, 47%) minmax(0, 1fr); gap: clamp(3px, .5vw, 9px); padding: 4px 5px; }
 .character-book .book-portrait .sd-card-art {
   align-self: stretch;
   width: 100%;
@@ -25,10 +15,9 @@
   min-height: 0;
   aspect-ratio: auto;
   margin: 0;
-  border: 1px solid #946848;
+  border: 0;
   border-radius: 0;
 }
-.book-portrait .sd-card-art::before { top: 37%; translate: -50% -37%; }
 .character-book .book-caption { padding-inline: 2px; line-height: 1.1; overflow-wrap: anywhere; }
 .character-book .book-entry {
   position: relative;
@@ -58,9 +47,6 @@
   padding: clamp(2px, 1cqw, 6px);
   border-radius: 3px;
 }
-.character-book .book-hero .table-card-title { font-size: clamp(10px, 5cqw, 23px); }
-.character-book .book-hero .table-card-copy { font-size: clamp(9px, 3.25cqw, 15px); }
-.character-book .book-hero .table-card-kind { font-size: clamp(8px, 2.6cqw, 12px); }
 .character-book .book-info { min-width: 0; }
 .character-book .book-faction { margin: 0; font-size: clamp(16px, 1.7vw, 28px); }
 .character-book .book-description {
@@ -121,7 +107,7 @@
 }
 .character-book .book-kinds button { font-size: clamp(13px, 1.36vw, 23px); }
 .character-book .book-kinds .sd-card-art {
-  justify-self: center; width: min(97%, 79cqh); aspect-ratio: 3/4; margin: 0; border: 1px solid #765047;
+  justify-self: center; width: min(97%, 79cqh); aspect-ratio: 1; margin: 0; border: 0;
 }
 .character-book button:disabled { opacity: .46; cursor: default; }
 .character-book .book-pages { display: flex; align-items: center; gap: clamp(3px, .65vw, 10px); font-size: clamp(14px, 1.35vw, 22px); white-space: nowrap; }
@@ -158,7 +144,7 @@
     scrollbar-width: thin;
   }
   .character-book .book-kinds button { display: grid; grid-template-columns: 1fr; padding: 1px; font-size: clamp(12px,3vw,17px); }
-  .character-book .book-kinds :is(.sd-card-art, .book-troop-sprite) { display: none; }
+  .character-book .book-kinds .sd-card-art { display: none; }
   .character-book .book-pages { gap: 3px; font-size: 12px; }
   .character-book .book-pages button { width: 27px; min-height: 36px; }
 }
@@ -173,7 +159,6 @@
   .character-book .book-tabs { display: flex; flex-direction: column; padding: 3px; gap: 3px; }
   .character-book .ag-filter { flex: 0 0 36px; font-size: 13px; }
   .character-book .book-grid { grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 53px; }
-  .character-book .book-portrait:has(.book-troop-sprite) { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
   .character-book .book-entry { display: grid; grid-template: minmax(0,1fr) auto auto / minmax(0,1fr); padding: 4px 7px; gap: 2px; }
   .character-book :is(.book-hero,.book-info,.book-moves) { grid-area: auto; }
   .character-book .book-info { text-align: center; }

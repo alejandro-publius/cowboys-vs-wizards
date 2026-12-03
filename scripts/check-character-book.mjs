@@ -5,13 +5,12 @@ import {EFFECTS, KEYWORDS, TYPES, tributes} from "../src/game/showdown/cards.js"
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
 import {replayCards} from "../src/ui/showdown-3d/replay-cards.js";
 import {attackExample} from "../src/ui/showdown-3d/attack-preview.js";
-import {ATTACK_MOVES} from "../src/ui/showdown-3d/attack-gallery-data.js";
-import spriteRows from "../assets/cards/book-sprites.json" with {type: "json"};
+import printRows from "../assets/cards/scroll-art.json" with {type: "json"};
 
 const atlasHash = name => readFile(new URL(`../assets/cards/${name}.webp`, import.meta.url))
   .then(bytes => createHash("sha256").update(bytes).digest("hex"));
-const handAtlasHash = atlasHash("showdown-portraits");
-const troopAtlasHash = atlasHash("book-sprites");
+const handAtlasHash = atlasHash("showdown-scroll-art");
+const paperHash = atlasHash("showdown-parchment");
 
 // Also used on arrival from a Wanted paper or capture, before touching the index.
 export async function checkBookEntry(evaluate, id) {
@@ -22,9 +21,10 @@ export async function checkBookEntry(evaluate, id) {
     const portrait = book.querySelector('.book-portrait[aria-pressed="true"]');
     const sprite = getComputedStyle(face);
     const finish = getComputedStyle(face, "::after");
-    const art = portrait.querySelector(".book-troop-sprite, .sd-card-art");
+    const art = portrait.querySelector(".sd-card-art");
     const thumb = getComputedStyle(art);
-    const cutout = art.matches(".book-troop-sprite");
+    const print = face.closest(".table-card-face");
+    const actualSprite = getComputedStyle(face, "::before");
     const digest = async style => {
       const data = style.backgroundImage.match(/^url\\("data:image[/]webp;base64,([^"]+)"\\)$/);
       if (!data) throw new Error("Missing embedded artwork");
@@ -39,8 +39,8 @@ export async function checkBookEntry(evaluate, id) {
       spread: [...book.querySelectorAll(".book-portrait")].map(button => button.dataset.id),
       name: book.querySelector("h3").textContent,
       hash: await digest(sprite), cell: sprite.backgroundPosition,
-      cutout, thumbCell: thumb.backgroundPosition, thumbSize: thumb.backgroundSize,
-      thumbHash: cutout ? await digest(thumb) : null,
+      kind: face.dataset.scrollArt, paperHash: await digest(getComputedStyle(print)),
+      drawnWidth: parseFloat(actualSprite.width), drawnHeight: parseFloat(actualSprite.height), windowWidth: face.getBoundingClientRect().width,
       samePainting: sprite.backgroundImage === thumb.backgroundImage && sprite.backgroundPosition === thumb.backgroundPosition,
       foil: finish.animationName, motion: matchMedia("(prefers-reduced-motion: no-preference)").matches,
       interceptsInput: finish.pointerEvents !== "none",
@@ -59,25 +59,19 @@ export async function checkBookEntry(evaluate, id) {
   assert.equal(entry.foil, entry.motion ? "card-foil-pass" : "none", `${id} respects the motion preference`);
   assert.equal(entry.interceptsInput, false);
   assert.ok(entry.painted && entry.fits, `${id} shows its painting and fits the spread`);
-  const tile = Object.keys(TYPES).indexOf(id);
+  const tile = printRows.flat().indexOf(id);
   assert.equal(entry.hash, await handAtlasHash, `${id} uses the printed card sheet`);
   assert.equal(entry.cell, `${(tile % 6) * 20}% ${Math.floor(tile / 6) * 20}%`, `${id} shows its own painting`);
   assert.equal(entry.printed, card.name);
-  assert.equal(entry.cutout, card.kind === "troop", id);
+  assert.equal(entry.kind, card.kind);
+  assert.equal(entry.paperHash, await paperHash, `${id} uses the parchment scroll`);
+  assert.ok(entry.samePainting, `${id} index and scroll show the same illustration`);
+  assert.ok(entry.drawnWidth >= Math.min(38, entry.windowWidth / 4) && Math.abs(entry.drawnWidth - entry.drawnHeight) < 1, `${id} retains its drawn proportions`);
   if (card.kind === "troop") {
-    const y = spriteRows.findIndex(row => row.includes(id));
-    const x = spriteRows[y].indexOf(id);
-    const columns = Math.max(...spriteRows.map(row => row.length));
-    assert.equal(entry.thumbHash, await troopAtlasHash, `${id} shows the actor sheet`);
-    assert.equal(entry.thumbSize, `${columns * 100}% ${spriteRows.length * 100}%`);
-    const [left, top] = entry.thumbCell.split(" ").map(parseFloat);
-    assert.ok(Math.abs(left - x * 100 / (columns - 1)) < .001 && Math.abs(top - y * 100 / (spriteRows.length - 1)) < .001,
-      `${id} shows its own actor`);
     assert.deepEqual(entry.stats, {Attack: card.attack, Orbs: card.health, Stars: card.stars, Tribute: tributes(id)});
     assert.deepEqual(entry.keywords, card.keys.map(key => KEYWORDS[key]), id);
     assert.ok(entry.canWatch, id);
   } else {
-    assert.ok(entry.samePainting, `${id} index and hand show the same painting`);
     assert.deepEqual(entry.stats, {});
     assert.equal(entry.effect, EFFECTS[card.effect].text);
   }
@@ -95,9 +89,9 @@ async function checkPracticeFace({click, evaluate, wait}, id) {
     const face = button.querySelector('.table-card-face');
     const art = face.querySelector('.sd-card-art');
     const book = getComputedStyle(document.querySelector('.book-hero .sd-card-art'));
-    const image = art.querySelector('.book-troop-sprite, .ag-sprite');
-    const sprite = getComputedStyle(image ?? art);
-    const index = getComputedStyle(document.querySelector('.book-portrait[aria-pressed="true"] .book-troop-sprite, .book-portrait[aria-pressed="true"] .sd-card-art'));
+    const sprite = getComputedStyle(art);
+    const notes = face.querySelector('.table-card-copy');
+    const index = getComputedStyle(document.querySelector('.book-portrait[aria-pressed="true"] .sd-card-art'));
     const drawn = node => node.checkVisibility({opacityProperty: true, visibilityProperty: true}) &&
       node.getBoundingClientRect().height > 0;
     return {
@@ -105,21 +99,19 @@ async function checkPracticeFace({click, evaluate, wait}, id) {
       rule: face.querySelector('.table-card-rule')?.innerText,
       stats: Object.fromEntries([...face.querySelectorAll('[data-stat]')].filter(drawn)
         .map(stat => [stat.dataset.stat, stat.innerText.match(/[0-9]+/)?.[0]])),
-      visible: drawn(image ?? art) && sprite.backgroundImage !== "none",
-      sameActor: image?.matches('.book-troop-sprite') && sprite.backgroundImage === index.backgroundImage && sprite.backgroundPosition === index.backgroundPosition,
-      journal: image?.matches('.ag-sprite') && sprite.backgroundImage === sprite.getPropertyValue('--ag-atlas').trim(),
-      position: sprite.backgroundPosition,
-      samePainting: !image && sprite.backgroundImage === book.backgroundImage && sprite.backgroundPosition === book.backgroundPosition
+      visible: drawn(art) && parseFloat(getComputedStyle(art, "::before").width) >= 20 && sprite.backgroundImage !== "none",
+      fits: notes.scrollWidth <= notes.clientWidth + 2,
+      position: sprite.backgroundPosition, kind: art.dataset.scrollArt,
+      samePainting: [index, book].every(view => view.backgroundImage === sprite.backgroundImage && view.backgroundPosition === sprite.backgroundPosition)
     };
   })()`);
   assert.equal(hand.printed, printed, `${id} keeps the book title, badges and stats in the hand`);
   assert.ok(hand.visible, `${id} has visible artwork in the hand`);
-  const journalCell = ATTACK_MOVES.findIndex(move => id === "wizard-golden-ward" ? move.id === "ward" : move.cardId === id);
-  if (card.kind === "troop") assert.ok(hand.sameActor, `${id} uses its book index sprite`);
-  else if (journalCell >= 0) {
-    assert.ok(hand.journal, `${id} uses the Attack Journal artwork`);
-    assert.equal(hand.position, `${journalCell % 6 * 20}% ${Math.floor(journalCell / 6) * 20}%`, id);
-  } else assert.ok(hand.samePainting, `${id} keeps its printed painting`);
+  assert.ok(hand.fits, `${id} keeps its printed notes within the paper`);
+  const tile = printRows.flat().indexOf(id);
+  assert.ok(hand.samePainting, `${id} uses its indexed illustration in hand and book`);
+  assert.equal(hand.position, `${tile % 6 * 20}% ${Math.floor(tile / 6) * 20}%`, id);
+  assert.equal(hand.kind, card.kind, id);
   assert.doesNotMatch(hand.copy, /enemy troop|enemy attack|carrier|all (lawman|undead) troops|uncovered|sent to|when it/i, id);
   if (card.kind === "troop") {
     assert.equal(hand.stats.attack, String(card.attack), `${id} shows attack`);

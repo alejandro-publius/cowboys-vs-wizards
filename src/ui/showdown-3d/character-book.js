@@ -1,7 +1,7 @@
 import { EFFECTS, KEYWORDS, TYPES, tributes } from "../../game/showdown/cards.js";
 import { BOUNTIES } from "../../game/showdown/progress.js";
 import { attackPreviews } from "./attack-preview.js";
-import { attackSprite, troopSprite } from "./card-sprites.js";
+import { attackSprite } from "./card-sprites.js";
 
 const shelves = [
   ["all", "All cards"], ["cowboy", "Cowboys", "cowboy-hat"], ["wizard", "Wizards", "wizard-hat"], ["bounties", "Bounties", "lantern"],
@@ -116,10 +116,6 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
   let selected;
   let onBuild;
 
-  function indexArt(id) {
-    return troopSprite(id) ?? portrait(id);
-  }
-
   function select(id) {
     selected = id;
     const card = TYPES[id];
@@ -128,7 +124,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     frame.dataset.frame = card.kind;
     frame.dataset.face = id;
     if (id.startsWith("cowboy-captured-")) frame.classList.add("table-captured");
-    frame.append(handFace(id, true));
+    frame.append(handFace(id));
     find(".book-hero").replaceChildren(frame);
     practice.hidden = !goPractice || !canPractice();
     find(".book-entry").dataset.side = card.side;
@@ -197,7 +193,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
       stamp.dataset.id = id;
       stamp.setAttribute("aria-label", card.name);
       stamp.title = card.name;
-      const image = indexArt(id) ?? element("span", "book-missing", card.name);
+      const image = portrait(id) ?? element("span", "book-missing", card.name);
       stamp.style.setProperty("--ag-longest-word", Math.max(...card.name.split(" ").map(word => word.length)));
       stamp.append(image, element("span", "ag-tile-name book-caption", card.name));
       stamp.onclick = () => select(id);
@@ -224,7 +220,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     const filter = element("button", "ag-reel-tile");
     filter.type = "button";
     filter.dataset.kind = type;
-    const art = indexArt(sample);
+    const art = portrait(sample);
     if (art) filter.append(art);
     filter.append(element("span", "", name));
     filter.onclick = () => { kind = kind === type ? undefined : type; page = 0; turn(); };
