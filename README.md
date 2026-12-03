@@ -8,7 +8,7 @@ A haunted Western card duel you can play in your browser. Break the Wizard Base 
 
 <a id="play-showdown"></a>
 
-**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Watch the 1:38 retro demo](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Watch One Point (0:21)](https://alejandro-publius.github.io/cowboys-vs-wizards/docs/submission/one-point/) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
+**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Watch the 1:38 retro demo](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/) · [Watch One Point (0:21)](https://alejandro-publius.github.io/cowboys-vs-wizards/docs/submission/one-point/) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
 
 ## One kit, two games
 

@@ -161,7 +161,7 @@ async function checkStagedTree() {
   playerFiles.push("assets/fonts/mek-sans/MEKSans-Regular.woff2");
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
     ...music.map(name => `music/${name}`), ...playerFiles, ...POKER_FILES.map((name) => `poker/${name}`),
-    "replay/index.html", "showdown-trailer.mp4", "showdown/index.html"].sort(), "staged files");
+    "replay/index.html", "showdown-trailer.mp4", "showdown/index.html", "trailer/index.html", "trailer/english.vtt"].sort(), "staged files");
   for (const name of music) {
     const served = await get(`music/${name}`);
     assert.equal(served.status, 200);
@@ -173,7 +173,21 @@ async function checkStagedTree() {
   assert.equal(trailer.status, 200);
   assert.ok(trailer.bytes.equals(await readFile(path.join(root, "docs/media/showdown-trailer.mp4"))), "the served trailer matches the master");
   assert.equal(trailer.bytes.toString("ascii", 4, 8), "ftyp", "MP4 container");
-  check("the gameplay trailer is available separately from the game");
+  const trailerPlayer = await get("trailer/");
+  assert.equal(trailerPlayer.status, 200);
+  assert.ok(trailerPlayer.bytes.equals(await readFile(path.join(root, "docs/submission/trailer/index.html"))));
+  const captions = await get("trailer/english.vtt");
+  assert.equal(captions.status, 200);
+  const webVtt = captions.bytes.toString("utf8");
+  assert.ok(webVtt.startsWith("WEBVTT\n\n"));
+  const srt = await readFile(path.join(root, "docs/submission/night-shift-demo.en.srt"), "utf8");
+  // The browser format differs only in its header and the fractional-second separator in cue times.
+  const cueTimes = /^(\d{2}:\d{2}:\d{2})\.(\d{3}) --> (\d{2}:\d{2}:\d{2})\.(\d{3})/gm;
+  const timingCount = srt.split("\n").filter(line => line.includes(" --> ")).length;
+  assert.ok(timingCount > 0);
+  assert.equal([...webVtt.matchAll(cueTimes)].length, timingCount, "all caption timings are browser-readable");
+  assert.equal(webVtt.slice("WEBVTT\n\n".length).replace(cueTimes, "$1,$2 --> $3,$4"), srt);
+  check("the judge player serves the original film with its English captions");
   for (const file of playerFiles) {
     const served = await get(file === onePoint + "index.html" ? onePoint : file);
     assert.equal(served.status, 200, file);
@@ -424,6 +438,17 @@ async function browserChecks() {
       }
       return;
     }
+
+    await open("trailer/");
+    assert.equal(await evaluate("document.querySelector('video[controls]')?.currentSrc"), site + "showdown-trailer.mp4");
+    const english = "document.querySelector('video').textTracks[0]";
+    assert.deepEqual(await evaluate(`[${english}?.kind, ${english}?.language, ${english}?.label]`), ["captions", "en", "English"]);
+    await evaluate(`${english}.mode = "showing"`);
+    await wait(`${english}.cues?.length > 0`);
+    await evaluate(`document.querySelector('video').currentTime = ${english}.cues[0].startTime + 0.05`);
+    await wait(`${english}.activeCues?.length > 0`);
+    clean();
+    check("the judge film exposes English captions and shows the opening cue");
 
     const saloonRoom = "#room-for-night-shift-saloon";
     const homeBook = '[data-saloon-page="home"] .character-book';

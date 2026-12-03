@@ -1,6 +1,6 @@
 # Cowboys vs. Wizards — quick judge review
 
-[Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Watch the retro demo · 1:38](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Narration, timestamps and English captions](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
+[Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Watch the retro demo · 1:38](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/) · [Narration, timestamps and English captions](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
 
 Watch the 21-second spot in landscape or portrait and open its production prompt PDF from the player. [Watch One Point](https://alejandro-publius.github.io/cowboys-vs-wizards/docs/submission/one-point/)
 
