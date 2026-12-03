@@ -1,5 +1,6 @@
 // Staged illustrated Wanted journey. Only the setup awards are seeded. Chrome earns both captures.
 import assert from "node:assert/strict";
+import printRows from "../assets/cards/scroll-art.json" with {type: "json"};
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
 import {TYPES} from "../src/game/showdown/cards.js";
 import {BOUNTIES, DECK_SIZE, HUNTS, choose, duelFor, newSave, settle, trailDone, withDeck} from "../src/game/showdown/progress.js";
@@ -80,15 +81,19 @@ export async function checkWantedCollection({open, click, tap, press, activateBy
   const watch = ".character-book[open] .book-watch";
   async function checkPaper(id, wins) {
     const selector = `${room} ${paper(id)}`;
+    const bounty = BOUNTIES.find(entry => entry.id === id);
+    const print = wins === HUNTS ? bounty.reward : bounty.boss;
+    const tile = printRows.flat().indexOf(print);
     await wait(`${node(selector)}?.checkVisibility()`);
     const state = await evaluate(`(() => {
       const p = ${node(selector)}, r = p.getBoundingClientRect();
       const tally = p.querySelector(".wanted-tally");
+      const art = getComputedStyle(p.querySelector(".wanted-portrait .sd-card-art"), "::before");
       return {wins: p.dataset.wantedWins, marks: tally.childElementCount, filled: tally.querySelectorAll(".won").length,
-        painted: getComputedStyle(p.querySelector(".wanted-portrait .sd-card-art")).backgroundImage.includes('url("data:image/webp;'),
+        painted: art.backgroundImage.includes('url("data:image/webp;') && parseFloat(art.width) > 48, cell: art.backgroundPosition,
         stamped: Boolean(p.querySelector(".wanted-stamp")), fits: r.left >= 0 && r.right <= innerWidth + 1 && p.scrollWidth <= p.clientWidth + 1};
     })()`);
-    assert.deepEqual(state, {wins: String(wins), marks: HUNTS, filled: wins, painted: true, stamped: wins === HUNTS, fits: true}, id);
+    assert.deepEqual(state, {wins: String(wins), marks: HUNTS, filled: wins, painted: true, cell: `${(tile % 6) * 20}% ${Math.floor(tile / 6) * 20}%`, stamped: wins === HUNTS, fits: true}, id);
   }
   async function readEntry(id) {
     await wait("document.querySelector('.character-book')?.open");

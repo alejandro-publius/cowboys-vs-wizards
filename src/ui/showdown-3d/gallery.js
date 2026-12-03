@@ -1,3 +1,4 @@
+import printRows from "../../../assets/cards/scroll-art.json" with {type: "json"};
 import * as T from "three";
 import { LOOK } from "../../../prototypes/showdown/art.js";
 import { EFFECTS, TYPES } from "../../game/showdown/cards.js";
@@ -13,7 +14,7 @@ import { bindBattleHud } from "./battle-hud.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "./spell-studies.js";
 
 export const ROSTER = Object.keys(TYPES);
-const order = new Map(ROSTER.map((id, i) => [id, i]));
+const order = new Map(printRows.flat().map((id, i) => [id, i]));
 const troopRoster = ROSTER.filter((id) => TYPES[id].kind === "troop");
 const newSpellReel = Object.keys(NEW_SPELL_STUDIES).map(mode => ["wizard-wizard", mode]);
 const sideName = { cowboy: "Cowboys", wizard: "Wizards" };
@@ -35,9 +36,10 @@ function frameCowboy(battle, id, mode) {
 }
 
 export function portrait(id) {
-  if (!atlas) return null;
+  if (!atlas || !order.has(id)) return null;
   const image = document.createElement("span");
   image.className = "sd-card-art";
+  image.dataset.scrollArt = TYPES[id].kind;
   image.setAttribute("aria-hidden", "true");
   const i = order.get(id);
   image.style.backgroundPosition = `${(i % 6) * 20}% ${Math.floor(i / 6) * 20}%`;

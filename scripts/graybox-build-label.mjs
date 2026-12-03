@@ -12,7 +12,7 @@ const COMMON = ["src", "scripts/graybox-build-label.mjs", "package.json", "packa
 const CAMP = ["scripts/build-graybox.mjs", "scripts/outrider-gate.mjs", "scripts/outrider-ledger.mjs",
   "experiments/showdown-outrider/decision", "docs/evidence/outrider-gate/receipt.json",
   "docs/evidence/outrider-gate/night-watch-engine.json", "docs/evidence/night-shift/receipt.json", "prototypes/showdown/rules.js"];
-const ILLUSTRATIONS = ["assets/cards/illustrated", "assets/cards/showdown-portraits.webp", "assets/scenes/trail-*.webp", "assets/scenes/night-shift-room.webp",
+const ILLUSTRATIONS = ["assets/cards/illustrated", "assets/cards/showdown-scroll-art.webp", "assets/cards/scroll-art.json", "assets/cards/showdown-parchment.webp", "assets/scenes/trail-*.webp", "assets/scenes/night-shift-room.webp",
   "assets/menu/showdown-standoff.webp", "assets/scenes/frontier-atlas.webp", "assets/scenes/frontier-atlas-symbols.webp",
   "assets/menu/attack-gallery", "assets/fonts/mek-sans", "assets/audio/*.mp3", "assets/audio/battlefields"];
 const REFERENCE = ["build.mjs", "index.html", "style.css", "main.js", "cards.js", "contract.js", "rules.js",

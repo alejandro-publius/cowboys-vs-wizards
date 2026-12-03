@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { EFFECTS, KEYWORDS, RARITY, TYPES, tributes } from "../../src/game/showdown/cards.js";
 import { face } from "../../src/ui/showdown-screen.js";
-import spriteRows from "../../assets/cards/book-sprites.json" with {type: "json"};
-import { ATTACK_MOVES } from "../../src/ui/showdown-3d/attack-gallery-data.js";
+import printRows from "../../assets/cards/scroll-art.json" with {type: "json"};
 
 const badges = {
   shot: "✦ −1 ●", tie: "✦ Stun", hellfire: "✦ Foes −1 ●", ward: "✦ Ward 1",
@@ -34,34 +33,41 @@ class Element {
   querySelector(selector) { return this.querySelectorAll(selector)[0]; }
 }
 
-test("printed cards keep their paintings and the hand uses the corresponding troop or journal sprite with the same rules", async (t) => {
+test("all 30 parchment prints match their hand, illustration, cost, statistics and complete rules", async (t) => {
   t.after(() => { delete globalThis.document; delete globalThis.__CVW_DIORAMA_ATLAS__; });
   globalThis.__CVW_DIORAMA_ATLAS__ = "test-atlas";
   globalThis.document = { createElement: () => new Element() };
   const { paintedFace, paintCardFaces } = await import("../../src/ui/showdown-3d/table-ui.js");
   const cards = Object.entries(TYPES);
   assert.equal(cards.length, 30);
-  for (const [index, [type, card]] of cards.entries()) {
+  for (const [type, card] of cards) {
+    const index = printRows.flat().indexOf(type);
+    assert.notEqual(index, -1, type);
     const book = paintedFace(type);
     const [title, art, copy] = book.children;
     assert.equal(book["aria-hidden"], "true", type);
     assert.equal(title.textContent, card.name);
     assert.equal(art.className, "sd-card-art");
-    assert.equal(art.dataset.creatureArt, undefined, `${type} uses its full card painting`);
+    assert.equal(art.dataset.scrollArt, card.kind, type);
+    assert.equal(art.children.length, 0, `${type} illustration is unobstructed`);
     assert.equal(art.style.backgroundPosition, `${index % 6 * 20}% ${Math.floor(index / 6) * 20}%`, type);
+    const ledger = copy.querySelector(".scroll-ledger");
+    const imprint = copy.querySelector(".scroll-imprint");
+    const reading = copy.querySelector(".scroll-reading")?.textContent ?? "";
+    assert.equal(copy.querySelector(".hand-rarity").textContent, RARITY[card.rarity][0], type);
+    assert.equal(imprint.querySelector(".hand-type-seal").textContent.split(" ")[1].toLowerCase(), card.kind, type);
     if (card.kind === "troop") {
-      const [stats, rule] = copy.children;
+      const stats = ledger.querySelector(".table-card-stats");
       assert.deepEqual(stats.children.map(node => [node.dataset.stat, node.textContent]),
         [["attack", "⚔︎" + card.attack], ["health", "●" + card.health]], type);
-      assert.equal(art.children[0].textContent, card.tag, type);
+      assert.equal(imprint.querySelector(".table-card-kind").textContent, card.tag, type);
       const cost = tributes(type);
-      assert.deepEqual(art.children.slice(1).map(node => [node.dataset.stat, node.textContent]),
-        cost ? [["tribute", "★" + cost]] : [], type);
-      assert.equal(rule?.textContent ?? "", card.keys.map(key => KEYWORDS[key][0]).join(" · "), type);
+      assert.deepEqual(imprint.children.filter(node => node.dataset.stat).map(node => node.textContent), cost ? ["★" + cost] : [], type);
+      assert.equal(ledger.querySelector(".table-card-rule")?.textContent ?? "", card.keys.map(key => KEYWORDS[key][0]).join(" · "), type);
+      assert.equal(reading, card.keys.map(key => KEYWORDS[key][1]).join(" "), type);
     } else {
-      assert.equal(art.children.length, 0);
-      assert.equal(copy.children.length, 1);
-      assert.equal(copy.children[0].textContent, badges[card.effect], type);
+      assert.equal(ledger.querySelector(".table-card-rule").textContent, badges[card.effect], type);
+      assert.equal(reading, EFFECTS[card.effect].text, type);
     }
 
     for (const evenFight of [false, true]) {
@@ -84,25 +90,9 @@ test("printed cards keep their paintings and the hand uses the corresponding tro
       assert.equal(hand.children[0].textContent, title.textContent, type);
       const handArt = hand.querySelector(".sd-card-art");
       assert.equal(hand.dataset.cardType, type);
-      const move = ATTACK_MOVES.findIndex(entry => type === "wizard-golden-ward" ? entry.id === "ward" : entry.cardId === type);
-      if (card.kind === "troop") {
-        const y = spriteRows.findIndex(row => row.includes(type));
-        const x = spriteRows[y].indexOf(type);
-        const sprite = handArt.querySelector(".book-troop-sprite");
-        assert.equal(handArt.dataset.handArt, "troop");
-        assert.equal(sprite.style.backgroundPosition, `${x * 25}% ${y * 100 / 3}%`, type);
-        assert.equal(sprite.style["--book-sprite-size"], "500% 400%");
-      } else if (move >= 0) {
-        const sprite = handArt.querySelector(".ag-sprite");
-        assert.equal(handArt.dataset.handArt, card.kind);
-        assert.equal(sprite.style["--ag-x"], `${move % 6 * 20}%`, type);
-        assert.equal(sprite.style["--ag-y"], `${Math.floor(move / 6) * 20}%`, type);
-      } else {
-        assert.equal(handArt.dataset.handArt, undefined);
-        assert.deepEqual(handArt.style, art.style, type);
-      }
-      assert.equal(handArt.querySelector(".hand-type-seal").textContent.split(" ")[1].toLowerCase(), card.kind, type);
-      assert.equal(hand.querySelector(".table-card-copy").querySelector(".hand-rarity").textContent, RARITY[card.rarity][0], type);
+      assert.equal(handArt.dataset.scrollArt, card.kind, type);
+      assert.equal(handArt.style.backgroundPosition, art.style.backgroundPosition, type);
+      assert.equal(hand.textContent, book.textContent, type);
       const details = button.querySelector(".table-card-original").textContent.replace(/\s+/g, " ").trim();
       assert.equal(button["aria-label"], "Play " + card.name, type);
       assert.equal(button["aria-describedby"], button.querySelector(".table-card-original").id, type);
