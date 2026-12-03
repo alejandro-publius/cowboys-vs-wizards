@@ -1,7 +1,7 @@
 import { EFFECTS, KEYWORDS, TYPES, tributes } from "../../game/showdown/cards.js";
 import { BOUNTIES } from "../../game/showdown/progress.js";
 import { attackPreviews } from "./attack-preview.js";
-import { attackSprite, troopSprite } from "./card-sprites.js";
+import { attackSprite } from "./card-sprites.js";
 
 const shelves = [
   ["all", "All cards"], ["cowboy", "Cowboys", "cowboy-hat"], ["wizard", "Wizards", "wizard-hat"], ["bounties", "Bounties", "lantern"],
@@ -82,6 +82,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
                 <dl class="book-stats" aria-label="Troop stats"></dl>
                 <div class="book-rule"></div>
                 <p class="book-ownership"></p>
+                <button class="book-models" type="button">3D models</button>
               </div>
             </details>
           </div>
@@ -107,6 +108,8 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
   let goPractice, canPractice, reopenOrigin;
   const ownership = find(".book-ownership");
   const details = find(".book-details");
+  const models = find(".book-models");
+  models.addEventListener("click", () => openReplay.model(selected, models));
   const build = element("button", "book-build");
   build.type = "button";
   const [back, next] = book.querySelectorAll(".book-pages button");
@@ -116,10 +119,6 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
   let selected;
   let onBuild;
 
-  function indexArt(id) {
-    return troopSprite(id) ?? portrait(id);
-  }
-
   function select(id) {
     selected = id;
     const card = TYPES[id];
@@ -128,7 +127,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     frame.dataset.frame = card.kind;
     frame.dataset.face = id;
     if (id.startsWith("cowboy-captured-")) frame.classList.add("table-captured");
-    frame.append(handFace(id, true));
+    frame.append(handFace(id));
     find(".book-hero").replaceChildren(frame);
     practice.hidden = !goPractice || !canPractice();
     find(".book-entry").dataset.side = card.side;
@@ -197,7 +196,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
       stamp.dataset.id = id;
       stamp.setAttribute("aria-label", card.name);
       stamp.title = card.name;
-      const image = indexArt(id) ?? element("span", "book-missing", card.name);
+      const image = portrait(id) ?? element("span", "book-missing", card.name);
       stamp.style.setProperty("--ag-longest-word", Math.max(...card.name.split(" ").map(word => word.length)));
       stamp.append(image, element("span", "ag-tile-name book-caption", card.name));
       stamp.onclick = () => select(id);
@@ -224,7 +223,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     const filter = element("button", "ag-reel-tile");
     filter.type = "button";
     filter.dataset.kind = type;
-    const art = indexArt(sample);
+    const art = portrait(sample);
     if (art) filter.append(art);
     filter.append(element("span", "", name));
     filter.onclick = () => { kind = kind === type ? undefined : type; page = 0; turn(); };
@@ -270,20 +269,15 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     show(watch.hidden ? find('.book-portrait[aria-pressed="true"]') : watch);
   }
   for (const gallery of [title, duel].map(screen => screen.querySelector(".sd-open-gallery")).filter(Boolean)) {
-    const button = element("button", "book-launch", "Character book");
-    button.type = "button";
-    button.onclick = () => open(undefined, button);
-    button.setAttribute("aria-label", "Character book");
-    button.title = "Character book";
+    gallery.classList.add("book-launch");
+    gallery.onclick = () => open(undefined, gallery);
+    gallery.title = "Character book";
     const icon = '<svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true" shape-rendering="crispEdges"><path fill="#80512f" d="M0 2h9v1h6V2h9v15H14v1h-4v-1H0z"/><path fill="#f2d49b" d="M2 0h7v1h2v13H9v-1H2zm11 1h2V0h7v13h-7v1h-2z"/><path fill="#987043" d="M4 4h4v1H4zm12 0h4v1h-4zM4 7h5v1H4zm11 0h5v1h-5z"/></svg>';
-    button.innerHTML = icon;
+    gallery.insertAdjacentHTML("afterbegin", icon + " ");
     if (title.contains(gallery)) {
       const shelf = element("div", "book-shelf");
-      button.append(" Character book");
       gallery.before(shelf);
-      shelf.append(button, gallery);
-    } else {
-      gallery.before(button);
+      shelf.append(gallery);
     }
   }
   open.dock = host => {
@@ -310,6 +304,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     canPractice = available;
     if (selected) practice.hidden = !available();
   };
-  if (new URLSearchParams(location.search).get("book") === "1") open(undefined, title.querySelector(".book-launch"));
+  const route = new URLSearchParams(location.search);
+  if (route.get("book") === "1" || route.get("gallery") === "1") open(undefined, title.querySelector(".book-launch"));
   return open;
 }

@@ -353,8 +353,6 @@
   --ink: #604431;
 }
 .sd-diorama #sd-hand .sd-card {
-  transform: translateY(var(--lift, 0px)) rotate(var(--fan, 0deg));
-  transform-origin: 50% 94%;
   transition:
     transform 140ms ease-out,
     filter 140ms ease-out;
@@ -949,26 +947,6 @@
   transform: translateX(-62%);
 }
 .table-card-painted .sd-card-art > span { z-index: 1; }
-.table-card-face .sd-card-art[data-hand-art] {
-  container-type: size;
-  background: radial-gradient(ellipse at 50% 70%, #634936, #261d25 76%);
-}
-.wizard .table-card-face .sd-card-art[data-hand-art] {
-  background: radial-gradient(ellipse at 50% 70%, #4e4762, #211e30 76%);
-}
-.sd-card-art[data-hand-art] > :is(.book-troop-sprite, .ag-sprite) {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  width: min(100cqw, 100cqh);
-  z-index: 0;
-}
-.sd-card-art[data-hand-art] > .ag-sprite { width: min(100cqw, 160cqh); }
-/* A full-width troop stamp covers the actor's hat in a phone hand. Keep the mark beside its portrait. */
-@container (max-width: 82px) {
-  .sd-card-art[data-hand-art="troop"] .hand-frame-name { display: none; }
-}
 @keyframes card-foil-pass {
   from { transform: translateX(-62%); }
   to { transform: translateX(62%); }

@@ -3,7 +3,7 @@ import {existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs
 import {tmpdir} from "node:os";
 import {join, resolve} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
-import {arcDecks, arcs} from "../src/match/showdown-arc-preview.js";
+import {arcDecks, arcs, boardPreviewCards} from "../src/match/showdown-arc-preview.js";
 import {PLAYTEST_TYPES, TYPES} from "../src/game/showdown/cards.js";
 import {battlefield} from "../src/ui/showdown-3d/battlefields.js";
 import {BOT, loadEngine, playDeals, SEAT_ORDER, tally} from "./balance-evidence.mjs";
@@ -107,10 +107,11 @@ function runCheck(name, args, directory) {
 }
 
 async function main([id, mode, base, extra]) {
-  const arc = arcs.find(entry => entry.id === id);
-  if (!arc || !["--status", "--preview", "--release"].includes(mode) || extra || (mode === "--status" ? base : !sha.test(base ?? ""))) {
+  const plan = arcs.find(entry => entry.id === id);
+  if (!plan || !["--status", "--preview", "--release"].includes(mode) || extra || (mode === "--status" ? base : !sha.test(base ?? ""))) {
     throw new Error("Usage: check-showdown-arc.mjs <arc-id> --status | <arc-id> --preview|--release <base-commit>");
   }
+  const arc = mode === "--preview" ? {...plan, cards: boardPreviewCards(plan)} : plan;
   const revision = git("rev-parse", "HEAD");
   const dirty = Boolean(git("status", "--porcelain", "--untracked-files=all"));
   const engine = {...await evenEngine(root), TYPES: PLAYTEST_TYPES};

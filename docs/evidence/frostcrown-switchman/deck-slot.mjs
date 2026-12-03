@@ -1,7 +1,7 @@
 // Reproduce the deck-slot alternatives in an isolated process. The playable draft keeps its original values.
 import assert from "node:assert/strict";
 import {fileURLToPath} from "node:url";
-import {arcDecks, arcs} from "../../../src/match/showdown-arc-preview.js";
+import {arcDecks, arcs, boardPreviewCards} from "../../../src/match/showdown-arc-preview.js";
 import {PLAYTEST_TYPES} from "../../../src/game/showdown/cards.js";
 import {EVEN_FIGHT_DECKS} from "../../../src/game/showdown/rules.js";
 import {loadEngine, playDeals} from "../../../scripts/balance-evidence.mjs";
@@ -14,7 +14,7 @@ const from = confirmation ? 921800 : 831250;
 const deals = confirmation ? 400 : 200;
 const contract = loadBalanceContract();
 const engine = await loadEngine(fileURLToPath(new URL("../../../", import.meta.url)));
-const {cards} = arcs.find(arc => arc.id === "frostcrown-divide");
+const cards = boardPreviewCards(arcs.find(arc => arc.id === "frostcrown-divide"));
 const riderSlot = cards.map(card => card.id === "cowboy-switchman" ? {...card, replaces: "cowboy-outrider"} : card);
 
 function play(cards) {

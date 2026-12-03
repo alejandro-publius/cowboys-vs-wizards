@@ -1,3 +1,4 @@
+import printRows from "../../../assets/cards/scroll-art.json" with {type: "json"};
 import * as T from "three";
 import { LOOK } from "../../../prototypes/showdown/art.js";
 import { EFFECTS, TYPES } from "../../game/showdown/cards.js";
@@ -13,7 +14,7 @@ import { bindBattleHud } from "./battle-hud.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "./spell-studies.js";
 
 export const ROSTER = Object.keys(TYPES);
-const order = new Map(ROSTER.map((id, i) => [id, i]));
+const order = new Map(printRows.flat().map((id, i) => [id, i]));
 const troopRoster = ROSTER.filter((id) => TYPES[id].kind === "troop");
 const newSpellReel = Object.keys(NEW_SPELL_STUDIES).map(mode => ["wizard-wizard", mode]);
 const sideName = { cowboy: "Cowboys", wizard: "Wizards" };
@@ -35,10 +36,10 @@ function frameCowboy(battle, id, mode) {
 }
 
 export function portrait(id) {
-  if (!order.has(id)) throw new Error("Missing Showdown portrait: " + id);
-  if (!atlas) return null;
+  if (!atlas || !order.has(id)) return null;
   const image = document.createElement("span");
   image.className = "sd-card-art";
+  image.dataset.scrollArt = TYPES[id].kind;
   image.setAttribute("aria-hidden", "true");
   const i = order.get(id);
   image.style.backgroundPosition = `${(i % 6) * 20}% ${Math.floor(i / 6) * 20}%`;
@@ -115,7 +116,7 @@ export function mountGallery(title, duel, makeAttackStage, soundToggle) {
   dialog.setAttribute("aria-labelledby", "sd-gallery-heading");
   dialog.innerHTML = `
     <header class="sd-gallery-head">
-      <h2 id="sd-gallery-heading">Card gallery</h2>
+      <h2 id="sd-gallery-heading">3D models</h2>
       <div class="sd-gallery-controls">
         <button type="button" class="sd-gallery-repeat" hidden>Replay</button>
         <button type="button" class="sd-gallery-close">Close</button>
@@ -411,7 +412,7 @@ export function mountGallery(title, duel, makeAttackStage, soundToggle) {
     stopReel();
     restoreModel();
     dialog.classList.remove("book-replay", "attack-gallery-replay");
-    heading.textContent = "Card gallery";
+    heading.textContent = "3D models";
     close.textContent = "Close";
     repeat.hidden = true;
     repeat.onclick = null;
@@ -420,7 +421,9 @@ export function mountGallery(title, duel, makeAttackStage, soundToggle) {
     replaySource?.focus({preventScroll: true});
     replaySource = null;
   });
-  function open() {
+  function openModel(id, source) {
+    replaySource = source;
+    if (source) close.textContent = "Back to book";
     dialog.showModal();
     if (!preview) {
       try {
@@ -429,7 +432,7 @@ export function mountGallery(title, duel, makeAttackStage, soundToggle) {
         hasModel = false;
       }
     }
-    select(active);
+    select(id ?? active);
   }
   for (const anchor of [title.querySelector(".title-scene"), duel.querySelector("header")]) {
     const button = document.createElement("button");
@@ -437,10 +440,6 @@ export function mountGallery(title, duel, makeAttackStage, soundToggle) {
     button.className = "sd-open-gallery";
     button.textContent = "Card gallery";
     button.setAttribute("aria-haspopup", "dialog");
-    button.onclick = () => {
-      button.focus({preventScroll: true});
-      open();
-    };
     if (anchor.parentElement === duel) anchor.insertBefore(button, anchor.querySelector("#sd-home"));
     else anchor.append(button);
   }
@@ -488,11 +487,10 @@ export function mountGallery(title, duel, makeAttackStage, soundToggle) {
     repeat.onclick();
   }
   openReplay.attacks = mountAttackGallery(openAttackReplays);
-  if (galleryRoute === "1") open();
-  else if (galleryRoute === "golden-ward") {
-    active = "wizard-golden-ward";
-    open();
-    watch(active, "cast");
+  openReplay.model = openModel;
+  if (galleryRoute === "golden-ward") {
+    openModel("wizard-golden-ward");
+    watch("wizard-golden-ward", "cast");
   } else if (galleryRoute === "arcs") {
     openReplay.attacks(null, "arcs");
   } else if (galleryRoute === "wizard" || galleryRoute === "attacks") {

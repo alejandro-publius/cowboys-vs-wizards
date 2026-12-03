@@ -1,3 +1,5 @@
+import {arcCardplay} from "./arc-cardplay.js";
+import {appendRecruitPortrait} from "./arc-recruit-portrait.js";
 import {sitePageHref} from "./site-page.js";
 import arcs from "../../../tasks/showdown-updates/arcs/plan.json" with {type: "json"};
 
@@ -54,13 +56,14 @@ function arcCard(arc, select) {
   card.className = "ag-arc-card";
   card.dataset.arc = arc.id;
   card.append(label("ag-arc-number", arc.numeral));
+  const cast = label("ag-arc-cast", "");
   for (const character of arc.cards.filter(({kind}) => kind === "troop")) {
     const portrait = label("ag-arc-character", "");
-    const image = arcPortrait(character.id);
-    if (image) portrait.append(image);
+    appendRecruitPortrait(portrait, character.id);
     portrait.append(label("ag-arc-character-name", character.name));
-    card.append(portrait);
+    cast.append(portrait);
   }
+  card.append(cast);
   const region = label("ag-arc-region", "");
   region.append(...optionalArtwork(landscapes[arc.id]), label("ag-arc-region-name", arc.name), label("ag-arc-date", dateFor(arc)));
   card.append(region);
@@ -89,7 +92,7 @@ export function mountUpdateArcs(dialog) {
     </aside>`);
   dialog.querySelector(".ag-footer").insertAdjacentHTML("afterend", `
     <footer class="ag-footer ag-arc-footer" hidden>
-      <a class="ag-arc-trial" target="_blank" rel="noopener" aria-label="Playtest the arcs (opens in a new tab)">Playtest the arcs</a>
+      <a class="ag-arc-play ag-arc-trial" aria-label="Meet the recruits and play this arc">Meet the recruits</a>
       <a class="ag-arc-atlas" href="?atlas=1" target="_blank" rel="noopener"
         aria-label="Frontier Atlas (opens in a new tab)">Frontier Atlas</a>
     </footer>`);
@@ -102,6 +105,15 @@ export function mountUpdateArcs(dialog) {
   const footer = dialog.querySelector(".ag-arc-footer");
   footer.querySelector(".ag-arc-trial").href = sitePageHref(window.location.href, "playtests/arcs/");
 
+  const play = footer.querySelector(".ag-arc-play");
+  let openTrial, selectedArc;
+  play.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openTrial ??= arcCardplay();
+    openTrial(selectedArc, play);
+  };
+
   function previewing(on) {
     roster.hidden = on;
     preview.hidden = !on;
@@ -110,13 +122,14 @@ export function mountUpdateArcs(dialog) {
   }
 
   function select(arc) {
+    selectedArc = arc;
     const characters = arc.cards.filter(({kind}) => kind === "troop").length;
     const landscape = landscapes[arc.id];
     for (const card of roster.children) card.setAttribute("aria-pressed", String(card.dataset.arc === arc.id));
     poster.classList.toggle("ag-sundown-poster", arc.id === "sundown-mesa");
     poster.replaceChildren(...optionalArtwork(arc.id === "sundown-mesa" ? sundownPoster : landscape));
     inspector.querySelector(".ag-name").textContent = arc.name;
-    inspector.querySelector(".ag-kind").textContent = `${characters} unlockable characters`;
+    inspector.querySelector(".ag-kind").textContent = `${characters} recruits · ${arc.cards.length} draft cards`;
     inspector.querySelector(".ag-arc-public-date").textContent = dateFor(arc);
     preview.querySelector(".ag-arc-scene").replaceChildren(...optionalArtwork(landscape));
     preview.querySelector("h3").textContent = arc.name;

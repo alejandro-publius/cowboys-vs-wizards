@@ -764,7 +764,8 @@ export function mountGallery(title, duel, ownedBySide) {
   const openReplay = mountCardGallery(title, duel, (host, canvas, dialog) => build(host, canvas, dialog, true), soundToggle);
   const openBook = mountCharacterBook(title, duel, {ownedBySide, openReplay, portrait: cardArtwork, handFace: paintedFace});
   const more = title.querySelector(".opening-more");
-  more.open = new URLSearchParams(location.search).get("book") === "1";
+  const route = new URLSearchParams(location.search);
+  more.open = route.get("book") === "1" || route.get("gallery") === "1";
   const shelf = title.querySelector(".book-shelf");
   more.append(shelf);
   const titleAttacks = document.body.hasAttribute("data-showdown-retro") ? title.querySelector("nav") : shelf;

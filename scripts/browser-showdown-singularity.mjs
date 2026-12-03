@@ -426,11 +426,14 @@ async function checkGallery({send, evaluate, wait, click}) {
   const more = "#title-screen details:not([open]) > summary[data-title-more]";
   if (await evaluate(`!!document.querySelector('${more}')`)) await click(more);
   await click("#title-screen .sd-open-gallery");
+  await wait(`document.querySelector('dialog.character-book')?.open`);
+  await click(".character-book .book-details > summary");
+  await click(".character-book .book-models");
   await wait(`document.querySelector('dialog.sd-gallery')?.open`);
   await click('.sd-gallery-menu [data-art="wizard-singularity"]');
   await wait(`document.querySelector('.sd-gallery-info h3')?.textContent===${JSON.stringify(TYPES["wizard-singularity"].name)}`);
   const buttons = await evaluate(`[...document.querySelectorAll('.sd-gallery-moves [data-attack-mode]')].map(b=>[b.dataset.attackMode,b.textContent])`);
-  check("gallery opened from its Card gallery button and Singularity offers the area and one-target previews",
+  check("the Character Book opens the model viewer and Singularity offers the area and one-target previews",
     JSON.stringify(buttons.map(([mode]) => mode)) === '["sheriffs","graveyard","targeted"]', buttons);
 
   const all = (list, n, count) => list.length === count && list.every((x) => x === n);
@@ -556,7 +559,9 @@ async function checkGallery({send, evaluate, wait, click}) {
     }
   }
   await click(".sd-gallery-close");
-  await wait('!document.querySelector("dialog.sd-gallery").open && document.activeElement.matches("#title-screen .sd-open-gallery")');
+  await wait('!document.querySelector("dialog.sd-gallery").open && document.activeElement.matches(".book-models")');
+  await click(".character-book .book-close");
+  await wait('!document.querySelector("dialog.character-book").open && document.activeElement.matches("#title-screen .sd-open-gallery")');
   if (scope === "--check-maintenance") {
     await click("#menu-play");
     await click('[data-camp-destination="camp-open-title"]');

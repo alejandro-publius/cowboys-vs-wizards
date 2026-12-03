@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {PLAYTEST_TYPES, TYPES, deckIds} from "../../src/game/showdown/cards.js";
 import {EVEN_FIGHT_DECKS} from "../../src/game/showdown/rules.js";
-import {arcDecks, arcPreview, arcs} from "../../src/match/showdown-arc-preview.js";
+import {arcDecks, arcPreview, arcs, boardPreviewCards} from "../../src/match/showdown-arc-preview.js";
 import {arcProblems, measure} from "../../scripts/check-showdown-arc.mjs";
 import {loadBalanceContract} from "../../scripts/showdown-balance-contract.mjs";
 
@@ -24,7 +24,10 @@ test("planned arcs with missing catalog cards cannot be loaded as playable previ
   const absent = {id: "wizard-test-missing", replaces: "wizard-skeleton", kind: "troop"};
   assert.equal(arcProblems({cards: [absent]}, {TYPES}, EVEN_FIGHT_DECKS).length, 1);
   for (const arc of arcs) {
-    if (arc.cards.some(card => !Object.hasOwn(PLAYTEST_TYPES, card.id))) assert.equal(arcPreview(arc.id), null);
+    const cards = boardPreviewCards(arc);
+    const preview = arcPreview(arc.id);
+    if (cards.some(card => !Object.hasOwn(PLAYTEST_TYPES, card.id))) assert.equal(preview, null);
+    else assert.deepEqual(preview?.options.decks, arcDecks(cards));
   }
 });
 

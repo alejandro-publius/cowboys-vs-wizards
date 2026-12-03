@@ -19,14 +19,20 @@ export function arcDecks(cards, stock = EVEN_FIGHT_DECKS, types = PLAYTEST_TYPES
   return decks;
 }
 
-// Preview uses the same fixed decks that the release review simulates.
+export function boardPreviewCards(arc) {
+  const drafted = arc.cards.filter(({id}) => PLAYTEST_TYPES[id]?.previewArc === arc.id);
+  return drafted.length ? drafted : arc.cards;
+}
+
 export function arcPreview(id) {
   const arc = arcs.find(entry => entry.id === id);
-  if (!arc || !arc.cards.every(card => Object.hasOwn(PLAYTEST_TYPES, card.id) &&
+  if (!arc) return null;
+  const cards = boardPreviewCards(arc);
+  if (!cards.every(card => Object.hasOwn(PLAYTEST_TYPES, card.id) &&
     (!PLAYTEST_TYPES[card.id].previewArc || PLAYTEST_TYPES[card.id].previewArc === id))) return null;
-  const handoffNote = arc.cards.some(card => PLAYTEST_TYPES[card.id].previewArc)
+  const handoffNote = cards.some(card => PLAYTEST_TYPES[card.id].previewArc)
     ? `${arc.name} playtest. Card art and scenery are provisional.` : "";
-  return {name: arc.name, battlefield: arc.id, handoffNote, options: {evenFight: true, decks: arcDecks(arc.cards)}};
+  return {name: arc.name, battlefield: arc.id, handoffNote, options: {evenFight: true, decks: arcDecks(cards)}};
 }
 
 export function arcPreviewFromQuery(query) {

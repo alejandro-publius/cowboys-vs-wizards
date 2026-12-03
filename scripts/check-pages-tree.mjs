@@ -432,6 +432,8 @@ async function browserChecks() {
         await evaluate("document.fonts.ready.then(() => true)");
         for (const arc of ["sundown-mesa", "veiled-coast", "frostcrown-divide"]) {
           assert.ok(await visibleWithoutScroll(`[data-arc="${arc}"]`), `${width} x ${height}: ${arc} fits on the first screen`);
+          const portraits = `Array.from(document.querySelectorAll('[data-arc="${arc}"] .arc-recruit-portrait'))`;
+          await wait(`${portraits}.length === 4 && ${portraits}.every(image => image.complete && image.naturalWidth > 0)`);
         }
         await capture(name);
         for (const [motion, colors, poster] of [
@@ -453,8 +455,13 @@ async function browserChecks() {
           await wait("document.querySelector('#ag-arc-preview')?.checkVisibility()");
           await capture("Showdown_Frostcrown_Preview.png");
         }
+        await pressSeen(".ag-arc-play");
+        const guideImages = "Array.from(document.querySelectorAll('.acp[open] .acp-recruit img'))";
+        await wait(`${guideImages}.length === 4 && ${guideImages}.every(image => image.alt && image.complete && image.naturalWidth > 0)`);
+        await press("Escape", 27);
+        await wait("!document.querySelector('.acp')?.open");
         clean();
-        check(`${width} x ${height}: the Update Arcs roster fits and was captured`);
+        check(`${width} x ${height}: all twelve roster portraits fit and the selected recruit guide opens`);
       }
       return;
     }
@@ -659,6 +666,9 @@ async function browserChecks() {
         await open("?atlas=1");
         await wait("document.querySelector('.frontier-atlas[open]')?.checkVisibility()");
         check("The Update Arcs and Frontier Atlas deep links open the corresponding screens");
+        await open("?gallery=1");
+        await wait("document.querySelector('.character-book[open]')?.checkVisibility()");
+        check("The Card gallery deep link opens the Character Book");
         await open("?menu=1");
         await waitForTitle();
       }
@@ -669,10 +679,10 @@ async function browserChecks() {
       await pressSeen(more);
       assert.ok(await visibleWithoutScroll("#title-screen details[open] .book-launch"), "More reveals the book on the first screen");
       await pressSeen(gallery);
-      await wait("document.querySelector('.sd-gallery[open]')?.checkVisibility()");
-      assert.ok(axNamed(await axTree(), "dialog", /^Card gallery$/), "the title opens the card gallery");
+      await wait("document.querySelector('.character-book[open]')?.checkVisibility()");
+      assert.ok(axNamed(await axTree(), "dialog", /^Character book$/i), "Card gallery opens the Character Book");
       await press("Escape", 27);
-      await wait(`!document.querySelector('.sd-gallery').open && document.activeElement.matches('${gallery}')`);
+      await wait(`!document.querySelector('.character-book').open && document.activeElement.matches('${gallery}')`);
       await pressSeen(more);
       await pressSeen("#menu-saloon");
       await waitForSaloonHome();

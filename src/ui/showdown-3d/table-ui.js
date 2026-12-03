@@ -2,7 +2,6 @@ import { EFFECTS, KEYWORDS, RARITY, cardOf, typeOf, tributes } from "../../game/
 import { portrait as cardArtwork } from "./gallery.js";
 import {arcPortrait} from "./update-arcs.js";
 import { bindAttackForecasts } from "./attack-forecasts.js";
-import { handSprite } from "./card-sprites.js";
 
 import { FRAMES } from "../card-frames.js";
 
@@ -77,47 +76,42 @@ function statBadge(stat, text) {
   return badge;
 }
 
-export function paintedFace(type, details = false, inHand = false, battlefield) {
+export function paintedFace(type, battlefield) {
   const card = cardOf(type);
   if (card.previewArc && card.previewArc !== battlefield) throw new Error("Missing Showdown illustration: " + type);
   const face = el("span", "table-card-face");
   face.dataset.cardType = type;
   face.setAttribute("aria-hidden", "true");
   const title = el("span", "table-card-title", card.name);
-  const artwork = card.previewArc ? arcPortrait(type) : cardArtwork(type);
-  if (inHand && artwork && !card.previewArc) {
-    const sprite = handSprite(type);
-    if (sprite) {
-      artwork.dataset.handArt = card.kind;
-      artwork.append(sprite);
-    }
-  }
+  const previewArt = card.previewArc ? el("span", "scroll-preview-art") : null;
+  if (previewArt) previewArt.append(arcPortrait(type) ?? "Art pending");
+  const illustration = previewArt ?? cardArtwork(type);
   const notes = el("span", "table-card-copy");
-  if (card.previewArc) {
-    artwork?.classList.add("sd-card-art");
-    notes.append(el("span", "table-card-rule", artwork ? "Provisional portrait" : "Art pending"));
-  }
-  if (card.kind === "troop") {
-    const tags = artwork ?? notes;
-    tags.append(el("span", "table-card-kind", card.tag));
+  const rarity = el("span", "hand-rarity", RARITY[card.rarity][0]);
+  const ledger = el("span", "scroll-ledger");
+  const frame = FRAMES[card.kind];
+  const imprint = el("span", "scroll-imprint");
+  const seal = el("span", "hand-type-seal", frame.mark);
+  seal.append(el("span", "hand-frame-name", " " + frame.line));
+  imprint.append(seal);
+  const troop = card.kind === "troop";
+  if (troop) {
+    imprint.append(el("span", "table-card-kind", card.tag));
     const cost = tributes(type);
-    if (cost) tags.append(statBadge("tribute", `★${cost}`));
+    if (cost) imprint.append(statBadge("tribute", `★${cost}`));
     const stats = el("span", "table-card-stats");
     stats.append(statBadge("attack", `⚔︎${card.attack}`), statBadge("health", `●${card.health}`));
-    notes.append(stats);
-    if (card.keys.length) notes.append(el("span", "table-card-rule", card.keys.map(key => KEYWORDS[key][0]).join(" · ")));
+    ledger.append(stats);
+    if (card.keys.length) ledger.append(el("span", "table-card-rule", card.keys.map(key => KEYWORDS[key][0]).join(" · ")));
   } else {
-    notes.append(el("span", "table-card-rule", effectBadge(card)));
+    ledger.append(el("span", "table-card-rule", effectBadge(card)));
   }
-  if (details) {
-    const frame = FRAMES[card.kind];
-    const seal = el("span", "hand-type-seal", frame.mark);
-    seal.append(el("span", "hand-frame-name", " " + frame.line));
-    (artwork ?? notes).append(seal);
-    notes.append(el("span", "hand-rarity", RARITY[card.rarity][0]));
-  }
+  notes.append(rarity, ledger);
+  const reading = troop ? card.keys.map(key => KEYWORDS[key][1]).join(" ") : EFFECTS[card.effect].text;
+  if (reading) notes.append(el("span", "scroll-reading", reading));
+  notes.append(imprint);
   face.append(title);
-  if (artwork) face.append(artwork);
+  if (illustration) face.append(illustration);
   face.append(notes);
   return face;
 }
@@ -140,7 +134,7 @@ export function paintCardFaces(root, selector, evenFight = false, battlefield) {
     } else {
       card.title = original.textContent.replace(/\s+/g, " ").trim();
     }
-    const painted = paintedFace(type, true, inHand, battlefield);
+    const painted = paintedFace(type, battlefield);
     card.append(original, painted);
     card.classList.add("table-card-painted", spec.rarity);
     card.classList.toggle("table-captured", type.startsWith("cowboy-captured-"));
@@ -281,11 +275,6 @@ export function bindTableUI(root) {
       if (!root.classList.contains("sd-diorama")) return;
       table.classList.toggle("table-resolved", ended);
       root.classList.toggle("table-resolved", ended);
-      handCards.forEach((button, i) => {
-        const fan = i - (handCards.length - 1) / 2;
-        button.style.setProperty("--fan", fan * 2.1 + "deg");
-        button.style.setProperty("--lift", Math.abs(fan) * 3 + "px");
-      });
       const added = [...result.querySelectorAll(".sd-good")].find((line) =>
         line.textContent.startsWith("Added "),
       );

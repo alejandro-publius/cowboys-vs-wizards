@@ -6,7 +6,7 @@ import {grayboxBuildLabel} from "./graybox-build-label.mjs";
 import {verifiedForBuild} from "./outrider-gate.mjs";
 import {buildSaloonTable} from "./build-saloon-table.mjs";
 import {buildPocketPoker} from "./build-pocket-poker.mjs";
-import {BOUNTY_PAINTINGS} from "../src/ui/showdown-3d/bounty-art.js";
+import {loadRecruitPortraits} from "./arc-recruit-portraits.mjs";
 
 const root = new URL("../", import.meta.url);
 const file = (name) => new URL(name, root);
@@ -29,11 +29,12 @@ const fixtureAt = process.argv.indexOf("--outrider-fixture");
 const fixture = fixtureAt >= 0 ? process.argv[fixtureAt + 1] : null;
 const outrider = await verifiedForBuild(fixture ? {dir: `${fixture}/decision`, receiptPath: `${fixture}/receipt.json`,
   curated: JSON.parse(await read(`${fixture}/curated.json`))} : {});
-const atlas = diorama ? await readFile(file("assets/cards/showdown-portraits.webp"), "base64").catch((error) => {
+const atlas = diorama ? await readFile(file("assets/cards/showdown-scroll-art.webp"), "base64").catch((error) => {
   if (error.code === "ENOENT") return "";
   throw error;
 }) : "";
 const embeddedArtwork = diorama ? await Promise.all(Object.entries({
+  "scroll-paper": "assets/cards/showdown-parchment.webp",
   "frontier-atlas": "assets/scenes/frontier-atlas.webp",
   "frontier-atlas-symbols": "assets/scenes/frontier-atlas-symbols.webp",
   "frontier-title": "assets/menu/showdown-standoff.webp",
@@ -51,8 +52,6 @@ const embeddedArtwork = diorama ? await Promise.all(Object.entries({
   "ag-rune-feature": "assets/menu/attack-gallery/rune-feature.webp",
   "ag-arc-art": "assets/menu/attack-gallery/update-arcs.webp",
   "ag-sundown-loop": "assets/menu/attack-gallery/sundown-mesa-loop.webp",
-  "book-troop-sheet": "assets/cards/book-sprites.webp",
-  ...Object.fromEntries([...BOUNTY_PAINTINGS].map(id => [`showdown-bounty-${id}`, `assets/cards/painted-${id}.webp`])),
 }).map(async ([view, path]) => {
   const image = await readFile(file(path), "base64");
   return `--${view}:url("data:image/webp;base64,${image}");`;
@@ -73,7 +72,8 @@ const options = {absWorkingDir: fileURLToPath(root), bundle: true, write: false,
   banner: diorama ? {js: `globalThis.__CVW_POCKET_POKER__=${JSON.stringify(await buildPocketPoker()).replace(/</g, "\\u003c")};`} : {},
   define: {__CVW_GRAYBOX_BUILD__: JSON.stringify(label), __CVW_OUTRIDER__: JSON.stringify({cases: outrider.cases, camp: outrider.camp}),
     __CVW_OUTRIDER_LEDGER__: JSON.stringify(outrider.ledger), __CVW_DIORAMA__: JSON.stringify(diorama), __CVW_CONTEST__: JSON.stringify(contest),
-    __CVW_FIELD_RECORDINGS__: JSON.stringify(fieldRecordings), __CVW_DIORAMA_ATLAS__: JSON.stringify(atlas)}};
+    __CVW_FIELD_RECORDINGS__: JSON.stringify(fieldRecordings), __CVW_DIORAMA_ATLAS__: JSON.stringify(atlas),
+    __CVW_ARC_PORTRAITS__: JSON.stringify(diorama ? await loadRecruitPortraits() : {})}};
 const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bundle] = await Promise.all([
   read("src/ui/graybox.html"),
   read("src/ui/graybox.css"),
@@ -88,9 +88,11 @@ const [template, style, showdownStyle, replayStyle, boardStyle, boardLicense, bu
     read("src/ui/showdown-3d/attack-gallery.css"),
     read("src/ui/showdown-3d/character-book.css"),
     read("src/ui/showdown-3d/update-arcs.css"),
+    read("src/ui/showdown-3d/arc-cardplay.css"),
     read("src/ui/showdown-3d/battle-style.css"),
     read("src/ui/showdown-3d/play-flow.css"),
     read("src/ui/showdown-3d/outpost.css"),
+    read("src/ui/showdown-3d/journal-cards.css"),
     read("src/ui/showdown-3d/wanted-style.css"),
     read("src/ui/showdown-3d/frontier-atlas.css"),
     read("src/ui/showdown-3d/saloon-tables.css"),

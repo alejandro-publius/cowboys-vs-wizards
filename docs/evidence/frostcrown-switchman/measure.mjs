@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {fileURLToPath} from "node:url";
-import {arcDecks, arcs} from "../../../src/match/showdown-arc-preview.js";
+import {arcDecks, arcs, boardPreviewCards} from "../../../src/match/showdown-arc-preview.js";
 import {PLAYTEST_TYPES} from "../../../src/game/showdown/cards.js";
 import {EVEN_FIGHT_DECKS} from "../../../src/game/showdown/rules.js";
 import {loadEngine, playDeals} from "../../../scripts/balance-evidence.mjs";
@@ -11,7 +11,7 @@ import {loadBalanceContract} from "../../../scripts/showdown-balance-contract.mj
 const from = 731491, deals = 400;
 const engine = await loadEngine(fileURLToPath(new URL("../../../", import.meta.url)));
 const contract = loadBalanceContract();
-const {cards} = arcs.find(arc => arc.id === "frostcrown-divide");
+const cards = boardPreviewCards(arcs.find(arc => arc.id === "frostcrown-divide"));
 const switchman = cards.find(card => card.id === "cowboy-switchman");
 const stats = PLAYTEST_TYPES[switchman.id];
 assert.equal(stats.health, 2);

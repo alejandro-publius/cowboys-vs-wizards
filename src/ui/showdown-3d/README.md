@@ -26,20 +26,15 @@ The second and third Trail duels switch to Raven Roost's pine ravine and The
 Bone Fence's graveyard. Both extend the scenery beyond the original table
 footprint and share the same playable coordinates, inputs and combat timeline.
 Camp rematches and the Outrider replay use the recorded duel's location.
-From the title or a match, open **Card gallery** to rotate each of Showdown's
-30 card subjects. The gallery also opens directly at `?gallery=1` and shows
-the matching subject, scene, and visual cue from
-[Fable's art direction](../../../prototypes/showdown/ART-DIRECTION.md).
+From the title or a match, **Card gallery** opens the Character Book. Both
+`?gallery=1` and `?book=1` open the book directly. Use **Card details** and
+choose **3D models** to rotate miniatures, see the art notes, or watch the
+troop reel.
 
-The gallery and board use the miniatures. In the hand, troops use their
-Character Book sprites. Spells and traps use their Attack Journal artwork.
-Gear and locations keep their paintings. The book inspector and other printed cards share a six-column
-portrait sheet in `TYPES` catalog order, including the cards that fly onto the
-table. The source paintings are in `assets/cards/illustrated/`. The captured
-creatures have frontier paintings, and their Wizard forms have moonlit paintings. Golden Ward layers the Attacks gallery’s gold shield over
-the Boneyard painting. Repack the sheet with
-`python3 scripts/pack-card-portraits.py` (Pillow). Traps stay face down on the
-board until Showdown reveals them.
+The book and the playable hand share the same illustrated parchment cards.
+The [art and cell layout](../../../assets/cards/SCROLL-ART.md) cover all 30
+cards, including the two captured bosses and their Wizard counterparts.
+Traps stay face down on the board until Showdown reveals them.
 
 The Character Book shares the Attacks journal’s masthead, faction rail and
 parchment inspector. Its type filters cover every card on the selected shelf.
