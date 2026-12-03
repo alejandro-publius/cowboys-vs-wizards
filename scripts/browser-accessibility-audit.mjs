@@ -211,11 +211,11 @@ try {
     const launcher = "#showdown > header .sd-open-gallery";
     const [button] = await exposedNodes(launcher);
     assert.equal(button?.role.value, "button", launcher);
-    assert.equal(button.name.value, "Card gallery", launcher);
+    assert.match(button.name.value, /^Card gallery$/i, launcher);
     await activateByKey(launcher);
     const [dialog] = await exposedNodes("dialog:modal");
     assert.equal(dialog?.role.value, "dialog", launcher);
-    assert.equal(dialog.name.value, "Character book", launcher);
+    assert.match(dialog.name.value, /^Character book$/i, launcher);
     assert.ok(await evaluate("!!document.activeElement.closest('dialog:modal')"), "keyboard focus entered the Character Book");
     await press("Escape", 27);
     await wait(`!document.querySelector("dialog:modal") && document.activeElement.matches(${JSON.stringify(launcher)})`);

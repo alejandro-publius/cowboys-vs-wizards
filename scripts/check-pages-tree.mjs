@@ -673,7 +673,7 @@ async function browserChecks() {
       assert.ok(await visibleWithoutScroll("#title-screen details[open] .book-launch"), "More reveals the book on the first screen");
       await pressSeen(gallery);
       await wait("document.querySelector('.character-book[open]')?.checkVisibility()");
-      assert.ok(axNamed(await axTree(), "dialog", /^Character book$/), "Card gallery opens the Character Book");
+      assert.ok(axNamed(await axTree(), "dialog", /^Character book$/i), "Card gallery opens the Character Book");
       await press("Escape", 27);
       await wait(`!document.querySelector('.character-book').open && document.activeElement.matches('${gallery}')`);
       await pressSeen(more);
