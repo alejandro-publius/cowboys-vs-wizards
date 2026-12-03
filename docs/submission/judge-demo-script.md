@@ -1,10 +1,10 @@
 # Showdown demo capture
 
-The current film runs **1:38.32**. Use the shot list for the review build, the timed transcript for recording, and the MP4 for playback. [Watch the film](../media/showdown-trailer.mp4) · [Filmed positions and capture commands](showdown-trailer.md) · [Voiceover and captions](judge-demo-narration.md)
+Open the [live judge walkthrough](../JUDGE-GUIDE.md) or use the [shot list](showdown-trailer.md) and [recording transcript](judge-demo-narration.md).
 
 ## Before recording
 
-Stage the captured revision and check its build identity. Use a fresh browser profile for the duel, replay and poker shots. The Wanted and painted-card shots start from a completed example campaign. Record the game controls at normal speed. Run both candidate rules in Switchyard Draft and read the holdout cohort for each. [Recording sources](showdown-trailer.md)
+Stage the current revision and check its build identity. Use a fresh browser profile for the duel, replay and poker shots. The Wanted and painted-card shots start from a completed example campaign. Record the game controls at normal speed. Run both candidate rules in Switchyard Draft and read the holdout cohort for each. [Recording sources](showdown-trailer.md)
 
 ## Three first-time players
 

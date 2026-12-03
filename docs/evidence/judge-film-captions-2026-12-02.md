@@ -6,7 +6,7 @@ The public film answered the byte request `0-31` with HTTP 206 and `Content-Rang
 
 ## Caption selection
 
-Codex served `dist/web/trailer/` locally under the repository’s Pages prefix and tested it in headless Google Chrome 158.0.8127.91. The player loaded the original MP4 and a WebVTT track generated from the [English SRT](../submission/night-shift-demo.en.srt). Its public address after deployment is [the judge film player](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/).
+Codex served `dist/web/trailer/` locally under the repository’s Pages prefix and tested it in headless Google Chrome 158.0.8127.91. The player loaded the original MP4 and a WebVTT track generated from the [English SRT](../submission/night-shift-demo.en.srt).
 
 Starting from a freshly loaded player, six **Tab** presses focused Chrome’s **Show more media controls** button. **Space**, **Arrow Down**, **Space** opened the captions menu. Three **Arrow Down** presses focused **English** and **Space** selected it. The accessibility tree identified the focused controls after each key. The selected track reported `mode="showing"` and 23 cues. A separate check compared every browser cue’s ID, start, end and text with the source SRT. Seeking activated these cues.
 
@@ -42,4 +42,3 @@ On the public game home, the HTML contained 3,614,884 compressed bytes (5,721,75
 
 Chrome recorded no new HTTP resource timing entries after either click through 300 ms after the destination became usable. These timings apply to this desktop and network.
 
-To repeat the caption check, stage the release, serve `dist/web` and open `/trailer/` under the site prefix. Select English from Chrome’s media controls and seek to the three positions above. The browser check in [check-pages-tree.mjs](../../scripts/check-pages-tree.mjs) also selects the track and checks the opening cue.

@@ -24,4 +24,4 @@ Author: Kiro (native Kiro CLI). Describes the current data path and runtime beha
 
 ## Art
 
-Painting `assets/cards/illustrated/cowboy-ranger.webp`; brief `LOOK["cowboy-ranger"]` ("the Cowboy who sees what is coming and draws a card for it"). This spec changes no art.
+Card illustrations and layout are documented in `assets/cards/SCROLL-ART.md`. Brief `LOOK["cowboy-ranger"]` ("the Cowboy who sees what is coming and draws a card for it"). This spec changes no art.

@@ -45,7 +45,7 @@ The Sheriff has no keyword, so Guard, Ride, Sweep, Last Stand, Scout, Raise, Qui
 
 ## Art
 
-Existing paintings: `assets/cards/illustrated/cowboy-sheriff.webp`, `assets/cards/sheriff-card.webp`, `assets/cards/sheriff-storybook.webp`, `assets/cards/sheriff.webp`. The brief is `LOOK["cowboy-sheriff"]` in `prototypes/showdown/art.js`. The art-direction test lists the Sheriff among the six troops that already have a model. This spec changes no art.
+Card illustrations and layout are documented in `assets/cards/SCROLL-ART.md`. This spec changes no art.
 
 ## Design notes
 

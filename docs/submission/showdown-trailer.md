@@ -1,8 +1,6 @@
-# Showdown retro demo
+# Showdown demo shot list
 
-Watch the 1:38.32 film with optional English captions. The first 1:20.32 follows Showdown and Billy. The last 18 seconds show the same kit in the Replay Inspector, Boot Hill Poker and Switchyard Draft. [Watch the MP4](../media/showdown-trailer.mp4) · [Narration and captions](judge-demo-narration.md)
-
-The separate 21-second spot, [One Point](one-point/README.md), comes in landscape and portrait and has an editable production prompt.
+[Live walkthrough](../JUDGE-GUIDE.md) · [Narration and captions](judge-demo-narration.md)
 
 ## Shot list
 
@@ -24,20 +22,3 @@ Times are elapsed minutes and seconds. Routes below start at the root of the fil
 | 1:20.32–1:25.32 | Step from move 22 to 23 to inspect the first divergence | `/replay/#move=22` → Next |
 | 1:25.32–1:30.32 | A pair of fours beats ace high. Redeal the same hand. | `/poker/?seed=17` → 1 → Enter → R |
 | 1:30.32–1:38.32 | Shared priority passes at 100/200 Copper wins. Copper-only priority fails at 200/200 on the same holdout. | [Standalone Switchyard Draft](../../examples/frontier-kit-consumer/README.md) |
-
-## Open the filmed build
-
-The capture combines the title, selection spur, updated Saloon and Wanted art, Update Arcs, card atlas and Replay Inspector in one review revision. The example campaign used the game’s progression rules to unlock the two boss portraits. The shots were driven through browser controls. [Exact source tree](https://github.com/alejandro-publius/cowboys-vs-wizards/tree/8a606f222aa09d5dfebbd402bfc017423c5e9ce8)
-
-```sh
-git fetch origin codex/retro-demo-capture-dec1
-git worktree add --detach ../showdown-film-source 8a606f222aa09d5dfebbd402bfc017423c5e9ce8
-cd ../showdown-film-source
-npm ci
-node scripts/stage-pages.mjs --commit 8a606f222aa09d5dfebbd402bfc017423c5e9ce8
-python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/web
-```
-
-Open the routes above at `http://127.0.0.1:8000/`. For the decision in the film, run `node scripts/billy-balance-gate.mjs --arm candidate` from the capture checkout. To replay Switchyard, pack Frontier Kit, install its tarball in the standalone example and run `npm test` there. The test checks both rules on the holdout and a damaged input. [Installation and commands](../../examples/frontier-kit-consumer/README.md)
-
-The master is 1280 × 720 H.264 at 25 fps, with 2,458 frames, stereo AAC, 13 chapters and a selectable English subtitle track. The Pages build copies this file to `/showdown-trailer.mp4`. [Film master](../media/showdown-trailer.mp4)

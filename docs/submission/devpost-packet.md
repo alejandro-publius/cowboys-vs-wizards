@@ -1,6 +1,6 @@
 # Kiroween submission packet: Showdown
 
-Draft for Alex’s review. The pitch and Built With tags below are ready to paste into Devpost. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Judge walkthrough](../JUDGE-GUIDE.md) · [Watch the 1:38 demo with captions](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/) · [Demo transcript and captions](judge-demo-narration.md)
+Draft for Alex’s review. The pitch and Built With tags below are ready to paste into Devpost. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Judge walkthrough](../JUDGE-GUIDE.md) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Demo transcript and captions](judge-demo-narration.md)
 
 ## Pitch
 
@@ -18,7 +18,7 @@ In Showdown, your Outrider can shoot the Skeleton blocking the road or ride past
 | Technological implementation | Follow one [recorded Kiro review](../evidence/kiro-contest-run.md#balance-run) from a proposed card edit to a reviewer’s decision. The [paired-seed audit](../evidence/billy-seat-audit/README.md) lets another developer repeat the larger experiment. |
 | Design | The same Dragon appears as a bounty poster, an opponent and an earned deck card. [See the hunt and deck on real screens](../../README.md#from-a-wanted-poster-to-your-deck). |
 | Innovation / idea | Take the Ranger’s turn in a recorded Dragon hunt. Try a different target and see how the choice changes the fight. [Play the turn](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5). |
-| Presentation | The 1:38 film shows Billy’s two shots, a turn-nine decision, a repeated Poker hand and a biased Switchyard rule the kit rejects. [Watch the captioned film](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/) · [Read the captions and scene timings](judge-demo-narration.md) |
+| Presentation | The live demo includes Billy’s paired replay, the turn-nine decision and a repeatable Poker hand. [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Judge walkthrough](../JUDGE-GUIDE.md) |
 
 ## Built With
 
@@ -63,7 +63,7 @@ The two replays match for the first 29 events. The balance tests used level-2 bo
 | Bot | The balance results in the table above. Earlier, Night Watch's scheduled Crew run on November 20 played 2,000 bot games: the first player won 57.1% and the Cowboys 59.4%. | [Seat audit](../evidence/billy-seat-audit/README.md) · [Scheduled run receipt](../evidence/night-shift/crew-scheduled-2026-11-20.json) |
 | Native Kiro | See [How Kiro was used](#how-kiro-was-used-on-showdown). | |
 
-The 1:38.32 film opens on the illustrated frontier, replays Billy’s proposed change, and ends with Boot Hill Poker and a held-out Switchyard Draft result. [Transcript, captions and footage sources](judge-demo-narration.md)
+[Live walkthrough](../JUDGE-GUIDE.md) · [Narration and shot list](judge-demo-narration.md)
 
 ## Project
 
@@ -135,7 +135,7 @@ Official rules: https://kiroween.devpost.com/rules. Deadlines: credit requests b
 - Source: https://github.com/alejandro-publius/cowboys-vs-wizards
 - Judge guide: https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/docs/JUDGE-GUIDE.md
 - Crew app: https://github.com/alejandro-publius/cowboys-vs-wizards-night-watch
-- Demo video (public YouTube, under three minutes) **OWNER, PENDING.** The 1:38.32 illustrated demo includes English narration and captions. The captioned cut is already on GitHub Pages. Alex reviews the cut and asset credits before posting it to YouTube. [Play the captioned cut](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/) [Transcript and caption file](judge-demo-narration.md) The [official rules](https://kiroween.devpost.com/rules) specify permission for third-party material in the video.
+- Demo video (public YouTube, under three minutes) **OWNER, PENDING.** Review the current visuals and asset credits before posting to YouTube. [Transcript and caption file](judge-demo-narration.md) The [official rules](https://kiroween.devpost.com/rules) specify permission for third-party material in the video.
 - Third-party blog: **OWNER, PENDING.**
 
 ## Required form fields and owner inputs still open

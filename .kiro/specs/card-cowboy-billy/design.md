@@ -31,4 +31,4 @@ Billy has no keyword; keyword clauses would be vacuous and are not listed.
 
 ## Art
 
-Paintings `assets/cards/illustrated/cowboy-billy.webp`, `assets/cards/billy-card.webp`, `assets/cards/billy-storybook.webp`, `assets/cards/billy.webp`. Billy is one of the six troops with a model (art-direction test in `prototypes/showdown/rules.test.js`). This spec changes no art.
+Card illustrations and layout are documented in `assets/cards/SCROLL-ART.md`. This spec changes no art.

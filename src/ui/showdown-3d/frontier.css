@@ -66,7 +66,7 @@
   background:
     linear-gradient(90deg, #15202ff5, #15202f85 68%, #15202f77),
     linear-gradient(0deg, #15202f 8%, transparent 90%),
-    var(--camp-landscape, var(--frontier-boot-hill)) center 29% / cover no-repeat;
+    var(--frontier-atlas) center 32% / cover no-repeat;
   max-width: none;
   min-height: 100svh;
 }
@@ -202,8 +202,7 @@
   opacity: 1;
   color: #fff4dc;
   text-shadow: 0 1px 2px #131820;
-  background: linear-gradient(0deg, #161823 0%, #171922e6 19%, transparent 63%),
-    var(--camp-landscape) center / cover;
+  background: linear-gradient(0deg, #161823 0%, #171922e6 19%, #5b3a415c 100%), #41313a;
   image-rendering: pixelated;
 }
 #camp-trail strong { font: 700 clamp(1rem, 1.5vw, 1.45rem)/1.1 var(--frontier-display); }
@@ -280,10 +279,10 @@
 
 /* Give the review pages a reading surface inside the same world as their duels. */
 body:has(#replay-room:not([hidden])) {
-  background: linear-gradient(#172037be, #151a28bb), var(--frontier-hexed-mile) center / cover fixed;
+  background: linear-gradient(#172037be, #151a28bb), #24283b;
 }
 body:has(#wizard-lesson:not([hidden])) {
-  background: linear-gradient(#192031d9, #191d2ad9), var(--frontier-bone-fence) center / cover fixed;
+  background: linear-gradient(#192031d9, #191d2ad9), #262436;
 }
 
 /* Match Camp's navigation to the title and picker while keeping its landscape and paper rooms. */

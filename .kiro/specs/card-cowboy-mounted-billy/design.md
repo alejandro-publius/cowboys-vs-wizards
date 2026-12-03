@@ -26,4 +26,4 @@ Author: Kiro (native Kiro CLI). Describes the current data path and runtime beha
 
 ## Art
 
-Paintings `assets/cards/illustrated/cowboy-mounted-billy.webp` and `assets/cards/mounted-billy-card.webp`; it has a model (art-direction test). This spec changes no art.
+Card illustrations and layout are documented in `assets/cards/SCROLL-ART.md`. This spec changes no art.

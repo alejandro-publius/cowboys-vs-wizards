@@ -8,22 +8,3 @@ export const SCENE_FRAMES = {
   refusal: 240,
   audit: 270,
 };
-
-export const TITLE_FRAMES = 90;
-
-export const TIMELINE = [
-  { scene: "opening" },
-  { title: "RIDE OR\nFIGHT", art: "cards/illustrated/cowboy-outrider.webp" },
-  { scene: "outrider" },
-  { title: "PLAY YOUR\nHAND", art: "cards/illustrated/wizard-hellfire.webp" },
-  { scene: "book" },
-  { scene: "forge" },
-  { title: "BOOT HILL\nPOKER", art: "scenes/showdown-storybook.webp" },
-  { scene: "poker" },
-  { title: "KIRO'S\nNIGHT SHIFT", art: "cards/illustrated/wizard-wizard.webp" },
-  { scene: "journal" },
-  { title: "SHERIFF\nSAYS NO", art: "cards/sheriff-storybook.webp" },
-  { scene: "refusal" },
-  { title: "100,000\nDUELS AUDITED", art: "cards/billy-storybook.webp" },
-  { scene: "audit" },
-];

@@ -1,9 +1,10 @@
 import * as T from "three";
+import printRows from "../../../assets/cards/scroll-art.json" with {type: "json"};
 import { TYPES, typeOf } from "../../game/showdown/cards.js";
 import { zone } from "./layout.js";
 
 const atlas = typeof __CVW_DIORAMA_ATLAS__ === "undefined" ? "" : __CVW_DIORAMA_ATLAS__;
-const ids = Object.keys(TYPES);
+const ids = printRows.flat();
 const textures = new Map();
 const makeSurface = () => {
   const canvas = document.createElement("canvas");
@@ -65,10 +66,12 @@ function faceTexture(key) {
       ctx.imageSmoothingEnabled = false;
       const cellWidth = art.naturalWidth / 6;
       const cellHeight = art.naturalHeight / 6;
-      const cropHeight = cellWidth * 152 / 160;
+      const scale = Math.min(160 / cellWidth, 152 / cellHeight);
+      const width = cellWidth * scale;
+      const height = cellHeight * scale;
       const left = (index % 6) * cellWidth;
-      const top = Math.floor(index / 6) * cellHeight + (cellHeight - cropHeight) / 2;
-      ctx.drawImage(art, left, top, cellWidth, cropHeight, 10, 43, 160, 152);
+      const top = Math.floor(index / 6) * cellHeight;
+      ctx.drawImage(art, left, top, cellWidth, cellHeight, (180 - width) / 2, 43 + (152 - height) / 2, width, height);
     }
     ctx.strokeStyle = cowboy ? "#d9ad75" : "#c7afd9";
     ctx.lineWidth = 2;

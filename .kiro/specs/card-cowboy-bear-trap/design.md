@@ -39,4 +39,4 @@ The Hexed Mile lesson ("A face-down card is a trap") teaches the Wizard Hex, the
 
 ## Art
 
-Painting `assets/cards/illustrated/cowboy-bear-trap.webp`; brief `LOOK["cowboy-bear-trap"]`. This spec changes no art.
+Card illustrations and layout are documented in `assets/cards/SCROLL-ART.md`. Brief `LOOK["cowboy-bear-trap"]`. This spec changes no art.

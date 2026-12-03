@@ -58,4 +58,4 @@ A ride-past is an attack but not a fight (RULEBOOK section 13). No troop loses o
 
 ## Art
 
-Painting: `assets/cards/illustrated/cowboy-outrider.webp`. Brief: `LOOK["cowboy-outrider"]` in `prototypes/showdown/art.js` ("A lighter, faster shape than Mounted Billy"). This spec changes no art.
+Card illustrations and layout are documented in `assets/cards/SCROLL-ART.md`. Brief: `LOOK["cowboy-outrider"]` in `prototypes/showdown/art.js` ("A lighter, faster shape than Mounted Billy"). This spec changes no art.

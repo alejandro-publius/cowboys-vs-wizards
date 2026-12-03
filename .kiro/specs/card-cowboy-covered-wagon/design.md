@@ -24,4 +24,4 @@ Author: Kiro (native Kiro CLI). Describes the current data path and runtime beha
 
 ## Art
 
-Painting `assets/cards/illustrated/cowboy-covered-wagon.webp`; brief `LOOK["cowboy-covered-wagon"]` ("it fills the picture from edge to edge like a wall"). This spec changes no art.
+Card illustrations and layout are documented in `assets/cards/SCROLL-ART.md`. Brief `LOOK["cowboy-covered-wagon"]` ("it fills the picture from edge to edge like a wall"). This spec changes no art.

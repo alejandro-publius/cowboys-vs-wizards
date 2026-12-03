@@ -10,7 +10,7 @@ A haunted Western card duel you can play in your browser. Break the Wizard Base 
 
 <a id="play-showdown"></a>
 
-**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Watch the 1:38 retro demo](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/) · [Watch One Point (0:21)](https://alejandro-publius.github.io/cowboys-vs-wizards/docs/submission/one-point/) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
+**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
 
 ## One kit, two games
 
@@ -30,13 +30,6 @@ Eight independent Kiro sessions used the packaged API guide to write small game 
 ## Pick a fight
 
 On a fresh save, **Play** takes you straight to the Outrider’s decision. Select the rider, then choose the Skeleton to fight or the Wizard Base to ride past. Replay the turn to see what the other choice costs. **Modes** opens Campaign and Even Fight. During a duel, select another ready troop to move the brass spur to it. Turn on **Music** for the battlefield score or **Sound** for attack cues. Boot Hill and Imp Hollow have alternate arrangements for rematches. [Soundtrack credits](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/8a606f222aa09d5dfebbd402bfc017423c5e9ce8/assets/audio/battlefields/CREDITS.txt)
-
-<a href="https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e">
-  <picture>
-    <source media="(max-width: 640px)" srcset="docs/media/showdown-scroll-phone.webp">
-    <img src="docs/media/showdown-journal-battle.webp" alt="The selected Outrider on Bone Fence. The Skeleton is marked Fight and the Wizard Base is marked Ride past.">
-  </picture>
-</a>
 
 | Start here | What you can play |
 | --- | --- |
@@ -67,7 +60,7 @@ All 30 cards have illustrated parchment faces drawn in the style of Update Arcs 
 
 [![The Cowboy shelf of the Character Book with the Captured Wraith’s starred hat and brass lantern on its parchment card.](docs/media/showdown-scroll-field-guide.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1)
 
-[Open the Character Book](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1) · [See all 30 cards](docs/media/showdown-scroll-collection.webp) · [Compare the Character Book before and after](docs/media/showdown-character-book-before-after.webp)
+[Open the Character Book](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1) · [See all 30 cards](docs/media/showdown-scroll-collection.webp)
 
 ## From a Wanted poster to your deck
 
@@ -76,13 +69,6 @@ Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After y
 [![The Wanted board after five wins per boss. The Dragon wears a gold harness and the Wraith carries a brass lantern.](docs/media/showdown-wanted-captured.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
 
 [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5)
-
-<details>
-<summary>See the six Trail battlefields</summary>
-
-![Boot Hill, Raven Roost, Bone Fence, Imp Hollow, Hexed Mile, and Dragon’s Roost, captured during play.](docs/media/six-trail-battlefields.webp)
-
-</details>
 
 <a id="how-kiro-reviews-a-card-change"></a>
 <a id="inside-the-night-shift"></a>
@@ -107,8 +93,6 @@ Kiro’s Cautious Sheriff and Reckless Wizard each wrote a playbook. The referee
 [Full-size animated map](docs/media/frontier-workflow-map.svg) · [Expanded diagram](docs/media/frontier-night-shift.svg) · [Workflow evidence](docs/evidence/frontier-workflows.md)
 
 At the Saloon, fire Billy’s **current two-damage shot** and watch Bone Wall fall. Fire **Kiro’s proposed one-damage shot** on the same deal and Bone Wall survives with one orb. Take over on turn nine and choose whether to attack the Headless Horseman or take cover.
-
-[![The in-game Billy table after taking cover. The replay reports a Cowboy win on turn 21.](docs/media/showdown-readme-billy.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review)
 
 [Play the recorded review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [See both outcomes and replay seeds](docs/evidence/billy-replay.md)
 
@@ -173,4 +157,4 @@ The seeded engine decides legal moves, damage, and rewards. The session manages 
 
 ### Assets and attribution
 
-Michael Alexander’s MEK Sans sets the pixel lettering in the title and Attacks gallery. The December 1 title capture shows the first-play menu. The December 2 Outrider captures show the brass corners around the Skeleton and the mint oval around the Wizard Base. The Attacks capture comes from staged build `b717ad7`. The Billy still comes from the [December 1 film](docs/submission/showdown-trailer.md). The Dragon walkthrough combines approved project artwork. [Font and CC0 license](assets/fonts/mek-sans/README.md) · [Title and Modes](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/277) · [Card art and Outrider captures](docs/evidence/showdown-journal-cards.md) · [Build credits](docs/kiro-build-log.md) · [Title art provenance](assets/menu/README.md) · [License](LICENSE)
+Michael Alexander’s MEK Sans sets the pixel lettering in the title and Attacks gallery. The December 1 title capture shows the first-play menu. The Attacks capture comes from staged build `b717ad7`. The Wanted screenshot shows the captured portraits. [Font and CC0 license](assets/fonts/mek-sans/README.md) · [Title and Modes](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/277) · [Card art and Outrider captures](docs/evidence/showdown-journal-cards.md) · [Build credits](docs/kiro-build-log.md) · [Title art provenance](assets/menu/README.md) · [License](LICENSE)

@@ -2,7 +2,7 @@
 
 **Cowboys vs. Wizards: Showdown — Frontier Kit for Solo Card Designers**
 
-Runtime **1:38.32**. [Watch the film](../media/showdown-trailer.mp4) · [English captions](night-shift-demo.en.srt) · [Scene timings and capture commands](showdown-trailer.md)
+[Live walkthrough](../JUDGE-GUIDE.md) · [English transcript](night-shift-demo.en.srt) · [Scene timings](showdown-trailer.md)
 
 ## YouTube description
 

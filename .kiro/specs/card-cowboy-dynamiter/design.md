@@ -60,4 +60,4 @@ The Imp Hollow lesson teaches that an Imp strikes on arrival. Against an Imp (3 
 
 ## Art
 
-Painting: `assets/cards/illustrated/cowboy-dynamiter.webp`. Brief: `LOOK["cowboy-dynamiter"]` in `prototypes/showdown/art.js` ("the burning fuse is the whole story"). The Jack-o'-Lantern brief calls itself the Dynamiter's mirror. No 3D model is listed for it. This spec changes no art.
+Card illustrations and layout are documented in `assets/cards/SCROLL-ART.md`. Brief: `LOOK["cowboy-dynamiter"]` in `prototypes/showdown/art.js` ("the burning fuse is the whole story"). The Jack-o'-Lantern brief calls itself the Dynamiter's mirror. No 3D model is listed for it. This spec changes no art.

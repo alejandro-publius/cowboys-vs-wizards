@@ -1,5 +1,5 @@
 const site = "https://alejandro-publius.github.io/cowboys-vs-wizards/";
-const board = "https://raw.githubusercontent.com/alejandro-publius/cowboys-vs-wizards/e83a4aba084d2138cb09c6dc80596b9bb7da1841/docs/evidence/showdown-bone-fence-094af9b.png";
+const artwork = new URL("showdown-preview.webp", site).href;
 
 // Build-time HTML for crawlers that do not run the game. /3d/ serves the same bytes as the root.
 export function pagePreview(path, title, description) {
@@ -11,7 +11,7 @@ export function pagePreview(path, title, description) {
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${board}">
-  <meta property="og:image:alt" content="The Cowboy Outrider faces a Skeleton at the Bone Fence.">
+  <meta property="og:image" content="${artwork}">
+  <meta property="og:image:alt" content="The illustrated Showdown title with the Cowboy and Wizard facing off.">
   <meta name="twitter:card" content="summary_large_image">`;
 }

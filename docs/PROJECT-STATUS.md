@@ -4,7 +4,7 @@
 
 For the commit and HTML checksum currently served to players, open the [live deployment manifest](https://alejandro-publius.github.io/cowboys-vs-wizards/build.json). The [Pages workflow](../.github/workflows/pages.yml) verifies them after deployment.
 
-On December 2, Camp gained shareable same-seed challenges, the Character Book gained 19 full-body troop sprites, and Frontier Kit became available as an offline download. The balance report now separates a rule change from a change in opponents or maps. [Leaderboard](evidence/showdown-camp-leaderboard.md) · [Character Book](evidence/character-book-sprites.md) · [Offline starter](../examples/frontier-kit-consumer/README.md) · [Field comparison](evidence/kiro-field-mix.md)
+On December 2, Camp gained shareable same-seed challenges, the Character Book gained illustrated troop portraits, and Frontier Kit became available as an offline download. The balance report now separates a rule change from a change in opponents or maps. [Leaderboard](evidence/showdown-camp-leaderboard.md) · [Character Book](evidence/character-book-sprites.md) · [Offline starter](../examples/frontier-kit-consumer/README.md) · [Field comparison](evidence/kiro-field-mix.md)
 
 On a fresh career, **Play** opens **Ride or Fight?** Choose the Skeleton or Wizard Base, replay the shot, or continue to Boot Hill. **Modes** opens Campaign and Even Fight. Once your Trail advances, **Play** opens the mode picker. **Attacks → Update Arcs** previews the planned rosters and battlefields. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Arc gallery](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) · [Character book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play)
 
@@ -28,7 +28,7 @@ The beginner Wizard now chooses from its own seat’s view. Swapping two hidden 
 
 On the published build, native desktop Safari rendered the illustrated board and played through the Wizard’s turn. Physical phone input and readability still need a device check. [Safari results](evidence/human-device-check.md)
 
-The 1:38 film shows Billy’s replay, Poker and the held-out Switchyard Draft result. The public player offers English captions. The submission packet identifies **Skeleton Crew**, with Showdown and Boot Hill Poker as the two applications. The final public YouTube URL, contributor credits, first-time player observations and a physical phone session are still outstanding. [Submission checklist](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/38) · [Submission packet](submission/devpost-packet.md) · [Two-game evidence](evidence/frontier-kit-two-games.md) · [Watch the film](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/)
+The submission packet identifies **Skeleton Crew**, with Showdown and Boot Hill Poker as the two applications. The final public YouTube URL, contributor credits, first-time player observations and a physical phone session are still outstanding. [Submission checklist](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/38) · [Submission packet](submission/devpost-packet.md) · [Two-game evidence](evidence/frontier-kit-two-games.md) · [Watch the film](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/)
 
 ## November 23, 2026 integration
 
@@ -67,7 +67,7 @@ The 1:38 film shows Billy’s replay, Poker and the held-out Switchyard Draft re
 
 ### Proposals recorded on November 16
 
-1. **New-player clarity / public demo.** Run the blank [playtest protocol](submission/judge-demo-script.md#three-first-time-players) with a real first-time player and review the [current narrated film](media/showdown-trailer.mp4) for submission. The final YouTube upload is pending.
+1. **New-player clarity / public demo.** Run the blank [playtest protocol](submission/judge-demo-script.md#three-first-time-players) with a real first-time player and review the [live judge walkthrough](JUDGE-GUIDE.md) for submission. The final YouTube upload is pending.
 2. **Fire-reaction acting.** [Retired lane prototype #10](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/10) preserves the procedural Firebolt experiment. The team closed it after retiring the lane game.
 3. **Additional readable spell moments.** Use [Small Magic](https://patch.gg/play/blendi/small-magic) as a presentation reference. Choose one spell and agree on its visual direction with the user. Set rules, costs, targeting and acceptance tests before adding card mechanics. Connect the chosen effect to existing events where possible.
 4. **Art known limitations.** The Sheriff has a fused open gun hand and no holster on its original mesh; [measured integration note](evidence/fable-sheriff-integration.md). The selected Dragon wing root has known distortion under some frames; attempted smoothing made the silhouette worse, so the released rig was retained. [Comparison](evidence/dragon-wing-root-skinning.md).

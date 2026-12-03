@@ -43,13 +43,11 @@ reflection across its artwork. Captured Dragon catches the strongest light along
 the edges of its painting, leaving the face and wings legible. Reduced motion gives the card a static finish. The title painting's
 bullet sparks and crystal glint share a six-second loop.
 
-[Captured Dragon foil comparison](../../../docs/media/showdown-card-foil.webp) ·
-[Captured Wraith](../../../docs/media/showdown-captured-wraith.webp) ·
-[Cards in a duel](../../../docs/media/showdown-painted-hand.webp) ·
+[Parchment card gallery](../../../docs/media/showdown-scroll-collection.webp) ·
+[Cards in a duel](../../../docs/media/showdown-journal-battle.webp) ·
 [Title loop](../../../docs/media/showdown-title-loop.webp)
 
-In **Card gallery**, select a troop to watch its attack, or select
-**Watch all troops** to play the roster in order. Ride and Last Stand have
+In **Card gallery**, select a troop and choose **Attack** to replay its move. Ride and Last Stand have
 separate examples. Bone Wall demonstrates Guard. These use isolated
 Showdown fixtures and the same playback as a match. The reduced-motion
 setting shows the resolved board and event text.
@@ -103,6 +101,6 @@ also stages an area replay.
 
 ### Trail scenery
 
-Boot Hill uses the crossing in `crossing-district.js` and the other five Trail sets use the profiles in `battlefields.js` and the miniatures in `trail-districts.js`. All six are built from the game's Three.js geometry. The six `assets/scenes/trail-*.webp` illustrations in Camp are orthographic captures of those sets using the game's pixel renderer. The builder and Saloon use a capture of the existing Night Shift stage. These captures have no external art source.
+Boot Hill uses the crossing in `crossing-district.js` and the other five Trail sets use the profiles in `battlefields.js` and the miniatures in `trail-districts.js`. All six are built from the game's Three.js geometry. Camp uses the illustrated Frontier Atlas. The builder and Saloon use a capture of the existing Night Shift stage. These captures have no external art source.
 
 To check a stop without advancing the Trail, open the illustrated build with `?even-fight=1&battlefield=dragons-roost&seed=0`. Any of the six Trail IDs works.

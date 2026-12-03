@@ -1,8 +1,6 @@
 # Cowboys vs. Wizards — quick judge review
 
-[Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Watch the retro demo · 1:38](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/) · [Narration, timestamps and English captions](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
-
-Watch the 21-second spot in landscape or portrait and open its production prompt PDF from the player. [Watch One Point](https://alejandro-publius.github.io/cowboys-vs-wizards/docs/submission/one-point/)
+[Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Narration, timestamps and English captions](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
 
 ## Try the two Skeleton Crew applications
 
@@ -83,7 +81,7 @@ The [Kiro brag sheet](submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-up
 
 ## Submission status
 
-The 1:38 film shows Billy’s two shots, Boot Hill Poker and Switchyard Draft. Select **English** in the player for captions. The public YouTube URL, completed Devpost submission and documented first-time player observations remain open. [Narration and captions](submission/judge-demo-narration.md) · [Submission checklist](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/38) · [Watch the film](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/)
+The public YouTube URL, completed Devpost submission and documented first-time player observations remain open. [Narration and captions](submission/judge-demo-narration.md) · [Submission checklist](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/38)
 
 ## Archive
 
