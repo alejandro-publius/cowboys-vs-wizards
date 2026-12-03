@@ -10,9 +10,9 @@ From the repository root, start the browser version with `npm run dev` and open 
 node experiments/boot-hill-poker/cli.mjs --seed 17
 ```
 
-Keys (both front ends): `1`-`5` mark or unmark a card to toss, `Enter` (or `D`)
-draws, `R` replays the same seed, `N` deals a new hand from a derived seed with
-the other seat drawing first, `Q` hangs up.
+Use `1`–`5` to mark cards and `D` to draw. In the browser, Enter or Space activates
+the focused button. Enter also draws when no button has focus and in the terminal.
+`R` replays the seed, `N` deals a new hand with the other seat drawing first, and `Q` hangs up.
 
 ## Rules
 

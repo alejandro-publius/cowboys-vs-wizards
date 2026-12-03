@@ -69,7 +69,7 @@ export function renderScreen(view, { notice = '', hungUp = false } = {}) {
     line(['alert', `${INDENT}NO CARRIER`]);
     blank();
     line(['text', `${INDENT}The line to Boot Hill went quiet.`]);
-    line(['key', `${INDENT}Press any key to redial.`]);
+    line(['key', `${INDENT}Press Enter to redial.`]);
     return lines;
   }
 
@@ -144,7 +144,7 @@ export function renderScreen(view, { notice = '', hungUp = false } = {}) {
   rule();
 
   if (view.canAct) {
-    line(['key', `${INDENT}[1-5]`], ['text', ' toss/hold a card    '], ['key', '[ENTER]'], ['text', ' draw']);
+    line(['key', `${INDENT}[1-5]`], ['text', ' toss/hold a card    '], ['key', '[D]'], ['text', ' draw']);
   }
   line(
     ['key', `${INDENT}[R]`], ['text', ' replay this deal    '],

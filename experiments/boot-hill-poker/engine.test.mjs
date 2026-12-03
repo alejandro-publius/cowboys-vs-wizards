@@ -190,7 +190,9 @@ test('shared keyboard controls play a full hand', () => {
   session = applyKey(session, '2');
   assert.deepEqual(session.state.marked.cowboy, [1]);
   assert.match(session.notice, /TOSS/);
-  session = applyKey(session, 'Enter');
+  assert.match(toText(renderScreen(viewState(session.state), session)), /\[D\]\s+draw/);
+  assert.deepEqual(applyKey(session, 'd'), applyKey(session, 'Enter'));
+  session = applyKey(session, 'd');
   assert.equal(session.state.phase, 'showdown');
   assert.match(session.notice, /toss 1/);
   session = applyKey(session, '3');
@@ -199,6 +201,8 @@ test('shared keyboard controls play a full hand', () => {
   assert.equal(session.state.phase, 'draw');
   session = applyKey(session, 'q');
   assert.equal(session.hungUp, true);
+  assert.match(toText(renderScreen(viewState(session.state), session)), /Press Enter to redial/);
+  assert.equal(applyKey(session, 'Enter').hungUp, false);
 });
 
 test('terminal plays a piped hand and hangs up on q', () => {
