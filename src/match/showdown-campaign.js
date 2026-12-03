@@ -51,15 +51,21 @@ export function createCampaign(storage, {deferImport = false} = {}) {
     inherited = joinInherited(storage, laneCapturedCards(storage));
   };
   if (!deferImport) enter();
-  const refresh = () => {
-    const current = campaignText(storage);
-    if (current !== undefined && current !== (stored ?? null)) {
-      stored = current;
-      progress = loadCampaign(storage, current);
+  const readSnapshot = () => {
+    const text = campaignText(storage);
+    const changed = text !== undefined && text !== (stored ?? null);
+    return {text, changed, progress: changed ? loadCampaign(storage, text) : progress};
+  };
+  const refresh = (displayed) => {
+    const snapshot = readSnapshot();
+    if (snapshot.changed) {
+      stored = snapshot.text;
+      progress = snapshot.progress;
       saved = true;
-      throw new CampaignChanged();
     }
-    return current;
+    // A challenge may already show this newer career. Other Camp writes still skip any external change.
+    if (displayed ? displayed.text !== snapshot.text : snapshot.changed) throw new CampaignChanged();
+    return snapshot.text;
   };
   // saveCampaign returns {ok} and never throws. Storage can be blocked or full: play on with the
   // progress in memory, and the Camp says so.
@@ -72,6 +78,7 @@ export function createCampaign(storage, {deferImport = false} = {}) {
   return {
     // The first Camp entry: imports the lane keepsakes (once) and, for a deferred campaign, reloads the career.
     enter,
+    readSnapshot,
     refresh,
     progress: () => progress,
     saved: () => saved && inherited.saved,

@@ -1,3 +1,4 @@
+import {SAVE_KEY} from "../game/showdown/campaign-store.js";
 import {leaderboard} from "../game/showdown/leaderboard.js";
 import {PAGE_BUILD, PLAYTEST_KEY} from "../match/showdown-playtest.js";
 import {bestChallenge, challengeLink, challengeProblem, personalChallengeBest, readChallenge} from "../match/showdown-leaderboard-challenge.js";
@@ -45,6 +46,7 @@ export function mountLeaderboard(board, playtest, {campaign, writeCamp, onDuel})
   const play = board.querySelector("[data-play-challenge]");
   let challengeAddress;
   let challenge;
+  let displayedCareer;
   let groups = [];
   let expanded = false;
 
@@ -91,7 +93,8 @@ export function mountLeaderboard(board, playtest, {campaign, writeCamp, onDuel})
       board.querySelector("[data-challenge-comparison]").textContent = best === null
         ? "Your board has no win for this encounter, build and seed yet."
         : `Your best on this seed is ${best} ${best === 1 ? "turn" : "turns"}.`;
-      const problem = challengeProblem(challenge, PAGE_BUILD, campaign.progress());
+      displayedCareer = campaign.readSnapshot();
+      const problem = challengeProblem(challenge, PAGE_BUILD, displayedCareer.progress);
       startNote.textContent = problem ?? "";
       startNote.hidden = !problem;
       play.hidden = Boolean(problem);
@@ -121,7 +124,7 @@ export function mountLeaderboard(board, playtest, {campaign, writeCamp, onDuel})
   play.addEventListener("click", () => writeCamp(() => {
     if (!play.getClientRects().length) return; // the Camp was left while another tab held the save
     if (!challenge || window.location.href !== challengeAddress) return refresh();
-    campaign.refresh();
+    campaign.refresh(displayedCareer);
     if (challengeProblem(challenge, PAGE_BUILD, campaign.progress()) === null) return onDuel(challenge.duel, {});
     refresh();
     startNote.focus();
@@ -129,7 +132,7 @@ export function mountLeaderboard(board, playtest, {campaign, writeCamp, onDuel})
   window.addEventListener("hashchange", refresh);
   board.addEventListener("toggle", () => { if (board.open) refresh(); });
   window.addEventListener("storage", event => {
-    if (board.open && (event.key === PLAYTEST_KEY || event.key === null)) refresh();
+    if (board.open && (event.key === PLAYTEST_KEY || event.key === SAVE_KEY || event.key === null)) refresh();
   });
   return refresh;
 }

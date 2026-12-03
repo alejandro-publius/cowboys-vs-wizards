@@ -139,3 +139,25 @@ test("a board drawn before another tab moved the career on is refused when its b
   assert.throws(() => board.refresh(), CampaignChanged);
   assert.equal(challengeProblem(challenge, BUILD, board.progress()), "Boot Hill is already won. This save is at Raven Roost.");
 });
+
+test("a challenge can use a newly unlocked career it displayed while later changes still skip the click", () => {
+  const storage = memoryStorage();
+  const board = createCampaign(storage), other = createCampaign(storage);
+  const raven = shared("trail", "Raven Roost");
+  const initial = board.readSnapshot();
+  assert.match(challengeProblem(raven, BUILD, initial.progress), /locked/);
+
+  other.settle(other.trailDuel(), true);
+  const reward = board.readSnapshot();
+  assert.match(challengeProblem(raven, BUILD, reward.progress), /reward/);
+  other.choose(other.progress().offer[0]);
+  const available = board.readSnapshot();
+  assert.equal(challengeProblem(raven, BUILD, available.progress), null);
+  assert.equal(board.trailDuel().name, "Boot Hill", "reading the board preserves the prior write guard");
+  assert.doesNotThrow(() => board.refresh(available));
+  assert.equal(board.trailDuel().name, "Raven Roost");
+
+  other.settle(other.trailDuel(), true);
+  assert.throws(() => board.refresh(available), CampaignChanged, "a newer, unseen change skips the start");
+  assert.match(challengeProblem(raven, BUILD, board.progress()), /already won/);
+});
