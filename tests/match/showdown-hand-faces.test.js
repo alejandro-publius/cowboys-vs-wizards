@@ -86,6 +86,8 @@ test("printed cards keep their paintings and the hand uses the corresponding tro
       assert.equal(hand.dataset.cardType, type);
       const move = ATTACK_MOVES.findIndex(entry => type === "wizard-golden-ward" ? entry.id === "ward" : entry.cardId === type);
       if (card.kind === "troop") {
+        const scene = handArt.querySelector(".ag-arc-image");
+        assert.ok(scene?.style["--arc-art-origin"] && scene.style["--arc-art-scale"], `${type} has a cropped Arc landscape`);
         const y = spriteRows.findIndex(row => row.includes(type));
         const x = spriteRows[y].indexOf(type);
         const sprite = handArt.querySelector(".book-troop-sprite");
@@ -93,6 +95,7 @@ test("printed cards keep their paintings and the hand uses the corresponding tro
         assert.equal(sprite.style.backgroundPosition, `${x * 25}% ${y * 100 / 3}%`, type);
         assert.equal(sprite.style["--book-sprite-size"], "500% 400%");
       } else if (move >= 0) {
+        assert.equal(handArt.querySelector(".ag-arc-image"), undefined, `${type} keeps the journal effect clear`);
         const sprite = handArt.querySelector(".ag-sprite");
         assert.equal(handArt.dataset.handArt, card.kind);
         assert.equal(sprite.style["--ag-x"], `${move % 6 * 20}%`, type);

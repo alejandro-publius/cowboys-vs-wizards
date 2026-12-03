@@ -353,8 +353,6 @@
   --ink: #604431;
 }
 .sd-diorama #sd-hand .sd-card {
-  transform: translateY(var(--lift, 0px)) rotate(var(--fan, 0deg));
-  transform-origin: 50% 94%;
   transition:
     transform 140ms ease-out,
     filter 140ms ease-out;

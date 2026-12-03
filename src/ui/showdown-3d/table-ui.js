@@ -2,6 +2,7 @@ import { EFFECTS, KEYWORDS, RARITY, TYPES, typeOf, tributes } from "../../game/s
 import { portrait as cardArtwork } from "./gallery.js";
 import { bindAttackForecasts } from "./attack-forecasts.js";
 import { handSprite } from "./card-sprites.js";
+import { arcLandscape } from "./update-arcs.js";
 
 import { FRAMES } from "../card-frames.js";
 
@@ -87,6 +88,12 @@ export function paintedFace(type, details = false, inHand = false) {
     const sprite = handSprite(type);
     if (sprite) {
       artwork.dataset.handArt = card.kind;
+      if (card.kind === "troop") {
+        // Use the gallery's original scene crops as scenery behind the same actor shown in the book.
+        const setting = card.tag === "Undead" ? "veiled-coast" :
+          card.side === "cowboy" ? "sundown-mesa" : "frostcrown-divide";
+        artwork.append(arcLandscape(setting));
+      }
       artwork.append(sprite);
     }
   }
@@ -274,11 +281,6 @@ export function bindTableUI(root) {
       if (!root.classList.contains("sd-diorama")) return;
       table.classList.toggle("table-resolved", ended);
       root.classList.toggle("table-resolved", ended);
-      handCards.forEach((button, i) => {
-        const fan = i - (handCards.length - 1) / 2;
-        button.style.setProperty("--fan", fan * 2.1 + "deg");
-        button.style.setProperty("--lift", Math.abs(fan) * 3 + "px");
-      });
       const added = [...result.querySelectorAll(".sd-good")].find((line) =>
         line.textContent.startsWith("Added "),
       );

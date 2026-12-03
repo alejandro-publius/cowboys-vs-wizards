@@ -39,6 +39,10 @@ function optionalArtwork(crop) {
   return crop ? [artwork(crop)] : [];
 }
 
+export function arcLandscape(id) {
+  return artwork(landscapes[id]);
+}
+
 function dateFor(arc) {
   return arc.releaseDate ? releaseDate.format(new Date(`${arc.releaseDate}T00:00:00Z`)) : "Date TBA";
 }
