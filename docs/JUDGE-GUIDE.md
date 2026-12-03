@@ -15,6 +15,24 @@ Choose a starting seed in the [Balance Lab](https://alejandro-publius.github.io/
 
 A developer can install the kit and run the same checks on Switchyard Draft, a separate six-turn freight game. [Showdown source](../prototypes/showdown/) · [Poker source](../experiments/boot-hill-poker/) · [Standalone installation](../examples/frontier-kit-consumer/README.md)
 
+Download the [Frontier Kit package](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/frontier-kit.tgz) for your own game, or try the [Switchyard starter](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/switchyard-draft.tgz) with the kit already inside. With Node 22.18 or newer and npm, download both archives and their [checksums](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/SHA256SUMS) into an empty directory.
+
+```sh
+base=https://alejandro-publius.github.io/cowboys-vs-wizards/kit
+curl -fLO "$base/frontier-kit.tgz"
+curl -fLO "$base/switchyard-draft.tgz"
+curl -fLO "$base/SHA256SUMS"
+```
+
+Run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Once both archives report OK, install and run the three balance checks offline.
+
+```sh
+tar -xzf switchyard-draft.tgz
+cd switchyard-draft
+npm install --offline --ignore-scripts --no-audit --no-fund --no-package-lock
+npm test
+```
+
 ## Play the frontier
 
 From a fresh save, **Play** opens Ride or Fight. Attack the Skeleton or ride past it to hit the Wizard Base, then replay the decision or continue to Boot Hill. Choose **Modes** to open Campaign or Even Fight directly. [Play the Outrider turn](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e)
