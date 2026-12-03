@@ -40,7 +40,7 @@ export async function checkBookEntry(evaluate, id) {
       name: book.querySelector("h3").textContent,
       hash: await digest(sprite), cell: sprite.backgroundPosition,
       kind: face.dataset.scrollArt, paperHash: await digest(getComputedStyle(print)),
-      drawnWidth: parseFloat(actualSprite.width), drawnHeight: parseFloat(actualSprite.height),
+      drawnWidth: parseFloat(actualSprite.width), drawnHeight: parseFloat(actualSprite.height), windowWidth: face.getBoundingClientRect().width,
       samePainting: sprite.backgroundImage === thumb.backgroundImage && sprite.backgroundPosition === thumb.backgroundPosition,
       foil: finish.animationName, motion: matchMedia("(prefers-reduced-motion: no-preference)").matches,
       interceptsInput: finish.pointerEvents !== "none",
@@ -66,7 +66,7 @@ export async function checkBookEntry(evaluate, id) {
   assert.equal(entry.kind, card.kind);
   assert.equal(entry.paperHash, await paperHash, `${id} uses the parchment scroll`);
   assert.ok(entry.samePainting, `${id} index and scroll show the same illustration`);
-  assert.ok(entry.drawnWidth > 12 && Math.abs(entry.drawnWidth - entry.drawnHeight) < 1, `${id} retains its drawn proportions`);
+  assert.ok(entry.drawnWidth >= Math.min(38, entry.windowWidth / 4) && Math.abs(entry.drawnWidth - entry.drawnHeight) < 1, `${id} retains its drawn proportions`);
   if (card.kind === "troop") {
     assert.deepEqual(entry.stats, {Attack: card.attack, Orbs: card.health, Stars: card.stars, Tribute: tributes(id)});
     assert.deepEqual(entry.keywords, card.keys.map(key => KEYWORDS[key]), id);
@@ -90,6 +90,7 @@ async function checkPracticeFace({click, evaluate, wait}, id) {
     const art = face.querySelector('.sd-card-art');
     const book = getComputedStyle(document.querySelector('.book-hero .sd-card-art'));
     const sprite = getComputedStyle(art);
+    const notes = face.querySelector('.table-card-copy');
     const index = getComputedStyle(document.querySelector('.book-portrait[aria-pressed="true"] .sd-card-art'));
     const drawn = node => node.checkVisibility({opacityProperty: true, visibilityProperty: true}) &&
       node.getBoundingClientRect().height > 0;
@@ -98,13 +99,15 @@ async function checkPracticeFace({click, evaluate, wait}, id) {
       rule: face.querySelector('.table-card-rule')?.innerText,
       stats: Object.fromEntries([...face.querySelectorAll('[data-stat]')].filter(drawn)
         .map(stat => [stat.dataset.stat, stat.innerText.match(/[0-9]+/)?.[0]])),
-      visible: drawn(art) && parseFloat(getComputedStyle(art, "::before").width) > 8 && sprite.backgroundImage !== "none",
+      visible: drawn(art) && parseFloat(getComputedStyle(art, "::before").width) >= 20 && sprite.backgroundImage !== "none",
+      fits: notes.scrollWidth <= notes.clientWidth + 2,
       position: sprite.backgroundPosition, kind: art.dataset.scrollArt,
       samePainting: [index, book].every(view => view.backgroundImage === sprite.backgroundImage && view.backgroundPosition === sprite.backgroundPosition)
     };
   })()`);
   assert.equal(hand.printed, printed, `${id} keeps the book title, badges and stats in the hand`);
   assert.ok(hand.visible, `${id} has visible artwork in the hand`);
+  assert.ok(hand.fits, `${id} keeps its printed notes within the paper`);
   const tile = printRows.flat().indexOf(id);
   assert.ok(hand.samePainting, `${id} uses its indexed illustration in hand and book`);
   assert.equal(hand.position, `${tile % 6 * 20}% ${Math.floor(tile / 6) * 20}%`, id);
