@@ -121,6 +121,10 @@ byId("next").addEventListener("click", () => showMove(move + 1, true));
 byId("move").addEventListener("input", event => showMove(event.target.valueAsNumber, true));
 byId("jump").addEventListener("click", () => showMove(divergenceMove, true));
 byId("restore").addEventListener("click", () => {
+  if (!sample) {
+    location.assign(byId("replay-link").href);
+    return;
+  }
   fileRequest++;
   byId("import-error").textContent = "";
   select(sample, null, true);
@@ -173,6 +177,7 @@ async function openInspector(params) {
   } catch (error) {
     byId("source-name").textContent = "Replay unavailable";
     byId("import-error").textContent = error.message;
+    byId("restore").hidden = !params.has("deal");
   } finally {
     byId("pair-file").disabled = false;
   }

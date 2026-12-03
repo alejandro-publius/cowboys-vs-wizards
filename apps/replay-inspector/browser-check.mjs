@@ -160,6 +160,16 @@ export async function checkReplayInspector({open, evaluate, wait, send, press, t
   await wait("document.querySelector('#pending-file')?.hidden === false && window.showdownReplayComparison === null");
   await activateByKey("#restore");
   await wait(`location.hash === '#move=${move}' && !document.querySelector('#comparison').hidden`);
+  // A broken deal link still accepts a local file. Restoring must then open the real bundled sample.
+  await open("replay/?deal=bad#move=3");
+  await wait("document.querySelector('#source-name').textContent === 'Replay unavailable'");
+  assert.equal(await evaluate("document.querySelector('#restore').hidden"), false, "the failed deal offers the bundled sample");
+  await loadJson(JSON.parse(readFileSync(fixture, "utf8")));
+  await wait("window.showdownReplayComparison !== null && location.hash === '#move=3&source=local'");
+  await activateByKey("#restore");
+  await wait("window.showdownReplayComparison != null && document.querySelector('#source-name').textContent === 'Billy and Bone Wall' && !location.search");
+  assert.deepEqual(await evaluate("window.showdownReplayComparison"), result, "recovered the sample from an invalid deal URL");
+
   await checkBalanceLab({open, evaluate, wait, activateByKey, send}, result);
   return {firstDivergence: result.firstDivergence, move, ...outcomes};
 }
