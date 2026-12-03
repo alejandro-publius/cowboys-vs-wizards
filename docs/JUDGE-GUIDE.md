@@ -37,7 +37,7 @@ node scripts/browser-showdown-bounty-journey.mjs http://127.0.0.1:8000/
 
 Open the **Replay Inspector** at the first move where Billy's two attack values change the outcome. Step both recordings together and inspect the public events on that move. The one-point attack is the candidate in this comparison. [Open Replay Inspector](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/)
 
-Open the Saloon and use **Play** or **Step** at the bar to follow its recorded shift. At the balance table you can try the proposed rule and take over a losing deal. The film reaches Billy’s table at 0:49.60 and the paired audit at 1:13.60. [Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Narration and captions](submission/judge-demo-narration.md) · [How the reviewer works](../README.md#how-kiro-reviews-a-card-change)
+Open the Saloon, then choose **Journal → Shift recording**. Use **Play** or **Step** to follow the recorded shift. At the balance table you can try the proposed rule and take over a losing deal. The film reaches Billy’s table at 0:49.60 and the paired audit at 1:13.60. [Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Narration and captions](submission/judge-demo-narration.md) · [How the reviewer works](../README.md#how-kiro-reviews-a-card-change)
 
 ## The Kiro decision behind the Saloon
 
