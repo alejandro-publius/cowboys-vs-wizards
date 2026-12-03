@@ -1,0 +1,26 @@
+{
+  "surface": "Kiro CLI v2 headless, fs_read only",
+  "task": "Read the developer report and identify the held-out faction and seat verdicts, the first changed deal, and missing evidence.",
+  "input": "showdown-sheriff-update.md",
+  "inputSha256": "0f9334fdf314e151179195d725b2003eee7833a19209b7d26f3396a3ea558e68",
+  "completedRead": true,
+  "runFinished": {
+    "sessionId": "e2f4db3f-d8e9-43dc-ac00-33a18fe152b8",
+    "status": "success",
+    "stopReason": "end_turn",
+    "finalText": "**Decision: hold this change.**\n\nOn holdout, \"Each faction wins 45–55%\" FAILed (cowboy 65.30%, wizard 34.70%). \"Growth in opening-seat bias ≤ 1 pp\" PASSed (+0.95 pp).\n\nCowboy wins rose from 61.05% to 65.30% (+4.25 pp). Wizard wins fell from 38.95% to 34.70%. Opening-player wins rose from 58.25% to 59.20%. The first changed deal is seed 1015 with wizard opening, and its outcome flipped from wizard to cowboy.\n\nMap is unrecorded, and field share is unmeasured. Only Stock Cowboys vs Stock Wizards was tested."
+  },
+  "turnDurationMs": 5224,
+  "meteringUsage": [
+    {
+      "value": 0.04114803565505804,
+      "unit": "credit",
+      "unitPlural": "credits"
+    },
+    {
+      "value": 0.0706856487562189,
+      "unit": "credit",
+      "unitPlural": "credits"
+    }
+  ]
+}

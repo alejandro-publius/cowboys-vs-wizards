@@ -32,8 +32,13 @@ jobs:
             /LICENSE
       - name: Install the tarball and run the balance controls
         working-directory: game
+        env:
+          FRONTIER_REVIEW_PAIRS: pairs.json
         run: |
           mkdir -p vendor
           npm pack ../producer/packages/frontier-kit --pack-destination vendor
           npm install --offline --ignore-scripts --no-package-lock --no-audit --no-fund
           npm test
+      - name: Summarize the recorded candidate for the designer
+        working-directory: game
+        run: npm run --silent balance -- --review study.json >> "$GITHUB_STEP_SUMMARY"
