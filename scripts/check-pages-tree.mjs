@@ -177,7 +177,12 @@ async function checkStagedTree() {
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
     ...music.map(name => `music/${name}`), ...playerFiles, ...POKER_FILES.map((name) => `poker/${name}`),
     "kit/frontier-kit.tgz", "kit/switchyard-draft.tgz", "kit/SHA256SUMS",
-    "replay/index.html", "showdown-trailer.mp4", "showdown/index.html", "trailer/index.html", "trailer/english.vtt"].sort(), "staged files");
+    "playtests/arcs/index.html", "replay/index.html", "showdown-trailer.mp4", "showdown/index.html", "trailer/index.html", "trailer/english.vtt"].sort(), "staged files");
+  const arcPlaytest = await get("playtests/arcs/");
+  assert.equal(arcPlaytest.status, 200);
+  const arcDigest = createHash("sha256").update(arcPlaytest.bytes).digest("hex");
+  assert.equal(arcDigest, "73973c56a3de25272af5db3b8cfc5440978c4b933c25cdf5c61f3ebca456d93b");
+  check("the standalone three-arc playtest matches its source build and GitHub artifact");
   const checksumLines = [];
   for (const name of ["frontier-kit.tgz", "switchyard-draft.tgz"]) {
     const response = await get(`kit/${name}`);
@@ -490,6 +495,29 @@ async function browserChecks() {
       return;
     }
 
+    await open("playtests/arcs/");
+    const careerBeforeArc = await evaluate("JSON.stringify(localStorage)");
+    const regionDecks = [
+      ["Sundown Mesa", "cowboy-express-quartermaster", "wizard-mirage-scribe"],
+      ["The Veiled Coast", "cowboy-wreck-diver", "wizard-drowned-bellkeeper"],
+      ["Frostcrown Divide", "cowboy-cinder-stoker", "wizard-witchfire-ticket"],
+    ];
+    for (const [index, [region, cowboy, wizard]] of regionDecks.entries()) {
+      for (const [seat, starter] of [cowboy, wizard].entries()) {
+        await click(`.acp-nav button:nth-of-type(${index + 1})`);
+        assert.equal(await evaluate("document.querySelector('#acp-title').textContent"), region);
+        assert.equal(await evaluate("document.querySelectorAll('.acp-recruit').length"), 4);
+        await click(".acp-duel-options summary");
+        await click(`.acp-duel-options .acp-buttons button:nth-of-type(${seat + 1})`);
+        const card = `.acp-hand [data-card="${starter}"]`;
+        await click(card);
+        assert.equal(await evaluate(`document.querySelector(${JSON.stringify(card)}).getAttribute('aria-pressed')`), "true");
+        await click(".acp-head button");
+      }
+    }
+    assert.equal(await evaluate("JSON.stringify(localStorage)"), careerBeforeArc);
+    check("the standalone playtest opens both factions on three maps, selects a card in each hand and keeps career storage intact");
+
     await open("trailer/");
     assert.equal(await evaluate("document.querySelector('video[controls]')?.currentSrc"), site + "showdown-trailer.mp4");
     await send("Page.bringToFront");
@@ -606,6 +634,8 @@ async function browserChecks() {
       await wait("document.querySelector('.sd-attack-gallery')?.open");
       await pressSeen('[data-filter="arcs"]');
       await wait("document.querySelector('.ag-arc-card[data-arc=\"frostcrown-divide\"]')?.checkVisibility()");
+      assert.equal(await evaluate("document.querySelector('.ag-arc-trial').href"), site + "playtests/arcs/");
+      assert.ok(await evaluate("document.querySelector('.ag-arc-trial').checkVisibility()"), "gallery playtest link is visible");
       assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-number')].map(el => el.textContent)"), arcPlan.map(arc => arc.numeral));
       assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-date')].map(el => el.textContent)"), dates);
       const movingPoster = await evaluate("matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)').matches");
