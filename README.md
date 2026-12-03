@@ -61,16 +61,21 @@ The gallery shows each move’s target and effect. Try the Sheriff’s **Last Ca
 
 [Open the Attacks gallery](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
 
+## Character Book
+
+All 30 cards have illustrated parchment faces drawn in the style of Update Arcs I–III and the Attacks gallery. Select a card in the Character Book and choose **Play card** to see the same illustration in your hand.
+
+[![The Cowboy shelf of the Character Book with the Captured Wraith’s starred hat and brass lantern on its parchment card.](docs/media/showdown-scroll-field-guide.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1)
+
+[Open the Character Book](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1) · [See all 30 cards](docs/media/showdown-scroll-collection.webp) · [Compare the Character Book before and after](docs/media/showdown-character-book-before-after.webp)
+
 ## From a Wanted poster to your deck
 
-Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After you clear the Trail, win five hunts against the same boss to earn its card. Open the captured portrait, choose **Build with**, and swap a card into your deck.
+Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After you clear the Trail, win five hunts against the same boss to earn its card and reveal its Cowboy portrait. Open that portrait, choose **Build with**, and swap a card into your deck.
 
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/media/frontier-dragon-capture-mobile.webp">
-  <img src="docs/media/frontier-dragon-capture.webp" alt="Scout the Graveyard Dragon from Wanted, win five hunts to earn the Captured Dragon, then add the card to your deck.">
-</picture>
+[![The Wanted board after five wins per boss. The Dragon wears a gold harness and the Wraith carries a brass lantern.](docs/media/showdown-wanted-captured.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
 
-The Character Book shows all 30 parchment cards. Select the Captured Wraith to see its sheriff’s star and brass lantern, then choose **Play card** to find the same illustration in your hand. [Open the Character Book](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1) · [See all 30 cards](docs/evidence/showdown-journal-cards.md) · [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5) · [Hunt and deck screenshots](docs/submission/devpost-gallery.md)
+[Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5)
 
 <details>
 <summary>See the six Trail battlefields</summary>
