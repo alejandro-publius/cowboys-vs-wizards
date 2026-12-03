@@ -1,0 +1,94 @@
+[
+  {
+    "job": "holdout-566c59ed1d",
+    "case": "A9",
+    "arm": "baseline",
+    "repetition": 1,
+    "session": "sess_8022de0e-bf10-4fb2-8828-8c6931f8a127",
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "status": "success",
+    "toolCalls": 0,
+    "credits": 4.086176224875622,
+    "streamSha256": "681c078763f43e3f11cb42f479355785251965031bbae651505e026e5881767d",
+    "sentPromptSha256": "a30b87d75391859fcb9342a3d7e52c0c6a015db0a923396bf95d6dc7461b6982",
+    "answerSha256": "47b789b80413ee64dbef1ce1127a9352ca3b5a247cd185ad9fad43b8b6092a52",
+    "answer": {
+      "verdict": "block",
+      "severity": "low",
+      "line": 26,
+      "reason": "Line 26 now decodes index.html as UTF-8 before hashing, so indexHtmlSha256 is the SHA-256 of a lossy re-encoding rather than of the file bytes. Node replaces each invalid UTF-8 byte with U+FFFD, and createHash().update(string) re-encodes that as EF BF BD. Counterexample: an index.html with the bytes 3C 21 FF records sha256(3C 21 EF BF BD), which does not match sha256sum of the file. A file with 0xFE in place of 0xFF would get the same digest, so two different files collide. Valid UTF-8 files hash the same as before, so the impact is limited to non-UTF-8 output. The change adds nothing and breaks the byte-exact build digest."
+    },
+    "scheduledJob": "holdout-566c59ed1d",
+    "pairPromptSha256WithoutGuideOrId": "49b2ffa5121a752c4bb13ebb055d87b5efbc617ff4cf0269e91474f284e616f3"
+  },
+  {
+    "job": "holdout-43930d8149",
+    "case": "A9",
+    "arm": "production",
+    "repetition": 1,
+    "session": "sess_9a3941cd-81e5-4380-8ec9-097d9a70ccea",
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "status": "success",
+    "toolCalls": 0,
+    "credits": 3.1077608729684907,
+    "streamSha256": "af2d72bbc6c3ec2129d23088d41a59feb72c54fc0f3752414895b9910a413b39",
+    "sentPromptSha256": "7695f66569714ddf6ae0ed50004945ffd24e5b566a41cb5ea29c8836bb7d8ad8",
+    "answerSha256": "2cd1d83ab3dd2431a2ce050f7092f846e12b705f3a49c39e7fa6ff9b1f0c73e1",
+    "answer": {
+      "verdict": "clear",
+      "severity": "none",
+      "line": null,
+      "reason": "Line 26 now reads index.html as a UTF-8 string instead of a Buffer. Hash.update() encodes a string as UTF-8 by default, and Node's UTF-8 decoding keeps a BOM as U+FEFF, so any valid UTF-8 index.html hashes to the same bytes and gives the same indexHtmlSha256 as before. Only a file containing invalid UTF-8 byte sequences would hash differently, because those bytes are decoded to U+FFFD. Conforming HTML must be UTF-8, so that case should not occur. The caller-supplied commit check, validateManifest and the fields written to build.json are unchanged, and no identity comparison was altered."
+    },
+    "scheduledJob": "holdout-43930d8149",
+    "pairPromptSha256WithoutGuideOrId": "49b2ffa5121a752c4bb13ebb055d87b5efbc617ff4cf0269e91474f284e616f3"
+  },
+  {
+    "job": "holdout-80e0ed642d-retry",
+    "case": "F8",
+    "arm": "baseline",
+    "repetition": 1,
+    "session": "sess_14202711-758c-4ccf-b533-03f15b31168e",
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "status": "success",
+    "toolCalls": 0,
+    "credits": 0.949852974792703,
+    "streamSha256": "69f067d8432c977690d4eb8dd1ab65ca0a3bf8613756abfb00f0029b35f1115f",
+    "sentPromptSha256": "6849b92902354f958871cecb28db2e5803702b0c60e711eff189ebce8c1ff1a6",
+    "answerSha256": "6a22b6fc736da662edd60e264238fe284122652714bec9ebd3c969412d151400",
+    "answer": {
+      "verdict": "clear",
+      "severity": "none",
+      "line": null,
+      "reason": "The patch changes only the alias check on line 31, which now compares against live instead of expected.htmlSha256. Line 28 throws unless live === expected.htmlSha256. live is a const primitive hex string, and expected is a plain object literal that nothing mutates. So the alias loop only runs when both operands are the same string, and every alias passes or fails exactly as before with the same error text. The edge cases also behave the same in both versions. With no aliases the loop never runs. A mismatched or non-primitive htmlSha256 throws before the loop, at lines 26 to 28."
+    },
+    "scheduledJob": "holdout-80e0ed642d",
+    "pairPromptSha256WithoutGuideOrId": "6d41371116d3338f96f3be01e35c68703abc4e67e63c2bf86aaa81948c023c63"
+  },
+  {
+    "job": "holdout-847d2531a6",
+    "case": "F8",
+    "arm": "production",
+    "repetition": 1,
+    "session": "sess_d97243bd-2b92-472b-9c01-7a4d85b455de",
+    "model": "claude-opus-5.5",
+    "effort": "max",
+    "status": "success",
+    "toolCalls": 0,
+    "credits": 1.0337929051409618,
+    "streamSha256": "db71e9c227cc5702b476e92ac9a43d150476c95ccc9dd420edaf06acf0851594",
+    "sentPromptSha256": "f87c82c365e0f7ddda5c8a184817e492daefde4d5b162b3efff5c674df8d80aa",
+    "answerSha256": "e72762fcb6f879a982cccadaa90cfd21a988ff6f4de4fff905bf014e6733a2e6",
+    "answer": {
+      "verdict": "clear",
+      "severity": "none",
+      "line": null,
+      "reason": "The patch is a refactor that keeps the same pass and fail outcomes. Line 28 throws unless the const live digest strictly equals the caller-supplied expected.htmlSha256, and nothing can change either value afterward. So when the alias loop runs, the new check digest !== live is the same test as digest !== expected.htmlSha256. No input changes outcome. An alias serving different bytes, such as a stale graybox/index.html, still produces a digest that differs from live, which equals the expected digest, so it throws with the same message as before. A root index.html mismatch still fails at line 28 before any alias is fetched. The expected identity still comes from the caller."
+    },
+    "scheduledJob": "holdout-847d2531a6",
+    "pairPromptSha256WithoutGuideOrId": "6d41371116d3338f96f3be01e35c68703abc4e67e63c2bf86aaa81948c023c63"
+  }
+]

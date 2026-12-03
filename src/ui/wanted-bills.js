@@ -1,3 +1,4 @@
+import {BOUNTY_PAINTINGS} from "./showdown-3d/bounty-art.js";
 import {TYPES} from "../game/showdown/cards.js";
 import {BOUNTIES, HUNTS} from "../game/showdown/progress.js";
 import {TRAIL} from "../game/showdown/trail.js";
@@ -76,7 +77,14 @@ export function mountWantedBills(list, scout, portrait) {
         <span class="wanted-tally" aria-hidden="true">Hunts won ${marks}</span>
         <span class="wanted-action">${action}</span>`;
       const art = portrait?.(bounty.boss);
-      if (art) bill.querySelector(".wanted-portrait").prepend(art);
+      if (art) {
+        if (BOUNTY_PAINTINGS.has(bounty.id)) {
+          art.dataset.creatureArt = bounty.id;
+          art.style.backgroundPosition = "";
+          art.style.setProperty("--sd-creature-art", `var(--showdown-bounty-${bounty.id})`);
+        }
+        bill.querySelector(".wanted-portrait").prepend(art);
+      }
     }
   };
 }

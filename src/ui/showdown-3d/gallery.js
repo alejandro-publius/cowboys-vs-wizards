@@ -1,7 +1,6 @@
 import * as T from "three";
 import { LOOK } from "../../../prototypes/showdown/art.js";
 import { EFFECTS, TYPES } from "../../game/showdown/cards.js";
-import { BOUNTIES } from "../../game/showdown/progress.js";
 import { opponent } from "../../game/showdown/rules.js";
 import { makeCardModel } from "./card-models.js";
 import { PixelRenderer } from "./graphics/pixel-renderer.js";
@@ -11,7 +10,6 @@ import { presentationBeats } from "./event-positions.js";
 import { showdownPace } from "./pace.js";
 import { replayCards } from "./replay-cards.js";
 import { bindBattleHud } from "./battle-hud.js";
-import { BOUNTY_PAINTINGS } from "./bounty-art.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "./spell-studies.js";
 
 export const ROSTER = Object.keys(TYPES);
@@ -21,8 +19,6 @@ const newSpellReel = Object.keys(NEW_SPELL_STUDIES).map(mode => ["wizard-wizard"
 const sideName = { cowboy: "Cowboys", wizard: "Wizards" };
 const kinds = { troop: "Troop", spell: "Spell", trap: "Trap", gear: "Gear", location: "Location" };
 const atlas = typeof __CVW_DIORAMA_ATLAS__ === "undefined" ? "" : __CVW_DIORAMA_ATLAS__;
-const bountyArt = new Map(BOUNTIES.filter(({ id }) => BOUNTY_PAINTINGS.has(id))
-  .flatMap(({ id, boss, reward }) => [[boss, id], [reward, id]]));
 
 function frameCowboy(battle, id, mode) {
   if (TYPES[id].side !== "cowboy" || mode === "last-call") return;
@@ -44,12 +40,6 @@ export function portrait(id) {
   const image = document.createElement("span");
   image.className = "sd-card-art";
   image.setAttribute("aria-hidden", "true");
-  const creature = bountyArt.get(id);
-  if (creature) {
-    image.dataset.creatureArt = creature;
-    image.style.setProperty("--sd-creature-art", `var(--showdown-bounty-${creature})`);
-    return image;
-  }
   const i = order.get(id);
   image.style.backgroundPosition = `${(i % 6) * 20}% ${Math.floor(i / 6) * 20}%`;
   return image;

@@ -52,8 +52,7 @@ function faceTexture(key, battlefield, redraw) {
   if (!data) return backTexture();
   if (data.previewArc && data.previewArc !== battlefield) throw new Error("Missing Showdown illustration: " + id);
   if (textures.has(id)) return textures.get(id);
-  const index = ids.indexOf(id);
-  const crop = data.previewArc ? arcPortraitCrops[id] : [(index % 6) * 132, Math.floor(index / 6) * 100, 132, 100];
+  const previewCrop = arcPortraitCrops[id];
   const { ctx, texture } = makeSurface();
   const cowboy = data.side === "cowboy";
   function draw(art) {
@@ -65,7 +64,17 @@ function faceTexture(key, battlefield, redraw) {
     ctx.fillRect(10, 43, 160, 152);
     if (art?.complete && art.naturalWidth) {
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(art, ...crop, 10, 43, 160, 152);
+      if (previewCrop) {
+        ctx.drawImage(art, ...previewCrop, 10, 43, 160, 152);
+      } else {
+        const index = ids.indexOf(id);
+        const cellWidth = art.naturalWidth / 6;
+        const cellHeight = art.naturalHeight / 6;
+        const cropHeight = cellWidth * 152 / 160;
+        const left = (index % 6) * cellWidth;
+        const top = Math.floor(index / 6) * cellHeight + (cellHeight - cropHeight) / 2;
+        ctx.drawImage(art, left, top, cellWidth, cropHeight, 10, 43, 160, 152);
+      }
     }
     ctx.strokeStyle = cowboy ? "#d9ad75" : "#c7afd9";
     ctx.lineWidth = 2;
@@ -79,11 +88,11 @@ function faceTexture(key, battlefield, redraw) {
     ctx.font = "bold 13px Georgia";
     const kind = data.kind[0].toUpperCase() + data.kind.slice(1);
     ctx.fillText(data.previewArc ? kind + " · Provisional" : kind, 90, 216);
-    if (data.previewArc && !crop) ctx.fillText("Art pending", 90, 119);
+    if (data.previewArc && !previewCrop) ctx.fillText("Art pending", 90, 119);
     texture.needsUpdate = true;
   }
   draw();
-  if (crop && (data.previewArc || atlas)) {
+  if (data.previewArc ? previewCrop : atlas) {
     const art = new Image();
     art.onload = () => { draw(art); redraw?.(); };
     if (data.previewArc) {

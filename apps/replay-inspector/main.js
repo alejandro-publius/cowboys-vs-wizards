@@ -7,6 +7,8 @@ import {cardOf as candidateCard} from "billy-candidate-public/cards.js";
 import {compareReplayPair} from "../../src/game/showdown/portable-replay.js";
 import billyPair from "../../proof/replays/billy-attack.json";
 import {drawComparison, preparePanels} from "./render.js";
+import {openBalanceLab, runSimulation} from "./balance-lab.js";
+import {readSeed} from "./balance-range.js";
 
 const byId = id => document.getElementById(id);
 const sides = ["baseline", "candidate"];
@@ -52,7 +54,9 @@ function inspectedSide({initialView, steps, result}) {
 
 let sample, imported, current;
 let move = 0, lastMove = 0, divergenceMove = null;
-let fileRequest = 0;
+let fileRequest = 0, linkTimer;
+const linkBurst = 8, linkIntervalMs = 450;
+let availableLinkWrites = linkBurst, lastRefill = performance.now();
 Object.defineProperty(window, "showdownReplayComparison", {get() {
   if (!current) return null;
   const {baseline, candidate, firstDivergence} = current.comparison;
@@ -67,6 +71,23 @@ function linkedPosition() {
   return {local: params.get("source") === "local", move: /^\d+$/.test(raw) && Number.isSafeInteger(n) ? n : null};
 }
 
+function writeMoveLink(duringInput = false) {
+  clearTimeout(linkTimer);
+  const hash = `#move=${move}${current === imported ? "&source=local" : ""}`;
+  if (location.hash === hash) return;
+  // Ordinary keys and clicks update immediately. Sustained input must stay below browser history limits.
+  const now = performance.now();
+  availableLinkWrites = Math.min(linkBurst, availableLinkWrites + (now - lastRefill) / linkIntervalMs);
+  lastRefill = now;
+  const wait = Math.max(duringInput ? 100 : 0, (1 - availableLinkWrites) * linkIntervalMs);
+  if (wait > 0) {
+    linkTimer = setTimeout(() => writeMoveLink(), Math.ceil(wait));
+    return;
+  }
+  history.replaceState(null, "", hash);
+  availableLinkWrites--;
+}
+
 function showMove(requested, writeLink) {
   move = Math.max(0, Math.min(requested, lastMove));
   const range = byId("move");
@@ -78,10 +99,7 @@ function showMove(requested, writeLink) {
   byId("previous").disabled = move === 0;
   byId("next").disabled = move === lastMove;
   drawComparison(current.comparison, move, move === divergenceMove);
-  if (writeLink) {
-    const hash = `#move=${move}${current === imported ? "&source=local" : ""}`;
-    if (location.hash !== hash) history.replaceState(null, "", hash);
-  }
+  if (writeLink) writeMoveLink();
 }
 
 function select(recording, requested, writeLink) {
@@ -108,17 +126,27 @@ function select(recording, requested, writeLink) {
 }
 
 function followLink() {
+  clearTimeout(linkTimer);
   fileRequest++;
   const link = linkedPosition();
   byId("import-error").textContent = "";
-  select(link.local ? imported : sample, link.move, false);
+  // A local link names a move, but carries no identity for the file it came from.
+  select(link.local ? null : sample, link.move, false);
 }
 
 byId("previous").addEventListener("click", () => showMove(move - 1, true));
 byId("next").addEventListener("click", () => showMove(move + 1, true));
-byId("move").addEventListener("input", event => showMove(event.target.valueAsNumber, true));
+byId("move").addEventListener("input", event => {
+  showMove(event.target.valueAsNumber, false);
+  writeMoveLink(true);
+});
+byId("move").addEventListener("change", () => writeMoveLink());
 byId("jump").addEventListener("click", () => showMove(divergenceMove, true));
 byId("restore").addEventListener("click", () => {
+  if (!sample) {
+    location.assign(byId("replay-link").href);
+    return;
+  }
   fileRequest++;
   byId("import-error").textContent = "";
   select(sample, null, true);
@@ -147,11 +175,36 @@ byId("pair-file").addEventListener("change", async event => {
   }
 });
 
-preparePanels({baseline: baselineCard("cowboy-billy").attack, candidate: candidateCard("cowboy-billy").attack}, __BILLY_SOURCE__);
-try {
-  sample = {name: "Billy and Bone Wall", comparison: runPair(billyPair)};
-  followLink();
-  window.addEventListener("hashchange", followLink);
-} catch (error) {
-  byId("import-error").textContent = `Billy sample could not open. ${error.message}`;
+async function openInspector(params) {
+  preparePanels({baseline: baselineCard("cowboy-billy").attack, candidate: candidateCard("cowboy-billy").attack}, __BILLY_SOURCE__);
+  try {
+    if (params.has("deal")) {
+      const seed = readSeed(params.get("deal")), first = params.get("first") ?? "cowboy";
+      if (!["cowboy", "wizard"].includes(first)) throw new Error("Use cowboy or wizard as the opening seat.");
+      byId("source-name").textContent = `Playing seed ${seed}…`;
+      byId("pair-file").disabled = true;
+      const actions = await runSimulation({type: "replay", seed, first});
+      const pair = {};
+      for (const side of sides) {
+        const arm = billyPair[side];
+        pair[side] = {...arm, setup: {...arm.setup, seed, options: {...arm.setup.options, first}}, actions: actions[side]};
+      }
+      sample = {name: `Seed ${seed} · ${first === "cowboy" ? "Cowboy" : "Wizard"} first`, comparison: runPair(pair)};
+      byId("restore").textContent = "Restore this deal";
+    } else {
+      sample = {name: "Billy and Bone Wall", comparison: runPair(billyPair)};
+    }
+    followLink();
+    window.addEventListener("hashchange", followLink);
+  } catch (error) {
+    byId("source-name").textContent = "Replay unavailable";
+    byId("import-error").textContent = error.message;
+    byId("restore").hidden = !params.has("deal");
+  } finally {
+    byId("pair-file").disabled = false;
+  }
 }
+
+const params = new URLSearchParams(location.search);
+if (params.has("lab")) openBalanceLab(params);
+else void openInspector(params);

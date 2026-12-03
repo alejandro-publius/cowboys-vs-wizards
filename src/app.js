@@ -458,6 +458,14 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
       toCamp();
       outpost.open("frontier-atlas");
     } else if (directRoom) openRoom();
+    else if (query.get("room") === "leaderboard" && evenFight === null) {
+      toCamp();
+      if (!outpost?.open("camp-leaderboard")) {
+        const board = node("camp-leaderboard");
+        board.open = true;
+        board.querySelector("summary").focus();
+      }
+    }
     else if (query.get("room") === "wanted" && evenFight === null) openWanted();
     else if (outpost && !directBook && query.get("saloon") === "play") openSaloon();
     else if (diorama && (query.get("board") === "1" ||

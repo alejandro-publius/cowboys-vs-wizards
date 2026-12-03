@@ -77,6 +77,7 @@ export async function checkWantedCollection({open, click, tap, press, activateBy
   const career = () => evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(SAVE_KEY)}))`);
   const visible = selector => evaluate(`Boolean(${node(selector)}?.checkVisibility())`);
   const room = "#room-for-camp-bounties-title[open]";
+  const watch = ".character-book[open] .book-watch";
   async function checkPaper(id, wins) {
     const selector = `${room} ${paper(id)}`;
     await wait(`${node(selector)}?.checkVisibility()`);
@@ -173,10 +174,11 @@ export async function checkWantedCollection({open, click, tap, press, activateBy
     assert.ok(await visible(build), "the earned Cowboy can be built from its capture");
     const example = attackExample(reward, "attack");
     if (bounty.id === dragon) {
-      assert.equal(await evaluate(`${node(".book-watch")}.innerText`), "Sweep");
+      assert.match(await evaluate(`${node(watch)}.innerText`), /^sweep$/i);
+      assert.equal(await evaluate(`${node(watch)}.getAttribute("aria-label")`), `Sweep with ${TYPES[reward].name}`);
       assert.ok(example.trace[0].events.some(event => event.type === "sweep"));
     }
-    await click(".book-watch");
+    await activateByKey(watch);
     await wait("document.querySelector('.sd-gallery.book-replay')?.open");
     const canvas = `.book-replay .sd-attack-world[data-card-art="${reward}"][data-preview-mode="attack"]`;
     const still = '.book-replay .sd-replay-cards[data-state="after"]';
@@ -184,7 +186,7 @@ export async function checkWantedCollection({open, click, tap, press, activateBy
       ${node(still)}.querySelector("figure .sd-card-art").style.backgroundPosition === document.querySelector(".book-hero .sd-card-art").style.backgroundPosition)`);
     await wait(`document.querySelector('.sd-attack-result').textContent === ${JSON.stringify(replayCards(reward, example).outcome)}`);
     await press("Escape", 27);
-    await wait("document.activeElement.matches('.book-watch')");
+    await wait(`document.activeElement.matches(${JSON.stringify(watch)})`);
     await readEntry(reward);
 
     // Build the Dragon at the verdict with its bonus outstanding. Claim the Wraith bonus and build from Camp.

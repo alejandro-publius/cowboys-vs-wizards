@@ -138,119 +138,19 @@ dialog.outpost-saloon :is(.saloon-rail,.saloon-table-rail,.saloon-journal-index)
 .saloon-book-dock > dialog.character-book[open] {
   position: relative;
   inset: auto;
-  box-sizing: border-box;
-  inline-size: min(100%, 1200px);
-  block-size: min(100%, 740px);
-  max-inline-size: 100%;
-  max-block-size: 100%;
-  margin: 0;
-  overflow: visible;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   border: 0;
   padding: 0;
-  box-shadow: none;
-  background: transparent;
+  margin: 0;
 }
-.saloon-book-dock .book-close { display: none !important; }
-.saloon-book-dock .book-cover {
-  box-sizing: border-box;
-  height: 100%;
-  max-height: 100%;
-  gap: clamp(4px, .6vw, 10px);
-  padding: clamp(4px, .65vw, 11px);
-  border: 1px solid var(--showdown-copper);
-  background: var(--showdown-panel);
-  box-shadow: var(--showdown-trim);
-  clip-path: none;
-}
-.saloon-book-dock .book-cover::before { content: none; }
-.saloon-book-dock .character-book :is(.book-index, .book-entry) {
-  padding: clamp(6px, 1.1vw, 17px);
-  border: 1px solid var(--showdown-copper);
-  clip-path: none;
-}
-.saloon-book-dock .character-book .book-index {
-  --faint-ink: #e5bd85;
-  --frame-accent: var(--showdown-copper);
-  color: var(--saloon-cream);
-  background: var(--showdown-corners), var(--saloon-tile);
-  background-repeat: no-repeat;
-}
-.saloon-book-dock .book-index::before { content: none; }
-.saloon-book-dock .character-book .book-entry {
-  --ink: var(--saloon-ink);
-  --faint-ink: #674639;
-  --paper: var(--saloon-paper);
-  --fold: radial-gradient(ellipse at center, #fbefd35e, #a96d2f2b 95%);
-  border-color: var(--saloon-paper-frame);
-  background: var(--saloon-paper);
-  box-shadow: inset 0 0 0 3px #c99863;
-}
-.saloon-book-dock .book-entry::before {
-  inset: 4px;
-  box-shadow: inset 0 0 0 1px #b48556;
-}
-
-#showdown-camp .saloon-book-dock .character-book .book-index h2 {
-  color: var(--saloon-cream);
-  padding-inline-end: 0;
-  border-color: var(--showdown-copper);
-  font: 400 clamp(19px, 2.6vw, 36px)/1 var(--showdown-pixel);
-  letter-spacing: .02em;
-  text-transform: uppercase;
-  text-shadow: 1px 2px var(--showdown-shadow);
-}
-.saloon-book-dock .character-book :is(.book-tabs button, .book-pages button, .book-practice, .book-watch, .book-build) {
-  border: 1px solid var(--showdown-copper);
-  border-radius: 0;
-  color: var(--saloon-cream);
-  font: 400 clamp(13px, 1.3vw, 20px)/1.05 var(--showdown-pixel);
-  text-transform: uppercase;
-  background: var(--showdown-metal);
-  box-shadow: inset 0 0 0 1px #79543c;
-}
-.saloon-book-dock .character-book :is(.book-tabs button, .book-portrait)[aria-pressed="true"] {
-  border-color: var(--saloon-gold);
-  color: var(--saloon-cream);
-  background: #38243a;
-  box-shadow: inset 0 0 0 1px #d09554;
-}
-.saloon-book-dock .character-book .book-portrait {
-  border: 1px solid #975f42;
-  color: var(--saloon-cream);
-  background: var(--saloon-tile);
-  box-shadow: inset 0 0 0 1px #4a2b39;
-}
-.saloon-book-dock .character-book .book-portrait[aria-pressed="true"]::after { background: var(--saloon-gold); }
-.saloon-book-dock .character-book .book-caption {
-  font: 400 clamp(13px, 1.45vw, 22px)/1 var(--showdown-pixel);
-  text-transform: uppercase;
-  text-shadow: 1px 2px var(--showdown-shadow);
-}
-#showdown-camp .saloon-book-dock .book-hero .sd-card.table-card-painted {
-  transform: none;
-  border-radius: 0;
-  border-color: #805638;
-  box-shadow: 0 0 0 2px #aa794c, 0 4px 0 #48283255;
-}
-.saloon-book-dock .book-hero .table-card-title,
-#showdown-camp .saloon-book-dock .character-book .book-entry h3 {
-  font-family: var(--showdown-pixel);
-  font-weight: 400;
-  letter-spacing: .015em;
-  text-transform: uppercase;
-}
-#showdown-camp .outpost-saloon .book-details > summary {
-  color: #553322;
-  font: 400 clamp(13px, 1.3vw, 20px)/1.05 var(--showdown-pixel);
-  text-transform: uppercase;
-  text-shadow: none;
-}
-#showdown-camp .outpost-saloon .book-details > summary::marker { color: #71512c; }
-.saloon-book-dock .character-book .book-index :focus-visible {
-  outline: 2px solid var(--saloon-gold);
-  outline-offset: -3px;
-}
-
+.saloon-book-dock .book-heading { display: none; }
+.saloon-book-dock .book-cover { grid-template-rows: minmax(0, 1fr) auto; padding: 2px; }
+.saloon-book-dock .book-footer { min-height: 46px; }
+.saloon-book-dock .book-kinds { height: 44px; }
+.saloon-book-dock .book-description { display: none; }
 dialog.outpost-saloon .saloon-table-rail {
   display: flex;
   justify-content: center;
@@ -297,10 +197,6 @@ dialog.outpost-saloon .saloon-table-rail [data-saloon-show="table"] {
 .saloon-booth > [data-saloon-page="poker"] { padding: 0; }
 .saloon-booth iframe { display: block; width: 100%; height: 100%; border: 0; }
 
-.character-book .book-entry:not(:has(.book-details[open])) > h3 {
-  position: absolute; inline-size: 1px; block-size: 1px;
-  margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-}
 .saloon-billy-table :is([data-shot-card], [data-reply], .saloon-horseman) {
   position: relative;
   isolation: isolate;
@@ -318,9 +214,6 @@ dialog.outpost-saloon .saloon-table-rail [data-saloon-show="table"] {
 .saloon-booth [data-saloon-page="forge"]:has(.forge-extras[open]),
 .saloon-booth [data-saloon-page="table"]:has(.saloon-bot-finish[open]) { overflow: auto; }
 
-@media (max-width: 610px) {
-  .character-book .book-moves button { font-size: .78rem; }
-}
 @media (max-width: 830px) {
   .saloon-rail::before { content: none; }
 }
@@ -342,5 +235,4 @@ dialog.outpost-saloon .saloon-table-rail [data-saloon-show="table"] {
 }
 @media (max-height: 500px) and (min-width: 620px) {
   .saloon-booth > [data-saloon-page="home"] { padding-block: 1px; }
-  .saloon-book-dock .character-book .book-index h2 { min-block-size: 0; }
 }

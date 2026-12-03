@@ -8,11 +8,13 @@ A haunted Western card duel you can play in your browser. Break the Wizard Base 
 
 <a id="play-showdown"></a>
 
-**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Watch the 1:38 retro demo](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
+**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Watch the 1:38 retro demo](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Watch One Point (0:21)](https://alejandro-publius.github.io/cowboys-vs-wizards/docs/submission/one-point/) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
 
 ## One kit, two games
 
 Showdown and Boot Hill Poker are the two applications for **Skeleton Crew**. Both use Frontier Kit to reproduce a deal from its seed and compare two versions of a rule with each side going first. Each game supplies its own rules and decides what counts as a win. [Frontier Kit](packages/frontier-kit/README.md) · [Two-game verification](docs/evidence/frontier-kit-two-games.md)
+
+Pick a starting seed in the **Balance Lab**. Test Billy’s one-point change or the Cowboy’s Poker discard strategy on 16 deals from both seats. Open any Showdown result at its first changed move, or take the same Poker hand yourself. [Run a balance test](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown)
 
 | Application | A decision you can reproduce | Source |
 | --- | --- | --- |
@@ -39,6 +41,8 @@ On a fresh save, **Play** takes you straight to the Outrider’s decision. Selec
 | [Update Arcs](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) | Browse the illustrated rosters and battlefield previews for Sundown Mesa, The Veiled Coast and Frostcrown Divide. The gallery shows the release dates as TBA. |
 
 [Rules and cards](prototypes/showdown/RULEBOOK.md) · [Lightweight version](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
+
+Open **Leaderboard** in Camp to see your solo Cowboy wins ranked by fewest turns for each encounter and game build. **Copy challenge link** lets a friend compare their best win on the same encounter, build and seed. Each player uses their own campaign deck and keeps their save in their browser. [Example standings](docs/evidence/showdown-camp-leaderboard.md) · [Open the leaderboard](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=leaderboard)
 
 ## Attacks
 

@@ -924,22 +924,51 @@
 :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .uncommon { --hand-foil: linear-gradient(125deg,#345659,#ade5cf 30%,#4a837e 48%,#c4e2aa 76%,#4d686b); }
 :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .rare { --hand-foil: linear-gradient(125deg,#545887,#a9f6ed 20%,#b3aeff 38%,#f5cde8 49%,#658fbe 63%,#bbf2ff 82%,#625587); }
 :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .legendary { --hand-foil: linear-gradient(125deg,#aa692f,#ffe398 12%,#d9a5fa 28%,#8af3ef 44%,#fff3ba 56%,#ff94ac 72%,#ebcc7e 88%,#936136); }
-:is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .sd-card:is(.rare,.legendary) .sd-card-art::after {
+.table-card-painted .sd-card-art {
+  overflow: hidden;
+  isolation: isolate;
+}
+.table-card-painted { --foil-strength: .38; }
+.table-card-painted.uncommon { --foil-strength: .58; }
+.table-card-painted.rare { --foil-strength: .83; }
+.table-card-painted.legendary { --foil-strength: .97; }
+/* Pink-white specular core with a cooler, separated reflection. Only the ink window catches light. */
+.table-card-painted .sd-card-art::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 -50%;
   pointer-events: none;
-  background: var(--hand-foil);
-  background-size: 150% 100%;
-  clip-path: polygon(0 52%, 5% 65%, 3% 86%, 19% 94%, 32% 100%, 0 100%, 0 52%, 100% 0, 100% 36%, 93% 19%, 85% 10%, 68% 0, 100% 0);
-  opacity: .65;
+  background: linear-gradient(111deg, transparent 40%, #ffc1e62b 43%, #ffcdebbd 46%,
+    #fff9f2 47.7%, #fff4f0eb 48.7%, #ffd7e655 51%, transparent 53%,
+    transparent 55%, #bfe9ff6b 56.7%, #edffffab 57.5%, transparent 59.6%);
+  opacity: calc(var(--foil-strength) * var(--foil-light, 1));
+  transform: translateX(-62%);
 }
-:is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .sd-card-art > span { z-index: 1; }
+.table-card-painted .sd-card-art > span { z-index: 1; }
+@keyframes card-foil-pass {
+  from { transform: translateX(-62%); }
+  to { transform: translateX(62%); }
+}
+@media (pointer: coarse) { .table-card-painted { --foil-light: .76; } }
 @media (prefers-reduced-motion: no-preference) {
-  :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .sd-card:is(.rare,.legendary),
-  :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .sd-card:is(.rare,.legendary) .sd-card-art::after { transition: background-position 380ms ease, transform 140ms ease-out; }
-  :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .sd-card:is(.rare,.legendary):is(:hover,:focus-visible,.sd-pick),
-  :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .sd-card:is(.rare,.legendary):is(:hover,:focus-visible,.sd-pick) .sd-card-art::after { background-position: 100% 50%; }
+  .table-card-painted:not(:disabled):is(:focus-visible, :active, .sd-pick) .sd-card-art::after,
+  :is(.book-hero, #builder-inspect-card, #camp-claim [data-opened]) .sd-card-art::after {
+    animation: card-foil-pass 930ms cubic-bezier(.28,.12,.58,.94) both;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .table-card-painted:not(:disabled):hover .sd-card-art::after {
+    animation: card-foil-pass 930ms cubic-bezier(.28,.12,.58,.94) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .table-card-painted .sd-card-art::after {
+    opacity: calc(var(--foil-strength) * .19);
+    transform: translateX(-18%);
+  }
+}
+@media (forced-colors: active) {
+  .table-card-painted .sd-card-art::after { display: none; }
 }
 :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .sd-card:is(.rare,.legendary) .hand-rarity {
   background: var(--hand-foil);

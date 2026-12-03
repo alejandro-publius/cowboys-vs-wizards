@@ -1,8 +1,12 @@
 # Cowboys vs. Wizards — quick judge review
 
-[Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Watch the retro demo · 1:38](media/showdown-trailer.mp4) · [Narration and timestamps](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
+[Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Watch the retro demo · 1:38](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Narration, timestamps and English captions](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
+
+Watch the 21-second spot in landscape or portrait and open its production prompt PDF from the player. [Watch One Point](https://alejandro-publius.github.io/cowboys-vs-wizards/docs/submission/one-point/)
 
 ## Try the two Skeleton Crew applications
+
+Choose a starting seed in the [Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown). Run both versions on the same 16 deals from both seats. Open a changed Showdown duel, then switch the lab to Poker and try the discard decision on a measured hand.
 
 | Open | What to look for |
 | --- | --- |
@@ -10,6 +14,24 @@
 | [Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) | Choose which cards to keep and replay the deal. The same Frontier Kit code also checks discard policies with both opening seats. [Two-game audit](evidence/frontier-kit-two-games.md) |
 
 A developer can install the kit and run the same checks on Switchyard Draft, a separate six-turn freight game. [Showdown source](../prototypes/showdown/) · [Poker source](../experiments/boot-hill-poker/) · [Standalone installation](../examples/frontier-kit-consumer/README.md)
+
+Download the [Frontier Kit package](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/frontier-kit.tgz) for your own game, or try the [Switchyard starter](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/switchyard-draft.tgz) with the kit already inside. With Node 22.18 or newer and npm, download both archives and their [checksums](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/SHA256SUMS) into an empty directory.
+
+```sh
+base=https://alejandro-publius.github.io/cowboys-vs-wizards/kit
+curl -fLO "$base/frontier-kit.tgz"
+curl -fLO "$base/switchyard-draft.tgz"
+curl -fLO "$base/SHA256SUMS"
+```
+
+Run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Once both archives report OK, install and run the three balance checks offline.
+
+```sh
+tar -xzf switchyard-draft.tgz
+cd switchyard-draft
+npm install --offline --ignore-scripts --no-audit --no-fund --no-package-lock
+npm test
+```
 
 ## Play the frontier
 

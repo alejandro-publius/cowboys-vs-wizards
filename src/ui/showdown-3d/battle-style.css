@@ -166,6 +166,20 @@
 #showdown.sd-diorama #sd-field .sd-world-labels > span[data-piece-selected]:not(:empty) {
   color: #ffe098;
 }
+#showdown.sd-diorama #sd-field .sd-world-labels > [data-orb-change]:not(:empty),
+.sd-gallery-attack .sd-world-labels > [data-orb-change] {
+  z-index: 2;
+  display: block;
+  padding: 2px 5px;
+  translate: -50% -100%;
+  color: #ffedc6;
+  background: #382127;
+  border-bottom: 2px solid #df9b64;
+  border-radius: 0;
+  font: 700 clamp(13px, 1.3vw, 19px)/1.1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
 .sd-diorama :is([data-fight-destination], [data-rider-ready], [data-rider-aiming])::after {
   color: #ffe0a0;
   font: 750 clamp(10px, .9vw, 13px)/1 system-ui, sans-serif;

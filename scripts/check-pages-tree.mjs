@@ -7,7 +7,8 @@
 //   - build.json, /index.html and the /3d/ alias pass scripts/verify-build-identity.mjs, which
 //     hashes the served bytes; with --commit the manifest must name that commit
 //   - the tree holds exactly index.html, build.json, graybox/index.html, showdown/index.html,
-//     3d/index.html, replay/index.html, showdown-trailer.mp4, the credited battlefield music,
+//     3d/index.html, replay/index.html, showdown-trailer.mp4, the kit downloads and checksums,
+//     the One Point player and its assets, the credited battlefield music,
 //     and the six Boot Hill Poker browser files under poker/ (index.html with inline
 //     CSS, app.js, controls.js, render.js, engine.js and the shared RNG): no other script file, model, image, video or
 //     wasm, nothing from the retired 3D lane build, and no poker CLI or tests
@@ -50,6 +51,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {verifyLive} from "./verify-build-identity.mjs";
 import {checkCharacterBook} from "./check-character-book.mjs";
+import {checkShowdownLeaderboard} from "./check-showdown-leaderboard.mjs";
 import {checkTitleArt} from "./check-title-art.mjs";
 import {checkWantedCollection} from "./check-wanted-collection.mjs";
 import {checkReplayInspector} from "../apps/replay-inspector/browser-check.mjs";
@@ -72,12 +74,14 @@ if (args.includes("--arc") && (!browser || !/^[a-z][a-z0-9-]*$/.test(arc ?? ""))
   throw new Error("--arc requires --browser and a valid arc ID");
 }
 const replayOnly = args.includes("--replay-only");
+const leaderboardOnly = args.includes("--leaderboard-only");
 const arcScreenshots = args.includes("--arc-screenshots");
 const outDir = path.resolve(root, option("--out-dir", arcScreenshots ? ".artifacts/update-arc-screenshots"
   : replayOnly ? ".artifacts/replay-inspector" : ".artifacts/pages-tree"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const types = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary",
-  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".css": "text/css"};
+  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".css": "text/css",
+  ".vtt": "text/vtt", ".woff2": "font/woff2", ".pdf": "application/pdf", ".md": "text/plain; charset=utf-8"};
 const report = {dir: path.relative(root, dir), basePath: BASE_PATH, checks: [], errors: []};
 const check = (name, detail) => { report.checks.push({name, ...(detail === undefined ? {} : {detail})}); console.log(`ok - ${name}`); };
 
@@ -106,14 +110,14 @@ const get = async (rel, redirect = "follow") => { const r = await fetch(site + r
 let failed = null;
 
 try {
-  if (!arcScreenshots) {
+  if (!arcScreenshots && !leaderboardOnly) {
     const replay = await get("replay/");
     assert.equal(replay.status, 200, "/replay/ is served under the project path");
     assert.match(replay.bytes.toString("utf8"), /<main id="replay-inspector">/);
     check("/replay/ serves the Replay Inspector");
     if (!replayOnly) await checkStagedTree();
   }
-  if (browser || replayOnly || arcScreenshots) await browserChecks();
+  if (browser || replayOnly || leaderboardOnly || arcScreenshots) await browserChecks();
 } catch (error) {
   failed = error;
   report.failure = error.stack ?? String(error);
@@ -152,9 +156,25 @@ async function checkStagedTree() {
   const files = entries.filter((e) => e.isFile()).map((e) => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join("/")).sort();
   const recordings = Object.values(battlefieldTracks).flat().flatMap(track => track.loop ? [track.id, track.loop] : [track.id]);
   const music = ["CREDITS.txt", "tracks.json", ...recordings.map(id => id + ".mp3")];
+  const onePoint = "docs/submission/one-point/";
+  const playerFiles = ["index.html", "One_Point_Landscape.mp4", "One_Point_Portrait.mp4", "One_Point_Landscape.webp",
+    "One_Point_Portrait.webp", "One_Point.en.vtt", "One_Point_Prompt.pdf", "One_Point_Prompt.md"].map(name => onePoint + name);
+  playerFiles.push("assets/fonts/mek-sans/MEKSans-Regular.woff2");
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
-    ...music.map(name => `music/${name}`), ...POKER_FILES.map((name) => `poker/${name}`),
+    ...music.map(name => `music/${name}`), ...playerFiles, ...POKER_FILES.map((name) => `poker/${name}`),
+    "kit/frontier-kit.tgz", "kit/switchyard-draft.tgz", "kit/SHA256SUMS",
     "replay/index.html", "showdown-trailer.mp4", "showdown/index.html"].sort(), "staged files");
+  const checksumLines = [];
+  for (const name of ["frontier-kit.tgz", "switchyard-draft.tgz"]) {
+    const response = await get(`kit/${name}`);
+    assert.equal(response.status, 200, `kit/${name}`);
+    const sha = createHash("sha256").update(response.bytes).digest("hex");
+    checksumLines.push(`${sha}  ${name}`);
+  }
+  const sums = await get("kit/SHA256SUMS");
+  assert.equal(sums.status, 200);
+  assert.equal(sums.bytes.toString("utf8"), checksumLines.join("\n") + "\n");
+  check("both Frontier Kit downloads match the published SHA-256 checksums");
   for (const name of music) {
     const served = await get(`music/${name}`);
     assert.equal(served.status, 200);
@@ -167,6 +187,12 @@ async function checkStagedTree() {
   assert.ok(trailer.bytes.equals(await readFile(path.join(root, "docs/media/showdown-trailer.mp4"))), "the served trailer matches the master");
   assert.equal(trailer.bytes.toString("ascii", 4, 8), "ftyp", "MP4 container");
   check("the gameplay trailer is available separately from the game");
+  for (const file of playerFiles) {
+    const served = await get(file === onePoint + "index.html" ? onePoint : file);
+    assert.equal(served.status, 200, file);
+    assert.ok(served.bytes.equals(await readFile(path.join(root, file))), file + " matches its source");
+  }
+  check("the One Point review URL serves the player, both edits, posters, English captions, font and prompt files");
   assert.equal((await get("3d", "manual")).location, `${BASE_PATH}3d/`, "/3d redirects to /3d/");
   const showdown = await get("showdown/");
   assert.equal(showdown.status, 200);
@@ -376,6 +402,12 @@ async function browserChecks() {
       return;
     }
 
+    if (leaderboardOnly || (!replayOnly && !arc)) {
+      await checkShowdownLeaderboard({open, click, press, evaluate, wait});
+      clean();
+      check("The Camp leaderboard ranks saved wins in both builds and restores keyboard focus");
+      if (leaderboardOnly) return;
+    }
     const replay = await checkReplayInspector({open, evaluate, wait, send, press, tabTo, activateByKey, axTree, requests});
     clean();
     check("Replay Inspector matches the Billy CLI on every move, the first divergence and both endings", replay);
@@ -1349,6 +1381,8 @@ async function browserChecks() {
     check("844 x 390 and 932 x 430: End turn and a playable hand card are on the first screen, as at 740 x 375");
   } finally {
     cdp?.close();
+    // Chrome helpers can inherit stderr and keep Node alive after the browser exits.
+    child.stderr.destroy();
     if (child.exitCode === null) {
       const exited = new Promise((resolve) => child.once("exit", resolve));
       child.kill("SIGTERM");
