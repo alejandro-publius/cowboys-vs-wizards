@@ -2,7 +2,7 @@ import * as T from "three";
 import { BOARD_SIZE, TRAP_SLOTS } from "../../game/showdown/rules.js";
 import { cardOf, typeOf } from "../../game/showdown/cards.js";
 import { PixelRenderer } from "./graphics/pixel-renderer.js";
-import { disposeBoard, makeBoard } from "./board.js";
+import { disposeBoard, makeBoard, muteBoard } from "./board.js";
 import { battlefield } from "./battlefields.js";
 import { orbChangesAtContact, presentationBeats } from "./event-positions.js";
 import { replayIntro, showdownPace } from "./pace.js";
@@ -424,8 +424,8 @@ function build(host, canvas, screen, closeup = false) {
     const source = !closeup && host.querySelector("button.sd-pick[data-slot]");
     const [pickedSide, slotIndex] = source ? source.dataset.slot.split("-") : [];
     const pickedSlot = Number(slotIndex);
-    const rider = opening && pickedSide === "cowboy" && view.sides.cowboy.board[pickedSlot];
-    const aimingRide = rider && typeOf(rider.cardId) === "cowboy-outrider";
+    const aimingRide = !closeup && screen.hasAttribute("data-ride-choice");
+    if (!closeup && board) muteBoard(board, aimingRide);
     let rideTarget;
     // Exactly the same native buttons continue to receive clicks, focus and screen-reader text.
     for (const side of SIDES) {

@@ -250,6 +250,27 @@ export function makeBoard(scene, venue, name) {
   return island;
 }
 
+// Only the scenery and empty slot plinths belong to the island. Pawns and bases keep their own light.
+export function muteBoard(island, muted) {
+  const colors = island.userData.openingColors;
+  if (Boolean(colors) === muted) return;
+  if (muted) {
+    const originals = new Map();
+    island.traverse(part => {
+      if (!part.isMesh) return;
+      for (const material of [part.material].flat()) {
+        if (!material.color || originals.has(material)) continue;
+        originals.set(material, material.color.clone());
+        material.color.multiplyScalar(.48);
+      }
+    });
+    island.userData.openingColors = originals;
+  } else {
+    for (const [material, color] of colors) material.color.copy(color);
+    delete island.userData.openingColors;
+  }
+}
+
 export function disposeBoard(island) {
   island.removeFromParent();
   const geometries = new Set(),

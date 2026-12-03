@@ -623,6 +623,8 @@ async function browserChecks() {
       await open("?outrider=case-e");
       await waitForChallenge();
       await selectOutrider(pressSeen);
+      const stamp = await evaluate(`document.querySelector('#sd-hand [data-card^="cowboy-billy-"] .hand-frame-name')?.checkVisibility()`);
+      assert.equal(stamp, width >= 1000, "Billy's compact hand shows the type symbol and leaves his hat visible");
       await pressSeen('[data-base="wizard"]');
       await shotShown("Outrider struck the Wizards' Base for 1", "Try fighting instead");
       check(`${width} x ${height}: the Outrider challenge opens Bone Fence and Ride hits the Base`);
@@ -1231,8 +1233,8 @@ async function browserChecks() {
           end: box(document.getElementById('sd-end')), width: innerWidth, height: innerHeight, scrollY};
       })()`);
       const label = `${at.width} px: the challenge instruction`;
-      assert.equal(at.text, "Choose the Outrider. Attack a troop, or ride past it to the Wizard Base.", label);
-      assert.ok(at.clip === "none" && at.visibility === "visible" && at.opacity === 1 && at.lesson.width >= 200 && at.lesson.height >= 18,
+      assert.equal(at.text, "Select the Outrider.", label);
+      assert.ok(at.clip === "none" && at.visibility === "visible" && at.opacity === 1 && at.lesson.width >= 110 && at.lesson.height >= 18,
         `${label} is drawn, not screen-reader-only: ${JSON.stringify(at)}`);
       assert.ok(at.scrollY === 0 && at.lesson.top >= 0 && at.lesson.bottom <= at.height && at.lesson.left >= 0 && at.lesson.right <= at.width,
         `${label} is on the first screen: ${JSON.stringify(at.lesson)}`);
@@ -1307,6 +1309,8 @@ async function browserChecks() {
       bases: [...document.querySelectorAll('[data-base-health]')].map((orb) => [orb.dataset.baseHealth, Number(orb.textContent)]),
       fight: document.querySelector('[data-fight-destination]')?.textContent,
       ride: document.querySelector('[data-ride-destination]')?.dataset.baseHealth,
+      lesson: document.querySelector('#sd-lesson').textContent,
+      singlePrompt: document.querySelector('.table-selection').hidden,
       guide: (() => {
         const arrow = document.querySelector('.table-ride-guide');
         return arrow?.checkVisibility() && arrow.offsetWidth === 48 && arrow.offsetHeight === 36;
@@ -1316,6 +1320,7 @@ async function browserChecks() {
     })`);
     assert.deepEqual(boardGuide, {
       bases: [["cowboy", 5], ["wizard", 4]], fight: "Skeleton", ride: "wizard", guide: true,
+      lesson: "Fight the Skeleton or ride past to the Wizard Base.", singlePrompt: true,
       aiming: "Outrider", selectionOutline: "none",
     });
     check("The illustrated board shows the Ride past arrow, both Outrider choices, and both Base totals", boardGuide);
