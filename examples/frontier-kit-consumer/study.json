@@ -1,0 +1,12 @@
+{
+  "change": "Freight draft priority",
+  "baseline": "Opening crew has first choice",
+  "candidate": "Both crews have first choice",
+  "pilots": "Deterministic Switchyard Draft rules",
+  "reference": {
+    "decks": ["Copper freight crew", "Slate freight crew"],
+    "map": "Six-cart switchyard",
+    "plan": "plan.json",
+    "evidence": "pairs.json"
+  }
+}
