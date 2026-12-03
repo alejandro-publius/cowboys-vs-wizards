@@ -173,7 +173,7 @@ async function checkStagedTree() {
   const formerVideoPages = ["trailer/", "docs/submission/one-point/"];
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
     ...music.map(name => `music/${name}`), ...formerVideoPages.map(route => `${route}index.html`),
-    ...POKER_FILES.map(name => `poker/${name}`), "kit/frontier-kit.tgz", "kit/switchyard-draft.tgz", "kit/SHA256SUMS",
+    ...POKER_FILES.map((name) => `poker/${name}`), "kit/frontier-kit.tgz", "kit/switchyard-draft.tgz", "kit/SHA256SUMS",
     "playtests/arcs/index.html", "replay/index.html", "showdown/index.html", "showdown-preview.webp"].sort(), "staged files");
   const arcPlaytest = await get("playtests/arcs/");
   assert.equal(arcPlaytest.status, 200);

@@ -15,4 +15,4 @@ Antigravity CLI (Gemini 4 Neon, extra-high effort) reviewed the layout and motio
 
 The tests open and close the notes in both sizes, check the column order, and verify the notes and stat columns fit. The five Character Book unit tests passed.
 
-Sundown Mesa’s poster switched between the animated image and the still illustration when reduced motion or forced colors changed. Restoring the original settings returned the animation at 1440 × 900, 375 × 667 and 740 × 375. These checks used Chrome viewport and media emulation. [Landscape screenshot](../media/character-book-landscape-notes.jpg) · [Browser checks](../../scripts/check-pages-tree.mjs)
+Sundown Mesa’s poster switched between the animated image and the still illustration when reduced motion or forced colors changed. Restoring the original settings returned the animation at 1440 × 900, 375 × 667 and 740 × 375. These checks used Chrome viewport and media emulation. · [Browser checks](../../scripts/check-pages-tree.mjs)
