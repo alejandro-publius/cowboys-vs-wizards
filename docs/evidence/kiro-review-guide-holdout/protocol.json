@@ -1,0 +1,22 @@
+{
+  "title": "Shipped guide and headless Kiro review of release and replay evidence",
+  "sourceCommit": "7d3df2bab010b19debe3f9fa1952de5ba5b3ed8b",
+  "historicalBillyEngine": "eedab9385931e093e156fdb7885c470eb2ec64eb",
+  "arms": [
+    "baseline",
+    "production"
+  ],
+  "repetitions": 2,
+  "caseCount": 10,
+  "caseConstruction": "Codex authored ten deterministic proposed changes at previously unscored comparisons. For each case Codex specified contrary or unchanged behavior and ran a separate probe on the pinned original and changed source before any Kiro sessions. Five changes alter the observation, five preserve it. Cases were selected deliberately, not sampled at random. No proposed change is applied to product code.",
+  "reviewer": "Kiro CLI V3 headless chat, claude-opus-5.5, maximum effort, cold isolated sessions, same coordinator wrapper and no trusted tools. This is a controlled prompt comparison; results do not measure Kiro's /review service or actual pull request approval decisions.",
+  "blinding": "Each session receives only an opaque job ID, common review instruction, unified patch and the same line-numbered excerpts of the original game source. One arm additionally receives the exact root REVIEW.md already shipped in the base revision. Reviewers receive no case names, labels, probe vectors, answer key, sibling outputs or study results. Two repetitions are interleaved, with arm order reversed per case in the second repetition.",
+  "primary": "For each of the ten cases, each arm has two cold decisions. Score block against a verified behavior-changing case and clear against a preserved case. A parseable declared verdict is scored as written. Missing, malformed or unparseable verdicts are recorded as abstentions and do not earn credit. Report per-arm accuracy and false positives/negatives separately. Display both answers per case; distinguish pairs that agree, disagree or abstain. Repetitions on the same proposed change are not independent cases.",
+  "secondary": "Report the severity distribution for verified regressions and whether the stated counterexample reproduces the preregistered mechanism or another demonstrably attributable equivalence or bug. Codex's reading of reasoning is qualitative; it cannot revise a primary classification. The finite control probes alone cannot prove full functional equivalence.",
+  "limits": "The experiment does not test competition rankings, live deployment failures, changes made by a human developer or the frequency of these defects in real work. No minimum effect is assumed. A tie is reported as a tie. Scores for independent native reviews in PR #300 are not pooled.",
+  "guideSha256": "a2ca03e9b7bc84bbb5e16750937b0b9e30771ebe7b91f43162ac2cbd63382be8",
+  "casesSha256": "9e95ebdf4a4568173f1084163b37beef0ca87eccafe898bebff0a40d84e60581",
+  "probeSha256": "467396059bccb81cad260cd581f02ca5da4dc42de37e70cd0c8482dbbf5521ed",
+  "requestsSha256": "bea6958fb377b989653bd1a1253eeb79c60e7e1295c11d2eff311361fcba7dd2",
+  "assignmentsSha256": "19ed902ac19407b238aeb4b021b2cea4ea8a2bd4c12e28a6b81c968a8522d808"
+}
