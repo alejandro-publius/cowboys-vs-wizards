@@ -2,6 +2,7 @@ import { EFFECTS, KEYWORDS, RARITY, cardOf, typeOf, tributes } from "../../game/
 import { portrait as cardArtwork } from "./gallery.js";
 import {arcPortrait} from "./update-arcs.js";
 import { bindAttackForecasts } from "./attack-forecasts.js";
+import { handSprite } from "./card-sprites.js";
 
 import { FRAMES } from "../card-frames.js";
 
@@ -76,13 +77,21 @@ function statBadge(stat, text) {
   return badge;
 }
 
-export function paintedFace(type, details = false, battlefield) {
+export function paintedFace(type, details = false, inHand = false, battlefield) {
   const card = cardOf(type);
   if (card.previewArc && card.previewArc !== battlefield) throw new Error("Missing Showdown illustration: " + type);
   const face = el("span", "table-card-face");
+  face.dataset.cardType = type;
   face.setAttribute("aria-hidden", "true");
   const title = el("span", "table-card-title", card.name);
   const artwork = card.previewArc ? arcPortrait(type) : cardArtwork(type);
+  if (inHand && artwork && !card.previewArc) {
+    const sprite = handSprite(type);
+    if (sprite) {
+      artwork.dataset.handArt = card.kind;
+      artwork.append(sprite);
+    }
+  }
   const notes = el("span", "table-card-copy");
   if (card.previewArc) {
     artwork?.classList.add("sd-card-art");
@@ -102,7 +111,9 @@ export function paintedFace(type, details = false, battlefield) {
   }
   if (details) {
     const frame = FRAMES[card.kind];
-    (artwork ?? notes).append(el("span", "hand-type-seal", frame.mark + " " + frame.line));
+    const seal = el("span", "hand-type-seal", frame.mark);
+    seal.append(el("span", "hand-frame-name", " " + frame.line));
+    (artwork ?? notes).append(seal);
     notes.append(el("span", "hand-rarity", RARITY[card.rarity][0]));
   }
   face.append(title);
@@ -129,7 +140,7 @@ export function paintCardFaces(root, selector, evenFight = false, battlefield) {
     } else {
       card.title = original.textContent.replace(/\s+/g, " ").trim();
     }
-    const painted = paintedFace(type, true, battlefield);
+    const painted = paintedFace(type, true, inHand, battlefield);
     card.append(original, painted);
     card.classList.add("table-card-painted", spec.rarity);
     card.classList.toggle("table-captured", type.startsWith("cowboy-captured-"));
@@ -289,7 +300,7 @@ export function bindTableUI(root) {
         ? "Choose a card"
         : (added?.textContent.split(":")[0] ?? status.textContent.split(" · ")[0]));
       if (!goHome.matches("[data-return-wanted], [data-return-book], [data-return-title]")) goHome.textContent = "Camp";
-      prompt.textContent = ended ? "" : compactSelectionPrompt(originalPrompt.textContent, view.evenFight);
+      prompt.textContent = ended || root.hasAttribute("data-ride-choice") ? "" : compactSelectionPrompt(originalPrompt.textContent, view.evenFight);
       prompt.hidden = !prompt.textContent;
       cover.title = cover.hidden || ended ? "" : originalPrompt.textContent;
       finish();

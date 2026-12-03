@@ -25,7 +25,8 @@ export function outriderDuel(entry) {
   const lesson = `Experiment for review, not advice or a bounty: nothing here is saved. ${trail.name}, your turn ${entry.at}. `
     + "Your Outrider may attack the Wizard Base past their troops, or attack a troop. Choose, then play the duel out. "
     + "Restart this duel tries the turn again.";
-  return {seed: entry.seed, duel: {...trail, id: `outrider:${entry.id}`, kind: "turn", name: NAME, lesson, prefix: entry.prefix, at: entry.at}};
+  // Replay both recorded branches under the beginner policy that produced their published transcripts.
+  return {seed: entry.seed, duel: {...trail, botOptions: {seatPrivate: false}, id: `outrider:${entry.id}`, kind: "turn", name: NAME, lesson, prefix: entry.prefix, at: entry.at}};
 }
 
 // Only an id in the verified list opens; a URL value never becomes actions.

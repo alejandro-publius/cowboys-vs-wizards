@@ -10,7 +10,7 @@ A haunted Western card duel you can play in your browser. Break the Wizard Base 
 
 <a id="play-showdown"></a>
 
-**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Watch the 1:38 retro demo](https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-trailer.mp4) · [Watch One Point (0:21)](https://alejandro-publius.github.io/cowboys-vs-wizards/docs/submission/one-point/) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
+**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Watch the 1:38 retro demo](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/) · [Watch One Point (0:21)](https://alejandro-publius.github.io/cowboys-vs-wizards/docs/submission/one-point/) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
 
 ## One kit, two games
 
@@ -23,7 +23,9 @@ Pick a starting seed in the **Balance Lab**. Test Billy’s one-point change or 
 | Showdown | At move 23, Billy’s two-attack shot drops Bone Wall. At one attack it survives with one orb. Two attack is still the campaign rule. | [Showdown application](prototypes/showdown/) · [Duel engine](src/game/showdown/) |
 | Boot Hill Poker | Keep all five cards or choose discards. On the 1,000 held-out games, the Cowboy won 308 with the keep-all policy and 500 with the standard discard policy. | [Poker application](experiments/boot-hill-poker/) · [Paired results](docs/evidence/frontier-kit-two-games.md) |
 
-To try the kit in your own project, start with Switchyard Draft. It installs the package from a tarball and exercises a passing rule, a biased rule and incomplete evidence. [Standalone example](examples/frontier-kit-consumer/README.md) · [Package API](packages/frontier-kit/API.md)
+Download Switchyard Draft to try the kit offline. The starter includes the npm package and a six-turn game. Run its tests to see a fair rule pass, a biased rule fail and an incomplete record rejected. [Download the starter](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/switchyard-draft.tgz) · [Download Frontier Kit](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/frontier-kit.tgz) · [SHA-256 checksums](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/SHA256SUMS) · [Installation and commands](examples/frontier-kit-consumer/README.md)
+
+Eight independent Kiro sessions used the packaged API guide to write small game and reporting tools. Their submissions passed all 50 hidden fixtures. [Consumer tasks and results](docs/evidence/frontier-kit-cold-adoption/README.md)
 
 ## Pick a fight
 
@@ -40,11 +42,11 @@ On a fresh save, **Play** takes you straight to the Outrider’s decision. Selec
 | --- | --- |
 | [Boot Hill campaign](https://alejandro-publius.github.io/cowboys-vs-wizards/?board=1) | Clear the Trail, earn cards, and build your deck in Camp. Your progress saves in the browser. |
 | [Even Fight](https://alejandro-publius.github.io/cowboys-vs-wizards/?even-fight=1) | Pick a battlefield and duel the Wizard, or [pass the screen](https://alejandro-publius.github.io/cowboys-vs-wizards/?even-fight=two) for local two-player. |
-| [Update Arcs](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) | Browse the illustrated rosters and battlefield previews for Sundown Mesa, The Veiled Coast and Frostcrown Divide. The gallery shows the release dates as TBA. |
+| [Update Arcs](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) | Browse Sundown Mesa, The Veiled Coast and Frostcrown Divide. In the gallery, choose **Playtest the arcs** to try the proposed decks. [Meet the twelve proposed recruits](docs/design/arc-recruits.md) · [Playtest all three regional decks](https://alejandro-publius.github.io/cowboys-vs-wizards/playtests/arcs/). |
 
 [Rules and cards](prototypes/showdown/RULEBOOK.md) · [Lightweight version](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
 
-Open **Leaderboard** in Camp to see your solo Cowboy wins ranked by fewest turns for each encounter and game build. **Copy challenge link** lets a friend compare their best win on the same encounter, build and seed. Each player uses their own campaign deck and keeps their save in their browser. [Example standings](docs/evidence/showdown-camp-leaderboard.md) · [Open the leaderboard](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=leaderboard)
+Open **Leaderboard** in Camp to see your solo Cowboy wins ranked by fewest turns for each encounter and build. Send a challenge link to a friend. Once that Trail stop is unlocked, **Play this challenge** opens the same seed with their own campaign deck. [Open the leaderboard](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=leaderboard) · [Example standings](docs/evidence/showdown-camp-leaderboard.md)
 
 ## Attacks
 
@@ -68,7 +70,7 @@ Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After y
   <img src="docs/media/frontier-dragon-capture.webp" alt="Scout the Graveyard Dragon from Wanted, win five hunts to earn the Captured Dragon, then add the card to your deck.">
 </picture>
 
-[Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5) · [Character book](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=play) · [Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) · [Hunt and deck screenshots](docs/submission/devpost-gallery.md)
+The Character Book pairs each of the 19 troop sprites with its printed card. Select the captured Wraith to compare its lantern with the original, or open its move from the same entry. [Open the Character Book](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1) · [See both shelves](docs/evidence/character-book-sprites.md) · [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5) · [Hunt and deck screenshots](docs/submission/devpost-gallery.md)
 
 <details>
 <summary>See the six Trail battlefields</summary>
@@ -82,9 +84,9 @@ Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. After y
 
 ## How we built it with Kiro
 
-In August 2026, Wizards of the Coast banned three cards from Magic’s Standard format to slow play and make room for more strategies. A small team can test its own rules with the same kit that caught an unfair rule in our standalone Switchyard Draft example. [Wizards’ announcement](https://magic.wizards.com/en/news/announcements/banned-and-restricted-august-10-2026) · [Run Switchyard Draft](examples/frontier-kit-consumer/README.md)
+When a deck wins more often, Frontier Kit can show how much of the difference comes from facing a different mix of opponents or maps. In one controlled example the deck gained six percentage points with identical rules. The report also names any matchup whose results are missing. [Worked field comparison](docs/evidence/kiro-field-mix.md) · [Review a card or battlefield](packages/frontier-kit/API.md#review-a-card-or-battlefield-update)
 
-Kiro helps the developers write specs, reproduce bugs, propose updates, and verify builds. Its Rail Yard draft maps how a new battlefield, outlaw, card, and attack could affect 11 existing cards. In a separate 100,000-duel audit on matching deals, a proposed Billy change moved the Cowboys’ bot win rate from 59.792% to 51.920%. Billy’s Trail card still has 2 attack while the proposal awaits a design decision. [Rail Yard review](docs/evidence/showdown-rail-yard-proposal.md) · [Balance audit](docs/evidence/billy-seat-audit/README.md) · [Kiro brag sheet](docs/submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-updates)
+Kiro also reviews changes to the tools a designer uses to make that call. In a blinded review it caught a replay from the wrong ruleset. On six further unseen changes, the guided reviewer reached five correct decisions and missed a faulty checksum change. The unguided reviewer reached all six. The shipped writer passed the independent check. [Replay review](docs/evidence/kiro-native-review-study/README.md) · [Six paired reviews](docs/evidence/kiro-review-guide-holdout/README.md) · [Kiro capability scorecard](docs/evidence/kiro-capability-register.md) · [Kiro brag sheet](docs/submission/kiro-brag-sheet.md#how-kiro-reviews-showdown-updates)
 
 <details>
 <summary>Night Shift development workflows and recorded test replays</summary>
@@ -116,6 +118,8 @@ At the Saloon, fire Billy’s **current two-damage shot** and watch Bone Wall fa
 | **Hooks and steering** | A file-save hook rechecked ten Outrider positions after a rule edit. Scoped steering loaded for an engine read and stayed out of a UI read. [Hook receipts](docs/evidence/outrider-gate/hook-receipts.jsonl) · [Native steering check](docs/evidence/showdown-scoped-steering.md) |
 | **Power and MCP** | Kiro played Boot Hill with legal moves and one seat’s view. Changing the rules file marked a saved replay stale. [Installed Power runs](docs/evidence/showdown-installed-power.md) |
 | **Crew and release review** | A scheduled Crew job compared two revisions on the same 1,000 deals from both seats. A separate CLI release reviewer refused a mismatched commit before running tests. [Crew record](docs/evidence/night-shift/crew-scheduled-2026-11-20.json) · [Release review](docs/evidence/showdown-native-release-workflow/positive-report.md) |
+
+The beginner Wizard chooses from the same information a player can see. Swap two hidden Cowboy cards and its decision stays the same. The Cowboy still wins 36 of the original 40 Boot Hill test deals, and all ten Outrider recordings replay. [Reproduce the hidden-card check and three-map comparison](docs/evidence/beginner-wizard-privacy/README.md)
 
 An independent Python referee found a disagreement about empty-board Hellfire. Alex ruled that the spell needs an eligible enemy troop. The engine and the updated referee then agreed after every one of **154,202 recorded actions in 2,500 seeded duels**. [Original audit](docs/evidence/claude-referee-legal-branches.md) · [Ruling and repeat run](docs/evidence/showdown-hellfire-decision-packet.md#december-1-ruling-and-verification)
 
@@ -164,4 +168,4 @@ The seeded engine decides legal moves, damage, and rewards. The session manages 
 
 ### Assets and attribution
 
-Michael Alexander’s MEK Sans sets the pixel lettering in the title and Attacks gallery. The December 1 title and Outrider captures show the first-play and battlefield changes. The Attacks capture comes from staged build `b717ad7`. The Billy still comes from the [December 1 film](docs/submission/showdown-trailer.md). The Dragon walkthrough combines approved project artwork. [Font and CC0 license](assets/fonts/mek-sans/README.md) · [Title and Modes](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/277) · [Outrider captures](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/279) · [Build credits](docs/kiro-build-log.md) · [Title art provenance](assets/menu/README.md) · [License](LICENSE)
+Michael Alexander’s MEK Sans sets the pixel lettering in the title and Attacks gallery. The December 1 title capture shows the first-play menu. The December 2 Outrider captures show the brass corners around the Skeleton and the mint oval around the Wizard Base. The Attacks capture comes from staged build `b717ad7`. The Billy still comes from the [December 1 film](docs/submission/showdown-trailer.md). The Dragon walkthrough combines approved project artwork. [Font and CC0 license](assets/fonts/mek-sans/README.md) · [Title and Modes](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/277) · [Outrider captures and hand art](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/8a52b8a7a93668bf600de3c4ce80ac940336bff8/docs/evidence/showdown-duel-art.md) · [Build credits](docs/kiro-build-log.md) · [Title art provenance](assets/menu/README.md) · [License](LICENSE)

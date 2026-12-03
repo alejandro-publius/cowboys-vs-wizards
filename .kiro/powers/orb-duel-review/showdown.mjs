@@ -10,6 +10,7 @@ import {pathToFileURL} from "node:url";
 
 const SEAT = "cowboy";
 const SESSION_LIMIT = 8;
+const PROOF_VERSION = 2;
 
 // The modules loadEngine imports. Their static relative-import closure is the engine fingerprint.
 export const ENGINE_ENTRIES = ["src/match/showdown-session.js", "src/game/showdown/contract.js", "src/game/showdown/progress.js", "src/game/showdown/trail.js"];
@@ -88,7 +89,7 @@ export function createTable(engine, {seedSource = () => randomInt(2 ** 32), fing
     const out = {session: id, revision: entry.revision, duel: entry.duel, seat: SEAT,
       ...observation(view, session.legal()), events: publicEvents(engine.EVENTS, events), result: view.result};
     if (fingerprint) out.engine = {sha256: fingerprint.sha256, fileCount: fingerprint.fileCount};
-    if (view.result) out.proof = {seed: entry.seed, salt: entry.salt, commitment: entry.commitment, duel: entry.duel.id, actions: entry.actions,
+    if (view.result) out.proof = {version: PROOF_VERSION, seed: entry.seed, salt: entry.salt, commitment: entry.commitment, duel: entry.duel.id, actions: entry.actions,
       ...(fingerprint && {engine: fingerprint})};
     return out;
   }
@@ -126,10 +127,20 @@ export function createTable(engine, {seedSource = () => randomInt(2 ** 32), fing
   };
 }
 
+// Version 1 was written without a version field. Its Wizard decisions are part of the recording.
+function proofSession(engine, proof) {
+  const version = proof.version === undefined ? 1 : proof.version;
+  if (version !== 1 && version !== PROOF_VERSION) throw new Error("unsupported Showdown proof version");
+  const duel = trailDuel(engine, proof.duel);
+  if (!duel) throw new Error("unknown Trail duel");
+  const recordedDuel = version === 1 ? {...duel, botOptions: {seatPrivate: false}} : duel;
+  return engine.createShowdownSession({seed: proof.seed, duel: recordedDuel, seat: SEAT});
+}
+
 // Plays a revealed proof again from its seed and actions; returns the result it reaches.
 export function replayProof(engine, proof) {
   if (seedCommitment(proof.salt, proof.seed) !== proof.commitment) throw new Error("seed does not match commitment");
-  const session = engine.createShowdownSession({seed: proof.seed, duel: trailDuel(engine, proof.duel), seat: SEAT});
+  const session = proofSession(engine, proof);
   for (const action of proof.actions) session.act(action);
   return session.view().result;
 }
@@ -149,6 +160,7 @@ export function inspectShowdownReceipt(engine, current, receipt) {
   const missing = [];
   if (!proof || typeof proof !== "object") missing.push("proof");
   else {
+    if (proof.version !== undefined && proof.version !== 1 && proof.version !== PROOF_VERSION) missing.push("proof.version");
     if (!Number.isInteger(proof.seed) || proof.seed < 0) missing.push("proof.seed");
     if (typeof proof.salt !== "string" || !HEX(16).test(proof.salt)) missing.push("proof.salt");
     if (typeof proof.commitment !== "string" || !HEX(64).test(proof.commitment)) missing.push("proof.commitment");
@@ -176,7 +188,7 @@ export function inspectShowdownReceipt(engine, current, receipt) {
   let replay = null;
   if (commitmentOk) {
     try {
-      const session = engine.createShowdownSession({seed: proof.seed, duel: trailDuel(engine, proof.duel), seat: SEAT});
+      const session = proofSession(engine, proof);
       let illegalAt = -1;
       for (const [index, action] of proof.actions.entries()) {
         const listed = session.legal().map((each) => JSON.stringify(each));

@@ -1,8 +1,7 @@
 import { EFFECTS, KEYWORDS, TYPES, tributes } from "../../game/showdown/cards.js";
 import { BOUNTIES } from "../../game/showdown/progress.js";
 import { attackPreviews } from "./attack-preview.js";
-import { attackSprite } from "./attack-gallery.js";
-import spriteRows from "../../../assets/cards/book-sprites.json" with {type: "json"};
+import { attackSprite, troopSprite } from "./card-sprites.js";
 
 const shelves = [
   ["all", "All cards"], ["cowboy", "Cowboys", "cowboy-hat"], ["wizard", "Wizards", "wizard-hat"], ["bounties", "Bounties", "lantern"],
@@ -14,10 +13,6 @@ const kinds = [
 const bounties = new Set(BOUNTIES.flatMap(bill => [bill.boss, bill.reward]));
 const entries = Object.entries(TYPES);
 const roster = [...entries.filter(([, card]) => card.kind === "troop"), ...entries.filter(([, card]) => card.kind !== "troop")];
-const spriteColumns = Math.max(...spriteRows.map(row => row.length));
-const spritePositions = new Map(spriteRows.flatMap((row, y) => row.map((id, x) => [
-  id, `${100 * x / (spriteColumns - 1)}% ${100 * y / (spriteRows.length - 1)}%`,
-])));
 
 function onShelf([id, card], side) {
   return side === "all" || card.side === side || (side === "bounties" && bounties.has(id));
@@ -61,7 +56,6 @@ function element(tag, className, text) {
 
 export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portrait, handFace}) {
   const book = element("dialog", "character-book");
-  book.style.setProperty("--book-sprite-size", `${spriteColumns * 100}% ${spriteRows.length * 100}%`);
   book.setAttribute("aria-labelledby", "field-guide-title");
   book.innerHTML = `
     <div class="ag-shell book-cover">
@@ -123,11 +117,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
   let onBuild;
 
   function indexArt(id) {
-    if (!spritePositions.has(id)) return portrait(id);
-    const sprite = element("span", "book-troop-sprite");
-    sprite.setAttribute("aria-hidden", "true");
-    sprite.style.backgroundPosition = spritePositions.get(id);
-    return sprite;
+    return troopSprite(id) ?? portrait(id);
   }
 
   function select(id) {

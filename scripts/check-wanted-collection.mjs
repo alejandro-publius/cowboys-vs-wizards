@@ -28,7 +28,7 @@ function winningMoves({duel, seed}, opening) {
   const moves = [];
   while (!state.result) {
     if (state.active === "wizard") {
-      state = playTurn(state, duel.level).state;
+      state = playTurn(state, duel.level, undefined, duel.botOptions).state;
     } else {
       const action = scripted.shift() ?? planTurn(state)[0];
       moves.push(action);

@@ -97,6 +97,20 @@ const server = createServer(async (request, response) => {
   try {
     const body = await readFile(file);
     response.setHeader("content-type", types[path.extname(file)] ?? "application/octet-stream");
+    if (file.endsWith(".mp4")) {
+      response.setHeader("accept-ranges", "bytes");
+      const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? "");
+      if (range && (range[1] || range[2])) {
+        const start = range[1] ? Number(range[1]) : Math.max(0, body.length - Number(range[2]));
+        const end = range[1] && range[2] ? Math.min(body.length - 1, Number(range[2])) : body.length - 1;
+        if (start > end) {
+          response.writeHead(416, {"content-range": `bytes */${body.length}`});
+          return response.end();
+        }
+        response.writeHead(206, {"content-range": `bytes ${start}-${end}/${body.length}`, "content-length": end - start + 1});
+        return response.end(body.subarray(start, end + 1));
+      }
+    }
     response.end(body);
   } catch (error) {
     if (error.code === "EISDIR") { response.statusCode = 301; response.setHeader("location", url.pathname + "/"); return response.end(); }
@@ -163,7 +177,12 @@ async function checkStagedTree() {
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
     ...music.map(name => `music/${name}`), ...playerFiles, ...POKER_FILES.map((name) => `poker/${name}`),
     "kit/frontier-kit.tgz", "kit/switchyard-draft.tgz", "kit/SHA256SUMS",
-    "replay/index.html", "showdown-trailer.mp4", "showdown/index.html"].sort(), "staged files");
+    "playtests/arcs/index.html", "replay/index.html", "showdown-trailer.mp4", "showdown/index.html", "trailer/index.html", "trailer/english.vtt"].sort(), "staged files");
+  const arcPlaytest = await get("playtests/arcs/");
+  assert.equal(arcPlaytest.status, 200);
+  const arcDigest = createHash("sha256").update(arcPlaytest.bytes).digest("hex");
+  assert.equal(arcDigest, "73973c56a3de25272af5db3b8cfc5440978c4b933c25cdf5c61f3ebca456d93b");
+  check("the standalone three-arc playtest matches its source build and GitHub artifact");
   const checksumLines = [];
   for (const name of ["frontier-kit.tgz", "switchyard-draft.tgz"]) {
     const response = await get(`kit/${name}`);
@@ -186,7 +205,25 @@ async function checkStagedTree() {
   assert.equal(trailer.status, 200);
   assert.ok(trailer.bytes.equals(await readFile(path.join(root, "docs/media/showdown-trailer.mp4"))), "the served trailer matches the master");
   assert.equal(trailer.bytes.toString("ascii", 4, 8), "ftyp", "MP4 container");
-  check("the gameplay trailer is available separately from the game");
+  const tail = await fetch(site + "showdown-trailer.mp4", {headers: {Range: "bytes=-16"}, signal: AbortSignal.timeout(20000)});
+  assert.equal(tail.status, 206);
+  assert.equal(tail.headers.get("content-range"), `bytes ${trailer.bytes.length - 16}-${trailer.bytes.length - 1}/${trailer.bytes.length}`);
+  assert.deepEqual(Buffer.from(await tail.arrayBuffer()), trailer.bytes.subarray(-16));
+  const trailerPlayer = await get("trailer/");
+  assert.equal(trailerPlayer.status, 200);
+  assert.ok(trailerPlayer.bytes.equals(await readFile(path.join(root, "docs/submission/trailer/index.html"))));
+  const captions = await get("trailer/english.vtt");
+  assert.equal(captions.status, 200);
+  const webVtt = captions.bytes.toString("utf8");
+  assert.ok(webVtt.startsWith("WEBVTT\n\n"));
+  const srt = await readFile(path.join(root, "docs/submission/night-shift-demo.en.srt"), "utf8");
+  // The browser format differs only in its header and the fractional-second separator in cue times.
+  const cueTimes = /^(\d{2}:\d{2}:\d{2})\.(\d{3}) --> (\d{2}:\d{2}:\d{2})\.(\d{3})/gm;
+  const timingCount = srt.split("\n").filter(line => line.includes(" --> ")).length;
+  assert.ok(timingCount > 0);
+  assert.equal([...webVtt.matchAll(cueTimes)].length, timingCount, "all caption timings are browser-readable");
+  assert.equal(webVtt.slice("WEBVTT\n\n".length).replace(cueTimes, "$1,$2 --> $3,$4"), srt);
+  check("the judge player serves the original film with its English captions");
   for (const file of playerFiles) {
     const served = await get(file === onePoint + "index.html" ? onePoint : file);
     assert.equal(served.status, 200, file);
@@ -458,6 +495,52 @@ async function browserChecks() {
       return;
     }
 
+    await open("playtests/arcs/");
+    const careerBeforeArc = await evaluate("JSON.stringify(localStorage)");
+    const regionDecks = [
+      ["Sundown Mesa", "cowboy-express-quartermaster", "wizard-mirage-scribe"],
+      ["The Veiled Coast", "cowboy-wreck-diver", "wizard-drowned-bellkeeper"],
+      ["Frostcrown Divide", "cowboy-cinder-stoker", "wizard-witchfire-ticket"],
+    ];
+    for (const [index, [region, cowboy, wizard]] of regionDecks.entries()) {
+      for (const [seat, starter] of [cowboy, wizard].entries()) {
+        await click(`.acp-nav button:nth-of-type(${index + 1})`);
+        assert.equal(await evaluate("document.querySelector('#acp-title').textContent"), region);
+        assert.equal(await evaluate("document.querySelectorAll('.acp-recruit').length"), 4);
+        await click(".acp-duel-options summary");
+        await click(`.acp-duel-options .acp-buttons button:nth-of-type(${seat + 1})`);
+        const card = `.acp-hand [data-card="${starter}"]`;
+        await click(card);
+        assert.equal(await evaluate(`document.querySelector(${JSON.stringify(card)}).getAttribute('aria-pressed')`), "true");
+        await click(".acp-head button");
+      }
+    }
+    assert.equal(await evaluate("JSON.stringify(localStorage)"), careerBeforeArc);
+    check("the standalone playtest opens both factions on three maps, selects a card in each hand and keeps career storage intact");
+
+    await open("trailer/");
+    assert.equal(await evaluate("document.querySelector('video[controls]')?.currentSrc"), site + "showdown-trailer.mp4");
+    await send("Page.bringToFront");
+    const english = "document.querySelector('video track[srclang=en]').track";
+    assert.deepEqual(await evaluate(`[${english}.kind, ${english}.language, ${english}.label]`), ["captions", "en", "English"]);
+    await evaluate(`${english}.mode = "showing"`);
+    await wait(`${english}.cues?.length > 0`);
+    const playback = await send("Runtime.evaluate", {userGesture: true, awaitPromise: true, returnByValue: true,
+      expression: `(async () => {
+        const video = document.querySelector('video');
+        video.muted = true;
+        const timeout = new Promise((_, reject) => setTimeout(() => reject(Error(
+          'Playback did not start. readyState=' + video.readyState + ', networkState=' + video.networkState +
+          ', error=' + (video.error?.message || 'none') + ', visibility=' + document.visibilityState
+        )), 15000));
+        await Promise.race([video.play(), timeout]);
+      })()`});
+    if (playback.exceptionDetails) throw Error(playback.exceptionDetails.exception?.description ?? playback.exceptionDetails.text);
+    await wait(`${english}.activeCues?.[0] === ${english}.cues[0]`);
+    await evaluate("document.querySelector('video').pause()");
+    clean();
+    check("the judge film exposes English captions and shows the opening cue");
+
     const saloonRoom = "#room-for-night-shift-saloon";
     const homeBook = '[data-saloon-page="home"] .character-book';
     const waitForSaloonHome = () => wait(`document.querySelector('${saloonRoom}')?.open &&
@@ -540,6 +623,8 @@ async function browserChecks() {
       await open("?outrider=case-e");
       await waitForChallenge();
       await selectOutrider(pressSeen);
+      const stamp = await evaluate(`document.querySelector('#sd-hand [data-card^="cowboy-billy-"] .hand-frame-name')?.checkVisibility()`);
+      assert.equal(stamp, width >= 1000, "Billy's compact hand shows the type symbol and leaves his hat visible");
       await pressSeen('[data-base="wizard"]');
       await shotShown("Outrider struck the Wizards' Base for 1", "Try fighting instead");
       check(`${width} x ${height}: the Outrider challenge opens Bone Fence and Ride hits the Base`);
@@ -551,6 +636,8 @@ async function browserChecks() {
       await wait("document.querySelector('.sd-attack-gallery')?.open");
       await pressSeen('[data-filter="arcs"]');
       await wait("document.querySelector('.ag-arc-card[data-arc=\"frostcrown-divide\"]')?.checkVisibility()");
+      assert.equal(await evaluate("document.querySelector('.ag-arc-trial').href"), site + "playtests/arcs/");
+      assert.ok(await evaluate("document.querySelector('.ag-arc-trial').checkVisibility()"), "gallery playtest link is visible");
       assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-number')].map(el => el.textContent)"), arcPlan.map(arc => arc.numeral));
       assert.deepEqual(await evaluate("[...document.querySelectorAll('.ag-arc-date')].map(el => el.textContent)"), dates);
       const movingPoster = await evaluate("matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)').matches");
@@ -1146,8 +1233,8 @@ async function browserChecks() {
           end: box(document.getElementById('sd-end')), width: innerWidth, height: innerHeight, scrollY};
       })()`);
       const label = `${at.width} px: the challenge instruction`;
-      assert.equal(at.text, "Choose the Outrider. Attack a troop, or ride past it to the Wizard Base.", label);
-      assert.ok(at.clip === "none" && at.visibility === "visible" && at.opacity === 1 && at.lesson.width >= 200 && at.lesson.height >= 18,
+      assert.equal(at.text, "Select the Outrider.", label);
+      assert.ok(at.clip === "none" && at.visibility === "visible" && at.opacity === 1 && at.lesson.width >= 110 && at.lesson.height >= 18,
         `${label} is drawn, not screen-reader-only: ${JSON.stringify(at)}`);
       assert.ok(at.scrollY === 0 && at.lesson.top >= 0 && at.lesson.bottom <= at.height && at.lesson.left >= 0 && at.lesson.right <= at.width,
         `${label} is on the first screen: ${JSON.stringify(at.lesson)}`);
@@ -1222,6 +1309,8 @@ async function browserChecks() {
       bases: [...document.querySelectorAll('[data-base-health]')].map((orb) => [orb.dataset.baseHealth, Number(orb.textContent)]),
       fight: document.querySelector('[data-fight-destination]')?.textContent,
       ride: document.querySelector('[data-ride-destination]')?.dataset.baseHealth,
+      lesson: document.querySelector('#sd-lesson').textContent,
+      singlePrompt: document.querySelector('.table-selection').hidden,
       guide: (() => {
         const arrow = document.querySelector('.table-ride-guide');
         return arrow?.checkVisibility() && arrow.offsetWidth === 48 && arrow.offsetHeight === 36;
@@ -1231,6 +1320,7 @@ async function browserChecks() {
     })`);
     assert.deepEqual(boardGuide, {
       bases: [["cowboy", 5], ["wizard", 4]], fight: "Skeleton", ride: "wizard", guide: true,
+      lesson: "Fight the Skeleton or ride past to the Wizard Base.", singlePrompt: true,
       aiming: "Outrider", selectionOutline: "none",
     });
     check("The illustrated board shows the Ride past arrow, both Outrider choices, and both Base totals", boardGuide);

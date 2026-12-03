@@ -1,0 +1,277 @@
+{
+  "sourceCommit": "7d3df2bab010b19debe3f9fa1952de5ba5b3ed8b",
+  "requestsSha256": "6f6e28ad423977dbc7d90078e4afd7a70a7f956328008339ee41de1e662a21bb",
+  "oraclesSha256": "6cae6867815b2f23b22f871c217edad0985267bd1d7c7d1e93221fda7174b863",
+  "plannedTasks": 8,
+  "unscored": [],
+  "taskPasses": 8,
+  "totalTasks": 8,
+  "fixturePasses": 50,
+  "totalFixtures": 50,
+  "rows": [
+    {
+      "id": "creator-d8",
+      "passed": 3,
+      "total": 3,
+      "taskPass": true,
+      "details": [
+        {
+          "fixture": "original-side-order",
+          "failure": null
+        },
+        {
+          "fixture": "reversed-side-order",
+          "failure": null
+        },
+        {
+          "fixture": "single-seed-cohorts",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "id": "creator-m4",
+      "passed": 8,
+      "total": 8,
+      "taskPass": true,
+      "details": [
+        {
+          "fixture": "recorded-games-with-real-hand-tie-control",
+          "failure": null
+        },
+        {
+          "fixture": "single-seed-two-seats",
+          "failure": null
+        },
+        {
+          "fixture": "missing-arm",
+          "failure": null
+        },
+        {
+          "fixture": "duplicate-arm",
+          "failure": null
+        },
+        {
+          "fixture": "unknown-arm",
+          "failure": null
+        },
+        {
+          "fixture": "out-of-range",
+          "failure": null
+        },
+        {
+          "fixture": "bad-ending-turn",
+          "failure": null
+        },
+        {
+          "fixture": "unknown-winner",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "id": "creator-k7",
+      "passed": 5,
+      "total": 5,
+      "taskPass": true,
+      "details": [
+        {
+          "fixture": "six-carts",
+          "failure": null
+        },
+        {
+          "fixture": "physical-deck",
+          "failure": null
+        },
+        {
+          "fixture": "signed-fractional-seed",
+          "failure": null
+        },
+        {
+          "fixture": "uint32-wrap",
+          "failure": null
+        },
+        {
+          "fixture": "bad-string-seed",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "id": "creator-q3",
+      "passed": 8,
+      "total": 8,
+      "taskPass": true,
+      "details": [
+        {
+          "fixture": "ordinary-unequal",
+          "failure": null
+        },
+        {
+          "fixture": "highest-safe-last-seed",
+          "failure": null
+        },
+        {
+          "fixture": "first-holdout-unsafe",
+          "failure": null
+        },
+        {
+          "fixture": "last-holdout-unsafe",
+          "failure": null
+        },
+        {
+          "fixture": "per-cohort-maximum",
+          "failure": null
+        },
+        {
+          "fixture": "over-cohort-limit",
+          "failure": null
+        },
+        {
+          "fixture": "zero-holdout",
+          "failure": null
+        },
+        {
+          "fixture": "fractional-first",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "id": "creator-h5",
+      "passed": 10,
+      "total": 10,
+      "taskPass": true,
+      "details": [
+        {
+          "fixture": "switchyard-both",
+          "failure": null
+        },
+        {
+          "fixture": "switchyard-copper",
+          "failure": null
+        },
+        {
+          "fixture": "lantern-eclipse",
+          "failure": null
+        },
+        {
+          "fixture": "lantern-eclipse-rush",
+          "failure": null
+        },
+        {
+          "fixture": "boot-hill-standard",
+          "failure": null
+        },
+        {
+          "fixture": "real-missing-holdout",
+          "failure": null
+        },
+        {
+          "fixture": "truncated-report",
+          "failure": null
+        },
+        {
+          "fixture": "process-interrupted",
+          "failure": null
+        },
+        {
+          "fixture": "contradictory-verdict",
+          "failure": null
+        },
+        {
+          "fixture": "partial-report",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "id": "creator-r2",
+      "passed": 9,
+      "total": 9,
+      "taskPass": true,
+      "details": [
+        {
+          "fixture": "switchyard-both",
+          "failure": null
+        },
+        {
+          "fixture": "switchyard-copper",
+          "failure": null
+        },
+        {
+          "fixture": "lantern-eclipse",
+          "failure": null
+        },
+        {
+          "fixture": "lantern-eclipse-rush",
+          "failure": null
+        },
+        {
+          "fixture": "boot-hill-standard",
+          "failure": null
+        },
+        {
+          "fixture": "draws-inclusive-low",
+          "failure": null
+        },
+        {
+          "fixture": "draws-below-low",
+          "failure": null
+        },
+        {
+          "fixture": "first-mover-became-second-mover-skew",
+          "failure": null
+        },
+        {
+          "fixture": "seat-rise-one-or-two",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "id": "creator-w6",
+      "passed": 3,
+      "total": 3,
+      "taskPass": true,
+      "details": [
+        {
+          "fixture": "compact",
+          "failure": null
+        },
+        {
+          "fixture": "pretty-crlf",
+          "failure": null
+        },
+        {
+          "fixture": "tabs-trailing-space",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "id": "creator-v9",
+      "passed": 4,
+      "total": 4,
+      "taskPass": true,
+      "details": [
+        {
+          "fixture": "out-of-order-live-results",
+          "failure": null
+        },
+        {
+          "fixture": "no-switch",
+          "failure": null
+        },
+        {
+          "fixture": "only-holdout-changes",
+          "failure": null
+        },
+        {
+          "fixture": "wire-draw-and-duration-control",
+          "failure": null
+        }
+      ]
+    }
+  ]
+}

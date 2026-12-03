@@ -28,7 +28,7 @@ With a Frontier Kit build that includes developer reviews, use the same recorded
 npm run --silent balance -- --review study.json
 ```
 
-To adapt the study to your game, replace the two deck names and map, keep both opening seats for each seed, and name the candidate rule you actually recorded. The workflow uses the recorded shared-priority pairs for its job summary. In your repository, set `FRONTIER_KIT_REF` to a producer revision that includes developer reviews. [Study format and optional matchup, field and card measurements](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/codex/card-rd-report/packages/frontier-kit/API.md#review-a-card-or-battlefield-update)
+To adapt the study to your game, replace the two deck names and map, keep both opening seats for each seed, and name the candidate rule you actually recorded. The workflow uses the recorded shared-priority pairs for its job summary. In your repository, set `FRONTIER_KIT_REF` to a producer revision that includes developer reviews. [Study format and optional matchup, field and card measurements](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/packages/frontier-kit/API.md#review-a-card-or-battlefield-update)
 
 ## Run as a separate repository
 

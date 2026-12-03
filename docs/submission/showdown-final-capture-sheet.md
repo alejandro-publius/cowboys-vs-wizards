@@ -67,7 +67,7 @@ Clicks are in **bold**. Narration is a draft for the owner, who may re-record it
 
 ### 4 · 0:42–1:02 · Ride or Fight?
 
-- **Picture and clicks.** Cut to a fresh load of `/`. Click **•••** → **Ride or Fight?**. Hold on the lesson "Choose the Outrider. Attack a troop, or ride past it to the Wizard Base." Click **Outrider** → **Skeleton** and let the exchange resolve. Then **Restart this duel** → **Outrider** → **Wizard Base**.
+- **Picture and clicks.** Cut to a fresh load of `/` and choose **Play**. When “Select the Outrider” appears, select **Outrider**, then **Skeleton**. Let the exchange resolve. Choose **Try riding instead**, select **Outrider** again and tap **Wizard Base**.
 - **On screen.** Lower third: `Title → ••• → Ride or Fight?`
 - **Narration (33 words).** "Ride or Fight? replays one recorded turn with the Outrider. Strike the Skeleton and it hits back. Ride past it, and you hit the Wizard Base instead. Restart puts the same turn back."
 - **Source.** Lesson and restart text: `src/app.js:286`, `src/match/showdown-outrider.js:27`. The counterattack line comes from the [earlier 1:59 transcript](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/232b524998db7a0789383ae0b45184c55b180b9a/docs/submission/judge-demo-narration.md#007--fight-then-ride) at `dad6175`, where the Skeleton dropped to two orbs and the Outrider to one. Confirm it on the new frames.

@@ -295,7 +295,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     last = from?.closest("#ledger-outrider") ? `#ledger-outrider [data-outrider="${id}"]` : "#camp-outrider-turn";
     showOnly(screen);
     if (contest) screen.dataset.contestChallenge = "";
-    const duel = contest ? {...turn.duel, name: "Ride or Fight?", lesson: "Choose the Outrider. Attack a troop, or ride past it to the Wizard Base."} : turn.duel;
+    const duel = contest ? {...turn.duel, name: "Ride or Fight?", lesson: "Select the Outrider."} : turn.duel;
     showdown.start(duel, turn.seed, {fromTitle});
     return true;
   };
