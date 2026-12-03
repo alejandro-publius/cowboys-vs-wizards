@@ -3,7 +3,15 @@ import {appendRecruitPortrait} from "./arc-recruit-portrait.js";
 import {sitePageHref} from "./site-page.js";
 import arcs from "../../../tasks/showdown-updates/arcs/plan.json" with {type: "json"};
 
-// Landscape crops are in the approved Update Arcs mockup's 1672 × 941 source coordinates.
+// Art crops are in the approved Update Arcs mockup's 1672 × 941 source coordinates.
+export const arcPortraitCrops = {
+  "cowboy-mesa-scout": [252, 193, 191, 145],
+  "wizard-faultline-mason": [252, 355, 182, 161],
+  "cowboy-wreck-diver": [592, 192, 192, 146],
+  "wizard-tidecaller": [592, 355, 177, 161],
+  "cowboy-switchman": [927, 192, 184, 146],
+  "wizard-whiteout-conductor": [926, 355, 183, 161],
+};
 const landscapes = {
   "sundown-mesa": [248, 534, 316, 170],
   "veiled-coast": [590, 534, 313, 170],
@@ -20,6 +28,11 @@ function artwork([left, top, width, height]) {
   image.style.setProperty("--arc-art-origin", `${left / (1672 - width) * 100}% ${top / (941 - height) * 100}%`);
   image.style.setProperty("--arc-art-ratio", `${width} / ${height}`);
   return image;
+}
+
+export function arcPortrait(id) {
+  const crop = arcPortraitCrops[id];
+  return crop ? artwork(crop) : null;
 }
 
 function label(className, text) {

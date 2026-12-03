@@ -1,8 +1,8 @@
-import {TYPES} from "../game/showdown/cards.js";
+import {PLAYTEST_TYPES} from "../game/showdown/cards.js";
 import {EVEN_FIGHT_DECKS} from "../game/showdown/rules.js";
 import arcs from "../../tasks/showdown-updates/arcs/plan.json" with {type: "json"};
 
-export function arcDecks(cards, stock = EVEN_FIGHT_DECKS, types = TYPES) {
+export function arcDecks(cards, stock = EVEN_FIGHT_DECKS, types = PLAYTEST_TYPES) {
   const decks = structuredClone(stock);
   for (const {id, replaces, kind} of cards) {
     if (!Object.hasOwn(types, id)) throw new Error(`card ${id} is absent from the catalog`);
@@ -19,11 +19,25 @@ export function arcDecks(cards, stock = EVEN_FIGHT_DECKS, types = TYPES) {
   return decks;
 }
 
-// Preview uses the same fixed decks that the release review simulates.
+export function boardPreviewCards(arc) {
+  const drafted = arc.cards.filter(({id}) => PLAYTEST_TYPES[id]?.previewArc === arc.id);
+  return drafted.length ? drafted : arc.cards;
+}
+
 export function arcPreview(id) {
   const arc = arcs.find(entry => entry.id === id);
-  if (!arc || !arc.cards.every(card => Object.hasOwn(TYPES, card.id))) return null;
-  return {name: arc.name, battlefield: arc.id, options: {evenFight: true, decks: arcDecks(arc.cards)}};
+  if (!arc) return null;
+  const cards = boardPreviewCards(arc);
+  if (!cards.every(card => Object.hasOwn(PLAYTEST_TYPES, card.id) &&
+    (!PLAYTEST_TYPES[card.id].previewArc || PLAYTEST_TYPES[card.id].previewArc === id))) return null;
+  const handoffNote = cards.some(card => PLAYTEST_TYPES[card.id].previewArc)
+    ? `${arc.name} playtest. Card art and scenery are provisional.` : "";
+  return {name: arc.name, battlefield: arc.id, handoffNote, options: {evenFight: true, decks: arcDecks(cards)}};
+}
+
+export function arcPreviewFromQuery(query) {
+  const otherRoutes = ["turn", "outrider", "practice", "wizard", "lesson", "saloon", "replay", "room", "book", "even-fight", "board", "atlas", "gallery"];
+  return otherRoutes.some(key => query.has(key)) ? null : arcPreview(query.get("arc-preview"));
 }
 
 export {arcs};

@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { CARDS, DECKS, SIDES, tributeCost } from "../../src/game/cards.js";
-import { CARD_SPECS, SHOWDOWN_SPECS } from "../../src/game/card-specs.generated.js";
-import { DECKS as SHOWDOWN_DECKS, EFFECTS, KEYWORDS, RARITY, TYPES, typeOf } from "../../src/game/showdown/cards.js";
+import { ARC_PREVIEW_SPECS, CARD_SPECS, SHOWDOWN_SPECS } from "../../src/game/card-specs.generated.js";
+import { DECKS as SHOWDOWN_DECKS, EFFECTS, KEYWORDS, PLAYTEST_TYPES, RARITY, TYPES, typeOf } from "../../src/game/showdown/cards.js";
 import { cardsCsv } from "../../prototypes/showdown/export-cards.mjs";
 import { createMatch } from "../../src/game/state.js";
 import { applyAction } from "../../src/game/actions.js";
@@ -86,17 +86,19 @@ const SHOWDOWN_ONLY = [
   "wizard-golden-ward",
 ];
 
-test("Showdown has exactly 30 catalog cards: the lane cards in lane order, then the Showdown-only ones", () => {
-  assert.equal(allSpecs.length, 30);
+test("Showdown keeps the lane-card order followed by the registered Showdown-only cards", () => {
   assert.equal(SHOWDOWN_SPECS.length, 30);
+  assert.equal(allSpecs.length, SHOWDOWN_SPECS.length + ARC_PREVIEW_SPECS.length);
   assert.deepEqual(SHOWDOWN_SPECS.map((card) => card.type), [...CARD_SPECS.map((spec) => spec.type), ...SHOWDOWN_ONLY]);
   assert.deepEqual(Object.keys(TYPES), SHOWDOWN_SPECS.map((card) => card.type));
   assert.deepEqual(SHOWDOWN_SPECS.filter((card) => card.showdownOnly).map((card) => card.type), SHOWDOWN_ONLY);
   assert.deepEqual(Object.keys(TYPES).filter((type) => TYPES[type].fresh), SHOWDOWN_ONLY);
+  assert.deepEqual(ARC_PREVIEW_SPECS.map(card => card.type), ["cowboy-switchman", "cowboy-boiler-plate", "wizard-whiteout-conductor"]);
+  assert.deepEqual(Object.keys(PLAYTEST_TYPES).sort(), allSpecs.map(spec => spec.type).sort());
 });
 
 test("every Showdown card has a rarity, and a tag and keywords or an effect, that resolve", () => {
-  for (const [type, card] of Object.entries(TYPES)) {
+  for (const [type, card] of Object.entries(PLAYTEST_TYPES)) {
     assert.ok(RARITY[card.rarity], `${type} rarity`);
     if (card.kind === "troop") {
       assert.match(card.tag, /^[A-Z][a-z]+$/, `${type} tag`);

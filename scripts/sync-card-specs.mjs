@@ -1,6 +1,6 @@
 // Validates .kiro/specs/duel-card-pipeline/cards/*.json and writes
 // src/game/card-specs.generated.js: CARD_SPECS for the lane duel and SHOWDOWN_SPECS
-// for Showdown (every card, with its rarity, tag, keywords or effect). With --check it only compares and exits 1
+// for the production Showdown catalog. ARC_PREVIEW_SPECS holds validated draft cards. With --check it only compares and exits 1
 // when the generated file is stale. Nothing is written if any spec is invalid.
 import { readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -101,7 +101,8 @@ function validateShowdownOnly(file, spec) {
   if (spec.showdownOnly !== true) return [`${file}: showdownOnly must be true when present`];
   if (!SHOWDOWN_KINDS.includes(spec.kind)) return [`${file}: kind must be one of ${SHOWDOWN_KINDS.join(", ")}`];
   const fields = showdownOnlyFields(spec.kind);
-  for (const key of Object.keys(spec)) if (!fields.includes(key)) fail(`unknown field "${key}" for a Showdown-only ${spec.kind}`);
+  if ("previewArc" in spec && (typeof spec.previewArc !== "string" || !/^[a-z]+(?:-[a-z]+)*$/.test(spec.previewArc))) fail("previewArc must be an arc id");
+  for (const key of Object.keys(spec)) if (!fields.includes(key) && key !== "previewArc") fail(`unknown field "${key}" for a Showdown-only ${spec.kind}`);
   for (const key of fields) if (!(key in spec)) fail(`missing field "${key}"`);
   if (typeof spec.type !== "string" || !/^[a-z]+(-[a-z]+)*$/.test(spec.type)) fail("type must be lowercase words joined by '-'");
   else if (file !== `${spec.type}.json`) fail(`file name must be ${spec.type}.json`);
@@ -161,12 +162,14 @@ function showdownRecord(spec) {
   if (spec.kind === "troop") Object.assign(record, {stars: spec.stars, attack: spec.attack, health: spec.health});
   if (spec.bounty) record.bounty = true;
   if (spec.showdownOnly) record.showdownOnly = true;
+  if (spec.previewArc) record.previewArc = spec.previewArc;
   return {...record, ...spec.showdown};
 }
 
 function render(specs) {
   const lane = specs.filter((spec) => !spec.showdownOnly);
-  const showdown = [...lane, ...specs.filter((spec) => spec.showdownOnly)].map((spec) => `  ${JSON.stringify(showdownRecord(spec))},`);
+  const showdown = [...lane, ...specs.filter((spec) => spec.showdownOnly)];
+  const row = (spec) => `  ${JSON.stringify(showdownRecord(spec))},`;
   const lines = lane.map((spec) => {
     const ordered = Object.fromEntries(FIELDS[spec.kind].map((key) => [key, spec[key]]));
     for (const key of OPTIONAL[spec.kind]) if (Object.hasOwn(spec, key)) ordered[key] = spec[key];
@@ -180,9 +183,14 @@ function render(specs) {
     ...lines,
     "];",
     "",
-    "// Every Showdown card: the lane cards above, then the cards only Showdown has.",
+    "// Production Showdown cards: the lane cards above, then the cards only Showdown has.",
     "export const SHOWDOWN_SPECS = [",
-    ...showdown,
+    ...showdown.filter((spec) => !spec.previewArc).map(row),
+    "];",
+    "",
+    "// Draft cards are playable only in their named arc preview.",
+    "export const ARC_PREVIEW_SPECS = [",
+    ...showdown.filter((spec) => spec.previewArc).map(row),
     "];",
     "",
   ].join("\n");

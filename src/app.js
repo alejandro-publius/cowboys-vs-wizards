@@ -10,6 +10,7 @@ import replayLessons from "../apps/replay-room/src/lessons.json";
 import {TRAIL} from "./game/showdown/trail.js";
 import {parseDealSeed} from "./game/showdown/seed.js";
 import {EVEN_FIGHT_MODES, evenFightDuel, evenFightFromQuery} from "./match/showdown-even-fight.js";
+import {arcPreviewFromQuery} from "./match/showdown-arc-preview.js";
 
 const node = (id) => document.getElementById(id);
 
@@ -50,7 +51,8 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   // K-096: a direct practice or Wizard preview visit writes no Cowboy key until the player chooses the Camp
   // (campaign.enter() in toCamp).
   const directBook = diorama && query.get("book") === "1";
-  const campaign = createCampaign(storage, {deferImport: practice !== null || wizard || directRoom || directBook || evenFight !== null});
+  const arcDuel = diorama && arcPreviewFromQuery(query);
+  const campaign = createCampaign(storage, {deferImport: practice !== null || wizard || directRoom || directBook || evenFight !== null || Boolean(arcDuel)});
   const hasOpening = contest && VERIFIED.some((entry) => entry.id === "case-e");
   const startsWithOpening = () => hasOpening && campaign.trailDuel()?.battlefield === "boot-hill";
   function updateTitleModes() {
@@ -439,6 +441,10 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   if (practice !== null) openPractice(practice);
   if (wizard) toWizard();
   if (evenFight !== null) openEvenFight(evenFight);
+  if (arcDuel) {
+    showOnly(screen);
+    showdown.start({...evenFightDuel(), ...arcDuel}, seedFor(), EVEN_FIGHT_MODES.two);
+  }
   if (query.get("lesson") === "saved" && !["turn", "outrider", "practice", "wizard"].some((key) => query.has(key))) openSavedLesson();
   if (!["turn", "outrider", "practice", "wizard", "lesson"].some((key) => query.has(key))) {
     if (outpost && query.get("saloon") === "review") {

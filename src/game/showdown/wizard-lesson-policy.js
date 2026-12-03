@@ -4,7 +4,7 @@
 // Wizard seat, and with no policy it plays exactly the original level-2 bot (planTurn).
 // A policy is data from a fixed whitelist (validatePolicy). Nothing in a policy, an episode or
 // a lesson bundle is executed or read as an instruction.
-import {TYPES, cardOf, has} from "./cards.js";
+import {TYPES, cardOf, has, typeOf} from "./cards.js";
 import {isDealSeed} from "./seed.js";
 import {applyAction, attackOf, createShowdown, legalActions, planTurn, playTurn} from "./rules.js";
 
@@ -185,7 +185,7 @@ const isSlot = (value) => isInt(value, 0, 2);
 export function canonicalAction(action) {
   if (!isPlain(action) || typeof action.type !== "string") throw new Error("action must be an object with a type");
   const card = () => {
-    if (typeof action.cardId !== "string" || !CARD_ID.test(action.cardId) || !cardOf(action.cardId)) throw new Error(`unknown card ${JSON.stringify(action.cardId)}`);
+    if (typeof action.cardId !== "string" || !CARD_ID.test(action.cardId) || !Object.hasOwn(TYPES, typeOf(action.cardId))) throw new Error(`unknown card ${JSON.stringify(action.cardId)}`);
     return action.cardId;
   };
   const slot = (key) => {

@@ -3,7 +3,8 @@ import {existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs
 import {tmpdir} from "node:os";
 import {join, resolve} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
-import {arcDecks, arcs} from "../src/match/showdown-arc-preview.js";
+import {arcDecks, arcs, boardPreviewCards} from "../src/match/showdown-arc-preview.js";
+import {PLAYTEST_TYPES, TYPES} from "../src/game/showdown/cards.js";
 import {battlefield} from "../src/ui/showdown-3d/battlefields.js";
 import {BOT, loadEngine, playDeals, SEAT_ORDER, tally} from "./balance-evidence.mjs";
 import {evaluateBalanceRequirements, loadBalanceContract} from "./showdown-balance-contract.mjs";
@@ -106,17 +107,25 @@ function runCheck(name, args, directory) {
 }
 
 async function main([id, mode, base, extra]) {
-  const arc = arcs.find(entry => entry.id === id);
-  if (!arc || !["--status", "--preview", "--release"].includes(mode) || extra || (mode === "--status" ? base : !sha.test(base ?? ""))) {
+  const plan = arcs.find(entry => entry.id === id);
+  if (!plan || !["--status", "--preview", "--release"].includes(mode) || extra || (mode === "--status" ? base : !sha.test(base ?? ""))) {
     throw new Error("Usage: check-showdown-arc.mjs <arc-id> --status | <arc-id> --preview|--release <base-commit>");
   }
+  const arc = mode === "--preview" ? {...plan, cards: boardPreviewCards(plan)} : plan;
   const revision = git("rev-parse", "HEAD");
   const dirty = Boolean(git("status", "--porcelain", "--untracked-files=all"));
-  const engine = await evenEngine(root);
+  const engine = {...await evenEngine(root), TYPES: PLAYTEST_TYPES};
   const contentTest = `tests/match/showdown-arc-${id}.test.js`;
   const problems = arcProblems(arc, engine, engine.DECKS);
   if (!battlefield(arc.id)) problems.push(`battlefield ${arc.id} is absent from the illustrated build`);
   if (!existsSync(resolve(root, contentTest))) problems.push("arc content acceptance tests are missing");
+  const canPlaytest = problems.length === 0;
+  if (mode !== "--preview") {
+    if (battlefield(arc.id)?.provisional) problems.push(`${arc.name} uses provisional terrain and static scenery`);
+    for (const {id} of arc.cards) {
+      if (Object.hasOwn(PLAYTEST_TYPES, id) && !Object.hasOwn(TYPES, id)) problems.push(`${id} is preview-only and needs final art and production registration`);
+    }
+  }
   const today = new Date().toLocaleDateString("sv-SE", {timeZone: "America/Los_Angeles"});
   const overdue = arc.readyBy !== null && today > arc.readyBy;
   const report = {arc: id, name: arc.name, numeral: arc.numeral, revision, dirty, readyBy: arc.readyBy,
@@ -130,7 +139,7 @@ async function main([id, mode, base, extra]) {
     report.baseline = base;
     report.bot = BOT;
     report.checks = [];
-    if (!problems.length) {
+    if (canPlaytest) {
       const checks = [
         ["cards", ["scripts/sync-card-specs.mjs", "--check"]],
         ["arc-content", ["--test", contentTest, "tests/match/showdown-battlefield-art.test.js"]],

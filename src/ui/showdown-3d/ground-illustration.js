@@ -23,6 +23,7 @@ const px = x => Math.round(width / 2 + x * pixels);
 const py = z => Math.round(height / 2 + z * pixels);
 
 export function illustratedGround(id, base) {
+  if (!Object.hasOwn(grounds, id)) throw new Error("Missing Showdown ground illustration: " + id);
   const { colors, motif, routes } = grounds[id];
   const canvas = document.createElement("canvas");
   canvas.width = width;

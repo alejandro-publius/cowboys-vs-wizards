@@ -1,5 +1,6 @@
-import { EFFECTS, KEYWORDS, RARITY, TYPES, typeOf, tributes } from "../../game/showdown/cards.js";
+import { EFFECTS, KEYWORDS, RARITY, cardOf, typeOf, tributes } from "../../game/showdown/cards.js";
 import { portrait as cardArtwork } from "./gallery.js";
+import {arcPortrait} from "./update-arcs.js";
 import { bindAttackForecasts } from "./attack-forecasts.js";
 
 import { FRAMES } from "../card-frames.js";
@@ -75,13 +76,16 @@ function statBadge(stat, text) {
   return badge;
 }
 
-export function paintedFace(type) {
-  const card = TYPES[type];
+export function paintedFace(type, battlefield) {
+  const card = cardOf(type);
+  if (card.previewArc && card.previewArc !== battlefield) throw new Error("Missing Showdown illustration: " + type);
   const face = el("span", "table-card-face");
   face.dataset.cardType = type;
   face.setAttribute("aria-hidden", "true");
   const title = el("span", "table-card-title", card.name);
-  const illustration = cardArtwork(type);
+  const previewArt = card.previewArc ? el("span", "scroll-preview-art") : null;
+  if (previewArt) previewArt.append(arcPortrait(type) ?? "Art pending");
+  const illustration = previewArt ?? cardArtwork(type);
   const notes = el("span", "table-card-copy");
   const rarity = el("span", "hand-rarity", RARITY[card.rarity][0]);
   const ledger = el("span", "scroll-ledger");
@@ -112,26 +116,27 @@ export function paintedFace(type) {
   return face;
 }
 
-export function paintCardFaces(root, selector, evenFight = false) {
+export function paintCardFaces(root, selector, evenFight = false, battlefield) {
   for (const card of root.querySelectorAll(selector)) {
     if (card.querySelector(".table-card-face")) continue;
     const type = card.dataset.face ?? card.dataset.choose ?? card.dataset.opened ?? typeOf(card.dataset.card);
+    const spec = cardOf(type);
     const inHand = card.dataset.card !== undefined;
     const original = el("span", "table-card-original");
     for (const part of [...card.childNodes]) original.append(part, " ");
     if (inHand) {
       for (const key of original.querySelectorAll(".sd-key[title]")) key.append(". " + key.title);
-      const ruling = handRuling(TYPES[type], evenFight);
+      const ruling = handRuling(spec, evenFight);
       if (ruling) original.append(el("span", "sd-note", ruling));
       original.id = "table-rule-" + card.dataset.card;
-      card.setAttribute("aria-label", "Play " + TYPES[type].name);
+      card.setAttribute("aria-label", "Play " + spec.name);
       card.setAttribute("aria-describedby", original.id);
     } else {
       card.title = original.textContent.replace(/\s+/g, " ").trim();
     }
-    const painted = paintedFace(type);
+    const painted = paintedFace(type, battlefield);
     card.append(original, painted);
-    card.classList.add("table-card-painted", TYPES[type].rarity);
+    card.classList.add("table-card-painted", spec.rarity);
     card.classList.toggle("table-captured", type.startsWith("cowboy-captured-"));
   }
 }
@@ -262,9 +267,9 @@ export function bindTableUI(root) {
   }
 
   return {
-    paint(view) {
+    paint(view, battlefield) {
       const ended = Boolean(view.result);
-      paintCardFaces(root, "#sd-hand [data-card], #sd-result [data-choose], #sd-result [data-face]", view.evenFight);
+      paintCardFaces(root, "#sd-hand [data-card], #sd-result [data-choose], #sd-result [data-face]", view.evenFight, battlefield);
       const handCards = [...hand.querySelectorAll("[data-card]")];
       showHandRules(ended ? [] : handCards);
       if (!root.classList.contains("sd-diorama")) return;

@@ -32,6 +32,8 @@ const fields = {
     [0xd4e1e3,0x615c78,0xeed6b4,0xbbadf3], hexedMile, mileLights),
   "dragons-roost": upland([0x737e83,0x65717c,0x88928d], [0x51596a,0x3e4354,0x758087],
     [0xe5ecdc,0x58677e,0xffe2bc,0x99c9f0], dragonsRoost, nestLights),
+  "frostcrown-divide": {...upland([0xadb9ca, 0x7e8ca8, 0xbcc7d9], [0x4a536b, 0x666b86, 0xb7c5dd],
+    [0xd9e6ff, 0x53627e, 0xffdfbc, 0xa4b8ff], frostcrownDivide), provisional: true},
   "raven-roost": {
     ground: [0x426859, 0x2c4148, 0x718a66],
     creek: true,
@@ -56,6 +58,25 @@ const fields = {
 
 export function battlefield(id) {
   return Object.hasOwn(fields, id) ? fields[id] : null;
+}
+
+function frostcrownDivide(b) {
+  const trackZ = -5.5;
+  for (let x = -8; x <= 8; x += 0.5) b.box(0x625161, x, 0.03, trackZ, 0.18, 0.12, 1.08);
+  for (const dz of [-0.32, 0.32]) b.box(0xb8adba, 0, 0.13, trackZ + dz, 16, 0.12, 0.09);
+  // A lit snowshed and two signals sit beyond the playable pads.
+  b.box(0x554e65, 6.85, 0.94, trackZ, 0.24, 1.88, 2.1);
+  b.box(0x554e65, 8.15, 0.94, trackZ, 0.24, 1.88, 2.1);
+  b.box(0xccd7e7, 7.5, 1.96, trackZ, 1.8, 0.24, 2.34);
+  b.glow("box", 0xf2a456, 7.5, 0.93, trackZ - 0.8, 0.9, 1.38, 0.08);
+  for (const x of [-6.4, 4.9]) {
+    b.box(0x393548, x, 0.72, trackZ + 0.91, 0.11, 1.44, 0.11);
+    b.box(0x4a3c52, x, 1.43, trackZ + 0.91, 0.28, 0.32, 0.23);
+    b.glow("box", 0xff5753, x, 1.43, trackZ + 1.05, 0.15, 0.17, 0.06);
+  }
+  for (const [x, z, height] of [[-8.2, -4.1, 1.4], [-7.4, -5.9, 1.9], [6.1, -6.4, 1.7], [8.8, -3.9, 1.5]]) {
+    bluePine(b, x, z, height);
+  }
 }
 
 function timberBridge(b, z, span, width) {

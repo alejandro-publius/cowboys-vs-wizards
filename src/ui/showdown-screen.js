@@ -48,14 +48,14 @@ function raisePaymentHint({board, discard}, payments) {
 function costLine(type) {
   const cost = tributes(`${type}-1`);
   if (cost) return `Cost: ${cost} of your troops, sent to the graveyard. Attacks the turn it arrives.`;
-  return TYPES[type].keys.includes("quickdraw") ? "Cost: none." : "Cost: none. Rests the turn it arrives.";
+  return has(type, "quickdraw") ? "Cost: none." : "Cost: none. Rests the turn it arrives.";
 }
 export function face(type, extra = "", evenFight = false) {
-  const card = TYPES[type];
+  const card = cardOf(type);
   const rules = evenFight && card.effect === "hellfire" ? "Remove 1 orb from each enemy troop outside cover."
     : card.kind !== "troop" ? EFFECTS[card.effect].text : "";
   return `<strong>${card.name}</strong>${typeLine(card)}${card.kind === "troop" ? `${card.attack} attack · ${plural(card.health, "orb")} ${keywords(card)}` : ""}
-    ${rules ? `<span class="sd-note">${rules}</span>` : ""}${card.kind === "troop" ? `<span class="sd-note">${costLine(type)}</span>` : ""}${extra}`;
+    ${rules ? `<span class="sd-note">${rules}</span>` : ""}${card.kind === "troop" ? `<span class="sd-note">${costLine(type)}</span>` : ""}${card.previewArc ? '<span class="sd-note">Provisional playtest art.</span>' : ""}${extra}`;
 }
 
 const TEMPLATE = `
@@ -528,7 +528,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
         "sd-zone-rails", "sd-zone-move", "sd-cowboy-graveyard", "sd-wizard-graveyard"]) $(id).replaceChildren();
       spoken = -1;
       saidStatus = saidMoves = null;
-      $("sd-curtain-text").textContent = `Pass the screen to the ${FACTION[session.view().active]} player.`;
+      const pass = `Pass the screen to the ${FACTION[session.view().active]} player.`;
+      $("sd-curtain-text").textContent = duel.handoffNote ? `${duel.handoffNote} ${pass}` : pass;
       if (rises && !root.hidden) $("sd-ready").focus();
       return;
     }
@@ -669,7 +670,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     const moved = recent.length > 4 ? `(+${recent.length - 4} earlier) ${recent.slice(-4).join(" · ")}` : recent.join(" · ");
     if (moved !== saidMoves) $("sd-zone-move").textContent = saidMoves = moved;
     // Keywords from the duel's two public deck lists, so the list never depends on a hidden card.
-    const inPlay = new Set(Object.values(deckLists).flatMap((counts) => Object.keys(counts)).flatMap((type) => TYPES[type].keys ?? []));
+    const inPlay = new Set(Object.values(deckLists).flatMap((counts) => Object.keys(counts)).flatMap((type) => cardOf(type).keys ?? []));
     $("sd-keywords").innerHTML = Object.entries(KEYWORDS).filter(([key]) => inPlay.has(key)).map(([, [word, rule]]) => `<li><strong>${word}.</strong> ${rule}</li>`).join("")
       || "<li>No keywords in this duel.</li>";
     cues.paint();

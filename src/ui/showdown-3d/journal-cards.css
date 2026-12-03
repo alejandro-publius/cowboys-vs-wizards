@@ -54,6 +54,15 @@
   border-radius: 0;
   background-color: transparent;
 }
+.table-card-painted .scroll-preview-art {
+  grid-area: art;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  font-size: .65rem;
+  text-align: center;
+}
+.scroll-preview-art .ag-arc-image { width: 100%; max-height: 100%; }
 .table-card-painted .sd-card-art::after {
   background: linear-gradient(108deg, transparent 43%, #fff9da70 48%, #fffdf9bb 49%, transparent 52%);
   opacity: calc(var(--foil-strength) * .55);

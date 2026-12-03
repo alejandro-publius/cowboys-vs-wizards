@@ -1,6 +1,7 @@
 import * as T from "three";
-import { TYPES, typeOf } from "../../game/showdown/cards.js";
+import { TYPES, cardOf, typeOf } from "../../game/showdown/cards.js";
 import { zone } from "./layout.js";
+import {arcPortraitCrops} from "./update-arcs.js";
 
 const atlas = typeof __CVW_DIORAMA_ATLAS__ === "undefined" ? "" : __CVW_DIORAMA_ATLAS__;
 const ids = Object.keys(TYPES);
@@ -45,12 +46,13 @@ function backTexture() {
   textures.set("back", texture);
   return texture;
 }
-function faceTexture(key) {
+function faceTexture(key, battlefield, redraw) {
   if (!key) return backTexture();
-  const id = typeOf(key),
-    data = TYPES[id];
+  const id = typeOf(key), data = cardOf(id);
   if (!data) return backTexture();
+  if (data.previewArc && data.previewArc !== battlefield) throw new Error("Missing Showdown illustration: " + id);
   if (textures.has(id)) return textures.get(id);
+  const previewCrop = arcPortraitCrops[id];
   const { ctx, texture } = makeSurface();
   const cowboy = data.side === "cowboy";
   function draw(art) {
@@ -61,14 +63,18 @@ function faceTexture(key) {
     ctx.fillStyle = cowboy ? "#75543d" : "#5d4a68";
     ctx.fillRect(10, 43, 160, 152);
     if (art?.complete && art.naturalWidth) {
-      const index = ids.indexOf(id);
       ctx.imageSmoothingEnabled = false;
-      const cellWidth = art.naturalWidth / 6;
-      const cellHeight = art.naturalHeight / 6;
-      const cropHeight = cellWidth * 152 / 160;
-      const left = (index % 6) * cellWidth;
-      const top = Math.floor(index / 6) * cellHeight + (cellHeight - cropHeight) / 2;
-      ctx.drawImage(art, left, top, cellWidth, cropHeight, 10, 43, 160, 152);
+      if (previewCrop) {
+        ctx.drawImage(art, ...previewCrop, 10, 43, 160, 152);
+      } else {
+        const index = ids.indexOf(id);
+        const cellWidth = art.naturalWidth / 6;
+        const cellHeight = art.naturalHeight / 6;
+        const cropHeight = cellWidth * 152 / 160;
+        const left = (index % 6) * cellWidth;
+        const top = Math.floor(index / 6) * cellHeight + (cellHeight - cropHeight) / 2;
+        ctx.drawImage(art, left, top, cellWidth, cropHeight, 10, 43, 160, 152);
+      }
     }
     ctx.strokeStyle = cowboy ? "#d9ad75" : "#c7afd9";
     ctx.lineWidth = 2;
@@ -80,17 +86,33 @@ function faceTexture(key) {
     ctx.font = "bold 17px Georgia";
     ctx.fillText(data.name, 90, 25, 154);
     ctx.font = "bold 13px Georgia";
-    ctx.fillText(data.kind[0].toUpperCase() + data.kind.slice(1), 90, 216);
+    const kind = data.kind[0].toUpperCase() + data.kind.slice(1);
+    ctx.fillText(data.previewArc ? kind + " · Provisional" : kind, 90, 216);
+    if (data.previewArc && !previewCrop) ctx.fillText("Art pending", 90, 119);
     texture.needsUpdate = true;
   }
   draw();
-  if (atlas) {
+  if (data.previewArc ? previewCrop : atlas) {
     const art = new Image();
-    art.onload = () => draw(art);
-    art.src = "data:image/webp;base64," + atlas;
+    art.onload = () => { draw(art); redraw?.(); };
+    if (data.previewArc) {
+      // build-graybox embeds this approved mockup once as a quoted CSS URL.
+      const url = getComputedStyle(document.documentElement).getPropertyValue("--ag-arc-art").trim();
+      if (!url.startsWith('url("') || !url.endsWith('")')) throw new Error("Missing Update Arcs portrait atlas");
+      art.src = url.slice(5, -2);
+    } else art.src = "data:image/webp;base64," + atlas;
   }
   textures.set(id, texture);
   return texture;
+}
+
+// The playtest stands the same labelled card face on its pad until a final miniature exists.
+export function previewStandee(id, battlefield, height, redraw) {
+  if (!battlefield || cardOf(id)?.previewArc !== battlefield) return null;
+  const card = new T.Sprite(new T.SpriteMaterial({map: faceTexture(id, battlefield, redraw)}));
+  card.center.y = 0;
+  card.scale.set(height * 180 / 250, height, 1);
+  return new T.Group().add(card);
 }
 const moves = new Set([
   "draw",
@@ -129,7 +151,7 @@ export function createTableTransfers(scene, camera, viewer, signal) {
     return new T.Vector3(mark.side === "wizard" ? 10.8 : -10.8, 0.3, -4.9);
   }
   return {
-    begin(beat) {
+    begin(beat, battlefield) {
       this.clear();
       if (!moves.has(beat.kind)) return;
       active = beat;
@@ -138,7 +160,7 @@ export function createTableTransfers(scene, camera, viewer, signal) {
         beat.kind === "set" || (beat.kind === "draw" && !own)
           ? undefined
           : (beat.cardId ?? beat.fromTroop?.cardId);
-      face.map = faceTexture(shown);
+      face.map = faceTexture(shown, battlefield);
       if (beat.kind === "draw" && own && shown) signal(shown);
     },
     frame(ms) {

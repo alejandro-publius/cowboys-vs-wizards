@@ -18,7 +18,7 @@ import { makeBases } from "./bases.js";
 import { makeBoardCardModel, makeCardModel } from "./card-models.js";
 import { bindTableUI, cardArtwork, paintedFace } from "./table-ui.js";
 import { tableCamera } from "./table-camera.js";
-import { createTableTransfers } from "./table-transfers.js";
+import { createTableTransfers, previewStandee } from "./table-transfers.js";
 import { dressTable } from "./table-dressing.js";
 import { makeEmbers, makeFaeries } from "./embers.js";
 import { makeQuietRing } from "./gold-ward.js";
@@ -106,7 +106,7 @@ function cardPiece(parent, color, scale = 1) {
   mark.rotation.y = Math.PI / 4;
 }
 
-function pawn(side, id) {
+function pawn(side, id, battlefield, redraw) {
   const group = new T.Group();
   const { tile, line, dark, orb } = COLORS[side];
   mesh(group, "box", solid(dark), [0, 0.052, 0], [2.8, 0.105, 1.87]);
@@ -114,7 +114,8 @@ function pawn(side, id) {
   const tileColor = tileMaterial.color.clone();
   const availableColor = new T.Color(side === "cowboy" ? 0xffdc98 : 0xd9c6f4);
   mesh(group, "box", tileMaterial, [0, 0.112, 0], [2.61, 0.025, 1.7]);
-  const { model: miniature, rig } = makeBoardCardModel(id);
+  const standee = previewStandee(id, battlefield, 2.41, redraw);
+  const { model: miniature, rig } = standee ? {model: standee} : makeBoardCardModel(id);
   const restScale = miniature.scale.x;
   miniature.position.set(0, 0.146, -0.07);
   group.add(miniature);
@@ -209,9 +210,10 @@ function pawn(side, id) {
       cover.visible = troop.cover;
       if (troop.gear.join() !== equipped) {
         equipped = troop.gear.join();
+        disposePawn(gear);
         gear.clear();
         troop.gear.forEach((id, i) => {
-          const object = makeCardModel(id, { width: 0.56, height: 0.53, depth: 0.47 });
+          const object = previewStandee(id, battlefield, 0.53, redraw) ?? makeCardModel(id, { width: 0.56, height: 0.53, depth: 0.47 });
           object.position.set((i % 2 ? -1 : 1) * 0.98, 0.135, 0.41 - Math.floor(i / 2) * 0.32);
           gear.add(object);
         });
@@ -548,7 +550,7 @@ function build(host, canvas, screen, closeup = false) {
   }
 
   function makePawn(mark, troop) {
-    const token = pawn(mark.side, troop.cardId);
+    const token = pawn(mark.side, troop.cardId, host.dataset.battlefield, draw);
     token.group.position.set(...zone(mark.side, "troop", mark.slot));
     token.group.position.y = 0.14;
     token.update(troop);
@@ -709,7 +711,7 @@ function build(host, canvas, screen, closeup = false) {
             else moveBadge.replaceChildren();
           }
           fx.begin(beat, makePawn, (token) => disposePawn(token.group), lastCall);
-          transfers.begin(beat);
+          transfers.begin(beat, host.dataset.battlefield);
         }
       }
       canvas.dataset.motion = beat.kind;
@@ -852,7 +854,7 @@ export function mountDiorama(root) {
           fallback();
         }
       }
-      table.paint(view);
+      table.paint(view, venue);
       if (!failed) game.paint(view, start);
     },
     clear() {

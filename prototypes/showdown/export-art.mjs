@@ -1,7 +1,7 @@
 // Writes prototypes/showdown/ART-DIRECTION.md from art.js and the card table.
 //   node prototypes/showdown/export-art.mjs
 import {writeFileSync} from "node:fs";
-import {EFFECTS, KEYWORDS, RARITY, TYPES} from "./cards.js";
+import {EFFECTS, KEYWORDS, PLAYTEST_TYPES, RARITY} from "./cards.js";
 import {FRAMES, FRAME_BASE, FRAMING, LOOK, MODEL_ORDER, PLACES, STYLE} from "./art.js";
 
 const block = (text) => "```text\n" + text + "\n```";
@@ -10,16 +10,16 @@ const KIND = {troop: "Troop", spell: "Spell", trap: "Trap", gear: "Gear", locati
 const rules = (card) => (card.kind === "troop"
   ? `${card.attack} attack, ${card.health} orb${card.health === 1 ? "" : "s"}. ${card.keys.map((key) => `${KEYWORDS[key][0]}: ${KEYWORDS[key][1]}`).join(" ") || "No keyword."}`
   : EFFECTS[card.effect].text);
-export const prompt = (type) => `${FRAMING[TYPES[type].kind]}\nSubject: ${LOOK[type].subject}\nScene: ${LOOK[type].scene}\nThe picture must show: ${LOOK[type].cue}`;
+export const prompt = (type) => `${FRAMING[PLAYTEST_TYPES[type].kind]}\nSubject: ${LOOK[type].subject}\nScene: ${LOOK[type].scene}\nThe picture must show: ${LOOK[type].cue}`;
 
 function cardSection(type) {
-  const card = TYPES[type];
+  const card = PLAYTEST_TYPES[type];
   const line = [card.side === "cowboy" ? "Cowboy" : "Wizard", card.kind === "troop" ? `Troop, ${card.tag}` : KIND[card.kind], RARITY[card.rarity][0]].join(" · ");
   return `#### ${card.name}\n\n${line}. ${rules(card)}\n\n${block(prompt(type))}\n`;
 }
 
 export function artDirection() {
-  const side = (name) => Object.keys(TYPES).filter((type) => TYPES[type].side === name).map(cardSection).join("\n");
+  const side = (name) => Object.keys(PLAYTEST_TYPES).filter((type) => PLAYTEST_TYPES[type].side === name).map(cardSection).join("\n");
   return `# Art direction
 
 One look for every card and place in Showdown, written so an image generator can follow it. It continues the eight card paintings and the title art already in \`assets/\`: the Cowboys own the sunset, the Wizards own the night.
@@ -70,7 +70,7 @@ A model generator needs the whole figure, a plain background and flat light, so 
 
 Subjects that are see-through or made of light on their card (the two Wraiths, the witch-fire on the Headless Horseman) are drawn solid and pale here. The glow and the mist are added in the game.
 
-${MODEL_ORDER.map((type, i) => `**${i + 1}. ${TYPES[type].name}**\n\n${block(`${FRAMING.model}\nSubject: ${LOOK[type].subject}`)}\n`).join("\n")}
+${MODEL_ORDER.map((type, i) => `**${i + 1}. ${PLAYTEST_TYPES[type].name}**\n\n${block(`${FRAMING.model}\nSubject: ${LOOK[type].subject}`)}\n`).join("\n")}
 For any other card, keep its \`Subject\` line and put the model-sheet framing from section 2 in front of it.
 
 ## 6. Card frames

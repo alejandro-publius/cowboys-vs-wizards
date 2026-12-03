@@ -214,6 +214,28 @@ Scene: Sunset behind the roofline, lanterns lit along the porch, long shadows of
 The picture must show: A place that makes every Lawman stronger: the star above the door is the brightest thing in the picture.
 ```
 
+#### Switchman
+
+Cowboy · Troop, Lawman · Legendary. 1 attack, 2 orbs. Quickdraw: Can attack on the turn it arrives, even when it was free.
+
+```text
+Card illustration, portrait 5:7. One character, three-quarter view from slightly below eye level, shown from about the knees up, filling the middle of the picture. Keep the top sixth and bottom fifth free of anything important, because the game lays the name and the numbers there.
+Subject: A railroad switchman with a striped cap, heavy winter coat, bent iron lever and a red hand lamp.
+Scene: A snowed-in rail switch in cold moonlight, with sparks at the turnout.
+The picture must show: Quickdraw. The angled lever and lit lamp identify him at sprite size.
+```
+
+#### Boiler Plate
+
+Cowboy · Gear · Legendary. Gear. The troop that carries it gains 2 orbs.
+
+```text
+Card illustration, portrait 5:7. Gear is a single object: show it alone as a hero prop, resting or displayed, lit like a treasure, large in the picture. No characters. Keep the top sixth and bottom third calm.
+Subject: A riveted iron boiler plate on a leather shoulder harness.
+Scene: An icy switchyard workbench under a warm lantern.
+The picture must show: Gear. The broad plate and solid rivets show that it adds protection.
+```
+
 ### Wizards
 
 #### Skeleton
@@ -381,6 +403,17 @@ Scene: The Wizard end of the street at night, cracked flagstones and headstones 
 The picture must show: One hit softened: the struck cells flare and the shell is about to fold back into its ring. Thin, golden and see-through, so the troop inside stays readable.
 ```
 
+#### Whiteout Conductor
+
+Wizard · Troop, Mage · Legendary. 1 attack, 3 orbs. Raise: When it arrives, the last Undead troop in your graveyard returns with 1 orb.
+
+```text
+Card illustration, portrait 5:7. One character, three-quarter view from slightly below eye level, shown from about the knees up, filling the middle of the picture. Keep the top sixth and bottom fifth free of anything important, because the game lays the name and the numbers there.
+Subject: A frost-blue ghost conductor in a long violet coat, holding a ticket punch on a chain.
+Scene: Snow blowing through the light of a tunnel. An Undead hand reaches out of a drift.
+The picture must show: Raise. Frost spreads from the punch to the spot where the Undead returns.
+```
+
 ## 4. The places
 
 Paste after the style. Every place is one corner of the same map: the town at one end of the street, the graveyard at the other.
@@ -513,7 +546,7 @@ A single polished teal glass orb the size of a marble, with a soft inner glow an
 
 ## 5. Model sheets for 3D
 
-A model generator needs the whole figure, a plain background and flat light, so a model sheet keeps a card's subject and drops its scene. These are the 13 troops with no model yet, in the order to make them: the order a new player meets them. Paste each after the style. [3D-DAY.md](3D-DAY.md) has the steps from picture to a model on the board.
+A model generator needs the whole figure, a plain background and flat light, so a model sheet keeps a card's subject and drops its scene. These are the 15 troops with no model yet, in the order to make them: the order a new player meets them. Paste each after the style. [3D-DAY.md](3D-DAY.md) has the steps from picture to a model on the board.
 
 Subjects that are see-through or made of light on their card (the two Wraiths, the witch-fire on the Headless Horseman) are drawn solid and pale here. The glow and the mist are added in the game.
 
@@ -606,6 +639,20 @@ Subject: The Lantern Wraith, bound: a tall hooded phantom in a tattered grey-vio
 ```text
 Model sheet for 3D modelling. The same subject and the same colours and materials, but: the whole figure in frame from head to feet including any weapon or mount, standing in a neutral relaxed pose with arms slightly away from the body, three-quarter front view, alone and centred on a plain flat mid-grey background, soft even lighting from all sides, no cast shadow, no scenery, no smoke, glow, sparks, mist or motion effects, nothing transparent.
 Subject: The Graveyard Dragon, tamed: the same great horned beast with dark purple scales and a ridged neck, now in Cowboy colours. A heavy harness of brown leather and brass studs crosses its chest; a rust-red bandana is knotted around one horn; a brass star tag hangs from the collar. Its throat and belly glow amber instead of green, and the fire in its jaws is gold.
+```
+
+**14. Switchman**
+
+```text
+Model sheet for 3D modelling. The same subject and the same colours and materials, but: the whole figure in frame from head to feet including any weapon or mount, standing in a neutral relaxed pose with arms slightly away from the body, three-quarter front view, alone and centred on a plain flat mid-grey background, soft even lighting from all sides, no cast shadow, no scenery, no smoke, glow, sparks, mist or motion effects, nothing transparent.
+Subject: A railroad switchman with a striped cap, heavy winter coat, bent iron lever and a red hand lamp.
+```
+
+**15. Whiteout Conductor**
+
+```text
+Model sheet for 3D modelling. The same subject and the same colours and materials, but: the whole figure in frame from head to feet including any weapon or mount, standing in a neutral relaxed pose with arms slightly away from the body, three-quarter front view, alone and centred on a plain flat mid-grey background, soft even lighting from all sides, no cast shadow, no scenery, no smoke, glow, sparks, mist or motion effects, nothing transparent.
+Subject: A frost-blue ghost conductor in a long violet coat, holding a ticket punch on a chain.
 ```
 
 For any other card, keep its `Subject` line and put the model-sheet framing from section 2 in front of it.

@@ -1,0 +1,1 @@
+{ "type": "wizard-whiteout-conductor", "side": "wizard", "order": 16, "name": "Whiteout Conductor", "kind": "troop", "stars": 4, "health": 3, "attack": 1, "showdownOnly": true, "previewArc": "frostcrown-divide", "showdown": { "rarity": "legendary", "tag": "Mage", "keys": ["raise"] } }

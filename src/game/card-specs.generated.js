@@ -21,7 +21,7 @@ export const CARD_SPECS = [
   {"type":"wizard-imp","side":"wizard","order":6,"name":"Imp","kind":"troop","stars":2,"health":1,"attack":3,"copies":0,"limit":1},
 ];
 
-// Every Showdown card: the lane cards above, then the cards only Showdown has.
+// Production Showdown cards: the lane cards above, then the cards only Showdown has.
 export const SHOWDOWN_SPECS = [
   {"type":"cowboy-sheriff","side":"cowboy","name":"Sheriff","kind":"troop","stars":2,"attack":1,"health":3,"rarity":"basic","tag":"Lawman","keys":[]},
   {"type":"cowboy-billy","side":"cowboy","name":"Billy","kind":"troop","stars":5,"attack":2,"health":4,"rarity":"basic","tag":"Outlaw","keys":[]},
@@ -53,4 +53,11 @@ export const SHOWDOWN_SPECS = [
   {"type":"wizard-bone-armor","side":"wizard","name":"Bone Armor","kind":"gear","showdownOnly":true,"rarity":"uncommon","effect":"bonearmor"},
   {"type":"wizard-boneyard","side":"wizard","name":"Boneyard","kind":"location","showdownOnly":true,"rarity":"rare","effect":"boneyard"},
   {"type":"wizard-golden-ward","side":"wizard","name":"Golden Ward","kind":"spell","showdownOnly":true,"rarity":"rare","effect":"ward"},
+];
+
+// Draft cards are playable only in their named arc preview.
+export const ARC_PREVIEW_SPECS = [
+  {"type":"cowboy-switchman","side":"cowboy","name":"Switchman","kind":"troop","stars":3,"attack":1,"health":2,"showdownOnly":true,"previewArc":"frostcrown-divide","rarity":"legendary","tag":"Lawman","keys":["quickdraw"]},
+  {"type":"cowboy-boiler-plate","side":"cowboy","name":"Boiler Plate","kind":"gear","showdownOnly":true,"previewArc":"frostcrown-divide","rarity":"legendary","effect":"bonearmor"},
+  {"type":"wizard-whiteout-conductor","side":"wizard","name":"Whiteout Conductor","kind":"troop","stars":4,"attack":1,"health":3,"showdownOnly":true,"previewArc":"frostcrown-divide","rarity":"legendary","tag":"Mage","keys":["raise"]},
 ];
