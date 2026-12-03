@@ -1,6 +1,6 @@
 # How we used Kiro on Cowboys vs. Wizards: evidence map
 
-The [December 1 Showdown brag sheet](submission/kiro-brag-sheet.md#showdown-on-december-1) starts with Billy's replay, the 110 verified Kiro entries and the shared Frontier Kit result in Poker. The [remaining work](submission/kiro-brag-sheet.md#what-still-needs-finishing) names the player, device, design and submission evidence still needed. The dated notes below preserve how the project reached Showdown, including the earlier lane duel.
+The [current Showdown brag sheet](submission/kiro-brag-sheet.md#showdown-on-december-2) starts with Billy's replay, the 110 verified Kiro entries and the shared Frontier Kit result in Poker. The [remaining work](submission/kiro-brag-sheet.md#what-still-needs-finishing) names the player, device, design and submission evidence still needed. The dated notes below preserve how the project reached Showdown, including the earlier lane duel.
 
 ## November 30 Showdown evidence
 

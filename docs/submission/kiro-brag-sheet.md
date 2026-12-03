@@ -1,8 +1,10 @@
 # How Kiro changed Cowboys vs. Wizards
 
-[Download the four-page Kiro brag sheet (PDF)](Kiro_Brag_Sheet.pdf)
+[Download the four-page snapshot (PDF)](Kiro_Brag_Sheet.pdf)
 
-## Showdown on December 1
+<a id="showdown-on-december-1"></a>
+
+## Showdown on December 2
 
 At move 23, Billy fires at a two-orb Bone Wall. His current shot destroys it. With the one-point cut proposed by Kiro, the wall survives and the Wizards win that recorded duel. A solo designer can play both versions, inspect the first changed move, and decide whether the card should ship. Trail Billy still has 2 attack. [Replay the shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Play the Saloon review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review)
 
@@ -18,6 +20,8 @@ On December 2, Kiro built an executable register covering all 130 entries in ten
 | Review new cards, battlefields and attacks before committing to them | Kiro's review Skill and queue flag changed proposals. The Rail Yard draft names 11 affected cards. Moving Singularity's contact by 50 ms invalidated its recorded approval in a test copy. Rail Yard's effects on play and win rates still need measurement. [Proposal review](../evidence/showdown-rail-yard-proposal.md) · [Native Skill and controls](../evidence/kiro-deep-capabilities.md) · [Singularity replay](../evidence/kiro-singularity-contact-1854a80.md) |
 | Reuse the method in Boot Hill Poker | Frontier Kit supplies seeded deals and paired comparisons to both games. In 1,000 held-out Poker games the Cowboy won **308** by keeping all five cards and **500** with the standard discard policy. Kiro and the coordinator each passed the same 39 focused checks. [Native Kiro run](../evidence/kiro-swarm-followthrough-1130/frontier-kit-verified.json) · [Two-game comparison](../evidence/frontier-kit-two-games.md) · [Play Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) |
 
+The release-review study records both wins and misses. The original reviewers recognized all three planted regressions and cleared the harmless rename. In a later blind comparison the project-guided reviewer missed a checksum regression that the default reviewer caught. [First study](../evidence/kiro-native-review-study/README.md) · [Unseen changes](../evidence/kiro-review-guide-holdout/README.md)
+
 ## What still needs finishing
 
 | Priority and owner | Action and evidence that closes it |
@@ -30,11 +34,11 @@ Seven register entries cover the player, device and submission work above. Three
 
 ### Product refinements
 
-| Work reviewed December 1 | What would settle the remaining decision |
+| Work | Shipped evidence and remaining decisions |
 | --- | --- |
-| **Card-design R&D** · `c1008a6` | The Sheriff’s Office trial recorded 73 extra Cowboy wins across 1,000 matched bot games when the location replaced one Sheriff. Draft #290 adds picks per offer, deck prevalence and wins when drawn. Three Kiro profiles validated, but the signed-in model request ended before an answer. Run one native review against the recorded example. Save its recommendation, one changed matchup and the explicit limits on human pick rates. [Card-review draft](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/290) |
+| **Card-design R&D** | The Sheriff’s Office replaced one Sheriff and gained 73 Cowboy wins in 1,000 matched bot games. The shipped report measures card picks when offers were recorded and can hold the opponent and map mix fixed. Human choices in the Sheriff experiment remain unmeasured. [Card-choice review](../evidence/showdown-card-choice-review.md) · [Field comparison](../evidence/kiro-field-mix.md) |
 | **Playable balance comparison** · merged in #292 | Balance Lab reached `main` on December 1. A designer chooses 16 deals, compares both seats and replays the first changed move in Showdown or chooses the discards in Poker. The remaining check is for a second designer to reproduce one outcome from the seed alone. The exploratory sample and the separate 100,000-duel Billy audit are labeled individually. [Open Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown) · [Merged implementation](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/292) |
-| **Character Book and title** · `2251616` | #291 supplies the matched card faces and a six-second bullet-spark and staff-crystal loop. Its checks covered all 30 book entries and a keyboard playthrough that saved both captured bosses in one 16-card deck. Alex can compare the captured Dragon and Wraith in the book and hand and review the title with motion on and reduced. Record visual approval on the exact revision intended for submission. [Book, hand and title captures](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/291) |
+| **Character Book and title** | The live book shows 19 full-body troop sprites and all 30 printed cards. The Sundown Mesa gallery poster animates the cape and orb and serves a still image for reduced motion. Desktop and short-landscape Chrome checks covered selection and layout. [Live book](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1) · [Captures and motion checks](../evidence/character-book-sprites.md) |
 
 For the next expansion, run one Rail Yard change on the same deals from both seats and attach a replay to the ship, revise or decline decision. The current first-seat advantage and the opt-in beginner Wizard remain separate design questions. The Frostcrown PR has an internal readiness target and leaves the public release date open. [Proposal queue](../design/showdown-update-proposals.md#pick-up-the-next-draft) · [Beginner Wizard decision](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/223) · [Frostcrown playtest](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/274)
 
@@ -86,7 +90,7 @@ The [judge walkthrough](../JUDGE-GUIDE.md) shows the current illustrated challen
 
 ## How Kiro reviews Showdown updates
 
-The [December 1 summary](#showdown-on-december-1) covers the current 110 of 130 verified project entries. On November 30 the register stood at **100 of 122**. The six entries from that milestone cover the work a developer does before changing Showdown. Kiro CLI on Claude Opus 5.5 built four of the checks in parallel. The two review and replay workflows already had receipts.
+The [current summary](#showdown-on-december-2) covers the current 110 of 130 verified project entries. On November 30 the register stood at **100 of 122**. The six entries from that milestone cover the work a developer does before changing Showdown. Kiro CLI on Claude Opus 5.5 built four of the checks in parallel. The two review and replay workflows already had receipts.
 
 | What the developer can do | Recorded result |
 | --- | --- |
