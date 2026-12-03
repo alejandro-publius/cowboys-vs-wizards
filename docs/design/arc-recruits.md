@@ -4,6 +4,8 @@ Twelve recruits join the frontier across three arcs. The draft gallery, hand and
 
 At 740 × 375, all twelve portraits fit beside the selected battlefield. Selecting **Meet the recruits** opens the four characters in that arc. [Landscape playtest capture](arc-art/recruits-landscape.png)
 
+Try the recruits in three separate practice duels, or shuffle the cards and play a full regional matchup. [Play all three arcs](https://alejandro-publius.github.io/cowboys-vs-wizards/playtests/arcs/) · [Balance results and offline build](../../experiments/arc-playtest/README.md)
+
 ## I · Sundown Mesa
 
 The mail riders keep the supply line moving. Across the counter, the claim wizards decide which roads appear on the maps.
