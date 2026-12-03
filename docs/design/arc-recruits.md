@@ -2,6 +2,8 @@
 
 Twelve recruits join the frontier across three arcs. The draft gallery, hand and board use their individual portraits. The final column gives the proposed motion for each recruit’s signature action.
 
+At 740 × 375, all twelve portraits fit beside the selected battlefield. Selecting **Meet the recruits** opens the four characters in that arc. [Landscape playtest capture](arc-art/recruits-landscape.png)
+
 ## I · Sundown Mesa
 
 The mail riders keep the supply line moving. Across the counter, the claim wizards decide which roads appear on the maps.
