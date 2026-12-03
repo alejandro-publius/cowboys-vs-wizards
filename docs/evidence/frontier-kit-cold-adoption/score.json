@@ -3,13 +3,11 @@
   "requestsSha256": "6f6e28ad423977dbc7d90078e4afd7a70a7f956328008339ee41de1e662a21bb",
   "oraclesSha256": "6cae6867815b2f23b22f871c217edad0985267bd1d7c7d1e93221fda7174b863",
   "plannedTasks": 8,
-  "unscored": [
-    "creator-v9"
-  ],
-  "taskPasses": 7,
-  "totalTasks": 7,
-  "fixturePasses": 46,
-  "totalFixtures": 46,
+  "unscored": [],
+  "taskPasses": 8,
+  "totalTasks": 8,
+  "fixturePasses": 50,
+  "totalFixtures": 50,
   "rows": [
     {
       "id": "creator-d8",
@@ -247,6 +245,30 @@
         },
         {
           "fixture": "tabs-trailing-space",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "id": "creator-v9",
+      "passed": 4,
+      "total": 4,
+      "taskPass": true,
+      "details": [
+        {
+          "fixture": "out-of-order-live-results",
+          "failure": null
+        },
+        {
+          "fixture": "no-switch",
+          "failure": null
+        },
+        {
+          "fixture": "only-holdout-changes",
+          "failure": null
+        },
+        {
+          "fixture": "wire-draw-and-duration-control",
           "failure": null
         }
       ]
