@@ -73,7 +73,7 @@ test("BSP-2 & BSP-3: seed 6 reproduces the archived leak and keeps new beginner 
   assert.equal(snapA.cardId, "wizard-jack-o-lantern-1");
   assert.equal(snapB.cardId, "wizard-skeleton-1");
 
-  for (const options of [undefined, openingLesson, {seatPrivate: true}]) {
+  for (const options of [undefined, openingLesson, {seatPrivate: true}, {seatPrivate: null}]) {
     assert.deepEqual(collectFirstStep(first, 0, options), collectFirstStep(second, 0, options));
     assert.deepEqual(collectPreRevealActions(first, 0, options), collectPreRevealActions(second, 0, options));
   }

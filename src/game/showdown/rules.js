@@ -483,7 +483,7 @@ function positionHash(position) {
 function beginnerAction(state, {seatPrivate = true, openingLesson = false} = {}) {
   const moves = legalActions(state).filter(action => action.type !== "end" && action.type !== "cover");
   if (!moves.length) return {type: "end"};
-  if (!seatPrivate) {
+  if (seatPrivate === false) {
     const sides = structuredClone(state.sides);
     sides[opponent(state.active)].traps = [];
     return moves[positionHash(sides) % moves.length];
