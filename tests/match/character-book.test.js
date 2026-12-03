@@ -3,11 +3,11 @@ import test from "node:test";
 import {TYPES} from "../../src/game/showdown/cards.js";
 import {attackPreviews} from "../../src/ui/showdown-3d/attack-preview.js";
 import {bookSpread, setBookMove} from "../../src/ui/showdown-3d/character-book.js";
-import spriteRows from "../../assets/cards/book-sprites.json" with {type: "json"};
+import printRows from "../../assets/cards/scroll-art.json" with {type: "json"};
 
-test("every playable troop, including each captured creature, has one Character Book sprite", () => {
-  const troops = Object.keys(TYPES).filter(id => TYPES[id].kind === "troop");
-  assert.deepEqual(spriteRows.flat().sort(), troops.sort());
+test("all 30 playable prints, including both captured creatures, occupy distinct square cells", () => {
+  assert.deepEqual(printRows.map(row => row.length), [6, 6, 6, 6, 6]);
+  assert.deepEqual(printRows.flat().sort(), Object.keys(TYPES).sort());
 });
 
 test("changing portraits is silent and each play click opens the selected move once", () => {

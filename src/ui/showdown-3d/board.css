@@ -161,26 +161,20 @@
   border-radius: 2px;
   image-rendering: pixelated;
 }
-.sd-card-art[data-creature-art] {
-  background-image: var(--sd-creature-art);
-  background-position: center;
-  background-size: contain;
-  background-color: #2d2135;
-}
 /* Fill differently shaped print windows without stretching a subject or showing adjacent cells. */
-:is(.table-card-face, .book-portrait) .sd-card-art {
+:is(.table-card-face, .book-portrait, .wanted-portrait, .sd-replay-cards figure) .sd-card-art {
   position: relative;
   container-type: size;
   overflow: hidden;
   background-size: 0 0;
 }
-:is(.table-card-face, .book-portrait) .sd-card-art::before {
+:is(.table-card-face, .book-portrait, .wanted-portrait, .sd-replay-cards figure) .sd-card-art::before {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
-  width: max(100cqw, 75cqh);
-  aspect-ratio: 3 / 4;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
   translate: -50% -50%;
   background-image: inherit;
   background-position: inherit;

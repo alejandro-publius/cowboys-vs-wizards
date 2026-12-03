@@ -1,8 +1,6 @@
 import { EFFECTS, KEYWORDS, RARITY, TYPES, typeOf, tributes } from "../../game/showdown/cards.js";
 import { portrait as cardArtwork } from "./gallery.js";
 import { bindAttackForecasts } from "./attack-forecasts.js";
-import { handSprite } from "./card-sprites.js";
-import { arcLandscape } from "./update-arcs.js";
 
 import { FRAMES } from "../card-frames.js";
 
@@ -77,48 +75,39 @@ function statBadge(stat, text) {
   return badge;
 }
 
-export function paintedFace(type, details = false, inHand = false) {
+export function paintedFace(type) {
   const card = TYPES[type];
   const face = el("span", "table-card-face");
   face.dataset.cardType = type;
   face.setAttribute("aria-hidden", "true");
   const title = el("span", "table-card-title", card.name);
-  const artwork = cardArtwork(type);
-  if (inHand && artwork) {
-    const sprite = handSprite(type);
-    if (sprite) {
-      artwork.dataset.handArt = card.kind;
-      if (card.kind === "troop") {
-        // Use the gallery's original scene crops as scenery behind the same actor shown in the book.
-        const setting = card.tag === "Undead" ? "veiled-coast" :
-          card.side === "cowboy" ? "sundown-mesa" : "frostcrown-divide";
-        artwork.append(arcLandscape(setting));
-      }
-      artwork.append(sprite);
-    }
-  }
+  const illustration = cardArtwork(type);
   const notes = el("span", "table-card-copy");
-  if (card.kind === "troop") {
-    const tags = artwork ?? notes;
-    tags.append(el("span", "table-card-kind", card.tag));
+  const rarity = el("span", "hand-rarity", RARITY[card.rarity][0]);
+  const ledger = el("span", "scroll-ledger");
+  const frame = FRAMES[card.kind];
+  const imprint = el("span", "scroll-imprint");
+  const seal = el("span", "hand-type-seal", frame.mark);
+  seal.append(el("span", "hand-frame-name", " " + frame.line));
+  imprint.append(seal);
+  const troop = card.kind === "troop";
+  if (troop) {
+    imprint.append(el("span", "table-card-kind", card.tag));
     const cost = tributes(type);
-    if (cost) tags.append(statBadge("tribute", `★${cost}`));
+    if (cost) imprint.append(statBadge("tribute", `★${cost}`));
     const stats = el("span", "table-card-stats");
     stats.append(statBadge("attack", `⚔︎${card.attack}`), statBadge("health", `●${card.health}`));
-    notes.append(stats);
-    if (card.keys.length) notes.append(el("span", "table-card-rule", card.keys.map(key => KEYWORDS[key][0]).join(" · ")));
+    ledger.append(stats);
+    if (card.keys.length) ledger.append(el("span", "table-card-rule", card.keys.map(key => KEYWORDS[key][0]).join(" · ")));
   } else {
-    notes.append(el("span", "table-card-rule", effectBadge(card)));
+    ledger.append(el("span", "table-card-rule", effectBadge(card)));
   }
-  if (details) {
-    const frame = FRAMES[card.kind];
-    const seal = el("span", "hand-type-seal", frame.mark);
-    seal.append(el("span", "hand-frame-name", " " + frame.line));
-    (artwork ?? notes).append(seal);
-    notes.append(el("span", "hand-rarity", RARITY[card.rarity][0]));
-  }
+  notes.append(rarity, ledger);
+  const reading = troop ? card.keys.map(key => KEYWORDS[key][1]).join(" ") : EFFECTS[card.effect].text;
+  if (reading) notes.append(el("span", "scroll-reading", reading));
+  notes.append(imprint);
   face.append(title);
-  if (artwork) face.append(artwork);
+  if (illustration) face.append(illustration);
   face.append(notes);
   return face;
 }
@@ -140,7 +129,7 @@ export function paintCardFaces(root, selector, evenFight = false) {
     } else {
       card.title = original.textContent.replace(/\s+/g, " ").trim();
     }
-    const painted = paintedFace(type, true, inHand);
+    const painted = paintedFace(type);
     card.append(original, painted);
     card.classList.add("table-card-painted", TYPES[type].rarity);
     card.classList.toggle("table-captured", type.startsWith("cowboy-captured-"));

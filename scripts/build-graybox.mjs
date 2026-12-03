@@ -6,7 +6,6 @@ import {grayboxBuildLabel} from "./graybox-build-label.mjs";
 import {verifiedForBuild} from "./outrider-gate.mjs";
 import {buildSaloonTable} from "./build-saloon-table.mjs";
 import {buildPocketPoker} from "./build-pocket-poker.mjs";
-import {BOUNTY_PAINTINGS} from "../src/ui/showdown-3d/bounty-art.js";
 
 const root = new URL("../", import.meta.url);
 const file = (name) => new URL(name, root);
@@ -29,11 +28,12 @@ const fixtureAt = process.argv.indexOf("--outrider-fixture");
 const fixture = fixtureAt >= 0 ? process.argv[fixtureAt + 1] : null;
 const outrider = await verifiedForBuild(fixture ? {dir: `${fixture}/decision`, receiptPath: `${fixture}/receipt.json`,
   curated: JSON.parse(await read(`${fixture}/curated.json`))} : {});
-const atlas = diorama ? await readFile(file("assets/cards/showdown-portraits.webp"), "base64").catch((error) => {
+const atlas = diorama ? await readFile(file("assets/cards/showdown-scroll-art.webp"), "base64").catch((error) => {
   if (error.code === "ENOENT") return "";
   throw error;
 }) : "";
 const embeddedArtwork = diorama ? await Promise.all(Object.entries({
+  "scroll-paper": "assets/cards/showdown-parchment.webp",
   "frontier-atlas": "assets/scenes/frontier-atlas.webp",
   "frontier-atlas-symbols": "assets/scenes/frontier-atlas-symbols.webp",
   "frontier-title": "assets/menu/showdown-standoff.webp",
@@ -51,8 +51,6 @@ const embeddedArtwork = diorama ? await Promise.all(Object.entries({
   "ag-rune-feature": "assets/menu/attack-gallery/rune-feature.webp",
   "ag-arc-art": "assets/menu/attack-gallery/update-arcs.webp",
   "ag-sundown-loop": "assets/menu/attack-gallery/sundown-mesa-loop.webp",
-  "book-troop-sheet": "assets/cards/book-sprites.webp",
-  ...Object.fromEntries([...BOUNTY_PAINTINGS].map(id => [`showdown-bounty-${id}`, `assets/cards/painted-${id}.webp`])),
 }).map(async ([view, path]) => {
   const image = await readFile(file(path), "base64");
   return `--${view}:url("data:image/webp;base64,${image}");`;

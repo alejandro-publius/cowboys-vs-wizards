@@ -92,7 +92,6 @@ dialog.outpost-wanted {
 }
 .outpost-wanted .wanted-portrait[data-portrait="wizard-dragon"] { --wanted-scene: var(--frontier-dragons-roost); }
 .outpost-wanted .wanted-portrait[data-portrait="wizard-lantern-wraith"] { --wanted-scene: var(--frontier-bone-fence); }
-.outpost-wanted .wanted-portrait > [data-creature-art] { background-color: transparent; }
 .outpost-wanted .wanted-name {
   margin: .15em 0;
   font-size: clamp(20px, 6.7cqi, 36px);
