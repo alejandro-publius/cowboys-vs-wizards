@@ -50,6 +50,8 @@ const embeddedArtwork = diorama ? await Promise.all(Object.entries({
   "ag-lantern": "assets/menu/attack-gallery/lantern.webp",
   "ag-rune-feature": "assets/menu/attack-gallery/rune-feature.webp",
   "ag-arc-art": "assets/menu/attack-gallery/update-arcs.webp",
+  "ag-sundown-loop": "assets/menu/attack-gallery/sundown-mesa-loop.webp",
+  "book-troop-sheet": "assets/cards/book-sprites.webp",
   ...Object.fromEntries([...BOUNTY_PAINTINGS].map(id => [`showdown-bounty-${id}`, `assets/cards/painted-${id}.webp`])),
 }).map(async ([view, path]) => {
   const image = await readFile(file(path), "base64");

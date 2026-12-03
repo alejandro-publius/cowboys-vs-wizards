@@ -1,8 +1,23 @@
 /* The book shares the Attacks journal's masthead, metal tiles, parchment and typeface. */
 .character-book .book-cover { box-sizing: border-box; }
 .character-book .book-body { grid-template-columns: minmax(0, 13fr) minmax(0, 57fr) minmax(0, 30fr); }
-.character-book .book-grid { scroll-padding: 3px; }
+.character-book .book-grid {
+  --book-rows: 4;
+  grid-auto-rows: max(74px, calc((100% - (var(--book-rows) - 1) * var(--ag-row-gap)) / var(--book-rows)));
+  scroll-padding: 3px;
+}
+.character-book[data-docked] .book-grid { --book-rows: 2; }
 .character-book .book-portrait { grid-template-columns: minmax(0, 39%) minmax(0, 1fr); gap: clamp(3px, .5vw, 9px); padding: 4px 5px; }
+.character-book .book-portrait:has(.book-troop-sprite) { grid-template-columns: minmax(0, 51%) minmax(0, 1fr); }
+.book-troop-sprite {
+  display: block;
+  justify-self: center;
+  width: min(100%, 100cqh);
+  aspect-ratio: 1;
+  background: var(--book-troop-sheet) no-repeat;
+  background-size: var(--book-sprite-size);
+  image-rendering: pixelated;
+}
 .character-book .book-portrait .sd-card-art {
   align-self: stretch;
   width: 100%;
@@ -119,7 +134,7 @@
   .character-book .book-heading .ag-title { padding-inline: .5em; font-size: clamp(17px, 4.6vw, 30px); }
   .character-book .book-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 44px minmax(0, 1fr) minmax(168px, 33%); gap: 4px; }
   .character-book .book-tabs { grid-template-columns: repeat(4, minmax(0,1fr)); }
-  .character-book .book-grid { grid-auto-rows: clamp(52px, 8.5dvh, 73px); padding: 2px; }
+  .character-book .book-grid { grid-auto-rows: clamp(66px, 10dvh, 90px); padding: 2px; }
   .character-book .book-portrait { padding: 2px; }
   .character-book .book-entry {
     grid-template: "hero info" minmax(0,1fr) "hero moves" auto / minmax(0, 44%) minmax(0, 1fr);
@@ -143,21 +158,32 @@
     scrollbar-width: thin;
   }
   .character-book .book-kinds button { display: grid; grid-template-columns: 1fr; padding: 1px; font-size: clamp(12px,3vw,17px); }
-  .character-book .book-kinds .sd-card-art { display: none; }
+  .character-book .book-kinds :is(.sd-card-art, .book-troop-sprite) { display: none; }
   .character-book .book-pages { gap: 3px; font-size: 12px; }
   .character-book .book-pages button { width: 27px; min-height: 36px; }
 }
 @media (max-height: 515px) and (min-width: 600px) {
   .character-book .book-cover { grid-template-rows: 42px minmax(0,1fr) 44px; gap: 3px; }
-  .character-book .book-body { grid-template: minmax(0,1fr) / minmax(0,14fr) minmax(0,52fr) minmax(0,34fr); }
+  .character-book .book-body {
+    grid-template: "tabs index entry" minmax(0,1fr) / minmax(0,14fr) minmax(0,52fr) minmax(0,34fr);
+  }
+  .character-book .book-tabs { grid-area: tabs; }
+  .character-book .book-grid { grid-area: index; }
+  .character-book .book-entry { grid-area: entry; }
   .character-book .book-tabs { display: flex; flex-direction: column; padding: 3px; gap: 3px; }
   .character-book .ag-filter { flex: 0 0 36px; font-size: 13px; }
   .character-book .book-grid { grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 53px; }
+  .character-book .book-portrait:has(.book-troop-sprite) { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
   .character-book .book-entry { display: grid; grid-template: minmax(0,1fr) auto auto / minmax(0,1fr); padding: 4px 7px; gap: 2px; }
   .character-book :is(.book-hero,.book-info,.book-moves) { grid-area: auto; }
   .character-book .book-info { text-align: center; }
   .character-book .book-description { display: none; }
   .character-book .book-faction { font-size: 14px; }
+  .character-book .book-entry:has(.book-details[open]) { grid-template-rows: minmax(0, 1fr) auto; }
+  .character-book .book-entry:has(.book-details[open]) .book-hero { display: none; }
+  .character-book .book-entry:has(.book-details[open]) .book-info { align-self: stretch; overflow-y: auto; }
+  .character-book .book-notes { position: static; width: auto; max-height: none; }
+  .character-book .book-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .character-book .book-details > summary { min-height: 24px; padding: 3px; }
   .character-book .book-moves button { min-height: 30px; }
 }
