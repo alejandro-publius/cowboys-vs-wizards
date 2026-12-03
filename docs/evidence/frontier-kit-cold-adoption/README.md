@@ -1,8 +1,8 @@
 # Using Frontier Kit from a separate consumer
 
-Seven independent Kiro CLI sessions used Frontier Kit 0.1.0’s packaged API guide to write consumer functions. All seven submissions passed their 46 hidden fixtures. The eighth planned contract and its four fixtures were left unfunded. [Recorded responses](responses.json) · [Results by fixture](score.json)
+Eight independent Kiro CLI sessions used Frontier Kit 0.1.0’s packaged API guide to write consumer functions. All eight submissions passed their 50 hidden fixtures. The last consumer recovered the first changed winner from cached results even when the display order differed from the package order. [Recorded responses](responses.json) · [Results by fixture](score.json)
 
-The contracts draw on existing Switchyard Draft, Boot Hill Poker and Lantern Race code, including independent consumers that read already-finished games and balance reports. Each worker received only the installed API guide, its own contract and the standard run brief. Every worker ran Claude Opus 5.5 at maximum effort through the Kiro CLI. The completed sessions metered **53.57 credits**. [Consumer contracts](contracts.json) · [Pinned package API](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/7d3df2bab010b19debe3f9fa1952de5ba5b3ed8b/packages/frontier-kit/API.md)
+The contracts draw on existing Switchyard Draft, Boot Hill Poker and Lantern Race code, including independent consumers that read already-finished games and balance reports. Each worker received only the installed API guide, its own contract and the standard run brief. Every worker ran Claude Opus 5.5 at maximum effort through the Kiro CLI. The completed sessions metered **59.22 credits**. [Consumer contracts](contracts.json) · [Pinned package API](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/7d3df2bab010b19debe3f9fa1952de5ba5b3ed8b/packages/frontier-kit/API.md)
 
 | Consumer task | Hidden fixtures passed | Task result |
 | --- | ---: | --- |
@@ -13,7 +13,7 @@ The contracts draw on existing Switchyard Draft, Boot Hill Poker and Lantern Rac
 | Classifying the process result | 10/10 | Passed |
 | A preview that agrees with the balance CLI | 9/9 | Passed |
 | A portable input receipt | 3/3 | Passed |
-| Finding a player's first genuinely different winner | — | Unscored |
+| Finding a player's first genuinely different winner | 4/4 | Passed |
 
 ## What the fixtures establish
 
