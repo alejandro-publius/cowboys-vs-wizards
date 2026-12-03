@@ -16,6 +16,10 @@ Starting from a freshly loaded player, six **Tab** presses focused Chrome’s **
 | 0:50.2 | Billy’s two-point shot breaks Bone Wall. |
 | 1:36.4 | It wins all 200 held-out games. The kit rejects that rule. |
 
+## Judge guide navigation
+
+Claude Code audited the guide’s Saloon directions. Codex followed the published links in fresh Chrome profiles on the same build. **Wanted → The Graveyard Dragon → Scout with the Ranger** opened the scouting replay with a **Back to Wanted** control. From the Saloon home, **Billy’s duel** opened the table with **Fire for 2** and **Fire for 1**.
+
 ## Load and input observations
 
 Each unthrottled trial used a fresh headless Chrome process and profile, disabled browser cache, blocked service workers and used a 1280 × 800 desktop viewport on an Apple M1 Mac running macOS 15.1.1. DNS, TLS, CDN and OS caches could carry over between trials. Film timings run from navigation to the first decoded frame (`readyState >= 2`).
