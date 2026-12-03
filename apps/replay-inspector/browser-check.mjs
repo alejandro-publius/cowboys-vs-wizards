@@ -127,6 +127,27 @@ export async function checkReplayInspector({open, evaluate, wait, send, press, t
   await activateByKey("#previous");
   await wait(`location.hash === '#move=${move - 1}'`);
   assert.ok(await evaluate("document.querySelector('#difference').hidden"), "stepping back clears the first-divergence comparison");
+  await tabTo("#move");
+  await press("Home", 36);
+  await press("ArrowRight", 39);
+  await press("ArrowRight", 39);
+  assert.equal(await evaluate("location.hash"), "#move=2", "ordinary keys update the share link immediately");
+  const scrub = await evaluate(`(async () => {
+    const range = document.querySelector("#move");
+    const original = history.replaceState;
+    let writes = 0;
+    history.replaceState = function (...args) { writes++; return original.apply(this, args); };
+    const go = n => { range.value = n; range.dispatchEvent(new Event("input")); };
+    try {
+      for (let i = 0; i < 300; i++) go(i % 2);
+      go(7);
+      await new Promise(resolve => setTimeout(resolve, 650));
+      return {writes, shown: range.value, hash: location.hash};
+    } finally { history.replaceState = original; }
+  })()`);
+  assert.equal(scrub.shown, "7");
+  assert.equal(scrub.hash, "#move=7", "a copied link opens the move shown after scrubbing");
+  assert.ok(scrub.writes < 50, "rapid slider input is grouped before writing browser history");
   await open(`replay/#move=${move}`);
   await wait(`Number(document.querySelector('#move').value) === ${move}`);
   await tabTo("#move");
@@ -144,10 +165,18 @@ export async function checkReplayInspector({open, evaluate, wait, send, press, t
   assert.deepEqual(await evaluate("window.showdownReplayComparison"), result, "imported fixture replays identically");
   const loadJson = pair => evaluate(`(() => {
     const input = document.querySelector('#pair-file'), files = new DataTransfer();
-    files.items.add(new File([${JSON.stringify(JSON.stringify(pair))}], 'incompatible.json'));
+    files.items.add(new File([${JSON.stringify(JSON.stringify(pair))}], 'test-replay.json'));
     input.files = files.files;
     input.dispatchEvent(new Event('change'));
   })()`);
+  await evaluate("location.hash = '#move=7&source=local'");
+  await wait("document.querySelector('#pending-file').hidden === false && window.showdownReplayComparison === null");
+  const shorterPair = JSON.parse(readFileSync(fixture, "utf8"));
+  for (const side of sides) shorterPair[side].actions = shorterPair[side].actions.slice(0, 12);
+  await loadJson(shorterPair);
+  await wait("document.querySelector('#move').value === '7' && document.querySelector('#move').max === '12'");
+  await send("DOM.setFileInputFiles", {nodeId, files: [fixture]});
+  await wait("document.querySelector('#source-name').textContent === 'billy-attack.json'");
   const invalid = JSON.parse(readFileSync(fixture, "utf8"));
   invalid.baseline.setup = null;
   await loadJson(invalid);
