@@ -165,11 +165,12 @@
 
 .ag-arc-footer {
   display: flex;
+  gap: .5em;
   justify-content: center;
   padding: 0;
 }
 
-.ag-arc-atlas {
+.ag-arc-footer a {
   display: grid;
   z-index: 3;
   place-items: center;
@@ -182,7 +183,7 @@
   text-decoration: none;
 }
 
-.ag-arc-atlas:is(:hover, :focus-visible) { border-color: #fff0b1; }
+.ag-arc-footer a:is(:hover, :focus-visible) { border-color: #fff0b1; }
 
 @media (max-width: 760px) {
   .ag-arc-card { gap: 3px; padding: 2px; }

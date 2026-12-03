@@ -1,0 +1,21 @@
+{
+  "sourceCommit": "7d3df2bab010b19debe3f9fa1952de5ba5b3ed8b",
+  "packageVersion": "0.1.0",
+  "packageSha256": "4c0cfef8c09050d9ba07954867fae3592cd1f69a6d31cd6f669148d0dc0466e9",
+  "docsSha256": "e5c7f9b6358722948e9daeb9148898b49deb44db33dee7ed96c2ae7a1dd34b84",
+  "requestsSha256": "6f6e28ad423977dbc7d90078e4afd7a70a7f956328008339ee41de1e662a21bb",
+  "oraclesSha256": "6cae6867815b2f23b22f871c217edad0985267bd1d7c7d1e93221fda7174b863",
+  "preparedBy": "Codex",
+  "hiddenFixtureCounts": {
+    "creator-d8": 3,
+    "creator-m4": 8,
+    "creator-k7": 5,
+    "creator-q3": 8,
+    "creator-h5": 10,
+    "creator-r2": 9,
+    "creator-w6": 3,
+    "creator-v9": 4
+  },
+  "gradePolicy": "One cold Kiro response per task. One JavaScript solve function. A task passes only if all hidden fixtures match exactly, source-required public calls and independent arrays are present, and no input values or row order have changed. Unparseable code, throws and VM timeouts fail. No retries. Separate corrupted or synthetic contract controls from genuine game records.",
+  "store": "Source and score inputs are pinned before model review. Do not pass this key or fixture data to the model."
+}

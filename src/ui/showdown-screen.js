@@ -270,6 +270,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
       openingShot = {slot: action.slot, report: latest.join(" "),
         replayLabel: action.target === "base" ? "Try fighting instead" : "Try riding instead"};
     }
+    if (atChallengeOpening) $("sd-lesson").textContent = "";
     atChallengeOpening = false;
     finish(() => {
       // Two players: hide the table while the screen changes hands.
@@ -545,11 +546,14 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     const carriers = new Set(kind === "gear" ? playsOf(pick.card).map((a) => a.slot) : []);
     // Legal attacks describe the outcome as well as the shared aiming prompt.
     const aiming = attacking || kind === "spell" ? ' aria-describedby="sd-prompt"' : "";
-    if (atChallengeOpening) {
-      $("sd-lesson").textContent = attacking && aims.has("base") && aims.size > 1
-        ? "Fight an enemy troop, or ride past to hit the Wizard Base."
-        : duel.lesson;
-    }
+    const rideChoice = atChallengeOpening && attacking && aims.has("base") && aims.size > 1
+      && typeOf(view.sides[own].board[pick.troop].cardId) === "cowboy-outrider";
+    root.toggleAttribute("data-ride-choice", rideChoice);
+    if (rideChoice) {
+      const foeSlot = [...aims].find(target => target !== "base");
+      const target = aims.size === 2 ? "the " + cardOf(view.sides[foe].board[foeSlot].cardId).name : "a troop";
+      $("sd-lesson").textContent = `Fight ${target} or ride past to the Wizard Base.`;
+    } else if (atChallengeOpening) $("sd-lesson").textContent = pick ? "" : duel.lesson;
     const targetDescription = (target) => attacking && aims.has(target)
       ? ` aria-describedby="${previewId(target)} sd-prompt"` : aiming;
 

@@ -3,13 +3,13 @@
   "partialClosureRule": "After the coordinator declares which slots received no further dispatch and every admitted job settles, record each actually returned outcome and the number of scheduled-but-unrun slots. Show complete case/repetition pairs only in comparisons. An unpaired observed verdict may be listed as such. A returned malformed answer is an abstention; an unstarted session is unrun. Distinguish failures or unresolved jobs.",
   "coverage": {
     "scheduledSessions": 40,
-    "returnedSessions": 4,
-    "unrunSessions": 36,
+    "returnedSessions": 12,
+    "unrunSessions": 28,
     "independentlyVerifiedCases": 10,
-    "casesReviewed": 2,
-    "completePairs": 2
+    "casesReviewed": 6,
+    "completePairs": 6
   },
-  "selection": "The first two pairs in the predetermined assignment order were admitted. The second repetition was not run for either case. The budget stop was decided without reading answers.",
+  "selection": "After the first two pairs, the follow-up continued in the original frozen assignment order. The remaining account balance determined how many subsequent reviews ran.",
   "retry": {
     "scheduled": "holdout-80e0ed642d",
     "executed": "holdout-80e0ed642d-retry",
@@ -49,6 +49,70 @@
       "arm": "production",
       "repetition": 1,
       "session": "sess_d97243bd-2b92-472b-9c01-7a4d85b455de"
+    },
+    {
+      "scheduledJob": "holdout-6973033139",
+      "job": "holdout-6973033139",
+      "case": "M2",
+      "arm": "production",
+      "repetition": 1,
+      "session": "sess_0333cb0d-a588-442d-9c4a-ea503d371f40"
+    },
+    {
+      "scheduledJob": "holdout-65e94b8754",
+      "job": "holdout-65e94b8754",
+      "case": "M2",
+      "arm": "baseline",
+      "repetition": 1,
+      "session": "sess_1a7fba24-cabe-4dd6-ba61-c7e6d985b386"
+    },
+    {
+      "scheduledJob": "holdout-f8495b7bd7",
+      "job": "holdout-f8495b7bd7",
+      "case": "K5",
+      "arm": "baseline",
+      "repetition": 1,
+      "session": "sess_ce06cccc-d788-4f38-b675-5d3db29e7508"
+    },
+    {
+      "scheduledJob": "holdout-518b06f3c3",
+      "job": "holdout-518b06f3c3",
+      "case": "K5",
+      "arm": "production",
+      "repetition": 1,
+      "session": "sess_556997a0-a640-44a5-a1bd-01059bed4dfa"
+    },
+    {
+      "scheduledJob": "holdout-150bf0eceb",
+      "job": "holdout-150bf0eceb",
+      "case": "H3",
+      "arm": "production",
+      "repetition": 1,
+      "session": "sess_ed5a89fa-822e-45ec-b471-338cde600cae"
+    },
+    {
+      "scheduledJob": "holdout-29ef8a0828",
+      "job": "holdout-29ef8a0828",
+      "case": "H3",
+      "arm": "baseline",
+      "repetition": 1,
+      "session": "sess_b604ebd6-2ba1-47fb-8345-5aa2841e1615"
+    },
+    {
+      "scheduledJob": "holdout-851842784b",
+      "job": "holdout-851842784b",
+      "case": "Y4",
+      "arm": "production",
+      "repetition": 1,
+      "session": "sess_2aa7240d-5afd-4d19-810c-a7309c5b9d45"
+    },
+    {
+      "scheduledJob": "holdout-165151219f",
+      "job": "holdout-165151219f",
+      "case": "Y4",
+      "arm": "baseline",
+      "repetition": 1,
+      "session": "sess_b3910f32-d116-407c-8179-03637574afdc"
     }
   ]
 }

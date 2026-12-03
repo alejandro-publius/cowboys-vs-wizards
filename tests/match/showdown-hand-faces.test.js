@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { EFFECTS, KEYWORDS, RARITY, TYPES, tributes } from "../../src/game/showdown/cards.js";
 import { face } from "../../src/ui/showdown-screen.js";
+import spriteRows from "../../assets/cards/book-sprites.json" with {type: "json"};
+import { ATTACK_MOVES } from "../../src/ui/showdown-3d/attack-gallery-data.js";
 
 const badges = {
   shot: "✦ −1 ●", tie: "✦ Stun", hellfire: "✦ Foes −1 ●", ward: "✦ Ward 1",
@@ -32,7 +34,7 @@ class Element {
   querySelector(selector) { return this.querySelectorAll(selector)[0]; }
 }
 
-test("all painted cards share the hand and book layout, original art, and compact stats or effect", async (t) => {
+test("printed cards keep their paintings and the hand uses the corresponding troop or journal sprite with the same rules", async (t) => {
   t.after(() => { delete globalThis.document; delete globalThis.__CVW_DIORAMA_ATLAS__; });
   globalThis.__CVW_DIORAMA_ATLAS__ = "test-atlas";
   globalThis.document = { createElement: () => new Element() };
@@ -81,7 +83,24 @@ test("all painted cards share the hand and book layout, original art, and compac
       const hand = button.querySelector(".table-card-face");
       assert.equal(hand.children[0].textContent, title.textContent, type);
       const handArt = hand.querySelector(".sd-card-art");
-      assert.deepEqual(handArt.style, art.style, type);
+      assert.equal(hand.dataset.cardType, type);
+      const move = ATTACK_MOVES.findIndex(entry => type === "wizard-golden-ward" ? entry.id === "ward" : entry.cardId === type);
+      if (card.kind === "troop") {
+        const y = spriteRows.findIndex(row => row.includes(type));
+        const x = spriteRows[y].indexOf(type);
+        const sprite = handArt.querySelector(".book-troop-sprite");
+        assert.equal(handArt.dataset.handArt, "troop");
+        assert.equal(sprite.style.backgroundPosition, `${x * 25}% ${y * 100 / 3}%`, type);
+        assert.equal(sprite.style["--book-sprite-size"], "500% 400%");
+      } else if (move >= 0) {
+        const sprite = handArt.querySelector(".ag-sprite");
+        assert.equal(handArt.dataset.handArt, card.kind);
+        assert.equal(sprite.style["--ag-x"], `${move % 6 * 20}%`, type);
+        assert.equal(sprite.style["--ag-y"], `${Math.floor(move / 6) * 20}%`, type);
+      } else {
+        assert.equal(handArt.dataset.handArt, undefined);
+        assert.deepEqual(handArt.style, art.style, type);
+      }
       assert.equal(handArt.querySelector(".hand-type-seal").textContent.split(" ")[1].toLowerCase(), card.kind, type);
       assert.equal(hand.querySelector(".table-card-copy").querySelector(".hand-rarity").textContent, RARITY[card.rarity][0], type);
       const details = button.querySelector(".table-card-original").textContent.replace(/\s+/g, " ").trim();

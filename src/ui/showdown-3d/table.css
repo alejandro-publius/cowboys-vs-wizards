@@ -932,6 +932,10 @@
 .table-card-painted.uncommon { --foil-strength: .58; }
 .table-card-painted.rare { --foil-strength: .83; }
 .table-card-painted.legendary { --foil-strength: .97; }
+.table-card-face[data-card-type="cowboy-captured-dragon"] { --foil-strength: .38; }
+.table-card-face[data-card-type="cowboy-captured-dragon"] .sd-card-art::after {
+  mask-image: linear-gradient(to bottom, #000, #0002 18%, #0001 52%, #0002 82%, #000);
+}
 /* Pink-white specular core with a cooler, separated reflection. Only the ink window catches light. */
 .table-card-painted .sd-card-art::after {
   content: "";
@@ -945,6 +949,26 @@
   transform: translateX(-62%);
 }
 .table-card-painted .sd-card-art > span { z-index: 1; }
+.table-card-face .sd-card-art[data-hand-art] {
+  container-type: size;
+  background: radial-gradient(ellipse at 50% 70%, #634936, #261d25 76%);
+}
+.wizard .table-card-face .sd-card-art[data-hand-art] {
+  background: radial-gradient(ellipse at 50% 70%, #4e4762, #211e30 76%);
+}
+.sd-card-art[data-hand-art] > :is(.book-troop-sprite, .ag-sprite) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(100cqw, 100cqh);
+  z-index: 0;
+}
+.sd-card-art[data-hand-art] > .ag-sprite { width: min(100cqw, 160cqh); }
+/* A full-width troop stamp covers the actor's hat in a phone hand. Keep the mark beside its portrait. */
+@container (max-width: 82px) {
+  .sd-card-art[data-hand-art="troop"] .hand-frame-name { display: none; }
+}
 @keyframes card-foil-pass {
   from { transform: translateX(-62%); }
   to { transform: translateX(62%); }

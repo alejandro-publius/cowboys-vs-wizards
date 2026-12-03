@@ -221,7 +221,7 @@ test("500 old Showdown deals in both seats and 120 level-0 duel outcomes replay 
       let state = showdown.createShowdown(seed, {first});
       deals.push(state);
       if (seed < 60) {
-        while (!state.result) state = showdown.playTurn(state, 0).state;
+        while (!state.result) state = showdown.playTurn(state, 0, undefined, {seatPrivate: false}).state;
         duels.push([seed, first, state.result.winner, state.turn]);
       }
     }

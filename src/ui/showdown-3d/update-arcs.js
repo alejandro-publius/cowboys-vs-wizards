@@ -1,5 +1,6 @@
 import {arcCardplay} from "./arc-cardplay.js";
 import {appendRecruitPortrait} from "./arc-recruit-portrait.js";
+import {sitePageHref} from "./site-page.js";
 import arcs from "../../../tasks/showdown-updates/arcs/plan.json" with {type: "json"};
 
 // Landscape crops are in the approved Update Arcs mockup's 1672 × 941 source coordinates.
@@ -78,7 +79,7 @@ export function mountUpdateArcs(dialog) {
     </aside>`);
   dialog.querySelector(".ag-footer").insertAdjacentHTML("afterend", `
     <footer class="ag-footer ag-arc-footer" hidden>
-      <button type="button" class="ag-arc-play">Meet the recruits</button>
+      <a class="ag-arc-play ag-arc-trial" aria-label="Meet the recruits and play this arc">Meet the recruits</a>
       <a class="ag-arc-atlas" href="?atlas=1" target="_blank" rel="noopener"
         aria-label="Frontier Atlas (opens in a new tab)">Frontier Atlas</a>
     </footer>`);
@@ -89,10 +90,13 @@ export function mountUpdateArcs(dialog) {
   const poster = inspector.querySelector(".ag-arc-poster");
   const button = inspector.querySelector(".ag-arc-preview-toggle");
   const footer = dialog.querySelector(".ag-arc-footer");
+  footer.querySelector(".ag-arc-trial").href = sitePageHref(window.location.href, "playtests/arcs/");
 
   const play = footer.querySelector(".ag-arc-play");
   let openTrial, selectedArc;
-  play.onclick = () => {
+  play.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
     openTrial ??= arcCardplay();
     openTrial(selectedArc, play);
   };

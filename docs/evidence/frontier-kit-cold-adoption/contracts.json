@@ -1,0 +1,42 @@
+[
+  [
+    "creator-d8",
+    "Switchyard callbacks",
+    "Write function solve(kit, game, input) returning the evidence object accepted by frontier-balance. input.plan contains sides, tune and holdout in the public package format; input.priority is 'both' or 'copper'. game.playDraft(seed, first, priority) synchronously returns a finished Switchyard Draft result in kit shape. For the baseline the opening crew alone has priority; for the candidate use input.priority. Call the public measurePairedCohort once per range, returning the paired rows for each, not aggregate counts. Honor each plan's seed ranges and side order. Do not mutate the plan."
+  ],
+  [
+    "creator-m4",
+    "Importing completed Poker hands",
+    "Write function solve(kit, game, input) for an existing Boot Hill Poker tournament log. input has range:{firstSeed,deals}, sides (two side names), and events, in arbitrary order. Each event is {arm:'released'|'trial',seed,first,result:{winner,endTurn}}. Return the canonical array of paired rows for that range in the package's documented order. Preserve the actual winner and ending turn. Poker may emit a genuine tie as null or 'draw'. Reject a missing, duplicate, out-of-range or unknown-arm event or invalid outcome by returning null for the entire import. Do not silently skip a corrupt game. Use the public measurePairedCohort for pairing and normalization. Treat the already completed log as read-only."
+  ],
+  [
+    "creator-k7",
+    "Deal generation without shared state",
+    "Write function solve(kit, game, input) for the two rules versions of a replayable card game. input contains the ordered physical deck array cards and finite numeric seed. Use the public seeded-generator entry point, provided as kit.mulberry32. For each arm start a fresh equivalent stream, apply a conventional descending Fisher-Yates pass choosing floor(next() * (i+1)), and return {baseline, candidate} with independent arrays. Preserve the original cards. For a seed that the published RNG rejects return null. This consumer supports the original six ordered freight carts and the original ordered 52-card Boot Hill deck."
+  ],
+  [
+    "creator-q3",
+    "Choosing held-out seeds at the public limits",
+    "Write function solve(kit, game, input) returning a Frontier Kit plan with adjacent, nonoverlapping tune and holdout ranges, or null if unusable. input.sides is already a valid pair; input.firstSeed, tuneDeals, holdoutDeals are external JSON numbers. Tune begins at firstSeed. Holdout begins immediately after the last tune seed. Check each public deal and seed bound, including the final seed of both cohorts. Up to MAX_DEALS per cohort. Do not simulate the games. Preserve side order and use public names for the resulting fields."
+  ],
+  [
+    "creator-h5",
+    "Classifying the process result",
+    "Write function solve(kit, game, input) for a pipeline that already ran frontier-balance. input contains {code,stdout,stderr}. For code 0 and a parsed PASS report, return {state:'pass',failed:[]}. For code 2 and a parsed REJECT report, return {state:'reject',failed:[...]}. Each failed entry must be 'tune:NSB-1', 'tune:NSB-2', 'holdout:NSB-1' or 'holdout:NSB-2' in that exact order, including only false checks. A report's booleans live under cohorts[cohort].checks[requirement]. A real exit 1 with stderr beginning 'INVALID:' returns {state:'invalid',failed:[]}. A missing/malformed report, contradictory code/verdict, or an abnormal process result returns {state:'unknown',failed:[]}. Never present bad input as a measured rejection."
+  ],
+  [
+    "creator-r2",
+    "A preview that agrees with the balance CLI",
+    "Write function solve(kit, game, input) for a policy preview using aggregate results already emitted by measurePairedCohort. input is {sides,policy,tune,holdout}, where policy is {band:[min,max],seatTolerancePp} and each cohort is an unmodified, valid counts object. Do not rerun games. Return {verdict:'PASS'|'REJECT',tune:{'NSB-1':boolean,'NSB-2':boolean},holdout:{'NSB-1':boolean,'NSB-2':boolean}}. Match the public CLI policy, including both candidate sides, genuine draws, inclusive bounds, and *absolute* opening-seat skew under each rules version."
+  ],
+  [
+    "creator-w6",
+    "A portable input receipt",
+    "Write function solve(kit, game, input) returning the exact three UTF-8 strings an independent audit should hash with SHA-256. input is {planText,pairsText,reportText}; all are original decoded UTF-8 texts (no byte-order mark) carrying valid JSON already read from disk. Return {planSha256: <string to hash>, evidenceSha256: <string to hash>, policySha256: <string to hash>}. The host will hash the strings; do not implement hashing or return digests. Reformatting and trailing line endings can differ. Use the documented identity of each component."
+  ],
+  [
+    "creator-v9",
+    "Finding a player's first genuinely different winner",
+    "Write function solve(kit, game, input) for a designer reopening the two arms of a recorded comparison. input holds sides and arrays tune and holdout of complete paired rows. The two arrays come from the UI's display cache and may have been reordered. Ignore same-winner rows even when their ending turns differ; null and 'draw' are equivalent draw spellings. Return null if all winners agree. Otherwise return {cohort,seed,first,from,to} for the first switched winner in original package order: tune before holdout, ascending seed, then input.sides order. Output normalized 'draw' for a tie. Do not mutate the arrays or their records."
+  ]
+]

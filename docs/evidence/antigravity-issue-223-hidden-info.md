@@ -5,6 +5,8 @@
 - **Authorship:** Antigravity proposed the candidate. Codex reviewed it and reproduced the practice outcomes. [Pull request #229](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/229)
 - **Spec requirements:** [`.kiro/specs/beginner-seat-privacy/requirements.md`](../../.kiro/specs/beginner-seat-privacy/requirements.md) (`BSP-1`–`BSP-4`)
 
+On December 2 the public-view beginner became the default, with a distinct opening lesson for Boot Hill. [Current difficulty and replay verification](beginner-wizard-privacy/README.md)
+
 ## 1. Root Cause & Opt-In Candidate Design (`BSP-1`, `BSP-2`)
 
 In [`src/game/showdown/rules.js`](../../src/game/showdown/rules.js), `simpleStep(state, 0)` cleared only `blind.sides[opponent(side)].traps = []` and hashed `JSON.stringify(blind.sides)` to choose `moves[hash % moves.length]`. Because `blind.sides` retains `sides[opponent].hand`, `sides[opponent].deck`, and `sides[side].deck`, permuting unseen face-down cards changed `hash % moves.length` even when `viewFor(state, state.active)` was identical.

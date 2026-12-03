@@ -18,7 +18,9 @@ export function winRate(save, id, playerLevel, deals) {
   let won = 0;
   for (let seed = 0; seed < deals; seed++) {
     let state = createShowdown(seed, duel.options);
-    while (!state.result) state = playTurn(state, state.active === "cowboy" ? playerLevel : duel.level).state;
+    while (!state.result) {
+      state = state.active === "cowboy" ? playTurn(state, playerLevel).state : playTurn(state, duel.level, undefined, duel.botOptions).state;
+    }
     if (state.result.winner === "cowboy") won += 1;
   }
   return won / deals;

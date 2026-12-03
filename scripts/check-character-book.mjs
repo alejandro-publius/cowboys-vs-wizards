@@ -5,6 +5,7 @@ import {EFFECTS, KEYWORDS, TYPES, tributes} from "../src/game/showdown/cards.js"
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
 import {replayCards} from "../src/ui/showdown-3d/replay-cards.js";
 import {attackExample} from "../src/ui/showdown-3d/attack-preview.js";
+import {ATTACK_MOVES} from "../src/ui/showdown-3d/attack-gallery-data.js";
 import spriteRows from "../assets/cards/book-sprites.json" with {type: "json"};
 
 const atlasHash = name => readFile(new URL(`../assets/cards/${name}.webp`, import.meta.url))
@@ -86,28 +87,39 @@ export async function checkBookEntry(evaluate, id) {
 async function checkPracticeFace({click, evaluate, wait}, id) {
   const card = TYPES[id];
   const selector = `#sd-hand [data-card^="${id}-"]`;
-  const printed = await evaluate("document.querySelector('.book-hero .table-card-face').innerHTML");
+  const printed = await evaluate("document.querySelector('.book-hero .table-card-face').textContent");
   await click(".book-practice");
   await wait(`document.querySelector('${selector} .sd-card-art')?.checkVisibility()`);
   const hand = await evaluate(`(() => {
     const button = document.querySelector('${selector}');
     const face = button.querySelector('.table-card-face');
     const art = face.querySelector('.sd-card-art');
-    const sprite = getComputedStyle(art);
     const book = getComputedStyle(document.querySelector('.book-hero .sd-card-art'));
+    const image = art.querySelector('.book-troop-sprite, .ag-sprite');
+    const sprite = getComputedStyle(image ?? art);
+    const index = getComputedStyle(document.querySelector('.book-portrait[aria-pressed="true"] .book-troop-sprite, .book-portrait[aria-pressed="true"] .sd-card-art'));
     const drawn = node => node.checkVisibility({opacityProperty: true, visibilityProperty: true}) &&
       node.getBoundingClientRect().height > 0;
     return {
-      printed: face.innerHTML, description: document.getElementById(button.getAttribute('aria-describedby'))?.textContent, copy: face.querySelector('.table-card-copy').innerText,
+      printed: face.textContent, description: document.getElementById(button.getAttribute('aria-describedby'))?.textContent, copy: face.querySelector('.table-card-copy').innerText,
       rule: face.querySelector('.table-card-rule')?.innerText,
       stats: Object.fromEntries([...face.querySelectorAll('[data-stat]')].filter(drawn)
         .map(stat => [stat.dataset.stat, stat.innerText.match(/[0-9]+/)?.[0]])),
-      samePainting: drawn(art) &&
-        sprite.backgroundImage === book.backgroundImage && sprite.backgroundPosition === book.backgroundPosition
+      visible: drawn(image ?? art) && sprite.backgroundImage !== "none",
+      sameActor: image?.matches('.book-troop-sprite') && sprite.backgroundImage === index.backgroundImage && sprite.backgroundPosition === index.backgroundPosition,
+      journal: image?.matches('.ag-sprite') && sprite.backgroundImage === sprite.getPropertyValue('--ag-atlas').trim(),
+      position: sprite.backgroundPosition,
+      samePainting: !image && sprite.backgroundImage === book.backgroundImage && sprite.backgroundPosition === book.backgroundPosition
     };
   })()`);
-  assert.equal(hand.printed, printed, `${id} has the exact book face in its real hand`);
-  assert.ok(hand.samePainting, `${id} shows its own book painting in the duel`);
+  assert.equal(hand.printed, printed, `${id} keeps the book title, badges and stats in the hand`);
+  assert.ok(hand.visible, `${id} has visible artwork in the hand`);
+  const journalCell = ATTACK_MOVES.findIndex(move => id === "wizard-golden-ward" ? move.id === "ward" : move.cardId === id);
+  if (card.kind === "troop") assert.ok(hand.sameActor, `${id} uses its book index sprite`);
+  else if (journalCell >= 0) {
+    assert.ok(hand.journal, `${id} uses the Attack Journal artwork`);
+    assert.equal(hand.position, `${journalCell % 6 * 20}% ${Math.floor(journalCell / 6) * 20}%`, id);
+  } else assert.ok(hand.samePainting, `${id} keeps its printed painting`);
   assert.doesNotMatch(hand.copy, /enemy troop|enemy attack|carrier|all (lawman|undead) troops|uncovered|sent to|when it/i, id);
   if (card.kind === "troop") {
     assert.equal(hand.stats.attack, String(card.attack), `${id} shows attack`);

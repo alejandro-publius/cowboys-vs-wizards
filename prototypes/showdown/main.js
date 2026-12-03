@@ -271,7 +271,7 @@ function say(events) {
 // Solo: the Wizards take their whole turn at once. Then, once the game is over, record it.
 function advance(present) {
   while (solo() && !state.result && state.active === "wizard") {
-    const played = playTurn(state, game.duel.level);
+    const played = playTurn(state, game.duel.level, undefined, game.duel.botOptions);
     state = played.state;
     say(played.events);
   }
