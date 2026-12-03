@@ -4,6 +4,8 @@ On seed 6, swap the top two cards in the Cowboy’s draw pile before the Wizard 
 
 Boot Hill is the first attack lesson. Its beginner attacks before playing another card on alternating turns when an attack is available. Other beginner encounters use the previously tested seat-view policy. The ten published Outrider lessons replay the policy that produced their recorded choices. Both branches of all ten still match, and the original digest for 120 historical duels still matches. [Original investigation](../antigravity-issue-223-hidden-info.md) · [Recorded Outrider cases](../outrider-gate/)
 
+Kiro’s archived Boot Hill Power receipt also replays its original moves. New MCP games write a version 2 proof that repeats the new opponent. The inspector still marks the original unfingerprinted receipt as unbound. [Proof creation and replay](../../../.kiro/powers/orb-duel-review/showdown.mjs)
+
 ## Difficulty on the same deals
 
 Each cell counts Cowboy wins. The Cowboy picks the first legal attack, then the first available card action, then ends the turn. That is the player in the existing Boot Hill acceptance test. The comparison uses the same decks, opening seat and Cowboy policy for all three Wizard versions. The independent comparison uses seeds 845100 through 845499 on each map.
