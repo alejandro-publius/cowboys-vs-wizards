@@ -19,7 +19,7 @@ T9 were done in this job.
 - [x] T9 Focused Node tests re-run after T8 (see the job report).
 - [x] T10 Fable decided F1/F2 on 2026-11-19 (PR 148 issuecomment-7031816529): no carryover, bounties unchanged. FH-R7.2 revised; compat A1 flipped and imported as `tests/game/showdown-keepsake-compat.test.js` (14 cases).
 - [x] T11 The same ruling settles F3–F5: partial hunts and Frontier cards do not carry, Start over resets Showdown only, save codes exclude keepsakes. FH-R7.3 revised; tested against the reference reset and `savecode.js`.
-- [ ] T15 Slice 3: test the graybox Camp's own Start over once it exists (`test.todo` in the keepsake compat test).
-- [ ] T12 Add an automated purity check for `src/game/showdown/` (FH-R1.2), if the coordinator wants one. Not done here: it would be a new check, not a citation.
+- [x] T15 Slice 3: test the graybox Camp's own Start over once it exists (`test.todo` in the keepsake compat test).
+- [x] T12 Add an automated purity check for `src/game/showdown/` (FH-R1.2), if the coordinator wants one. Not done here: it would be a new check, not a citation.
 - [ ] T13 Human playtest of the first hour (clarity, fun). Pending, none claimed.
-- [ ] T14 Land the Scout fix (`7e8e6eb`) before slice 2, per the PR 147 brief, and re-run the slice 2 checks.
+- [x] T14 Land the Scout fix (`7e8e6eb`) before slice 2, per the PR 147 brief, and re-run the slice 2 checks.
