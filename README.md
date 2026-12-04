@@ -17,6 +17,14 @@ In a paired audit of 100,000 bot duels, Kiro’s proposed cut to Billy’s attac
 
 To try a rule change yourself, open the [Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown) and choose **Run 16 deals**. Bots play each deal with Billy at 2 and at 1 attack, from both starting seats.
 
+**Judge path, about five minutes**
+
+1. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) and make the first choice: fight or ride past.
+2. [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) to see one point of attack change who wins.
+3. [Run the Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown) and choose **Run 16 deals**.
+4. Switch the Lab’s **Game** to Boot Hill Poker, or [play a hand](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/?seed=17).
+5. Read [Kiro’s three live runs](docs/evidence/dec4-live-kiro/README.md) from December 4.
+
 <a id="play-showdown"></a>
 
 **[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Demo screenshots](https://alejandro-publius.github.io/cowboys-vs-wizards/demo-atlas/) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Demo narration and captions](docs/submission/judge-demo-narration.md) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)

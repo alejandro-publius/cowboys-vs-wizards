@@ -11,6 +11,7 @@
       margin: 0;
       min-height: 100vh;
       display: grid;
+      grid-template-columns: minmax(0, 1fr); /* lets the table shrink so only #screen scrolls on a phone */
       place-items: center;
       padding: 16px;
       background:
@@ -76,6 +77,9 @@
     button[aria-pressed="true"] { color: #ff5c3c; border-color: #ff5c3c; }
     button:disabled { opacity: 0.4; cursor: default; }
     .hint { margin: 10px 0 0; font-size: 12px; color: #a77a42; }
+    .doors { margin: 10px 0 0; font-size: 13px; }
+    .doors a { color: #ffc95e; }
+    .embedded .doors { display: none; }
   </style>
 </head>
 <body>
@@ -93,7 +97,9 @@
       <button type="button" data-key="q">[Q] hang up</button>
     </nav>
     <p class="hint">1–5 mark cards. D draws. Enter or Space activates the focused button. R replays the seed, N deals a new hand, and Q hangs up. Add ?seed=17&amp;first=wizard to the URL to pick a deal.</p>
+    <p class="doors"><a href="../" target="_top">← Back to Showdown</a> · <a href="../replay/?lab=poker" target="_top">Test this game in the Balance Lab</a></p>
   </main>
+  <script>if (window.top !== window.self) document.documentElement.classList.add("embedded"); // the Saloon's embedded table has its own way back</script>
   <script type="importmap">
     {"imports":{"../../packages/frontier-kit/seeded-rng.js":"./frontier-kit/seeded-rng.js"}}
   </script>
