@@ -9,15 +9,16 @@
 | **Kiro’s save hook checks the evidence** | One Ride past rule edit marked all 10 saved positions stale. Restoring the rule made all 10 fresh. | Use the [save-hook excerpt](../demo-atlas/screens/672-save-marks-replays-stale.webp). [Native save receipts](../evidence/dec4-live-kiro/save-hook.json) |
 | **Application 2 · Boot Hill Poker** | Choose what to keep in five-card draw. Seed 17 deals the same opening hand in the browser and terminal. | Open [seed 17](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/?seed=17). Keep the ten of hearts and draw four cards. [Poker rules and CLI](../../apps/boot-hill-poker/README.md#play) |
 
-## README attack studies
+## README attack replays
 
-The strip uses the middle, hand-drawn sprite view from each of Alex’s comparison clips. The captions use the game’s [MEK Sans font](../../assets/fonts/mek-sans/README.md). The in-game move names and effects are defined in the [Attacks gallery data](../../src/ui/showdown-3d/attack-gallery-data.js).
+The GIFs capture the original Showdown browser replays from [build 10dd8e5](https://github.com/alejandro-publius/cowboys-vs-wizards/commit/10dd8e5ecec24b2289fb78f05f9f583e27204e6e). Open [Attacks](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks), select the move, and choose **Replay attack**. The names and effects are defined in the [Attacks gallery data](../../src/ui/showdown-3d/attack-gallery-data.js).
 
-| Panel | Comparison clip | Frame |
-| --- | --- | --- |
-| Rune Cannon | `Showdown_Rune_Cannon_Three_Way_Comparison.mp4` | 1.74 seconds |
-| Snake in My Boot · Boot Trick | `Showdown_Boot_Trick_Three_Way_Comparison.mp4` | 3.86 seconds |
-| The Posse · Canteen Shootout | `Showdown_Canteen_Shootout_Posse_Three_Way_Comparison.mp4` | 2.30 seconds |
+| README GIF | Move to select |
+| --- | --- |
+| [Rune Cannon](../media/showdown-rune-cannon.gif) | Rune Cannon |
+| [Snake in My Boot](../media/showdown-boot-trick.gif) | Boot Trick |
+| [Buffalo Stampede](../media/showdown-buffalo-stampede.gif) | Buffalo Stampede |
+| [The Posse](../media/showdown-canteen-shootout.gif) | Canteen Shootout |
 
 ## Earlier Dragon capture set
 

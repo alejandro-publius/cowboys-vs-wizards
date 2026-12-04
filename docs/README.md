@@ -44,7 +44,7 @@ Each entry has one of three statuses:
 | [demo-atlas/](demo-atlas/) | Record | Numbered browser captures and control lists for the December 4 Showdown release, with Kiro CLI receipt excerpts. |
 | [design/](design/) | Current | Start at its [index](design/README.md). Fable's design briefs for Kiro, as written, with an index of what was built, and the [release line and scoreboard](design/release-line.md): what is in the game, what is waiting on a playtest and what was cut. |
 | [evidence/](evidence/) | Record | One dated note per piece of work, with the receipts, screenshots, simulation output and logs it cites. Some files are tied to recorded hashes. Never edit an existing file; add a new note. |
-| [media/](media/) | Current | Images from the playable frontier, the Night Shift diagram, and the [three cinematic attack studies](media/showdown-cinematic-attacks.webp). |
+| [media/](media/) | Current | Images from the playable frontier and four browser replays. [Rune Cannon](media/showdown-rune-cannon.gif) · [Boot Trick](media/showdown-boot-trick.gif) · [Buffalo Stampede](media/showdown-buffalo-stampede.gif) · [Canteen Shootout](media/showdown-canteen-shootout.gif) |
 | [references/](references/) | Record | A pinned copy of a third-party character-animation guide (Lucca Cerf, MIT license) used as a reference. Not project writing. |
 | [submission/](submission/) | Current | Drafts for the hackathon entry: the submission form text, the build story and the demo script with its playtest protocol. |
 
