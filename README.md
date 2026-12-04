@@ -70,23 +70,19 @@ Open **Leaderboard** in Camp to see your solo Cowboy wins ranked by fewest turns
 
 ### Attacks
 
-On turn 3 of the fixed Boot Hill practice deal, Deadeye’s crosshair locks onto the Wizard’s Skeleton. The Attacks gallery shows each move’s target and effect. Try the Sheriff’s **Last Call**, the Wizard’s **Rune Cannon** or **Singularity**, then use **Play Reel** to watch a sequence.
+The Wizard’s **Singularity** pulls three Sheriffs toward a black hole. Visit the Attacks gallery to replay it, try **Rune Cannon** or the Sheriff’s **Last Call**, and build a sequence with **Play Reel**.
 
 [![Showdown’s pixel-art Attacks gallery with Rune Cannon and its three rune gates selected.](docs/media/showdown-readme-attacks.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
 
-[![A Boot Hill practice duel on turn 3. Two Sheriffs hold the Cowboy side while Deadeye’s crosshair locks onto the Skeleton.](docs/media/showdown-boot-hill-deadeye.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?practice=0)
+[![The Wizard opens a black hole in front of three Sheriffs at Boot Hill.](docs/media/showdown-singularity.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
 
-[Play the practice deal](https://alejandro-publius.github.io/cowboys-vs-wizards/?practice=0) · [Open the Attacks gallery](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
+[Open the Attacks gallery](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
 
 ### Update Arcs
 
 [![Update Arcs I–III. The Cowboy’s red cape flutters and the Wizard’s staff glints in the Sundown Mesa preview.](docs/media/showdown-readme-update-arcs.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs)
 
-| Arc I · Sundown Mesa | Arc II · The Veiled Coast | Arc III · Frostcrown Divide |
-| --- | --- | --- |
-| [![A sunset over the Sundown Mesa rail bridge.](assets/menu/attack-gallery/arcs/sundown-mesa.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) | [![A lighthouse above the surf on The Veiled Coast.](assets/menu/attack-gallery/arcs/veiled-coast.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) | [![A snowy rail bridge at Frostcrown Divide.](assets/menu/attack-gallery/arcs/frostcrown-divide.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) |
-
-Browse the regional rosters and try the three proposed decks. [Open Update Arcs](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) · [Playtest the arcs](https://alejandro-publius.github.io/cowboys-vs-wizards/playtests/arcs/)
+Browse the regional rosters for Sundown Mesa, The Veiled Coast and Frostcrown Divide and try the three proposed decks. [Open Update Arcs](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) · [Playtest the arcs](https://alejandro-publius.github.io/cowboys-vs-wizards/playtests/arcs/)
 
 ### Character Book
 
@@ -96,9 +92,13 @@ All 30 cards have illustrated parchment faces drawn in the style of Update Arcs 
 
 Scout the Graveyard Dragon from **Wanted** and take the Ranger’s turn. Your Bear Trap is set, and the forecast shows what each target costs before you shoot. After you clear the Trail, win five hunts against the same boss to earn its card and reveal its Cowboy portrait. Open that portrait, choose **Build with**, and swap a card into your deck.
 
-[![Dragon’s Roost on turn 5. The Ranger aims at the Dragon, and the forecast says the Dragon survives on 2 and hits back, leaving the Ranger on 1.](docs/media/showdown-dragon-forecast.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5)
-
 [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play turn five](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5)
+
+### Frostbell Station
+
+Santa takes the center troop slot with a workshop elf on either side in this winter prototype.
+
+![Santa and two elves on the three troop spaces beside the Workshop at Frostbell Station.](docs/media/showdown-frostbell-santa-elves.webp)
 
 ## Boot Hill Poker
 
@@ -188,4 +188,4 @@ The seeded engine decides legal moves, damage, and rewards. The session manages 
 
 ### Assets and attribution
 
-Michael Alexander’s MEK Sans sets the pixel lettering in the title and Attacks gallery. The Outrider screenshot comes from the December 2 build. The Boot Hill, Dragon and Poker screenshots come from the December 3 staged build. [Capture record](docs/evidence/readme-gameplay-captures.md) · [Font and CC0 license](assets/fonts/mek-sans/README.md) · [Title and Modes](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/277) · [Card art and Outrider captures](docs/evidence/showdown-journal-cards.md) · [Build credits](docs/kiro-build-log.md) · [Title art provenance](assets/menu/README.md) · [License](LICENSE)
+Michael Alexander’s MEK Sans sets the pixel lettering in the title and Attacks gallery. The capture record names the source for each gameplay and prototype image. [Capture record](docs/evidence/readme-gameplay-captures.md) · [Font and CC0 license](assets/fonts/mek-sans/README.md) · [Title and Modes](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/277) · [Card art and Outrider captures](docs/evidence/showdown-journal-cards.md) · [Build credits](docs/kiro-build-log.md) · [Title art provenance](assets/menu/README.md) · [License](LICENSE)
