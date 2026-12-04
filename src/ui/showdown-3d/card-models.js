@@ -72,8 +72,9 @@ class Miniature {
   }
 }
 
-function capturedWraith() {
-  // Use the purple, star-hatted artwork from the Character Book.
+let wraithMaterial;
+function wraithInk() {
+  // Both forms use the purple, star-hatted artwork from the Character Book.
   const atlas = typeof __CVW_DIORAMA_ATLAS__ === "undefined" ? "" : __CVW_DIORAMA_ATLAS__;
   const material = new T.SpriteMaterial({alphaTest: .30, transparent: false, toneMapped: false, visible: false});
   material.userData.showdownShared = true;
@@ -93,8 +94,13 @@ function capturedWraith() {
     shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>",
       "#include <opaque_fragment>\ngl_FragColor.a = " + EFFECT_COLOR_ALPHA + ";");
   };
-  const art = new T.Sprite(material);
-  art.name = "captured-wraith-art";
+  return material;
+}
+
+function wraithModel() {
+  wraithMaterial ??= wraithInk();
+  const art = new T.Sprite(wraithMaterial);
+  art.name = "wraith-art";
   art.position.set(0, 1.22, .02);
   art.scale.set(2.37, 2.37, 1);
   const root = new T.Group();
@@ -111,7 +117,8 @@ const modelFactories = {
   "cowboy-sheriff": () => makeSheriff().root,
   "wizard-dragon": () => makeDragon().root,
   "cowboy-captured-dragon": () => makeDragon({ captured: true }).root,
-  "cowboy-captured-wraith": capturedWraith,
+  "wizard-lantern-wraith": wraithModel,
+  "cowboy-captured-wraith": wraithModel,
 };
 
 for (const id of Object.keys(TYPES)) {

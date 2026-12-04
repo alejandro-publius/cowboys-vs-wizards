@@ -33,7 +33,7 @@ export const POWDER_BLAST_TIMING = Object.freeze({
 });
 export const LASSO_TIMING = Object.freeze({duration: 2075, contact: 1270, release: 730});
 export const BEAR_TRAP_TIMING = Object.freeze({duration: 1840, contact: 1040, click: 957});
-export const HOLLOW_STAR_TIMING = Object.freeze({duration: 2950, contact: 2190, release: 1630});
+export const HOLLOW_STAR_TIMING = Object.freeze({duration: 3290, contact: 2575, release: 1470});
 
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],

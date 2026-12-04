@@ -712,7 +712,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
               victim.rig?.pose({ brace, aim: 0.11 * brace });
             }
           } else if (id.endsWith("-wraith")) {
-            wraith.draw(actor, origin, b, ms, id === "cowboy-captured-wraith");
+            wraith.draw(actor, victim, origin, b, ms, id === "cowboy-captured-wraith");
           } else if (actor && id === "wizard-raven-familiar") {
             creatures.raven(actor, b, t, edge, step.duration / 1000);
           } else if (actor && id === "wizard-imp") {

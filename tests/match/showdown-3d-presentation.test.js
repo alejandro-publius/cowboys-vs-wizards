@@ -259,10 +259,10 @@ test("Bear Trap keeps the step, snap, and attack outcome tied to the same replay
   assert.equal(root.getObjectByName("cowboy-bear-trap"), undefined);
 });
 
-test("Hollow Star runs a five-point seal on both Wraiths and keeps their original hits", () => {
+test("Hollow Star uses the same Wraith art on both sides and slams on the hit", () => {
+  const approved = makeBoardCardModel("cowboy-captured-wraith").model.getObjectByName("wraith-art");
   for (const id of ["wizard-lantern-wraith", "cowboy-captured-wraith"]) {
     const [star, counter] = presentationBeats(attackExample(id, "attack").trace);
-    const {side, slot} = star.from;
     assert.equal(star.kind, "blade");
     assert.deepEqual([star.duration, star.contact], [HOLLOW_STAR_TIMING.duration, HOLLOW_STAR_TIMING.contact]);
     assert.deepEqual(orbChangesAtContact(star), [{mark: star.targets[0], delta: -2}]);
@@ -270,28 +270,46 @@ test("Hollow Star runs a five-point seal on both Wraiths and keeps their origina
     assert.deepEqual(orbChangesAtContact(counter), [{mark: star.from, delta: -1}]);
 
     const root = new Group();
-    const group = new Group();
-    const {model} = makeBoardCardModel(star.cardId);
-    group.position.set(...zone(side, "troop", slot));
-    group.add(model);
-    root.add(group);
-    if (side === "cowboy") assert.equal(model.getObjectByName("captured-wraith-art")?.isSprite, true);
-    const pawn = {id: star.cardId, side, group, model, restY: .146, restScale: model.scale.x};
+    const pawns = new Map([star.from, star.targets[0]].map(({side, slot}) => {
+      const group = new Group();
+      const id = star.pre.sides[side].board[slot].cardId;
+      const {model} = makeBoardCardModel(id);
+      group.position.set(...zone(side, "troop", slot));
+      model.position.set(0, .146, -.07);
+      group.add(model);
+      root.add(group);
+      return [side, {id, side, group, model, restY: .146, restScale: model.scale.x}];
+    }));
+    const actor = pawns.get(star.from.side);
+    const victim = pawns.get(star.targets[0].side);
+    const art = actor.model.getObjectByName("wraith-art");
+    assert.equal(art.isSprite, true);
+    assert.equal(art.material, approved.material);
+
     const camera = new OrthographicCamera(-10, 10, 5, -5, .1, 100);
-    const effects = createCombatEffects(root, mark => mark.side === side ? pawn : null, {}, camera);
+    const effects = createCombatEffects(root, mark => pawns.get(mark.side), {}, camera);
     const seal = root.getObjectByName("hollow-star-seal");
+    const targetSeal = root.getObjectByName("hollow-star-impact-seal");
+    const hand = root.getObjectByName("hollow-star-hand");
 
     effects.begin(star);
     effects.frame(HOLLOW_STAR_TIMING.release - 80);
     assert.equal(seal.visible, true);
     assert.equal(seal.children.length, 12);
     assert.ok(seal.children.every(stroke => stroke.visible && stroke.geometry.drawRange.count > 0));
+    assert.equal(hand.visible, false);
+    effects.frame(star.contact - 202);
+    assert.equal(hand.visible, true);
+    assert.equal(targetSeal.visible, true);
+    assert.ok(victim.model.position.y > victim.restY + .75);
     assert.equal(star.pre.sides[star.targets[0].side].board[0].health, 3);
     effects.frame(star.contact);
+    assert.equal(victim.model.position.y, victim.restY);
     assert.equal(star.hit.sides[star.targets[0].side].board[0].health, 1);
     effects.frame(star.duration - 1);
     assert.equal(seal.visible, false);
-    effects.clear();
+    assert.equal(targetSeal.visible, false);
+    assert.equal(hand.visible, false);
   }
 });
 

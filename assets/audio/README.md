@@ -25,7 +25,7 @@ swish, snap, and pull follow `LASSO_TIMING`.
 jaws closing, and spring rattle follow `BEAR_TRAP_TIMING`.
 
 `hollow-star.mp3` is original synthesized stereo audio. Five ignition tones,
-the ghostfire release, and the impact follow `HOLLOW_STAR_TIMING`.
+the shadow's approach, the grip, and the slam follow `HOLLOW_STAR_TIMING`.
 
 | Cue | Source export | Time range |
 | --- | --- | --- |

@@ -65,7 +65,7 @@ export const ATTACK_MOVES = [
   },
   {
     id: "lantern", cardId: "cowboy-captured-wraith", mode: "attack", label: "Captured Hollow Star", tone: "gold",
-    description: "Five amber flames gather into a claw that tears across the board.",
+    description: "An amber spectral hand rises from a seal and slams Skeleton onto its tile.",
     target: "Skeleton",
     effect: "Skeleton loses 2 orbs and hits back for 1.",
   },
@@ -82,7 +82,7 @@ export const ATTACK_MOVES = [
   },
   {
     id: "hollow-star", cardId: "wizard-lantern-wraith", mode: "attack", label: "Hollow Star", tone: "violet", icon: "hex",
-    description: "Gold runes turn around a purple star as green flames gather into a claw.",
+    description: "Gold runes summon a spectral hand that lifts Sheriff and slams him onto the seal.",
     target: "Sheriff",
     effect: "Sheriff loses 2 orbs and hits back for 1.",
   },

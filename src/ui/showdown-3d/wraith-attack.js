@@ -2,12 +2,17 @@ import * as T from "three";
 import { HOLLOW_STAR_TIMING } from "./event-positions.js";
 import { EFFECT_COLOR_ALPHA } from "./graphics/pixel-renderer.js";
 import { zone } from "./layout.js";
+import { createSpectralHand } from "./wraith-hand.js";
 
 const {smoothstep: smooth, lerp} = T.MathUtils;
 const {release, contact, duration} = HOLLOW_STAR_TIMING;
 const tau = Math.PI * 2;
 const flameSegments = 6;
-const clawSegments = 14;
+const shadowSegments = 14;
+const arrival = release + 398;
+const liftStart = arrival + 302;
+const dropStart = contact - 154;
+const vertical = new T.Vector3(0, 1, 0);
 const pulse = (time, lo, peak, hi) => smooth(time, lo, peak) * (1 - smooth(time, peak, hi));
 const ground = mark => new T.Vector3(...zone(mark.side, mark.at ?? "troop", mark.slot));
 const violet = {rim: 0x8b59df, edge: 0xc287ff, panel: 0x291e40, runes: 0xffd17a};
@@ -30,18 +35,21 @@ export function hollowStarShot(beat, time, closeup = true) {
   const from = ground(beat.from);
   const target = ground(beat.targets[0]);
   const rise = smooth(time, 230, 990);
-  const cross = smooth(time, release - 115, contact + 35);
-  const wide = pulse(time, release - 150, release + 274, contact + 90);
+  const cross = smooth(time, release - 90, arrival + 123);
+  const wide = pulse(time, release - 138, release + 191, arrival + 143);
+  const reveal = smooth(time, arrival - 42, arrival + 286);
+  const lifting = pulse(time, liftStart, dropStart, contact);
   const punch = pulse(time, contact - 1, contact + 29, contact + 127);
   const reset = smooth(time, contact + 384, duration - 45);
   const mix = smooth(time, 0, 162) * (1 - reset) * (closeup ? 1 : .88);
   if (mix < .001) return null;
-  const wideSpan = Math.max(12.6, from.distanceTo(target) + 2.5);
+  const wideSpan = Math.max(13.9, from.distanceTo(target) + 4.1);
+  const height = lerp(lerp(1.38, .66, rise), 1.52 + .62 * lifting, reveal);
   return {
-    focus: from.lerp(target, .02 + .87 * cross).add(new T.Vector3(.12 * punch, lerp(1.32, .64, rise * (1 - cross)), .05)),
-    yaw: lerp(.32, -.19, cross) + .045 * punch,
-    tilt: lerp(lerp(.36, .98, rise), .37, cross),
-    span: lerp(7.9, wideSpan, wide) + .18 * punch,
+    focus: from.lerp(target, .025 + .947 * cross).add(new T.Vector3(.13 * punch, height - .18 * punch, .10 - .22 * reveal)),
+    yaw: lerp(.35, -.31, cross) + .06 * punch,
+    tilt: lerp(lerp(.36, .98, rise), .32, reveal) + .073 * punch,
+    span: lerp(8.1 + .6 * reveal, wideSpan, wide) + .32 * punch,
     mix,
   };
 }
@@ -150,21 +158,25 @@ function paintRibbon(mesh, path, normal, width) {
 
 export function createWraithAttack(parent, camera, {bar, dot, movePawn, flecks, impactSparks}) {
   const seal = makeSeal();
+  const impactSeal = makeSeal();
+  impactSeal.root.name = "hollow-star-impact-seal";
+  const hand = createSpectralHand(parent, litInk);
   const light = new T.PointLight(0x89ffb5, 0, 5.6, 2);
   const flames = Array.from({length: 5}, () => [ribbon(flameSegments), ribbon(flameSegments)]);
-  const claws = Array.from({length: 3}, () => [ribbon(clawSegments), ribbon(clawSegments)]);
-  const strips = [...flames.flat(), ...claws.flat()];
-  parent.add(seal.root, light, ...strips);
+  const shadows = Array.from({length: 3}, () => [ribbon(shadowSegments), ribbon(shadowSegments)]);
+  const strips = [...flames.flat(), ...shadows.flat()];
+  parent.add(seal.root, impactSeal.root, light, ...strips);
   const hit = new T.Vector3(), lamp = new T.Vector3(), right = new T.Vector3(), up = new T.Vector3();
   const size = new T.Vector3(), normal = new T.Vector3();
-  let actor, chain;
+  let actor;
 
   function clear() {
     seal.root.visible = false;
-    chain?.rotation.set(0, 0, 0);
+    impactSeal.root.visible = false;
+    hand.clear();
     light.intensity = 0;
     for (const strip of strips) strip.visible = false;
-    actor = chain = null;
+    actor = null;
   }
 
   function kindle(center, time, strength, index) {
@@ -180,48 +192,43 @@ export function createWraithAttack(parent, camera, {bar, dot, movePawn, flecks, 
       u => (.082 * (1 - u) + .005) * strength);
   }
 
-  function claw(start, target, axis, cross, time, palette) {
-    const age = (time - contact) / 1000;
-    const life = smooth(time, release - 62, release + 75) * (1 - smooth(age, .01, .20));
+  function stretchShadow(start, target, axis, cross, time) {
+    const progress = smooth(time, release - 52, arrival);
+    const life = smooth(time, release - 77, release + 59) * (1 - smooth(time, arrival + 34, arrival + 243));
     if (life <= .005) return;
-    const progress = smooth(time, release, contact);
     const head = start.clone().lerp(target, progress);
-    head.y += .42 * Math.sin(progress * Math.PI);
-    head.addScaledVector(axis, .71 * smooth(age, 0, .25));
-    const reach = lerp(.72, 3.62, smooth(progress, 0, .55));
-    for (let finger = -1; finger <= 1; finger++) {
-      const path = Array.from({length: clawSegments + 1}, (_, step) => {
-        const u = step / clawSegments;
-        const bend = Math.sin(Math.PI * u);
-        const point = head.clone().addScaledVector(axis, -reach * (1 - u) ** 1.35)
-          .addScaledVector(cross, (finger * (.39 + .40 * bend) + .045 * Math.sin(time / 78 + step)) * life);
-        point.y += (bend * .62 + finger * .48 - .31 * (1 - u)) * life;
-        return point;
+    const reach = lerp(.51, 3.48, smooth(progress, 0, .42));
+    for (let lane = -1; lane <= 1; lane++) {
+      const path = Array.from({length: shadowSegments + 1}, (_, step) => {
+        const u = step / shadowSegments;
+        const spread = lane * (.17 + .63 * Math.sin(Math.PI * u));
+        return head.clone().addScaledVector(axis, -reach * (1 - u))
+          .addScaledVector(cross, spread + .19 * Math.sin(step * 1.15 + lane * 3 + time / 137))
+          .setY(.188 + (lane + 1) * .009);
       });
-      const [rim, core] = claws[finger + 1];
-      paintRibbon(rim, path, normal, u => (.030 + .43 * Math.sin(Math.PI * u)) * life);
-      paintRibbon(core, path.map(p => p.clone().addScaledVector(normal, .023)), normal,
-        u => (.006 + .20 * Math.sin(Math.PI * u) ** 1.47) * life);
+      const [rim, core] = shadows[lane + 1];
+      paintRibbon(rim, path, vertical, u => (.018 + .57 * Math.sin(Math.PI * u)) * life);
+      paintRibbon(core, path.map(p => p.clone().addScaledVector(vertical, .006)), vertical,
+        u => (.012 + .50 * Math.sin(Math.PI * u)) * life);
     }
-    flecks(head, age + .064, [palette[0], violet.edge, palette[2]], 6);
   }
 
-  function draw(token, origin, target, time, captured) {
+  function draw(token, victim, origin, target, time, captured) {
     if (!token) return;
     if (actor !== token) {
       clear();
       actor = token;
-      chain = token.model.getObjectByName("lantern-chain");
       hit.copy(target);
       light.color.setHex(captured ? 0xffad56 : 0x89ffb5);
       const palette = captured ? amber : jade;
+      hand.tint(palette);
       for (const [rim, core] of flames) {
         rim.material.color.setHex(palette[1]);
         core.material.color.setHex(palette[2]);
       }
-      for (const [rim, core] of claws) {
-        rim.material.color.setHex(palette[1]);
-        core.material.color.setHex(palette[2]);
+      for (const [rim, core] of shadows) {
+        rim.material.color.setHex(violet.rim);
+        core.material.color.setHex(violet.panel);
       }
     }
     for (const strip of strips) strip.visible = false;
@@ -230,24 +237,22 @@ export function createWraithAttack(parent, camera, {bar, dot, movePawn, flecks, 
     const axis = hit.clone().sub(origin).setY(0).normalize();
     const cross = new T.Vector3(-axis.z, 0, axis.x);
     const charge = smooth(time, 125, release - 140);
-    const recoil = pulse(time, release - 30, release + 91, contact + 258);
+    const recoil = pulse(time, release - 30, release + 91, arrival + 74)
+      + .46 * pulse(time, contact - 139, contact, contact + 331);
     movePawn(token, axis.x * (.28 * recoil - .11 * charge), .16 * pulse(time, 65, 1010, 2300) + .09 * recoil,
       axis.z * .28 * recoil, -axis.x * .20 * recoil, axis.x * (.22 * charge - .31 * recoil));
-    chain?.rotation.set(-.30 * charge + .29 * recoil, 0, axis.x * (.38 * recoil - .17 * charge));
-    const art = token.model.getObjectByName("captured-wraith-art");
+    const art = token.model.getObjectByName("wraith-art");
     if (art) {
       art.getWorldPosition(lamp);
       art.getWorldScale(size);
       right.setFromMatrixColumn(camera.matrixWorld, 0);
       up.setFromMatrixColumn(camera.matrixWorld, 1);
       lamp.addScaledVector(right, size.x * .365).addScaledVector(up, size.y * -.10);
-    } else {
-      chain?.getObjectByName("lantern-flame")?.getWorldPosition(lamp);
-    }
+    } else lamp.copy(origin).setY(1.13);
     light.position.copy(lamp);
     light.intensity = (2.5 + 8.2 * charge + 5.4 * recoil) * (1 - smooth(time, contact + 235, duration));
 
-    const recede = 1 - smooth(time, release + 169, contact + 379);
+    const recede = 1 - smooth(time, release + 169, arrival + 237);
     seal.root.visible = recede > .006;
     seal.root.position.set(origin.x, .181, origin.z);
     seal.root.scale.setScalar(1 - .18 * (1 - recede));
@@ -255,7 +260,7 @@ export function createWraithAttack(parent, camera, {bar, dot, movePawn, flecks, 
     showTrace(seal.runes, smooth(time, 345, 1140) * recede);
     seal.runes.rotation.y = time * .00039;
 
-    const launch = origin.clone().addScaledVector(axis, .55).setY(.77);
+    const launch = origin.clone().addScaledVector(axis, .44).setY(.19);
     const feeding = smooth(time, release - 131, release + 96);
     for (let i = 0; i < seal.points.length; i++) {
       const at = tipAngle(i);
@@ -270,16 +275,40 @@ export function createWraithAttack(parent, camera, {bar, dot, movePawn, flecks, 
       kindle(vein, time, strength, i);
     }
 
-    claw(launch, hit, axis, cross, time, palette);
+    const feet = hit.clone().setY(.19);
+    stretchShadow(launch, feet, axis, cross, time);
+    const rise = smooth(time, arrival - 26, arrival + 287);
+    const curl = smooth(time, arrival + 258, dropStart) * (1 - smooth(time, contact + 13, contact + 291));
+    const drop = smooth(time, dropStart, contact);
+    const lift = smooth(time, liftStart, dropStart - 24) * (1 - drop);
+    const disappear = smooth(time, contact + 81, contact + 532);
+    hand.draw(feet, axis, rise, curl, lift, drop, disappear);
+    if (victim && time < contact) {
+      movePawn(victim, axis.x * .27 * lift, .94 * lift, axis.z * .27 * lift - .11 * lift, -.38 * axis.x * lift);
+    }
+
+    const imprint = smooth(time, arrival - 115, arrival + 164) * (1 - disappear);
+    impactSeal.root.visible = imprint > .006;
+    impactSeal.root.position.copy(feet).setY(.183);
+    impactSeal.root.scale.setScalar(.91 + .135 * pulse(time, contact - 12, contact + 34, contact + 219));
+    showTrace(impactSeal.rim, imprint);
+    showTrace(impactSeal.runes, imprint);
+    impactSeal.runes.rotation.y = -time * .00031;
+    for (const {fill, edge} of impactSeal.points) {
+      fill.visible = imprint > .51;
+      showTrace(edge, imprint);
+    }
+
     const age = (time - contact) / 1000;
     if (age < 0 || age > .58) return;
-    impactSparks(hit, age * .9, palette, .89);
-    flecks(hit, age - .045, [0x866585, palette[0], palette[2]], 11);
+    const strike = feet.clone().setY(.48);
+    impactSparks(strike, age * .9, palette, .89);
+    flecks(strike, age - .045, [0x866585, palette[0], palette[2]], 11);
     const burst = 1 - smooth(age, .025, .38);
     for (let i = 0; i < 13 && burst > 0; i++) {
       const angle = i * 2.39996;
       const direction = new T.Vector3(Math.cos(angle), .40 + .72 * Math.sin(angle), Math.sin(angle));
-      const base = hit.clone().addScaledVector(direction, .29 + age * 3.91);
+      const base = strike.clone().addScaledVector(direction, .29 + age * 3.91);
       const end = base.clone().addScaledVector(direction, (.26 + .15 * (i % 3)) * burst);
       bar(base, end, palette[i % 3], .104 * burst);
     }
