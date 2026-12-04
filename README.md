@@ -39,6 +39,12 @@ To try the kit offline, download Switchyard Draft. The starter includes the npm 
 
 Break the Wizard Base before yours falls. Fight a defender head-on or ride past it to strike the Base. Win on the six-stop Trail, build a 16-card deck, and bring defeated bosses back as playable cards.
 
+<p align="center">
+  <a href="https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs">
+    <img src="docs/media/showdown-readme-sundown-standoff.webp" width="362" alt="A cowboy’s cape flutters as a wizard’s staff glints against the Sundown Mesa sunset.">
+  </a>
+</p>
+
 ### Pick a fight
 
 On a fresh save, **Play** takes you straight to the Outrider’s decision. Select the rider, then choose the Skeleton to fight or the Wizard Base to ride past. Replay the turn to see what the other choice costs.
