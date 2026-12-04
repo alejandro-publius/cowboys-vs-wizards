@@ -32,6 +32,7 @@ export const POWDER_BLAST_TIMING = Object.freeze({
   duration: 2290, contact: 1535, release: 915,
 });
 export const LASSO_TIMING = Object.freeze({duration: 2075, contact: 1270, release: 730});
+export const BEAR_TRAP_TIMING = Object.freeze({duration: 1840, contact: 1040, click: 957});
 
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],
@@ -168,6 +169,7 @@ export function presentationBeats(trace, { match = false } = {}) {
     const add = (kind, from, targets, details, apply) => {
       const [duration, contact] =
         (kind === "spell-study" && SPELL_STUDIES[details.spellStudy]?.timing) ||
+        (kind === "trap" && typeOf(details.cardId) === "cowboy-bear-trap" && [BEAR_TRAP_TIMING.duration, BEAR_TRAP_TIMING.contact]) ||
         ((kind === "gun" || kind === "blade" || kind === "gear") && details.cardId && attackTimings[typeOf(details.cardId)]) ||
         timings[kind];
       const pre = structuredClone(table);

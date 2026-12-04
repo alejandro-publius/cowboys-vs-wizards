@@ -57,8 +57,11 @@ export const ART = {
   "wizard-skeleton"(b) {
     // legs, feet, pelvis, spine
     for (const s of [-1, 1]) {
-      limb(b, "box", C.bone, s * 0.16, 0.06, s * 0.12, 0.62, 0, 0.08);
-      b.box(C.boneD, s * 0.17, 0.04, 0.06, 0.12, 0.08, 0.2);
+      b.group(s === -1 ? "skeleton-lead-leg" : "skeleton-rear-leg", () => {
+        limb(b, "box", C.bone, s * 0.16, 0.06, s * 0.12, 0.62, 0, 0.08);
+        b.box(C.boneD, s * 0.17, 0.04, 0.06, 0.12, 0.08, 0.2);
+        if (s === -1) b.anchor("trap-toe", -0.17, 0.015, 0.065);
+      }, [s * 0.12, 0.62, 0]);
     }
     b.box(C.boneD, 0, 0.66, 0, 0.36, 0.12, 0.18);
     b.piece("round", C.bone, 0, 0.92, -0.04, 0.07, 0.5, 0.07);

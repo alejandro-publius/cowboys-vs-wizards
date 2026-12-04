@@ -8,7 +8,7 @@ import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { DEADEYE_TIMING, GATLING_SWEEP_TIMING, LASSO_TIMING, LAST_CALL_TIMING, POWDER_BLAST_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { BEAR_TRAP_TIMING, DEADEYE_TIMING, GATLING_SWEEP_TIMING, LASSO_TIMING, LAST_CALL_TIMING, POWDER_BLAST_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
@@ -217,6 +217,46 @@ test("Lasso draws the throw and tug, then clears its rope and restores the Wizar
   assert.deepEqual(wizard.model.position.toArray(), [0, wizard.restY, -0.07]);
   effects.clear();
   assert.ok(propGroup.children.every(part => !part.isMesh || !part.visible));
+});
+
+test("Bear Trap keeps the step, snap, and attack outcome tied to the same replay", () => {
+  const survive = presentationBeats(attackExample("cowboy-bear-trap", "survive").trace);
+  const defeat = presentationBeats(attackExample("cowboy-bear-trap", "defeat").trace);
+  assert.deepEqual(survive.map(beat => beat.kind), ["trap", "blade", "burial"]);
+  assert.deepEqual(defeat.map(beat => beat.kind), ["trap", "burial", "burial"]);
+  assert.deepEqual(survive.flatMap(orbChangesAtContact).map(hit => hit.delta), [-2, -1]);
+  assert.deepEqual(defeat.flatMap(orbChangesAtContact).map(hit => hit.delta), [-2]);
+  const [trap] = survive;
+  assert.deepEqual([trap.duration, trap.contact], [BEAR_TRAP_TIMING.duration, BEAR_TRAP_TIMING.contact]);
+  assert.equal(trap.hit.sides.wizard.board[0].health, 1);
+  assert.equal(defeat[0].hit.sides.wizard.board[0].health, 0);
+
+  const root = new Group();
+  const {side, slot} = trap.targets[0];
+  const group = new Group();
+  const id = trap.pre.sides[side].board[slot].cardId;
+  const {model} = makeBoardCardModel(id);
+  group.position.set(...zone(side, "troop", slot));
+  group.add(model);
+  root.add(group);
+  const pawn = {id, side, group, model, restY: .146, restScale: model.scale.x};
+  const camera = new OrthographicCamera(-10, 10, 5, -5, 0.1, 100);
+  const effects = createCombatEffects(root, mark => mark.side === side ? pawn : null, {}, camera);
+  effects.begin(trap);
+  effects.frame(BEAR_TRAP_TIMING.click - 20);
+  const iron = root.getObjectByName("cowboy-bear-trap");
+  const jaw = iron.getObjectByName("iron-jaw--1");
+  const plate = iron.getObjectByName("pressure-plate");
+  assert.ok(jaw.rotation.x < .2, "the jaws wait for the pressure plate");
+  effects.frame(trap.contact);
+  assert.ok(jaw.rotation.x > 1.4, "the jaws clamp on the damage frame");
+  const toe = model.getObjectByName("trap-toe").getWorldPosition(new Vector3());
+  const pan = plate.getWorldPosition(new Vector3()).add(new Vector3(0, .058, 0));
+  assert.ok(toe.distanceTo(pan) < .001, "the foot meets the pressure plate");
+  effects.frame(trap.duration - 1);
+  assert.deepEqual(model.position.toArray(), [0, pawn.restY, -0.07]);
+  effects.clear();
+  assert.equal(root.getObjectByName("cowboy-bear-trap"), undefined);
 });
 
 function present(before, action, options) {

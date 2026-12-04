@@ -21,6 +21,9 @@ whistle, blast, and debris accents follow `POWDER_BLAST_TIMING`.
 `lasso.mp3` is original synthesized stereo audio. The rope swirl, travelling
 swish, snap, and pull follow `LASSO_TIMING`.
 
+`bear-trap.mp3` is original synthesized stereo audio. The pressure plate click,
+jaws closing, and spring rattle follow `BEAR_TRAP_TIMING`.
+
 | Cue | Source export | Time range |
 | --- | --- | --- |
 | `last-call.mp3` | `Last_Call_Audio_Review.mp4` | 0.550–2.740 s |

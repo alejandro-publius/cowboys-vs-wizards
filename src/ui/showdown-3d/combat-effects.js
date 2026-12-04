@@ -3,7 +3,7 @@ import * as T from "three";
 import { typeOf } from "../../game/showdown/cards.js";
 import { makeCardModel } from "./card-models.js";
 import { zone } from "./layout.js";
-import { drawBearTrap, drawHex } from "./trap-effects.js";
+import { bearTrapFloor, drawBearTrap, drawHex } from "./trap-effects.js";
 import { createCreatureCombat } from "./creature-combat.js";
 import { createHellfireColumns } from "./hellfire-columns.js";
 import { createGoldWard } from "./gold-ward.js";
@@ -819,21 +819,25 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           break;
         }
         case "trap": {
+          if (id === "cowboy-bear-trap") {
+            const foot = bearTrapFloor(target);
+            showProp(step.cardId, foot, foot, 0, 0, {width: 2.37, height: 1.28, depth: 1.95});
+            if (body(victim?.id) !== "bone") react(victim, age, step.left === 0, dir, b);
+            drawBearTrap({prop, foot, victim, step, time: ms, movePawn, dot, bar, impactSparks});
+            break;
+          }
           const foot = ending.clone();
           foot.y = 0.29;
           if (t < 0.13) break;
-          const hex = id === "wizard-hex";
           const reveal = smooth(t, 0.13, edge - 0.24);
           const source = origin.clone();
           source.y = 0.43;
-          // The springing prop lands forward of the silhouette so its jaws, pan and wick stay in view.
-          foot.z += hex ? 0.60 : 0.27;
+          foot.z += 0.60;
           showProp(step.cardId, source, foot, reveal, 0.55, {width: 2.75, height: 1.50, depth: 2.34});
           const fade = 1 - smooth(age, 0.23, step.duration / 1000 - edge);
           prop.position.y -= 0.23 * (1 - fade);
-          if (hex) drawHex({prop, foot, target, victim, muzzle: at(target, "muzzle", 1.51),
+          drawHex({prop, foot, target, victim, muzzle: at(target, "muzzle", 1.51),
             t, edge, dot, bar, movePawn});
-          else drawBearTrap({prop, foot, target, step, t, edge, dot, impactSparks});
           break;
         }
         case "lasso":
@@ -957,8 +961,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
       // A ward that stopped this blow flares and folds on its own tile only.
       step.wardbreaks?.forEach((mark, i) => goldWard.absorb(i, ground(mark), origin, age));
       if (
-        !["last-call", "area-vortex", "vortex", "lasso", "summon", "raise", "cover", "set", "gear", "location", "tribute", "burn", "ward", "wardfade"].includes(kind) &&
-        !(kind === "trap" && typeOf(step.cardId) === "wizard-hex")
+        !["last-call", "area-vortex", "vortex", "lasso", "trap", "summon", "raise", "cover", "set", "gear", "location", "tribute", "burn", "ward", "wardfade"].includes(kind)
       ) {
         for (const mark of targets) {
           const token = pawnAt(mark);
