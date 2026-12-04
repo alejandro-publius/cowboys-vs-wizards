@@ -41,6 +41,7 @@ Each entry has one of three statuses:
 
 | Folder | Status | What it is |
 | --- | --- | --- |
+| [demo-atlas/](demo-atlas/) | Record | Numbered browser captures and control lists for the December 4 Showdown release, with Kiro CLI receipt excerpts. |
 | [design/](design/) | Current | Start at its [index](design/README.md). Fable's design briefs for Kiro, as written, with an index of what was built, and the [release line and scoreboard](design/release-line.md): what is in the game, what is waiting on a playtest and what was cut. |
 | [evidence/](evidence/) | Record | One dated note per piece of work, with the receipts, screenshots, simulation output and logs it cites. Some files are tied to recorded hashes. Never edit an existing file; add a new note. |
 | [media/](media/) | Current | Images from the playable frontier and the illustrated Night Shift review diagram used on the repository front page. |
