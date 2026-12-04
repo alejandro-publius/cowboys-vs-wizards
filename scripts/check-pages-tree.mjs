@@ -703,7 +703,7 @@ async function browserChecks() {
     const dryBones = '.sd-attack-gallery[open] .ag-grid [data-move="dry-bones"]';
     await wait(`document.querySelector(${JSON.stringify(dryBones)})?.checkVisibility()`);
     await click(dryBones);
-    await click(".sd-attack-gallery[open] .ag-replay");
+    await click(".sd-attack-gallery[open] .ag-inspector:not([hidden]) .ag-replay");
     await wait("document.querySelector('.attack-gallery-replay[open] .sd-gallery-repeat:enabled')?.checkVisibility()");
     clean();
     check("Dry Bones completes its illustrated replay and enables Replay again");
