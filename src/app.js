@@ -10,7 +10,7 @@ import replayLessons from "../apps/replay-room/src/lessons.json";
 import {TRAIL} from "./game/showdown/trail.js";
 import {parseDealSeed} from "./game/showdown/seed.js";
 import {EVEN_FIGHT_MODES, evenFightDuel, evenFightFromQuery} from "./match/showdown-even-fight.js";
-import {ATTACK_CHARGE_SEED, attackChargeDuel} from "./match/showdown-attack-charge.js";
+import {ATTACK_CHARGE_SEED, attackChargeDuel, createAttackLoadouts} from "./match/showdown-attack-charge.js";
 import {sitePageHref} from "./ui/showdown-3d/site-page.js";
 
 const node = (id) => document.getElementById(id);
@@ -41,6 +41,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   // The browser's storage is read through the canonical store; a blocked storage leaves progress in memory only.
   let storage = null;
   try { storage = window.localStorage; } catch { /* storage is blocked */ }
+  const attackLoadouts = diorama && createAttackLoadouts(storage);
   // Precedence of the opening queries: ?turn, then ?outrider, then ?practice, then ?wizard=1 (Fable: last). Any of the
   // first three in the query, valid or not, keeps its existing behaviour and the Wizard preview does not open.
   const [turn, outrider] = [query.get("turn"), query.get("outrider")];
@@ -166,7 +167,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     onHome: () => { showOnly(title); play.focus(); },
     onBuild: openDeck,
     onDuel: startCampDuel});
-  const openBookCard = diorama?.mountGallery(title, screen, {cowboy: campaign.owned, wizard: preview.owned});
+  const openBookCard = diorama?.mountGallery(title, screen, {cowboy: campaign.owned, wizard: preview.owned}, attackLoadouts);
   openBookCard?.setPractice((id, reopen) => {
     const setup = diorama.bookPractice(id);
     if (!setup) return;
@@ -424,7 +425,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     };
     delete screen.dataset.contestChallenge;
     showOnly(screen);
-    showdown.start(attackChargeDuel(seat), seed ?? ATTACK_CHARGE_SEED, {seat, fromTitle: true});
+    showdown.start(attackChargeDuel(seat, attackLoadouts.get()), seed ?? ATTACK_CHARGE_SEED, {seat, fromTitle: true});
     if (keyboard) screen.querySelector("[data-attack-ready]")?.focus({preventScroll: true});
   }
   const openPlayModes = diorama?.mountPlayFlow(screen, {

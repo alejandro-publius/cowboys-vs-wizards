@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {attacksFor, chargeLeft} from "../../src/game/showdown/attack-moves.js";
+import {attacksFor, chargeLeft, equippedAttacksFor} from "../../src/game/showdown/attack-moves.js";
 import {EVENTS, viewFor} from "../../src/game/showdown/contract.js";
 import {presentAttackForecast, presentEvent} from "../../src/game/showdown/presenter.js";
 import {applyAction, createShowdown, legalActions} from "../../src/game/showdown/rules.js";
-import {ATTACK_CHARGE_SEED, attackChargeDuel} from "../../src/match/showdown-attack-charge.js";
+import {ATTACK_CHARGE_SEED, attackChargeDuel, createAttackLoadouts} from "../../src/match/showdown-attack-charge.js";
 import {createShowdownSession} from "../../src/match/showdown-session.js";
 import {presentationBeats} from "../../src/ui/showdown-3d/event-positions.js";
 import {attackPreviews} from "../../src/ui/showdown-3d/attack-preview.js";
@@ -14,14 +14,14 @@ const attack = (state, move, slot = 0) => legalActions(state).find(action =>
 const end = state => applyAction(state, {type: "end"}).state;
 const further = state => end(end(state));
 
-function wizardDuel(attackCharges = true) {
-  return createShowdown(0, {first: "wizard", attackCharges, opening: {
+function wizardDuel(attackCharges = true, attackLoadouts) {
+  return createShowdown(0, {first: "wizard", attackCharges, attackLoadouts, opening: {
     wizard: [{type: "wizard-wizard"}, {type: "wizard-wizard"}],
     cowboy: [{type: "cowboy-sheriff", health: 8}],
   }});
 }
 
-test("own turns charge moves, and two-turn moves share a charge only on the troop that spent it", () => {
+test("equipped attacks charge on own turns, and only the acting troop spends its charge", () => {
   const first = wizardDuel();
   assert.equal(attack(first, undefined), undefined);
   const turnThree = further(first);
@@ -33,13 +33,44 @@ test("own turns charge moves, and two-turn moves share a charge only on the troo
   assert.ok(astral);
   const {state: spent} = applyAction(turnFive, astral);
   assert.equal(attack(spent, undefined), undefined);
-  assert.ok(attack(spent, "tempest", 1));
+  assert.ok(attack(spent, "astral", 1));
   const next = further(spent);
   assert.ok(attack(next, undefined));
   assert.ok(attack(next, "scarlet"));
-  assert.equal(attack(next, "tempest"), undefined);
-  assert.equal(chargeLeft(next.turn, next.sides.wizard.board[0], attacksFor("wizard-wizard").find(move => move.id === "tempest")), 1);
+  assert.equal(attack(next, "astral"), undefined);
+  assert.equal(chargeLeft(next.turn, next.sides.wizard.board[0], attacksFor("wizard-wizard").find(move => move.id === "astral")), 1);
   assert.ok(attack(further(next), "astral"));
+});
+
+test("only three equipped moves are legal and the equipped two-turn moves share their charge", () => {
+  const type = "wizard-wizard";
+  const loadout = {[type]: ["astral", "tempest", "dry-bones", "tempest", "last-call"]};
+  const state = further(further(wizardDuel(true, loadout)));
+  assert.deepEqual(equippedAttacksFor(`${type}-0`, state.attackLoadouts).map(move => move.id), ["attack", "astral", "tempest"]);
+  loadout[type].length = 0; // A running trial keeps the loadout it started with.
+  assert.ok(attack(state, "tempest"));
+  assert.equal(attack(state, "scarlet"), undefined);
+  assert.throws(() => applyAction(state, {type: "attack", slot: 0, target: 0, move: "scarlet"}), /illegal action/);
+  const {state: used} = applyAction(state, attack(state, "astral"));
+  const next = further(used);
+  assert.equal(attack(next, "tempest"), undefined);
+  assert.ok(attack(next, "tempest", 1));
+  assert.ok(attack(further(next), "tempest"));
+});
+
+test("trial loadouts persist per card and apply to the selected seat", () => {
+  const saved = new Map();
+  const storage = {getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value)};
+  const loadouts = createAttackLoadouts(storage);
+  assert.deepEqual(equippedAttacksFor("wizard-wizard", loadouts.get()).map(move => move.id), ["attack", "scarlet", "astral"]);
+  loadouts.set("wizard-wizard", ["scarlet", "tempest", "tempest"]);
+  loadouts.set("cowboy-billy", []);
+  const restored = createAttackLoadouts(storage).get();
+  const wizard = attackChargeDuel("wizard", restored).options.attackLoadouts;
+  assert.deepEqual(equippedAttacksFor("wizard-wizard", wizard).map(move => move.id), ["attack", "scarlet", "tempest"]);
+  assert.deepEqual(equippedAttacksFor("cowboy-billy", wizard).map(move => move.id), ["attack", "boot-trick", "canteen-shootout"]);
+  const cowboy = attackChargeDuel("cowboy", restored).options.attackLoadouts;
+  assert.deepEqual(equippedAttacksFor("cowboy-billy", cowboy).map(move => move.id), ["attack"]);
 });
 
 test("a charged forecast matches bonus damage and the chosen named animation", () => {

@@ -42,6 +42,17 @@ const kits = {
 
 const standard = [basic()];
 export const attacksFor = cardId => kits[typeOf(cardId)] ?? standard;
+export const ATTACK_LOADOUT_SIZE = 3;
+
+export function equippedAttacksFor(cardId, loadouts) {
+  const type = typeOf(cardId);
+  const attacks = attacksFor(type);
+  const equipped = loadouts?.[type];
+  if (!Array.isArray(equipped)) return attacks.slice(0, ATTACK_LOADOUT_SIZE);
+  const [base, ...charged] = attacks;
+  return [base, ...charged.filter(attack => equipped.includes(attack.id)).slice(0, ATTACK_LOADOUT_SIZE - 1)];
+}
+
 export const CHARGED_ATTACKS = Object.freeze(Object.fromEntries(
   Object.values(kits).flatMap(([, ...moves]) => moves.map(each => [each.id, each])),
 ));

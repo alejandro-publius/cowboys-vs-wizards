@@ -9,9 +9,11 @@ and add `&seed=0` for a reproducible deal. Recorded positions such as
 
 **Modes → Attack Charge trial** opens a Boot Hill duel from either seat. Use
 `?attack-charge=cowboy` or `?attack-charge=wizard` to open the default deal directly.
-Select a troop to see its badges below the fight. A bright ring marks a troop
-with a legal attack on your turn. It clears as soon as the troop acts.
-The Character Book's **Attacks** list uses the same names and icons.
+Select one of your troops to see up to three attack badges below the fight.
+Each number shows the attack's one- or two-turn charge time. A bright ring
+marks a troop with a legal attack on your turn and clears as soon as it acts.
+Use **Character Book → Attacks** to equip up to two variations alongside each
+card's standard attack. The next trial uses the saved loadout.
 
 Standard attacks follow Showdown's usual readiness rules. Charged variations
 count the troop's own subsequent turns from arrival or use. Two-turn moves
