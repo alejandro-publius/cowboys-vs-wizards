@@ -29,3 +29,7 @@ ffmpeg -i ../Rune_Cannon_Audio_Review.mp4 -map 0:a:0 -vn -map_metadata -1 \
 Boot Trick uses original synthesized boot, rattle, hiss and impact sounds.
 The cue starts with Billy's first animation beat and follows the timing in
 `src/ui/showdown-3d/event-positions.js`.
+
+Scorpion Sting uses original synthesized sounds for the stomp, cracking ground,
+scuttling feet, pincer snap and tail impact. Its cue follows the Ranger's
+cinematic beat in the same timing file.
