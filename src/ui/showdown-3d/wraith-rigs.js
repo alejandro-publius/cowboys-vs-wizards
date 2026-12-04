@@ -1,4 +1,4 @@
-// Wizard rigs for Raven Familiar and Headless Horseman.
+// Rigs for the Lantern Wraith, Raven Familiar and Headless Horseman.
 // Ground at y=0, +z faces camera, centers of geometry.
 const PI = Math.PI;
 
@@ -14,7 +14,65 @@ const bar = (b, hex, x1, y1, x2, y2, z, t = 0.05, kind = "box") => {
   b.piece(kind, hex, (x1 + x2) / 2, (y1 + y2) / 2, z, t, len, t, 0, 0, Math.atan2(-dx, dy));
 };
 
+// Wraith shroud, ragged hem and faceless hood from the Hollow Star study.
+const wraithCore = (b, robe, shade, hem) => {
+  b.piece("cone", robe, 0, 0.62, 0, 0.95, 1.25, 0.8); // shroud
+  b.piece("round", shade, 0, 0.5, 0, 0.82, 0.55, 0.7); // inner body mass
+  for (let i = 0; i < 6; i++) {
+    // ragged hem tatters
+    const a = (i / 6) * PI * 2 + 0.3;
+    b.piece(
+      "cone",
+      hem,
+      Math.sin(a) * 0.42,
+      0.14,
+      Math.cos(a) * 0.34,
+      0.2,
+      0.3,
+      0.16,
+      PI,
+      0,
+      Math.sin(a) * 0.4,
+    );
+  }
+  b.piece("cone", robe, -0.3, 0.95, -0.05, 0.16, 0.5, 0.12, 0, 0, 0.5); // rising wisps
+  b.piece("cone", robe, 0.32, 1.0, -0.08, 0.14, 0.45, 0.1, 0, 0, -0.45);
+  b.piece("orb", robe, 0, 1.3, 0, 0.56, 0.58, 0.54); // hood
+  b.piece("cone", robe, 0, 1.62, -0.08, 0.3, 0.32, 0.28, -0.35); // hood peak swept back
+  b.piece("orb", 0x050407, 0, 1.27, 0.2, 0.34, 0.4, 0.16); // faceless void
+};
+
+// Short chain of alternating links between two heights.
+const chain = (b, hex, x, yTop, yBot, z) => {
+  const n = Math.max(2, Math.round((yTop - yBot) / 0.07));
+  for (let i = 0; i < n; i++) {
+    const y = yTop - ((i + 0.5) * (yTop - yBot)) / n;
+    b.piece("ring", hex, x, y, z, 0.07, 0.07, 0.07, PI / 2, i % 2 ? PI / 2 : 0, 0);
+  }
+};
+
+function lanternWraith(b) {
+  wraithCore(b, 0x473054, 0x26192e, 0x574066);
+  bar(b, 0x473054, 0.22, 1.08, 0.88, 1.15, 0.12, 0.16); // reaching sleeve
+  b.piece("cone", 0x473054, -0.32, 0.86, 0.12, 0.2, 0.42, 0.16, 0, 0, 0.25); // other sleeve
+  b.piece("orb", 0xb9c2b0, 0.92, 1.13, 0.14, 0.11, 0.11, 0.11); // bony fingers
+  const x = 0.93;
+  b.group("lantern-chain", () => {
+    chain(b, 0x8a8f96, x, 1.1, 0.83, 0.16);
+    // green lantern
+    b.piece("ring", 0x3c3f46, x, 0.81, 0.16, 0.15, 0.15, 0.14, PI / 2);
+    b.piece("cone", 0x2a2d33, x, 0.73, 0.16, 0.31, 0.14, 0.28);
+    glow(b, "orb", 0x5cff7a, x, 0.54, 0.16, 0.24, 0.29, 0.23);
+    for (const s of [-1, 1]) b.piece("box", 0x2a2d33, x + s * 0.13, 0.54, 0.16, 0.033, 0.32, 0.03);
+    b.piece("box", 0x2a2d33, x, 0.36, 0.16, 0.31, 0.06, 0.28);
+    b.anchor("lantern-flame", x, 0.54, 0.16);
+  }, [x, 1.1, 0.16]);
+  for (const eye of [-0.06, 0.06]) glow(b, "orb", 0x8be593, eye, 1.28, 0.273, 0.066, 0.051, 0.063);
+}
+
 export const ART = {
+  "wizard-lantern-wraith": lanternWraith,
+  "cowboy-captured-wraith": lanternWraith,
   "wizard-raven-familiar": function (b) {
     const ink = 0x14122a,
       gloss = 0x2c2f8a,

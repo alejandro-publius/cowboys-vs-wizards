@@ -1,5 +1,4 @@
 import * as T from "three";
-import printRows from "../../../assets/cards/scroll-art.json" with {type: "json"};
 import { TYPES, typeOf } from "../../game/showdown/cards.js";
 import { makeSheriff } from "./sheriff.js";
 import { makeDragon } from "./dragon.js";
@@ -8,7 +7,6 @@ import { ART as wizards } from "./wizard-rigs.js";
 import { ART as wraiths } from "./wraith-rigs.js";
 import { ART as props } from "./card-props.js";
 import { ART as lawmen } from "./lawmen.js";
-import { EFFECT_COLOR_ALPHA } from "./graphics/pixel-renderer.js";
 
 const shapes = {
   box: new T.BoxGeometry(1, 1, 1),
@@ -72,42 +70,6 @@ class Miniature {
   }
 }
 
-let wraithMaterial;
-function wraithInk() {
-  // Both forms use the purple, star-hatted artwork from the Character Book.
-  const atlas = typeof __CVW_DIORAMA_ATLAS__ === "undefined" ? "" : __CVW_DIORAMA_ATLAS__;
-  const material = new T.SpriteMaterial({alphaTest: .30, transparent: false, toneMapped: false, visible: false});
-  material.userData.showdownShared = true;
-  if (atlas && typeof document !== "undefined") {
-    const index = printRows.flat().indexOf("cowboy-captured-wraith");
-    const map = new T.TextureLoader().load("data:image/webp;base64," + atlas, () => {
-      material.visible = true;
-    });
-    map.offset.set(index % 6 / 6, (5 - Math.floor(index / 6)) / 6);
-    map.repeat.set(1 / 6, 1 / 6);
-    map.colorSpace = T.SRGBColorSpace;
-    map.generateMipmaps = false;
-    map.minFilter = map.magFilter = T.NearestFilter;
-    material.map = map;
-  }
-  material.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>",
-      "#include <opaque_fragment>\ngl_FragColor.a = " + EFFECT_COLOR_ALPHA + ";");
-  };
-  return material;
-}
-
-function wraithModel() {
-  wraithMaterial ??= wraithInk();
-  const art = new T.Sprite(wraithMaterial);
-  art.name = "wraith-art";
-  art.position.set(0, 1.22, .02);
-  art.scale.set(2.37, 2.37, 1);
-  const root = new T.Group();
-  root.add(art);
-  return root;
-}
-
 const modelFactories = {
   ...western,
   ...wizards,
@@ -117,8 +79,6 @@ const modelFactories = {
   "cowboy-sheriff": () => makeSheriff().root,
   "wizard-dragon": () => makeDragon().root,
   "cowboy-captured-dragon": () => makeDragon({ captured: true }).root,
-  "wizard-lantern-wraith": wraithModel,
-  "cowboy-captured-wraith": wraithModel,
 };
 
 for (const id of Object.keys(TYPES)) {

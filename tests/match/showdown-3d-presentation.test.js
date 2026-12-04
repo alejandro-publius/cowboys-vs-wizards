@@ -259,10 +259,9 @@ test("Bear Trap keeps the step, snap, and attack outcome tied to the same replay
   assert.equal(root.getObjectByName("cowboy-bear-trap"), undefined);
 });
 
-test("Shadow Skull has one Wraith replay and bites on the rules contact", () => {
+test("Shadow Skull wraps one dark Wraith in runes and bites on the rules contact", () => {
   const gallery = ATTACK_MOVES.filter(move => move.cardId.endsWith("-wraith"));
   assert.deepEqual(gallery.map(move => move.label), ["Shadow Skull Aura"]);
-  const approved = makeBoardCardModel("cowboy-captured-wraith").model.getObjectByName("wraith-art");
   for (const id of ["wizard-lantern-wraith", "cowboy-captured-wraith"]) {
     const [strike, counter] = presentationBeats(attackExample(id, "attack").trace);
     const {side, slot} = strike.from;
@@ -279,11 +278,14 @@ test("Shadow Skull has one Wraith replay and bites on the rules contact", () => 
     group.position.set(...zone(side, "troop", slot));
     group.add(model);
     root.add(group);
-    assert.equal(model.getObjectByName("wraith-art").material, approved.material);
+    const chain = model.getObjectByName("lantern-chain");
+    assert.ok(chain.getObjectByName("lantern-flame"));
+    assert.equal(model.getObjectByProperty("isMesh", true).material.color.getHex(), 0x473054);
     const pawn = {id: strike.cardId, side, group, model, restY: .146, restScale: model.scale.x};
     const camera = new OrthographicCamera(-10, 10, 5, -5, .1, 100);
     const effects = createCombatEffects(root, mark => mark.side === side ? pawn : null, {}, camera);
     const seal = root.getObjectByName("shadow-skull-seal");
+    const coil = root.getObjectByName("shadow-skull-rune-coil");
     const skull = root.getObjectByName("shadow-skull");
     const jaw = root.getObjectByName("shadow-skull-jaw");
 
@@ -291,10 +293,17 @@ test("Shadow Skull has one Wraith replay and bites on the rules contact", () => 
     effects.frame(1200);
     assert.equal(seal.visible, true);
     assert.ok(seal.children.every(stroke => stroke.visible && stroke.geometry.drawRange.count > 0));
+    assert.equal(coil.visible, true);
+    const [stem, ...runes] = coil.children;
+    assert.equal(stem.geometry.drawRange.count, stem.geometry.index.count);
+    assert.ok(runes.every(rune => rune.visible));
+    assert.ok(runes.some(rune => rune.position.y > 2) && runes.some(rune => rune.position.y < 1));
+    assert.ok(runes.some(rune => rune.position.z < -.5) && runes.some(rune => rune.position.z > .5));
     assert.equal(skull.visible, true);
     assert.ok(skull.position.y > 2);
     const launch = skull.position.clone();
     effects.frame(strike.contact - 157);
+    assert.equal(coil.visible, false);
     assert.ok(jaw.rotation.x > .5);
     assert.ok(skull.position.distanceTo(launch) > 6);
     assert.equal(strike.pre.sides[strike.targets[0].side].board[0].health, 3);
@@ -304,6 +313,9 @@ test("Shadow Skull has one Wraith replay and bites on the rules contact", () => 
     effects.frame(strike.duration - 1);
     assert.equal(seal.visible, false);
     assert.equal(skull.visible, false);
+    effects.clear();
+    assert.equal(coil.visible, false);
+    assert.deepEqual(chain.rotation.toArray().slice(0, 3), [0, 0, 0]);
   }
 });
 

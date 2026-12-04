@@ -50,7 +50,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
   const hellfire = createHellfireColumns(effect, camera);
   const goldWard = createGoldWard(effect);
   const runeCannon = createRuneCannon(effect, camera, { bar, dot });
-  const wraith = createWraithAttack(effect, camera, {bar, dot, movePawn, flecks, impactSparks});
+  const wraith = createWraithAttack(effect, {bar, dot, movePawn, flecks, impactSparks});
   const shapes = {
     shard: new T.OctahedronGeometry(0.5),
     flame: new T.ConeGeometry(0.5, 1, 5),

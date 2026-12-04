@@ -7,6 +7,7 @@ import { zone } from "./layout.js";
 const {smoothstep: smooth, lerp} = T.MathUtils;
 const {release, contact, duration} = SHADOW_SKULL_TIMING;
 const tau = Math.PI * 2;
+const coilTurns = 1.34;
 const ground = mark => new T.Vector3(...zone(mark.side, mark.at ?? "troop", mark.slot));
 const pulse = (t, lo, peak, hi) => smooth(t, lo, peak) * (1 - smooth(t, peak, hi));
 const spirit = [0x3c9475, 0x77e7ae, 0xdcffe1];
@@ -33,7 +34,7 @@ export function shadowSkullShot(beat, time, closeup = true) {
   if (mix < .001) return null;
   const spread = Math.max(13.8, from.distanceTo(target) + 3.7);
   return {
-    focus: from.lerp(target, .089 + .84 * cross)
+    focus: from.lerp(target, .048 + .88 * cross)
       .add(new T.Vector3(.16 * impact, 1.22 + .58 * summon * (1 - .47 * cross) - .135 * impact, .21)),
     yaw: lerp(.43, -.33, cross) + .06 * impact,
     tilt: lerp(lerp(.58, .43, summon), .29, cross),
@@ -54,22 +55,26 @@ function stroke(vertices, a, b, width, parts = 1) {
   }
 }
 
-function etched(vertices, color, y) {
-  const geometry = new T.BufferGeometry();
-  geometry.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+function spellInk(color) {
   const material = new T.MeshBasicMaterial({color, side: T.DoubleSide});
   material.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>",
       "#include <opaque_fragment>\ngl_FragColor.a = " + EFFECT_COLOR_ALPHA + ";");
   };
-  const mesh = new T.Mesh(geometry, material);
+  return material;
+}
+
+function etched(vertices, color, y) {
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+  const mesh = new T.Mesh(geometry, spellInk(color));
   mesh.position.y = y;
   return mesh;
 }
 
 function showLine(mesh, fraction) {
   mesh.visible = fraction > .005;
-  const total = mesh.geometry.attributes.position.count;
+  const total = mesh.geometry.index?.count ?? mesh.geometry.attributes.position.count;
   mesh.geometry.setDrawRange(0, Math.ceil(fraction * total / 6) * 6);
 }
 
@@ -77,32 +82,63 @@ function makeSeal() {
   const root = new T.Group();
   root.name = "shadow-skull-seal";
   root.visible = false;
-  const rims = [], spokes = [], signs = [];
-  for (const radius of [1.39, 1.88, 2.31, 2.42]) {
+  const rims = [], points = [], signs = [], panels = [];
+  for (const radius of [1.79, 2.39]) {
     for (let i = 0; i < 108; i++) {
       if (radius > 2.4 && i % 18 > 14) continue;
       stroke(rims, radial(tau * i / 108, radius), radial(tau * (i + 1) / 108, radius), radius > 2 ? .038 : .051);
     }
   }
-  for (let i = 0; i < 6; i++) {
-    const turn = i * tau / 6 - .21;
-    stroke(spokes, radial(turn, 1.77), radial(turn + tau / 3, 1.77), .048, 13);
-    const [x, z] = radial(turn, 2.46);
-    const [a, b] = radial(turn + Math.PI / 2, .11);
-    stroke(spokes, [x - a, z - b], radial(turn, 2.61), .046);
-    stroke(spokes, radial(turn, 2.61), [x + a, z + b], .046);
+  for (let i = 0; i < 5; i++) {
+    const turn = i * tau / 5 - .21;
+    const a = radial(turn - .59, 1.32), tip = radial(turn, 2.37);
+    const b = radial(turn + .59, 1.32), notch = radial(turn, 1.49);
+    stroke(points, a, tip, .064, 10);
+    stroke(points, tip, b, .064, 10);
+    stroke(points, b, notch, .045, 5);
+    stroke(points, notch, a, .045, 5);
+    for (const [x, z] of [a, tip, notch, tip, b, notch]) panels.push(x, 0, z);
   }
-  for (let i = 0; i < 16; i++) {
-    const turn = tau * (i + .5) / 16;
-    const [x, z] = radial(turn, 2.09);
-    const sign = glyphs[i % glyphs.length].map(([a, b]) => [
-      x + .116 * (-a * Math.sin(turn) + b * Math.cos(turn)),
-      z + .116 * (a * Math.cos(turn) + b * Math.sin(turn)),
+  for (const [i, glyph] of glyphs.entries()) {
+    const turn = tau * (i + .5) / glyphs.length;
+    const [x, z] = radial(turn, 2.08);
+    const sign = glyph.map(([a, b]) => [
+      x + .177 * (-a * Math.sin(turn) + b * Math.cos(turn)),
+      z + .177 * (a * Math.cos(turn) + b * Math.sin(turn)),
     ]);
-    for (let j = 1; j < sign.length; j++) stroke(signs, sign[j - 1], sign[j], .034);
+    for (let j = 1; j < sign.length; j++) stroke(signs, sign[j - 1], sign[j], .049);
   }
-  root.add(etched(rims, 0xb281f2, .012), etched(spokes, 0x92d8b5, .024), etched(signs, 0xe1bafc, .036));
+  root.add(etched(rims, 0x8b59df, .026), etched(points, 0xc287ff, .04),
+    etched(signs, 0xffd17a, .062), etched(panels, 0x291e40, .015));
   return root;
+}
+
+function coilPoint(progress) {
+  const angle = progress * tau * coilTurns;
+  const radius = lerp(1.68, 1.02, progress) + .075 * Math.sin(angle * 2.2);
+  const [x, z] = radial(angle, radius);
+  return new T.Vector3(x, .13 + progress * 2.31, z);
+}
+
+function makeRuneCoil() {
+  const coil = new T.Group();
+  coil.name = "shadow-skull-rune-coil";
+  coil.visible = false;
+  const guide = new T.CatmullRomCurve3(Array.from({length: 24}, (_, i) => coilPoint(i / 23)));
+  const stem = new T.Mesh(new T.TubeGeometry(guide, 56, .034, 5), spellInk(0x8ceabd));
+  coil.add(stem);
+  for (let i = 0; i < 11; i++) {
+    const progress = (i + .5) / 11;
+    const glyph = glyphs[i % glyphs.length].map(([x, y]) => [.145 * x, .145 * y]);
+    const vertices = [];
+    for (let j = 1; j < glyph.length; j++) stroke(vertices, glyph[j - 1], glyph[j], .048);
+    const rune = etched(vertices, i % 3 === 1 ? 0xc7f8cd : 0xffda96, 0);
+    const angle = progress * tau * coilTurns;
+    rune.position.copy(coilPoint(progress)).add(new T.Vector3(.064 * Math.cos(angle), .065, .064 * Math.sin(angle)));
+    rune.rotation.set(-Math.PI / 2, Math.PI / 2 - angle, 0, "YXZ");
+    coil.add(rune);
+  }
+  return coil;
 }
 
 function smokeTexture() {
@@ -122,8 +158,10 @@ function smokeTexture() {
   return map;
 }
 
-export function createWraithAttack(parent, camera, {bar, dot, movePawn, flecks, impactSparks}) {
+export function createWraithAttack(parent, {bar, dot, movePawn, flecks, impactSparks}) {
   const seal = makeSeal();
+  const coil = makeRuneCoil();
+  const [stem, ...letters] = coil.children;
   const skull = createShadowSkull(parent);
   const light = new T.PointLight(0x87ffbe, 0, 5.4, 2);
   const map = smokeTexture();
@@ -135,14 +173,16 @@ export function createWraithAttack(parent, camera, {bar, dot, movePawn, flecks, 
     wisp.visible = false;
     return wisp;
   });
-  parent.add(seal, light, ...smoke);
-  const hit = new T.Vector3(), right = new T.Vector3(), up = new T.Vector3();
-  const lamp = new T.Vector3(), size = new T.Vector3();
-  let actor;
+  parent.add(seal, coil, light, ...smoke);
+  const hit = new T.Vector3(), lamp = new T.Vector3();
+  let actor, chain, flame;
 
   function clear() {
     actor = null;
     seal.visible = false;
+    coil.visible = false;
+    chain?.rotation.set(0, 0, 0);
+    chain = flame = null;
     skull.clear();
     light.intensity = 0;
     for (const wisp of smoke) wisp.visible = false;
@@ -154,6 +194,8 @@ export function createWraithAttack(parent, camera, {bar, dot, movePawn, flecks, 
       clear();
       actor = token;
       hit.copy(target);
+      chain = token.model.getObjectByName("lantern-chain");
+      flame = chain?.getObjectByName("lantern-flame");
     }
     const t = time / 1000;
     const age = (time - contact) / 1000;
@@ -164,21 +206,36 @@ export function createWraithAttack(parent, camera, {bar, dot, movePawn, flecks, 
     const recoil = pulse(time, release - 87, release + 84, release + 456);
     movePawn(token, forward.x * (-.19 * gather + .28 * recoil), .18 * gather + .07 * recoil,
       forward.z * .16 * recoil, -.16 * forward.x * recoil);
+    chain?.rotation.set(-.22 * gather + .18 * recoil, 0, forward.x * (.29 * recoil - .14 * gather));
 
     const fade = 1 - smooth(time, release + 228, contact + 472);
     seal.visible = fade > .008;
-    seal.position.copy(ritual);
+    seal.position.copy(origin).y = .181;
     seal.scale.setScalar(1 + .045 * gather - .12 * (1 - fade));
-    const [rim, frame, runes] = seal.children;
+    const [rim, frame, runes, panels] = seal.children;
     showLine(rim, smooth(time, 45, 628) * fade);
     showLine(frame, smooth(time, 230, 967) * fade);
     showLine(runes, smooth(time, 290, 1128) * fade);
+    showLine(panels, smooth(time, 325, 980) * fade);
     runes.rotation.y = t * .42;
 
-    const arise = smooth(time, 485, 1158);
+    const unwind = smooth(time, release - 150, release + 200);
+    const growth = smooth(time, 255, 1120) * (1 - unwind);
+    coil.visible = growth > .005;
+    coil.position.copy(origin).y = .187 + .24 * unwind;
+    coil.rotation.y = .54 + t * 1.65 + .88 * unwind;
+    coil.scale.set(1 - .31 * unwind, 1, 1 - .31 * unwind);
+    showLine(stem, growth);
+    for (const [i, rune] of letters.entries()) {
+      const scale = smooth(growth, i / letters.length, (i + 1) / letters.length);
+      rune.visible = scale > .005;
+      rune.scale.setScalar(scale);
+    }
+
+    const arise = smooth(time, 662, 1242);
     const charge = pulse(time, 1140, 1595, release + 224);
     const travel = smooth(time, release, contact);
-    const presence = smooth(time, 478, 850) * (1 - smooth(time, contact + 20, contact + 209));
+    const presence = smooth(time, 620, 968) * (1 - smooth(time, contact + 20, contact + 209));
     const end = hit.clone().addScaledVector(forward, -.58);
     const head = ritual.clone().setY(lerp(.56, 2.52, arise)).lerp(end, travel);
     head.y += .105 * Math.sin(4.1 * t) * (1 - travel) + .56 * Math.sin(Math.PI * travel);
@@ -188,12 +245,8 @@ export function createWraithAttack(parent, camera, {bar, dot, movePawn, flecks, 
     const yaw = lerp(.32, forwardYaw * .81, smooth(time, release - 224, release + 422));
     skull.draw(head, scale, yaw, .045 * Math.sin(5.8 * t) + .14 * travel, bite, t, presence, charge + .64 * pulse(age, -.05, .028, .16));
 
-    const art = token.model.getObjectByName("wraith-art");
-    art.getWorldPosition(lamp);
-    art.getWorldScale(size);
-    right.setFromMatrixColumn(camera.matrixWorld, 0);
-    up.setFromMatrixColumn(camera.matrixWorld, 1);
-    lamp.addScaledVector(right, .365 * size.x).addScaledVector(up, -.10 * size.y);
+    if (flame) flame.getWorldPosition(lamp);
+    else lamp.copy(origin).y = .87;
     light.position.copy(lamp).lerp(head, arise);
     light.intensity = (1.9 + arise * 5.8 + charge * 3.65) * fade;
 
