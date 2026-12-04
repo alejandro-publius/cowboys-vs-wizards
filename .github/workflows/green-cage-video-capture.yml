@@ -1,0 +1,44 @@
+name: Green Pixel Cage video
+
+on:
+  push:
+    branches: [codex/green-cage-video-capture]
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build Showdown
+        run: |
+          npm ci
+          node scripts/build-graybox.mjs --diorama --contest
+          npm install --no-save --package-lock=false playwright-core@1.58.2
+      - name: Record and verify the Attack Gallery replay
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          node scripts/trailer/capture-green-cage.mjs
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of json Green_Pixel_Cage_Cinematic.mp4
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Green_Pixel_Cage_Cinematic
+          path: Green_Pixel_Cage_Cinematic.mp4
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Green_Pixel_Cage_capture_review
+          path: |
+            green-cage-capture.json
+            green-cage-*.jpg
+          if-no-files-found: error
