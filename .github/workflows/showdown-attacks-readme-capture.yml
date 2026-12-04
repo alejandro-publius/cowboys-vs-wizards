@@ -1,0 +1,27 @@
+name: Showdown Attacks README capture
+on:
+  push:
+    branches: [codex/currect-attacks-readme-still]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: |
+          npm ci
+          node scripts/build-graybox.mjs --diorama --contest
+          npm install --no-save --package-lock=false playwright-core@1.58.2
+          node scripts/trailer/capture-attacks-readme.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Showdown_Attacks_Gallery
+          path: showdown-readme-attacks.webp
