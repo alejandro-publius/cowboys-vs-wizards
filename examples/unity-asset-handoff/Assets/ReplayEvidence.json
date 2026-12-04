@@ -1,0 +1,81 @@
+{
+  "move": "Rune Cannon",
+  "seed": 7,
+  "revision": "e8d32551",
+  "timing": {
+    "fps": 30,
+    "duration": 3.5,
+    "windup": 0.55,
+    "release": 1.55,
+    "contact": 1.99,
+    "charge": 0.65,
+    "gateOpen": [
+      0.72,
+      0.91,
+      1.1
+    ],
+    "gateFull": [
+      0.96,
+      1.15,
+      1.34
+    ],
+    "boardBeatEnd": 3.04
+  },
+  "source": "src/ui/showdown-3d/attack-preview.js",
+  "before": {
+    "cowboy": [
+      {
+        "cardId": "cowboy-sheriff-0",
+        "life": 3
+      },
+      {
+        "cardId": "cowboy-billy-0",
+        "life": 4
+      },
+      null
+    ],
+    "wizard": [
+      {
+        "cardId": "wizard-wizard-0",
+        "life": 4
+      },
+      null,
+      null
+    ]
+  },
+  "atContact": {
+    "cowboy": [
+      {
+        "cardId": "cowboy-sheriff-0",
+        "life": 1
+      },
+      {
+        "cardId": "cowboy-billy-0",
+        "life": 4
+      },
+      null
+    ],
+    "wizard": [
+      {
+        "cardId": "wizard-wizard-0",
+        "life": 4
+      },
+      null,
+      null
+    ]
+  },
+  "events": [
+    {
+      "type": "attack",
+      "side": "wizard",
+      "cardId": "wizard-wizard-0",
+      "target": "cowboy-sheriff-0",
+      "covered": false,
+      "hitBack": 1,
+      "baseDamage": 0,
+      "targetLeft": 1,
+      "attackerLeft": 3
+    }
+  ],
+  "presentationSource": "src/ui/showdown-3d/rune-cannon.js"
+}

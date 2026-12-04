@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Swap two GLB models and check Rune Cannon against the same recorded attack in Unity.">
+  <title>Replay an attack with your own models | Frontier Kit</title>
+  <link rel="stylesheet" href="handoff.css">
+  <script src="handoff.js" defer></script>
+</head>
+<body>
+<header><a href="../">Cowboys vs. Wizards</a><a href="../replay/?lab=showdown">Balance Lab</a></header>
+<main>
+  <section class="intro">
+    <p class="eyebrow">Frontier Kit</p>
+    <h1>Replay an attack with your own models</h1>
+    <p>Kiro audited the original Skeleton and generated a brass camp bell through Tripo. Unity imported both and played the same recorded Rune Cannon hit.</p>
+    <a class="primary" href="unity-asset-handoff.tgz" download>Download the Unity sample</a>
+  </section>
+  <section aria-labelledby="proof-title">
+    <div class="proof-heading">
+      <h2 id="proof-title">Rune Cannon at contact</h2>
+      <p>Seed 7 · 30 frames per second · recorded contact at 1.99 seconds</p>
+    </div>
+    <div class="switch" role="group" aria-label="Frame to inspect">
+      <button type="button" data-frame="before" aria-pressed="true">Before contact · frame 59</button>
+      <button type="button" data-frame="contact" aria-pressed="false">At contact · frame 60</button>
+    </div>
+    <figure>
+      <img id="proof-frame" src="before.webp" width="1440" height="810" alt="Unity render of the Skeleton and brass camp bell. Both have three life orbs before contact.">
+      <figcaption id="proof-state" role="status">Frame 59. Skeleton 3 life. Brass camp bell 3 life.</figcaption>
+    </figure>
+  </section>
+  <section class="steps" aria-labelledby="use-title">
+    <h2 id="use-title">Try your own GLB</h2>
+    <ol>
+      <li>Extract the download and run <code>node prepare.mjs</code>.</li>
+      <li>Open it in Unity 6000.6.12f1. Choose <strong>Frontier Kit → Build and verify replay scene</strong>.</li>
+      <li>Press Play and select <strong>Replay attack</strong>. To swap in your own files, run <code>node prepare.mjs first.glb second.glb</code> and rebuild.</li>
+    </ol>
+    <p class="links"><a href="comparison.mp4">Watch the original and rebuild</a><a href="receipt.json">Read the Kiro and Unity receipt</a><a href="SHA256SUMS">Check the download</a></p>
+  </section>
+</main>
+</body>
+</html>

@@ -15,6 +15,8 @@ A developer can install the kit and run the same checks on Switchyard Draft, a s
 
 Download the [Frontier Kit package](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/frontier-kit.tgz) for your own game, or try the [Switchyard starter](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/switchyard-draft.tgz) with the kit already inside. With Node 22.18 or newer and npm, download both archives and their [checksums](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/SHA256SUMS) into an empty directory.
 
+Use the [asset handoff](https://alejandro-publius.github.io/cowboys-vs-wizards/unity-handoff/) to compare the recorded hit before and at contact in two meshes. The Unity sample includes the two models and accepts your own GLBs. [Kiro and Unity evidence](evidence/kiro-unity-asset-handoff.md)
+
 ```sh
 base=https://alejandro-publius.github.io/cowboys-vs-wizards/kit
 curl -fLO "$base/frontier-kit.tgz"

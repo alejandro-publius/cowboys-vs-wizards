@@ -17,6 +17,12 @@ In Showdown, Kiro proposed cutting Billy’s attack from 2 to 1. At move 23 of o
 
 Showdown’s campaign starts with a 16-card deck at Boot Hill. Clear six Trail battlefields, then win five hunts against the Graveyard Dragon to play the Dragon yourself. [Try Ride or Fight?](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e) · [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
 
+## Change the art, keep the recorded hit
+
+I wanted to try different art against the same fight. In the original Rune Cannon cinematic and its Boot Hill Unity rebuild, the Sheriff's life goes from 3 to 1 at frame 60. I ran a fresh test with Kiro too. It inspected the existing Skeleton, then called Tripo through MCP for a brass camp bell. Unity imported both models and replayed the recorded hit against each. You can use the two included assets or bring your own GLBs. [Try the asset handoff](https://alejandro-publius.github.io/cowboys-vs-wizards/unity-handoff/) · [Evidence and comparison](../evidence/kiro-unity-asset-handoff.md)
+
+The Bone Marshal draft shows where Kiro's bounty workflow requests a model brief with its hunt and reward specs. [Model brief](../../tasks/showdown-bounties/bone-marshal/model-brief.md)
+
 ## What a judge can try
 
 | Devpost criterion | See it in Showdown |

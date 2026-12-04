@@ -10,6 +10,7 @@
 //                imports controls.js, render.js, engine.js); cli.mjs, tests and README stay source-only.
 //                The import map loads the shared RNG staged beside them. The Camp saloon links here from / and /3d/.
 //   /kit/        Frontier Kit, the offline Switchyard starter and their SHA-256 checksums
+//   /unity-handoff/   recorded Rune Cannon comparison and downloadable Unity replay sample
 //   /playtests/arcs/  standalone regional deck playtest, also playable offline
 //   /demo-atlas/  numbered screenshots and controls from the illustrated release
 //   /trailer/ and /docs/submission/one-point/  redirects to the Billy replay
@@ -20,6 +21,7 @@ import {createHash} from "node:crypto";
 import {cp, mkdir, readFile, rm, writeFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import {stageFrontierKit} from "./stage-frontier-kit.mjs";
+import {stageUnityHandoff} from "./stage-unity-handoff.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const web = new URL("../dist/web/", import.meta.url);
@@ -56,6 +58,7 @@ for (const name of POKER_FILES) await cp(new URL(name, POKER_SOURCE), new URL(`p
 await mkdir(new URL("poker/frontier-kit/", web), {recursive: true});
 await cp(new URL("../src/game/frontier-kit/seeded-rng.js", import.meta.url), new URL("poker/frontier-kit/seeded-rng.js", web));
 await cp(new URL("../docs/media/showdown-readme-title.webp", import.meta.url), new URL("showdown-preview.webp", web));
+await stageUnityHandoff(web);
 for (const [source, route] of [["trailer/", "trailer/"], ["one-point/", "docs/submission/one-point/"]]) {
   await mkdir(new URL(route, web), {recursive: true});
   await cp(new URL(`../docs/submission/${source}index.html`, import.meta.url), new URL(`${route}index.html`, web));

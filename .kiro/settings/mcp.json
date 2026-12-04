@@ -8,7 +8,7 @@
     },
     "tripo": {
       "command": "npx",
-      "args": ["-y", "tripo-cli", "mcp"]
+      "args": ["-y", "tripo-cli@0.11.5", "mcp"]
     }
   }
 }
