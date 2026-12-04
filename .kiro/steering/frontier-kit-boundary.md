@@ -4,7 +4,7 @@ fileMatchPattern:
   - "packages/frontier-kit/**"
   - "src/review/paired-duel-kit.js"
   - "src/game/frontier-kit/**"
-  - "experiments/boot-hill-poker/**"
+  - "apps/boot-hill-poker/**"
   - "examples/frontier-kit-consumer/**"
   - "scripts/verify-poker-kit.mjs"
   - "scripts/stage-frontier-kit.mjs"
@@ -26,6 +26,6 @@ Use when changing the shared kit, Boot Hill Poker or a caller of either. `packag
 - Poker's balance result is descriptive: a share outside the Showdown band is reported, not a defect, and a pass is not a fairness claim.
 - The packed `frontier-kit-0.1.0.tgz` must install offline, play the Switchyard Draft consumer and repack identically.
 
-Checks: `node --test tests/game/dec4-frontier-kit.test.js`; `node scripts/verify-poker-kit.mjs`; `node --test experiments/boot-hill-poker/*.test.mjs`; `node --test tests/game/frontier-kit-package.test.js` for packaging.
+Checks: `node --test tests/game/dec4-frontier-kit.test.js`; `node scripts/verify-poker-kit.mjs`; `node --test apps/boot-hill-poker/*.test.mjs`; `node --test tests/game/frontier-kit-package.test.js` for packaging.
 
 Sources: [kit README](../../packages/frontier-kit/README.md) · [kit API](../../packages/frontier-kit/API.md) · [package workflow](../../.github/workflows/frontier-kit-package.yml) · [Poker balance gate workflow](../../.github/workflows/balance-gate-demo.yml) · [scorecard frontier-kit row](../../docs/SCORECARD.md#targets-and-accepted-evidence)

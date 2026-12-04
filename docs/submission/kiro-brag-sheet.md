@@ -10,14 +10,24 @@
 > **Spec checklist proof.** All 149 flagged rows have passing evidence. Kiro added 117 focused tests, cited 27 existing assertions and ran five trace checks. The combined suite passed 1,710 tests. [Checklist review and proof commit](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/340)
 
 <a id="showdown-on-december-1"></a>
+<a id="showdown-on-december-2"></a>
 
-## Showdown on December 2
+## Showdown on December 4
 
 At move 23, Billy fires at a two-orb Bone Wall. His current shot destroys it. With the one-point cut proposed by Kiro, the wall survives and the Wizards win that recorded duel. A solo designer can play both versions, inspect the first changed move, and decide whether the card should ship. Trail Billy still has 2 attack. [Replay the shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Play the Saloon review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review)
 
-The project register has **110 of 130 entries verified**. These are the team's tracked Kiro uses and checks. The latest two completions were a file-save hook witnessed in the native IDE (K-025) and the Hellfire ruling traced to a regression test (K-008). This summary uses the December 1 workbook, version 57, and repository revision [`e36c687`](https://github.com/alejandro-publius/cowboys-vs-wizards/commit/e36c6878a8589c6f73f99768501130d84bede8e5). [Register and outstanding evidence](../design/kiro-130-antigravity-handoff.md) · [IDE save and control](../evidence/kiro-native-ide-hook-130.md)
+The evidence-backed capability register reports **110 of 130 verified** across ten categories. Workbook version 57 records the same result. The two closures since the original version 53 baseline cover the Hellfire ruling and regression (K-008) and a file-save hook witnessed in the native IDE (K-025). [Run the register](../evidence/kiro-capability-register.md) · [Outstanding evidence and owners](../design/kiro-130-antigravity-handoff.md)
 
-On December 2, Kiro built an executable register covering all 130 entries in ten categories. It shows the evidence and owner needed for each remaining entry. Codex checked the totals against workbook version 57 and tested that a missing proof file cannot earn credit. [Run the capability scorecard](../evidence/kiro-capability-register.md)
+### Latest merged Kiro work
+
+| Evidence | Verified result |
+| --- | --- |
+| **Spec tasks** | The checklist records **470 of 559 complete**. Kiro resolved all 149 flagged rows with 117 focused tests, 27 existing assertions and five trace checks. Four native save-hook runs reviewed the 261 newly checked rows. The scorecard branch passed 1,710 tests. [Merge #340](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/340) · [Build log](../kiro-build-log.md#december-3--passing-evidence-for-the-spec-checklist) |
+| **Hooks and agents** | 37 enabled hook definitions in 15 CLI files use 15 trigger names. The release scorecard recognizes 14 of those configured names. The native run above separately witnessed SubagentStop. Nine of 26 agent profiles have verified scoped writes and a tracked invocation. [Hook configuration](../../.kiro/hooks/) · [Scorecard](../../scripts/scorecard.mjs) · [Agent profiles](../../.kiro/agents/) |
+| **Player entry and browser checks** | Kiro added the title’s **Try your own rule change** entry to Balance Lab and passed twelve desktop, phone, keyboard and pointer checks. It repaired the Modes dialog focus and Guard’s save timing, with the removed-cue control still failing as expected. [Title link #335](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/335) · [Browser checks #329](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/329) |
+| **Skeleton Crew layout** | Showdown and five-card Boot Hill Poker have separate application folders. The public replay and paired audit use the same Frontier Kit. Poker’s reproduction commands now point to its application folder. [Folder move and receipts #337](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/337) · [Two-game evidence](../evidence/frontier-kit-two-games.md) |
+
+The spec checklist and capability register measure separate work. New capability claims move into the register after the corresponding evidence is recorded.
 
 | What Kiro helped a developer do | What happened in Showdown |
 | --- | --- |
