@@ -9,7 +9,7 @@
 [![Tests on main](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/ci.yml?query=branch%3Amain)
 [![MIT license](https://img.shields.io/badge/License-MIT-44536E?style=flat-square&labelColor=352823)](LICENSE)
 
-**Frontier Kit** lets solo and small-team card-game designers test a rule change by comparing the old and new rules on the same seeded deals before they ship it.
+A one-point card change can swing a matchup. **Frontier Kit** helps solo designers and small teams see who gains from a change before players feel it. Run the old and new rules on the same deals, then replay the move where they diverge.
 
 Cowboys vs. Wizards uses the kit in two haunted Western card games that run in the browser. **Showdown** is the main game, a short tactical card fight against the Wizard. Its Billy card is the test case below. **Boot Hill Poker** is a separate five-card draw game with its own rules, and it shows the same kit testing a second game.
 
@@ -17,11 +17,9 @@ In a paired audit of 100,000 bot duels, Kiro’s proposed cut to Billy’s attac
 
 To try a rule change yourself, open the [Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown) and choose **Run 16 deals**. Bots play each deal with Billy at 2 and at 1 attack, from both starting seats.
 
-<!-- youtube-demo: Alex adds the public YouTube demo URL here after the upload. Until then this marker stays hidden and no placeholder link is published. -->
-
 <a id="play-showdown"></a>
 
-**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
+**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Captioned video preview](https://alejandro-publius.github.io/cowboys-vs-wizards/trailer/) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
 
 | Folder | What it holds |
 | --- | --- |
@@ -59,6 +57,8 @@ On a fresh save, **Play** takes you straight to the Outrider’s decision. Selec
 [![The opening duel on Bone Fence. The selected Outrider can fight the Skeleton, marked Fight, or ride past to the Wizard Base, marked Ride past.](docs/media/showdown-journal-battle.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/)
 
 **Modes** opens Campaign and Even Fight. During a duel, select another ready troop to move the brass spur to it. Turn on **Music** for the battlefield score or **Sound** for attack cues. Boot Hill and Imp Hollow have alternate arrangements for rematches. [Soundtrack credits](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/8a606f222aa09d5dfebbd402bfc017423c5e9ce8/assets/audio/battlefields/CREDITS.txt)
+
+**Modes → Attack Charge trial** opens an optional Boot Hill duel. Select a troop to see the attacks it can use and when its other moves will charge. The board ring disappears after the troop acts. [Try it as the Wizard](https://alejandro-publius.github.io/cowboys-vs-wizards/?attack-charge=wizard)
 
 | Start here | What you can play |
 | --- | --- |
