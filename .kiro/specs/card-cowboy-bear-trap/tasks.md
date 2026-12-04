@@ -1,21 +1,21 @@
 # Tasks: Bear Trap (`cowboy-bear-trap`)
 
-Status words as in the Sheriff tasks. No test title cites these IDs, so the trace lists them as orphans. No test was run for this spec in this session. Rules test file: `prototypes/showdown/rules.test.js`.
+Status words as in the Sheriff tasks. Test titles in `tests/game/card-ears-catalog-proofs.test.js` and `tests/game/dec4-proof-board.test.js` cite these IDs. `node --test tests/game/dec4-proof-board.test.js` passed (53 tests, 0 failed). Rules test file: `prototypes/showdown/rules.test.js`. "Proof board" below means `tests/game/dec4-proof-board.test.js`.
 
-- [ ] CARD-COWBOY-BEAR-TRAP-01 partial: `tests/game/card-specs.test.js`, "Showdown has exactly 29 catalog cards: the lane cards in lane order, then the Showdown-only ones" asserts it is Showdown-only and `fresh`. Effect and rarity are not asserted exactly.
-- [ ] CARD-COWBOY-BEAR-TRAP-02 partial: rules, "setting a trap: one a turn, two face down at most, and the bot plans without seeing them": the first set gives `traps` `["cowboy-bear-trap-1"]`.
-- [ ] CARD-COWBOY-BEAR-TRAP-03 covered: same test, with two traps face down no `set` action.
-- [ ] CARD-COWBOY-BEAR-TRAP-04 covered: same test, `assert.ok(!legalActions(set).some((a) => a.type === "set"))`.
-- [ ] CARD-COWBOY-BEAR-TRAP-05 unsigned. Assertion to add: the `set` event deep-equals `{type: "set", side: "cowboy"}`.
-- [ ] CARD-COWBOY-BEAR-TRAP-06 partial: `prototypes/showdown/contract.test.js`, "a side's view names its own hand and traps and nothing hidden of the other side's" asserts the opponent's `trapCount` equals the real trap count over every duel the test plays. Whether a Bear Trap is face down in those duels, and the absence of the `traps` key, are not asserted in a Bear Trap case.
-- [ ] CARD-COWBOY-BEAR-TRAP-07 partial: rules, "a set trap springs on the next enemy attack: Hex cancels it, Bear Trap bites first": the Wizard survives on 2 orbs and its attack lands. The Cowboy discard is not asserted.
-- [ ] CARD-COWBOY-BEAR-TRAP-08 covered: same test, the Imp's slot is null and the Sheriff keeps 3 orbs.
-- [ ] CARD-COWBOY-BEAR-TRAP-09 covered: same test, Wizard health 1 and Sheriff health 1 after the attack.
-- [ ] CARD-COWBOY-BEAR-TRAP-10 unsigned. Assertion to add: with `cowboy.traps = ["cowboy-bear-trap-1", "cowboy-bear-trap-2"]`, one attack leaves `["cowboy-bear-trap-2"]`.
-- [ ] CARD-COWBOY-BEAR-TRAP-11 unsigned. Assertion to add: a Skeleton at 2 orbs carrying `wizard-bone-armor-1` attacks; the Wizard discard holds both ids.
-- [ ] CARD-COWBOY-BEAR-TRAP-12 unsigned. Assertion to add: an attacking `troop("wizard-jack-o-lantern")` is defeated with no `laststand` event.
-- [ ] CARD-COWBOY-BEAR-TRAP-13 unsigned. Assertion to add: Horseman ride-past; Horseman health 1, Cowboy Base 4.
-- [ ] CARD-COWBOY-BEAR-TRAP-14 unsigned. Assertion to add: `presentEvent` of the Imp `trap` event equals the exact sentence.
-- [ ] CARD-COWBOY-BEAR-TRAP-15 unsigned. Assertion to add: `DECKS.cowboy["cowboy-bear-trap"] === 1`.
-- [ ] CARD-COWBOY-BEAR-TRAP-16 unsigned. Assertion to add: `settle(saveAt({wins: 3}), "trail", true).earned.cards` includes `["cowboy-bear-trap", 1]`.
-- [ ] CARD-COWBOY-BEAR-TRAP-17 unsigned. Assertion to add: a deck of 3 plus a side deck of 1 returns a problem.
+- [x] CARD-COWBOY-BEAR-TRAP-01 covered: proof board, "CARD-COWBOY-BEAR-TRAP-01: the Bear Trap is a Cowboy trap with effect snare, rarity uncommon and fresh": `TYPES["cowboy-bear-trap"]` deep-equals `{side: "cowboy", name: "Bear Trap", rarity: "uncommon", kind: "trap", effect: "snare", fresh: true}`.
+- [x] CARD-COWBOY-BEAR-TRAP-02 covered: proof board, "CARD-COWBOY-BEAR-TRAP-02: one Bear Trap in hand gives exactly one set action, and setting it places it face down": the set actions deep-equal `[{type: "set", cardId: "cowboy-bear-trap-1"}]` and the set gives `traps` `["cowboy-bear-trap-1"]`.
+- [x] CARD-COWBOY-BEAR-TRAP-03 covered: rules, "setting a trap: one a turn, two face down at most, and the bot plans without seeing them": with two traps face down no `set` action.
+- [x] CARD-COWBOY-BEAR-TRAP-04 covered: rules, "setting a trap: one a turn, two face down at most, and the bot plans without seeing them": `assert.ok(!legalActions(set).some((a) => a.type === "set"))`.
+- [x] CARD-COWBOY-BEAR-TRAP-05 covered: proof board, "CARD-COWBOY-BEAR-TRAP-05: setting a Bear Trap emits a set event naming only the side": the events deep-equal `[{type: "set", side: "cowboy"}]`.
+- [x] CARD-COWBOY-BEAR-TRAP-06 covered: proof board, "CARD-COWBOY-BEAR-TRAP-06: with a Bear Trap face down, the Wizard view gives the Cowboys a trapCount and no traps list": after setting `cowboy-bear-trap-1`, `viewFor(state, "wizard").sides.cowboy.trapCount` equals 1 and `"traps" in` that side is false.
+- [x] CARD-COWBOY-BEAR-TRAP-07 covered: proof board, "CARD-COWBOY-BEAR-TRAP-07: the Bear Trap takes 2 orbs before the attack resolves and goes to the Cowboy discard": a Wizard attacking a Sheriff gives events `["trap", "attack"]` with trap `left` 2, and Cowboy `traps` and `discard` deep-equal `[[], ["cowboy-bear-trap-1"]]`.
+- [x] CARD-COWBOY-BEAR-TRAP-08 covered: rules, "a set trap springs on the next enemy attack: Hex cancels it, Bear Trap bites first": the Imp's slot is null and the Sheriff keeps 3 orbs.
+- [x] CARD-COWBOY-BEAR-TRAP-09 covered: rules, "a set trap springs on the next enemy attack: Hex cancels it, Bear Trap bites first": Wizard health 1 and Sheriff health 1 after the attack.
+- [x] CARD-COWBOY-BEAR-TRAP-10 covered: proof board, "CARD-COWBOY-BEAR-TRAP-10: with two Cowboy traps face down, one attack springs only the older": with `cowboy.traps = ["cowboy-bear-trap-1", "cowboy-bear-trap-2"]`, one attack leaves `["cowboy-bear-trap-2"]`.
+- [x] CARD-COWBOY-BEAR-TRAP-11 covered: proof board, "CARD-COWBOY-BEAR-TRAP-11: a geared Skeleton defeated by the Bear Trap takes its Bone Armor to the Wizard discard": a Skeleton at 2 orbs carrying `wizard-bone-armor-1` attacks; its slot is null and the sorted Wizard discard deep-equals `["wizard-bone-armor-1", "wizard-skeleton-1"]`.
+- [x] CARD-COWBOY-BEAR-TRAP-12 covered: proof board, "CARD-COWBOY-BEAR-TRAP-12: a Jack-o'-Lantern defeated by the Bear Trap makes no Last Stand": the attacking `troop("wizard-jack-o-lantern")` slot is null, no `laststand` event, and the Sheriff keeps 3 orbs.
+- [x] CARD-COWBOY-BEAR-TRAP-13 covered: proof board, "CARD-COWBOY-BEAR-TRAP-13: a Headless Horseman riding past into a Bear Trap is left on 1 orb and still hits the Base": a 3-orb Horseman attacks `"base"` past a Sheriff; Horseman health 1, Cowboy Base 4.
+- [x] CARD-COWBOY-BEAR-TRAP-14 covered: proof board, "CARD-COWBOY-BEAR-TRAP-14: the log line for a Bear Trap defeating an Imp": `presentEvent` of the Imp `trap` event equals "Trap! The Cowboys' Bear Trap caught Imp: defeated before it struck."
+- [x] CARD-COWBOY-BEAR-TRAP-15 covered: proof board, "CARD-COWBOY-BEAR-TRAP-15: the even-match Cowboy deck holds 1 Bear Trap": `DECKS.cowboy["cowboy-bear-trap"]` equals 1.
+- [x] CARD-COWBOY-BEAR-TRAP-16 covered: proof board, "CARD-COWBOY-BEAR-TRAP-16: winning Imp Hollow pays 1 Bear Trap, swapped into the deck for 1 Deadeye": `settle(saveAt({wins: 3}), "trail", true).earned.cards` includes `["cowboy-bear-trap", 1]`, collection and deck Bear Traps each rise by 1 and the deck's Deadeyes fall by 1.
+- [x] CARD-COWBOY-BEAR-TRAP-17 covered: proof board, "CARD-COWBOY-BEAR-TRAP-17: 3 Bear Traps in the deck and 1 in the side deck is a deck problem": with 4 owned, a 16-card deck with 3 has no problem and adding a side deck of 1 returns at least one problem.

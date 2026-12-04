@@ -9,12 +9,12 @@ Already covered by existing tests (to re-run, not rewrite):
 
 ## Tasks
 
-- [ ] 1. Targets (04, 05, 06). Wizards to act, hand `["wizard-singularity-1"]`. Cowboy board `[Captured Wraith, Covered Wagon, Sheriff]`: spell targets are `[1, 2]`. Cowboy board `[Captured Wraith]`: no spell action. Run `node --test prototypes/showdown/rules.test.js`.
-- [ ] 2. After a troop acts (04). With a Wizard troop that has taken cover, assert no spell action.
-- [ ] 3. Turn plays (07, 08). Hand `["wizard-singularity-1", "wizard-hellfire-1", "wizard-skeleton-1", "wizard-hex-1"]`. After casting Singularity: no `spell` action; a `summon` and a `set` action remain.
-- [ ] 4. Resolution (09, 10, 11, 12). Cast at a 1-orb Sheriff carrying `cowboy-six-shooter-1` in slot 1, with a Billy in slot 0. Assert the Wizard discard ends with `wizard-singularity-1`, the Cowboy discard ends with `["cowboy-sheriff-1", "cowboy-six-shooter-1"]`, Billy stays in slot 0 with full orbs, and both Bases are unchanged.
-- [ ] 5. No trap, no Last Stand, cover ignored (13, 14, 15). Cowboy trap `["cowboy-bear-trap-1"]`, a 1-orb Dynamiter in cover. Cast at it. Assert the trap is still set, the Dynamiter is defeated, and the events are only `spell`.
-- [ ] 6. Log (16). `presentEvent` returns "The Wizards' Singularity hit Sheriff: 2 orbs left.", "... : 1 orb left." and "... : defeated." for targets on 3, 2 and 1 orbs.
+- [x] 1. Targets (04, 05, 06). Wizards to act, hand `["wizard-singularity-1"]`. Cowboy board `[Captured Wraith, Covered Wagon, Sheriff]`: spell targets are `[1, 2]`. Cowboy board `[Captured Wraith]`: no spell action. Run `node --test prototypes/showdown/rules.test.js`.
+- [x] 2. After a troop acts (04). With a Wizard troop that has taken cover, assert no spell action.
+- [x] 3. Turn plays (07, 08). Hand `["wizard-singularity-1", "wizard-hellfire-1", "wizard-skeleton-1", "wizard-hex-1"]`. After casting Singularity: no `spell` action; a `summon` and a `set` action remain.
+- [x] 4. Resolution (09, 10, 11, 12). Cast at a 1-orb Sheriff carrying `cowboy-six-shooter-1` in slot 1, with a Billy in slot 0. Assert the Wizard discard ends with `wizard-singularity-1`, the Cowboy discard ends with `["cowboy-sheriff-1", "cowboy-six-shooter-1"]`, Billy stays in slot 0 with full orbs, and both Bases are unchanged.
+- [x] 5. No trap, no Last Stand, cover ignored (13, 14, 15). Cowboy trap `["cowboy-bear-trap-1"]`, a 1-orb Dynamiter in cover. Cast at it. Assert the trap is still set, the Dynamiter is defeated, and the events are only `spell`.
+- [x] 6. Log (16). `presentEvent` returns "The Wizards' Singularity hit Sheriff: 2 orbs left.", "... : 1 orb left." and "... : defeated." for targets on 3, 2 and 1 orbs.
 - [ ] 7. Lethal beat order (17). Cast at a 1-orb Sheriff. Assert beat kinds `["play", "vortex", "burial", "burial"]` and that the burials carry the Sheriff and the Singularity. Run `node --test tests/match/showdown-3d-presentation.test.js`.
-- [ ] 8. Catalog (01, 02, 03). Assert `TYPES["wizard-singularity"]`, that its `SHOWDOWN_SPECS` record has no `copies` or `relocates`, and the deck counts. Run `node --test tests/game/card-specs.test.js prototypes/showdown/progress.test.js`.
+- [x] 8. Catalog (01, 02, 03). Assert `TYPES["wizard-singularity"]`, that its `SHOWDOWN_SPECS` record has no `copies` or `relocates`, and the deck counts. Run `node --test tests/game/card-specs.test.js prototypes/showdown/progress.test.js`.
 - [ ] 9. Route the gallery mismatch to Fable. Quote the "Not numbered" note in `requirements.md` in the Fable thread. Change nothing until Fable decides.
