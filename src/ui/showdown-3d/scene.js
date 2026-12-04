@@ -12,6 +12,7 @@ import { lastCallShot } from "./last-call.js";
 import { twinDrawShot } from "./twin-draw.js";
 import { deadeyeShot } from "./deadeye.js";
 import { gatlingSweepShot } from "./gatling-sweep.js";
+import { powderBlastShot } from "./powder-blast.js";
 import { moveForBattleBeat } from "./attack-gallery-data.js";
 import { attackSprite } from "./attack-gallery.js";
 import { createCombatAudio } from "./combat-audio.js";
@@ -21,6 +22,7 @@ import runeCannonAudio from "../../../assets/audio/rune-cannon.mp3";
 import twinDrawAudio from "../../../assets/audio/twin-draw.mp3";
 import deadeyeAudio from "../../../assets/audio/deadeye.mp3";
 import gatlingSweepAudio from "../../../assets/audio/gatling-sweep.mp3";
+import powderBlastAudio from "../../../assets/audio/powder-blast.mp3";
 import { locationBadge, locationTag, createLocationMist, tintLocation } from "./location-effects.js";
 import { makeBases } from "./bases.js";
 import { makeBoardCardModel, makeCardModel } from "./card-models.js";
@@ -47,6 +49,7 @@ const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
 const combatAudio = createCombatAudio({
   "last-call": lastCallAudio, "rune-cannon": runeCannonAudio,
   "twin-draw": twinDrawAudio, deadeye: deadeyeAudio, "gatling-sweep": gatlingSweepAudio,
+  "powder-blast": powderBlastAudio,
 });
 
 function soundToggle() {
@@ -205,6 +208,7 @@ function pawn(side, id) {
       miniature.getObjectByName("dagger-arm")?.rotation.set(0, 0, 0);
       const dynamite = miniature.getObjectByName("held-dynamite");
       if (dynamite) dynamite.visible = true;
+      miniature.getObjectByName("dynamite-arm")?.rotation.set(0, 0, 0);
       miniature.getObjectByName("gatling-pivot")?.rotation.set(0, 0, 0);
       miniature.getObjectByName("gatling-barrels")?.rotation.set(0, 0, 0);
       miniature.getObjectByName("gatling-crank")?.rotation.set(0, 0, 0);
@@ -683,9 +687,10 @@ function build(host, canvas, screen, closeup = false) {
     const intro = closeup ? replayIntro(showdownPace(location.search, REDUCED.matches), beats) : 0;
     const focusBeat = closeup ? beats.find(beat => beat.kind === "deadeye" && beat.from.slot !== undefined) ?? beats[0] : null;
     const lastCall = focusBeat?.kind === "last-call";
+    const powderBlast = focusBeat?.kind === "gun" && typeOf(focusBeat.cardId) === "cowboy-dynamiter";
     const duelShot = lastCall ? lastCallShot : focusBeat?.kind === "twin-draw" ? twinDrawShot
       : focusBeat?.kind === "deadeye" ? deadeyeShot
-      : focusBeat?.gatlingSweep ? gatlingSweepShot : null;
+      : focusBeat?.gatlingSweep ? gatlingSweepShot : powderBlast ? powderBlastShot : null;
     const dusk = duelShot ? 0.30 : 0;
     if (lastCall) fx.stageLastCall(beats[0]);
     if (duelShot) spellDarkness(dusk, true);

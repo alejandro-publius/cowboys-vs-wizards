@@ -13,6 +13,7 @@ import { createLastCall } from "./last-call.js";
 import { drawTwinDraw } from "./twin-draw.js";
 import { drawDeadeye } from "./deadeye.js";
 import { drawGatlingSweep } from "./gatling-sweep.js";
+import { createPowderBlast } from "./powder-blast.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
 import { createWraithAttack } from "./wraith-attack.js";
 
@@ -95,6 +96,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
   };
   const creatures = createCreatureCombat(effect, { movePawn, bar, dot, at });
   const signatures = cowboySignatures(bar, dot);
+  const powderBlast = createPowderBlast({at, movePawn, bar, dot, flecks, impactSparks, faultline: signatures.faultline});
   const lastCall = createLastCall(effect, { at, movePawn, bar, dot, gunFlash, impactSparks, flecks });
   const spellStudies = createSpellStudyEffects(effect, camera, { at, feet: ground, movePawn });
   function dot(part, color, pos, w, h = w, d = w, rx = 0, ry = 0, rz = 0) {
@@ -286,74 +288,6 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
         const leg = actor.model.getObjectByName(`horse-leg-${front}-${side}`);
         if (leg) leg.rotation.z = 0.42 * front * side * Math.sin(time * 26) * gallop;
       }
-    }
-  }
-  function dynamiteAttack(actor, from, target, t, edge, dir) {
-    const release = edge - 0.50;
-    const age = t - edge;
-    const windup = pulse(t, 0.03, release - 0.10, release);
-    const throwPose = pulse(t, release - 0.10, release, release + 0.28);
-    movePawn(actor, dir * (0.30 * throwPose - 0.26 * windup), 0, 0.08 * windup, dir * (0.30 * windup - 0.22 * throwPose));
-    const held = actor?.model?.getObjectByName("held-dynamite");
-    if (held) held.visible = t < release || age > 0.54;
-    const fuse = at(from, "fuse", 1.8);
-    if (t < release) {
-      const glow = 0.21 + 0.07 * Math.sin(t * 62);
-      dot("shard", 0xffedbb, fuse, glow, glow * 1.25, glow);
-      flecks(fuse, t % 0.32, palette.gold, 7);
-      return;
-    }
-
-    const impact = ground(target);
-    impact.y = target.at === "base" ? 0.47 : 0.30;
-    impact.x -= 0.78 * dir;
-    if (age < 0) {
-      const start = at(from, "throw", 1.53);
-      const progress = (t - release) / (edge - release);
-      const stick = fly(start, impact, progress, 2.22);
-      const angle = -Math.PI * (0.17 + progress * 2.8);
-      const tip = stick.clone().add(new T.Vector3(-0.36 * Math.sin(angle), 0.36 * Math.cos(angle), 0));
-      for (const lane of [-1, 0, 1]) {
-        const tube = stick.clone().add(new T.Vector3(0.18 * lane * Math.cos(angle), 0.18 * lane * Math.sin(angle), 0));
-        dot("chip", lane === 0 ? 0xd6533d : 0x962e29, tube, 0.17, 0.66, 0.22, 0, 0, angle);
-      }
-      dot("chip", 0xe7a050, stick, 0.55, 0.15, 0.25, 0, 0, angle);
-      bar(stick.clone().lerp(tip, 0.7), tip, 0xffba60, 0.09);
-      dot("shard", 0xffedbb, tip, 0.22);
-      for (let i = 1; i <= 6 && i * 0.041 < progress; i++) {
-        const ember = fly(start, impact, progress - i * 0.041, 2.22);
-        ember.z += 0.12 * Math.sin(t * 20 + i);
-        dot("chip", i < 3 ? 0xfff4dd : powder[i % 3], ember, 0.19 - i * 0.016);
-      }
-      return;
-    }
-    signatures.faultline(impact, age);
-    const flash = 1 - smooth(age, 0.06, 0.26);
-    if (flash > 0.015) {
-      const burst = 0.52 + smooth(age, 0, 0.11) * 0.63;
-      for (let i = 0; i < 9; i++) {
-        const angle = i * 2.399;
-        const pos = impact.clone().add(new T.Vector3(Math.cos(angle) * burst, 0.42 + i % 3 * 0.33, Math.sin(angle) * burst));
-        const color = [0xb84731, 0xf58c43, 0xffd886][i % 3];
-        dot("chip", color, pos, 0.56 * flash, (0.84 + i % 3 * 0.19) * flash, 0.57 * flash, 0.16, angle, i * 0.53);
-      }
-      dot("shard", 0xfff2bd, impact.clone().add(new T.Vector3(0, 0.77, 0)), 0.95 * flash, 1.55 * flash, 0.93 * flash);
-    }
-    const spread = 0.61 + age * 5.7;
-    const fade = 1 - smooth(age, 0.20, 0.55);
-    if (fade <= 0) return;
-    for (let i = 0; i < 19; i++) {
-      const angle = i * 2.399;
-      const reach = spread * (0.43 + i % 5 * 0.16);
-      const chip = impact.clone().add(new T.Vector3(Math.cos(angle) * reach,
-        Math.max(0, age * (3.4 + i % 4) - age * age * 8.6), Math.sin(angle) * reach));
-      const size = (0.16 + i % 4 * 0.09) * fade;
-      dot("chip", i % 4 === 0 ? 0xffb960 : powder[i % 3], chip, size, size * 0.85, size, age * 7, angle, age * 5);
-    }
-    const shock = 1 - smooth(age, 0.12, 0.34);
-    if (shock > 0) {
-      dot("ring", 0xf1b66b, impact, spread * 2.16, spread * 2.16, shock, Math.PI / 2);
-      impactSparks(impact, age, palette.gold, 1.85);
     }
   }
   function crankGatling(actor, from, target, t, start, edge) {
@@ -601,6 +535,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     hellfire.clear();
     goldWard.clear();
     runeCannon.clear();
+    powderBlast.clear();
     if (castingWizard) {
       const { staff, hand, mantle } = castingWizard;
       for (const part of [staff, hand, mantle]) part?.rotation.set(0, 0, 0);
@@ -682,7 +617,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
             break;
           }
           if (kind === "gun" && id === "cowboy-dynamiter") {
-            dynamiteAttack(actor, from, target, t, edge, dir);
+            powderBlast.draw(step, actor, ms);
             break;
           }
           const trigger = edge - 0.18;

@@ -28,6 +28,9 @@ export const GATLING_SWEEP_TIMING = Object.freeze({
   primaryDuration: 1130, primaryContact: 910,
   sweepDuration: 1110, sweepContact: 608,
 });
+export const POWDER_BLAST_TIMING = Object.freeze({
+  duration: 2290, contact: 1535, release: 915,
+});
 
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],
@@ -67,7 +70,7 @@ const attackTimings = {
   "cowboy-sheriff": [1030, 474],
   "cowboy-billy": [1190, 735],
   "cowboy-mounted-billy": [1100, 640],
-  "cowboy-dynamiter": [1430, 835],
+  "cowboy-dynamiter": [POWDER_BLAST_TIMING.duration, POWDER_BLAST_TIMING.contact],
   "cowboy-gatling-crew": [900, 460],
   "cowboy-outrider": [990, 510],
   "cowboy-ranger": [1100, 630],

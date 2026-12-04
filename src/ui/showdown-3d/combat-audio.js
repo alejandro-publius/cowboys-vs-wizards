@@ -6,6 +6,7 @@ function clipFor(beat) {
   if (beat.kind === "last-call") return "last-call";
   if (beat.kind === "twin-draw") return "twin-draw";
   if (beat.kind === "deadeye") return "deadeye";
+  if (beat.kind === "gun" && typeOf(beat.cardId ?? "") === "cowboy-dynamiter") return "powder-blast";
   if (beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard") return "rune-cannon";
   return null;
 }

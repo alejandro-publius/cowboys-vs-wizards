@@ -15,6 +15,9 @@ single shot, and the orb impact follow `DEADEYE_TIMING` in the presentation code
 and two contact accents sync to `GATLING_SWEEP_TIMING`. One cue plays across
 both damage beats.
 
+`powder-blast.mp3` is original synthesized stereo audio. Its fuse, airborne
+whistle, blast, and debris accents follow `POWDER_BLAST_TIMING`.
+
 | Cue | Source export | Time range |
 | --- | --- | --- |
 | `last-call.mp3` | `Last_Call_Audio_Review.mp4` | 0.550–2.740 s |
