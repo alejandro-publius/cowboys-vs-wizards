@@ -8,7 +8,7 @@ import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { BEAR_TRAP_TIMING, DEADEYE_TIMING, GATLING_SWEEP_TIMING, LANTERN_RUSH_TIMING, LASSO_TIMING, LAST_CALL_TIMING, POWDER_BLAST_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { BEAR_TRAP_TIMING, DEADEYE_TIMING, GATLING_SWEEP_TIMING, HOLLOW_STAR_TIMING, LASSO_TIMING, LAST_CALL_TIMING, POWDER_BLAST_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
@@ -259,41 +259,40 @@ test("Bear Trap keeps the step, snap, and attack outcome tied to the same replay
   assert.equal(root.getObjectByName("cowboy-bear-trap"), undefined);
 });
 
-test("Lantern Rush follows the held lantern to contact and preserves the Skeleton's counter", () => {
-  const [rush, counter] = presentationBeats(attackExample("cowboy-captured-wraith", "attack").trace);
-  assert.equal(rush.kind, "blade");
-  assert.deepEqual([rush.duration, rush.contact], [LANTERN_RUSH_TIMING.duration, LANTERN_RUSH_TIMING.contact]);
-  assert.deepEqual(orbChangesAtContact(rush), [{mark: {side: "wizard", slot: 0}, delta: -2}]);
-  assert.equal(counter.counter, true);
-  assert.deepEqual(orbChangesAtContact(counter), [{mark: {side: "cowboy", slot: 0}, delta: -1}]);
+test("Hollow Star runs a five-point seal on both Wraiths and keeps their original hits", () => {
+  for (const id of ["wizard-lantern-wraith", "cowboy-captured-wraith"]) {
+    const [star, counter] = presentationBeats(attackExample(id, "attack").trace);
+    const {side, slot} = star.from;
+    assert.equal(star.kind, "blade");
+    assert.deepEqual([star.duration, star.contact], [HOLLOW_STAR_TIMING.duration, HOLLOW_STAR_TIMING.contact]);
+    assert.deepEqual(orbChangesAtContact(star), [{mark: star.targets[0], delta: -2}]);
+    assert.equal(counter.counter, true);
+    assert.deepEqual(orbChangesAtContact(counter), [{mark: star.from, delta: -1}]);
 
-  const root = new Group();
-  const {side, slot} = rush.from;
-  const group = new Group();
-  const id = rush.cardId;
-  const {model} = makeBoardCardModel(id);
-  group.position.set(...zone(side, "troop", slot));
-  group.add(model);
-  root.add(group);
-  const pawn = {id, side, group, model, restY: .146, restScale: model.scale.x};
-  const camera = new OrthographicCamera(-10, 10, 5, -5, .1, 100);
-  const effects = createCombatEffects(root, mark => mark.side === side ? pawn : null, {}, camera);
-  const flame = model.getObjectByName("lantern-flame");
-  const light = root.getObjectByName("lantern-rush-light");
-  effects.begin(rush);
-  effects.frame(LANTERN_RUSH_TIMING.launch - 1);
-  const before = flame.getWorldPosition(new Vector3());
-  effects.frame(rush.contact);
-  const contact = flame.getWorldPosition(new Vector3());
-  const target = new Vector3(...zone("wizard", "troop", 0)).add(new Vector3(-.34, 1.205, .22));
-  assert.ok(contact.distanceTo(target) < .001);
-  assert.ok(before.distanceTo(contact) > 8);
-  assert.ok(light.intensity > 0 && light.position.distanceTo(contact) < .001);
-  effects.frame(rush.duration - 1);
-  assert.deepEqual(model.position.toArray(), [0, pawn.restY, -.07]);
-  effects.clear();
-  assert.equal(light.intensity, 0);
-  assert.equal(model.getObjectByName("lantern-chain").rotation.z, 0);
+    const root = new Group();
+    const group = new Group();
+    const {model} = makeBoardCardModel(star.cardId);
+    group.position.set(...zone(side, "troop", slot));
+    group.add(model);
+    root.add(group);
+    if (side === "cowboy") assert.equal(model.getObjectByName("captured-wraith-art")?.isSprite, true);
+    const pawn = {id: star.cardId, side, group, model, restY: .146, restScale: model.scale.x};
+    const camera = new OrthographicCamera(-10, 10, 5, -5, .1, 100);
+    const effects = createCombatEffects(root, mark => mark.side === side ? pawn : null, {}, camera);
+    const seal = root.getObjectByName("hollow-star-seal");
+
+    effects.begin(star);
+    effects.frame(HOLLOW_STAR_TIMING.release - 80);
+    assert.equal(seal.visible, true);
+    assert.equal(seal.children.length, 12);
+    assert.ok(seal.children.every(stroke => stroke.visible && stroke.geometry.drawRange.count > 0));
+    assert.equal(star.pre.sides[star.targets[0].side].board[0].health, 3);
+    effects.frame(star.contact);
+    assert.equal(star.hit.sides[star.targets[0].side].board[0].health, 1);
+    effects.frame(star.duration - 1);
+    assert.equal(seal.visible, false);
+    effects.clear();
+  }
 });
 
 function present(before, action, options) {

@@ -64,8 +64,8 @@ export const ATTACK_MOVES = [
     effect: "Skeleton loses 2 orbs and still hits the Base for 1.",
   },
   {
-    id: "lantern", cardId: "cowboy-captured-wraith", mode: "attack", label: "Lantern Rush", tone: "green",
-    description: "Captured Wraith lunges through a trail of lantern light.",
+    id: "lantern", cardId: "cowboy-captured-wraith", mode: "attack", label: "Captured Hollow Star", tone: "gold",
+    description: "Five amber flames gather into a claw that tears across the board.",
     target: "Skeleton",
     effect: "Skeleton loses 2 orbs and hits back for 1.",
   },
@@ -79,6 +79,12 @@ export const ATTACK_MOVES = [
     ...wizardClash,
     id: "rune-cannon", mode: "attack", label: "Rune Cannon", tone: "violet",
     description: "A bolt passes through three rune gates.",
+  },
+  {
+    id: "hollow-star", cardId: "wizard-lantern-wraith", mode: "attack", label: "Hollow Star", tone: "violet", icon: "hex",
+    description: "Gold runes turn around a purple star as green flames gather into a claw.",
+    target: "Sheriff",
+    effect: "Sheriff loses 2 orbs and hits back for 1.",
   },
   {
     id: "hellfire", cardId: "wizard-hellfire", mode: "cast", label: "Hellfire", tone: "warm",

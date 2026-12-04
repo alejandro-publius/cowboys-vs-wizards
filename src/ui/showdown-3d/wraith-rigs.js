@@ -1,4 +1,4 @@
-// Wraith rigs: lantern wraith, captured wraith, raven familiar, headless horseman.
+// Wizard rigs: Lantern Wraith, Raven Familiar and Headless Horseman.
 // Ground at y=0, +z faces camera, centers of geometry.
 const PI = Math.PI;
 
@@ -69,27 +69,6 @@ export const ART = {
       b.anchor("lantern-flame", x, 0.54, 0.16);
     }, [x, 1.1, 0.16]);
     for (const eye of [-0.06, 0.06]) glow(b, "orb", 0x8be593, eye, 1.28, 0.273, 0.066, 0.051, 0.063);
-  },
-
-  "cowboy-captured-wraith": function (b) {
-    wraithCore(b, 0x8d98a8, 0x5e6878, 0xa9b3c0);
-    b.group("bound-arms", () => {
-      bar(b, 0x8d98a8, -0.3, 1.05, -0.06, 0.82, 0.24, 0.15);
-      bar(b, 0x8d98a8, 0.3, 1.05, 0.06, 0.82, 0.24, 0.15);
-      b.piece("orb", 0xd8d2c4, 0, 0.78, 0.3, 0.14, 0.1, 0.1);
-      for (const y of [0.8, 0.86]) b.piece("ring", 0xb08447, 0, y, 0.27, 0.3, 0.07, 0.3);
-      bar(b, 0xb08447, -0.05, 0.76, -0.59, 0.5, 0.3, 0.056, "round");
-      b.piece("ring", 0xb08447, -0.64, 0.41, 0.3, 0.49, 0.44, 0.105, PI / 2, 0, -0.26);
-      b.group("lantern-chain", () => {
-        b.piece("ring", 0xc8962e, 0, 0.66, 0.32, 0.12, 0.12, 0.12, PI / 2);
-        b.piece("round", 0xc8962e, 0, 0.6, 0.32, 0.24, 0.05, 0.24);
-        glow(b, "round", 0xffb347, 0, 0.47, 0.32, 0.18, 0.22, 0.18);
-        for (const a of [0, PI / 2]) b.piece("box", 0xa8781f, 0, 0.47, 0.32, 0.22, 0.24, 0.02, 0, a, 0);
-        b.piece("round", 0xc8962e, 0, 0.34, 0.32, 0.26, 0.06, 0.26);
-        b.anchor("lantern-flame", 0, 0.47, 0.32);
-      }, [0, 0.73, 0.32]);
-    }, [0, 1.03, 0.12]);
-    glow(b, "orb", 0xffc46b, 0, 1.24, 0.24, 0.07, 0.05, 0.03); // warm reflection in void
   },
 
   "wizard-raven-familiar": function (b) {

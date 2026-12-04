@@ -24,8 +24,8 @@ swish, snap, and pull follow `LASSO_TIMING`.
 `bear-trap.mp3` is original synthesized stereo audio. The pressure plate click,
 jaws closing, and spring rattle follow `BEAR_TRAP_TIMING`.
 
-`lantern-rush.mp3` is original synthesized stereo audio. The rattling lantern,
-traveling rush, and brass impact follow `LANTERN_RUSH_TIMING`.
+`hollow-star.mp3` is original synthesized stereo audio. Five ignition tones,
+the ghostfire release, and the impact follow `HOLLOW_STAR_TIMING`.
 
 | Cue | Source export | Time range |
 | --- | --- | --- |
