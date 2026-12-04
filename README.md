@@ -4,7 +4,7 @@
 
 Cowboys vs. Wizards uses the kit in two haunted Western card games that run in the browser. **Showdown** is the main game, a short tactical card fight against the Wizard. Its Billy card is the test case below. **Boot Hill Poker** is a separate five-card draw game with its own rules, and it shows the same kit testing a second game.
 
-In a paired audit of 100,000 bot duels, Kiro’s proposed cut to Billy’s attack moved Cowboy wins from 59.8% to 51.9%. The opening player still won 58.1%. [Paired results and decision record](docs/evidence/billy-seat-audit/README.md)
+In a paired audit of 100,000 bot duels, Kiro’s proposed cut to Billy’s attack moved Cowboy wins from 59.8% to 51.9%. The opening player still won 58.1%, down from 59.4% at the current attack of 2, and the proposal passes the gate that limits any growth in that advantage. [Paired results and decision record](docs/evidence/billy-seat-audit/README.md)
 
 To try a rule change yourself, open the [Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown) and choose **Run 16 deals**. Bots play each deal with Billy at 2 and at 1 attack, from both starting seats.
 
