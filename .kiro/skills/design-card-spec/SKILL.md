@@ -1,6 +1,6 @@
 ---
 name: design-card-spec
-description: Write or audit a per-card Cowboys vs. Wizards Showdown requirements spec (.kiro/specs/card-<type>/ with CARD-<SIDE>-<NAME>-NN clauses) that states the card's current engine behaviour as testable sentences, then trace each clause to a named test with scripts/trace.mjs. Use when a designer wants a card's real behaviour written down, asks which of a card's rules are untested, or a card has no spec folder yet (wizard-golden-ward at 66eac18). Not for checking a whole spec's tests pass (use spec-acceptance).
+description: Write or audit a per-card Cowboys vs. Wizards Showdown requirements spec (.kiro/specs/card-TYPE/ with CARD-SIDE-NAME-NN clauses) that states the card's current engine behaviour as testable sentences, then trace each clause to a named test with scripts/trace.mjs. Use when a designer wants a card's real behaviour written down, asks which of a card's rules are untested, or a card has no spec folder yet (wizard-golden-ward at 66eac18). Not for checking a whole spec's tests pass (use spec-acceptance).
 license: MIT
 compatibility: Run from the repository root with Node. scripts/trace.mjs reads specs and tests and writes nothing.
 metadata:

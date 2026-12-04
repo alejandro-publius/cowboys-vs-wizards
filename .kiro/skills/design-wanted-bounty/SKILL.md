@@ -1,6 +1,6 @@
 ---
 name: design-wanted-bounty
-description: Draft or check a new Cowboys vs. Wizards Showdown Wanted boss package (bounty.json, reward.md, portrait-brief.md, model-brief.md under tasks/showdown-bounties/<id>/) and verify escort-deck legality, five progressive hunts, reward compatibility and seeded winnability with scripts/verify-showdown-bounty-draft.mjs. Use when a designer wants a new Wanted outlaw or boss, asks whether a hunt ladder is winnable, or whether a boss reward is safe for saves. Not for weekly update proposals in tasks/showdown-updates (use showdown-update-review).
+description: Draft or check a new Cowboys vs. Wizards Showdown Wanted boss package (bounty.json, reward.md, portrait-brief.md, model-brief.md under tasks/showdown-bounties/ID/) and verify escort-deck legality, five progressive hunts, reward compatibility and seeded winnability with scripts/verify-showdown-bounty-draft.mjs. Use when a designer wants a new Wanted outlaw or boss, asks whether a hunt ladder is winnable, or whether a boss reward is safe for saves. Not for weekly update proposals in tasks/showdown-updates (use showdown-update-review).
 license: MIT
 compatibility: Run from the repository root with Node. The verifier reads src/game/showdown/ and the package, and writes nothing. Requirements SBP-4 to SBP-7 in .kiro/specs/showdown-bounty-pipeline/requirements.md.
 metadata:
