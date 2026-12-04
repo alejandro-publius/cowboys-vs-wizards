@@ -40,6 +40,12 @@ export const ATTACK_MOVES = [
     effect: `Billy's ${TYPES["cowboy-billy"].attack}-orb hit defeats the Wizard.`,
   },
   {
+    id: "canteen-shootout", cardId: "cowboy-billy", mode: "canteen-shootout", label: "Canteen Shootout", tone: "warm",
+    description: "Billy kicks through both saloon doors and fires from the hip as the wood flies.",
+    target: "Wounded Skeleton",
+    effect: `Billy's ${TYPES["cowboy-billy"].attack}-orb hit defeats the Skeleton.`,
+  },
+  {
     id: "deadeye", cardId: "cowboy-deadeye", mode: "cast", label: "Deadeye", tone: "gold",
     description: "Ranger lines up a single rifle shot.",
     target: "Wizard",
@@ -146,6 +152,7 @@ const movesByCast = new Map(ATTACK_MOVES.map(move => [`${move.cardId}/${move.mod
 const replayMode = {
   "last-call": "last-call",
   "boot-trick": "boot-trick",
+  "canteen-shootout": "canteen-shootout",
   gun: "attack",
   blade: "attack",
   breath: "attack",
@@ -173,7 +180,7 @@ export function moveForAttackTarget(view, slot, target) {
   if (!attacker || (!defender && target !== "base")) return;
   const to = defender ? { slot: target } : { at: "base" };
   const event = { cardId: attacker.cardId, target: defender?.cardId ?? "base", covered: defender?.cover };
-  if (typeOf(event.cardId) === "cowboy-billy" && typeOf(event.target) === "wizard-wizard") {
+  if (typeOf(event.cardId) === "cowboy-billy" && ["wizard-wizard", "wizard-skeleton"].includes(typeOf(event.target))) {
     event.targetLeft = attackOutcome(view, slot, target).targetLeft;
   }
   const animation = attackAnimation(event, to, foes.some(Boolean), view.turn, { match: true });

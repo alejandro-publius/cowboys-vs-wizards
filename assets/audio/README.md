@@ -29,3 +29,6 @@ ffmpeg -i ../Rune_Cannon_Audio_Review.mp4 -map 0:a:0 -vn -map_metadata -1 \
 Boot Trick uses original synthesized boot, rattle, hiss and impact sounds.
 The cue starts with Billy's first animation beat and follows the timing in
 `src/ui/showdown-3d/event-positions.js`.
+
+Canteen Shootout uses original synthesized hinge, wood crack, shot and impact
+sounds timed to the door kick and the two visual flashes.

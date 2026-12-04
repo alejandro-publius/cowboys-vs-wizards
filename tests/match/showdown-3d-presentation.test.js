@@ -8,7 +8,7 @@ import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { BOOT_TRICK_TIMING, LAST_CALL_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { BOOT_TRICK_TIMING, CANTEEN_SHOOTOUT_TIMING, LAST_CALL_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
@@ -222,6 +222,28 @@ test("Boot Trick uses Billy's legal finishing hit in the gallery and in a match"
   assert.equal(present(duel, action, { match: true })[0].kind, "gun");
   assert.equal(moveForAttackTarget(viewFor(duel, duel.active), 0, 0)?.id, "twin-draw");
   assert.equal(presentationBeats(attackExample("cowboy-billy", "attack").trace)[0].kind, "gun");
+});
+
+test("Canteen Shootout uses one Billy finishing hit after both visual shots", () => {
+  const { attack } = TYPES["cowboy-billy"];
+  const preview = attackExample("cowboy-billy", "canteen-shootout");
+  const duel = fixture([actor("cowboy-billy", 3)], [actor("wizard-skeleton", attack)]);
+  const action = { type: "attack", slot: 0, target: 0 };
+  for (const beats of [presentationBeats(preview.trace), present(duel, action, { match: true })]) {
+    assert.deepEqual(beats.map(beat => beat.kind), ["canteen-shootout", "burial"]);
+    const [strike] = beats;
+    assert.deepEqual([strike.contact, strike.duration], [CANTEEN_SHOOTOUT_TIMING.contact, CANTEEN_SHOOTOUT_TIMING.duration]);
+    assert.deepEqual(beats.flatMap(orbChangesAtContact), [{ mark: { side: "wizard", slot: 0 }, delta: -attack }]);
+    assert.equal(strike.hit.sides.wizard.board[0].health, 0);
+  }
+  assert.ok(CANTEEN_SHOOTOUT_TIMING.shots.every(shot => shot > CANTEEN_SHOOTOUT_TIMING.kick && shot < CANTEEN_SHOOTOUT_TIMING.contact));
+  assert.equal(moveForAttackTarget(viewFor(duel, duel.active), 0, 0)?.id, "canteen-shootout");
+  duel.sides.wizard.board[0].cover = true;
+  assert.equal(present(duel, action, { match: true })[0].kind, "gun");
+  duel.sides.wizard.board[0].cover = false;
+  duel.sides.wizard.board[0].health = attack + 1;
+  assert.equal(moveForAttackTarget(viewFor(duel, duel.active), 0, 0)?.id, "twin-draw");
+  assert.equal(presentationBeats(attackExample("cowboy-billy", "boot-trick").trace)[0].kind, "boot-trick");
 });
 
 test("Ranger, Dragon counter, and a cancelled Dragon attack use their own contact snapshots", () => {

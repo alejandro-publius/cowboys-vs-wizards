@@ -13,6 +13,7 @@ import { createLastCall } from "./last-call.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
 import { createWraithAttack } from "./wraith-attack.js";
 import { createBootTrick } from "./boot-trick.js";
+import { createCanteenShootout } from "./canteen-shootout.js";
 
 const mounted = new Set(["cowboy-mounted-billy", "cowboy-outrider", "wizard-headless-horseman"]);
 const heavy = new Set(["cowboy-covered-wagon", "wizard-bone-wall", "cowboy-gatling-crew"]);
@@ -81,7 +82,8 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     spare,
     discardSpare,
     castingWizard,
-    bootTrick;
+    bootTrick,
+    canteenShootout;
   const at = (mark, key, y = 1.0) => {
     const v = ground(mark);
     v.y = y;
@@ -601,6 +603,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     goldWard.clear();
     runeCannon.clear();
     bootTrick?.clear();
+    canteenShootout?.clear();
     if (castingWizard) {
       const { staff, hand, mantle } = castingWizard;
       for (const part of [staff, hand, mantle]) part?.rotation.set(0, 0, 0);
@@ -663,6 +666,11 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
         case "boot-trick":
           bootTrick ??= createBootTrick(effect, { movePawn, dot, bar });
           bootTrick.draw(actor, b, ms);
+          react(victim, age, step.hit.sides[target.side].board[target.slot]?.health === 0, dir, b);
+          break;
+        case "canteen-shootout":
+          canteenShootout ??= createCanteenShootout(effect, { movePawn, dot, bar, gunFlash });
+          canteenShootout.draw(step, actor, b, ms);
           react(victim, age, step.hit.sides[target.side].board[target.slot]?.health === 0, dir, b);
           break;
         case "last-call":
