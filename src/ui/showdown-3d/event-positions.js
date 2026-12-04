@@ -35,10 +35,18 @@ export const CANTEEN_SHOOTOUT_TIMING = Object.freeze({
   duration: 4340,
 });
 
+export const BUFFALO_STAMPEDE_TIMING = Object.freeze({
+  gather: 560,
+  release: 1480,
+  contact: 3030,
+  duration: 4520,
+});
+
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],
   "boot-trick": [BOOT_TRICK_TIMING.duration, BOOT_TRICK_TIMING.contact],
   "canteen-shootout": [CANTEEN_SHOOTOUT_TIMING.duration, CANTEEN_SHOOTOUT_TIMING.contact],
+  "buffalo-stampede": [BUFFALO_STAMPEDE_TIMING.duration, BUFFALO_STAMPEDE_TIMING.contact],
   gun: [720, 300],
   blade: [710, 350],
   breath: [940, 540],
@@ -136,9 +144,17 @@ export function orbChangesAtContact({targets, pre, hit}) {
   return changes;
 }
 
+export function stampedeRiderSlot(view, attack, sweep) {
+  if (attack?.type !== "attack" || attack.side !== "cowboy" || typeOf(attack.cardId) !== "cowboy-gatling-crew" ||
+      attack.covered || attack.baseDamage || attack.hitBack || attack.targetLeft !== 0 ||
+      sweep?.type !== "sweep" || sweep.cardId !== attack.cardId || sweep.count !== 2) return -1;
+  return view.sides.cowboy.board.findIndex(troop =>
+    troop?.health > 0 && typeOf(troop.cardId) === "cowboy-mounted-billy");
+}
+
 export function presentationBeats(trace, { match = false } = {}) {
   const beats = [];
-  for (const { before, after, events, spellStudy, lastCall, bootTrick, canteenShootout } of trace) {
+  for (const { before, after, events, spellStudy, lastCall, bootTrick, canteenShootout, buffaloStampede } of trace) {
     const table = structuredClone(before);
     const fallen = new Map();
     const departures = [];
@@ -366,6 +382,16 @@ export function presentationBeats(trace, { match = false } = {}) {
           const from = own(e.cardId);
           const to = e.target === "base" ? enemyBase : foe(e.target);
           primary = to.slot;
+          const rider = match || buffaloStampede ? stampedeRiderSlot(table, e, events[i + 1]) : -1;
+          if (rider >= 0) {
+            // This exact attack followed immediately by Sweep has one board-wide contact in the cinematic.
+            const targets = table.sides[other].board.flatMap((troop, slot) => troop ? [{ side: other, slot }] : []);
+            add("buffalo-stampede", { side: s, slot: rider }, targets, e, () => {
+              for (const at of targets) hurt(at, after.sides[other].board[at.slot]?.health ?? 0);
+            });
+            i++;
+            break;
+          }
           const standing = table.sides[other].board.some(Boolean);
           const { kind, spellStudy: study } = attackAnimation(e, to, standing, before.turn, {
             match, spellStudy, lastCall, bootTrick, canteenShootout,

@@ -1,6 +1,6 @@
 import { TYPES, typeOf } from "../../game/showdown/cards.js";
-import { attackOutcome, opponent } from "../../game/showdown/rules.js";
-import { attackAnimation } from "./event-positions.js";
+import { attackOutcome, forecastAttack, opponent } from "../../game/showdown/rules.js";
+import { attackAnimation, stampedeRiderSlot } from "./event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "./spell-studies.js";
 
 const wizardClash = {
@@ -56,6 +56,12 @@ export const ATTACK_MOVES = [
     description: "Gatling Crew rakes the enemy line with a burst.",
     target: "Wizard",
     effect: "Defeats Wizard. Each other enemy troop loses 1 orb.",
+  },
+  {
+    id: "buffalo-stampede", cardId: "cowboy-gatling-crew", mode: "buffalo-stampede", label: "Buffalo Stampede", tone: "warm",
+    description: "Mounted Billy turns a herd of buffalo across all three Wizard lanes.",
+    target: "Full Wizard line",
+    effect: "Wizard is defeated. Each other Wizard troop loses 1 orb.",
   },
   {
     id: "powder", cardId: "cowboy-dynamiter", mode: "attack", label: "Powder Blast", tone: "warm",
@@ -153,6 +159,7 @@ const replayMode = {
   "last-call": "last-call",
   "boot-trick": "boot-trick",
   "canteen-shootout": "canteen-shootout",
+  "buffalo-stampede": "buffalo-stampede",
   gun: "attack",
   blade: "attack",
   breath: "attack",
@@ -178,6 +185,10 @@ export function moveForAttackTarget(view, slot, target) {
   const foes = view.sides[opponent(view.active)].board;
   const defender = target === "base" ? null : foes[target];
   if (!attacker || (!defender && target !== "base")) return;
+  if (defender && typeOf(attacker.cardId) === "cowboy-gatling-crew") {
+    const { events: [attack, sweep] } = forecastAttack(view, slot, target);
+    if (stampedeRiderSlot(view, attack, sweep) >= 0) return movesByCast.get("cowboy-gatling-crew/buffalo-stampede");
+  }
   const to = defender ? { slot: target } : { at: "base" };
   const event = { cardId: attacker.cardId, target: defender?.cardId ?? "base", covered: defender?.cover };
   if (typeOf(event.cardId) === "cowboy-billy" && ["wizard-wizard", "wizard-skeleton"].includes(typeOf(event.target))) {

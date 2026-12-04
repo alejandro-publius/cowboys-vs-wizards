@@ -8,7 +8,7 @@ import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { BOOT_TRICK_TIMING, CANTEEN_SHOOTOUT_TIMING, LAST_CALL_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { BOOT_TRICK_TIMING, BUFFALO_STAMPEDE_TIMING, CANTEEN_SHOOTOUT_TIMING, LAST_CALL_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
@@ -268,6 +268,33 @@ test("Canteen smoke reveals a full saloon and two cowboys flank its doors", () =
   assert.ok(sheriff.position.x > 1 && ranger.position.x < -1);
   draw(duration, 1);
   assert.equal(room.visible || sheriff.visible || ranger.visible, false);
+});
+
+test("Buffalo Stampede presents Gatling Crew's legal Sweep in one contact with Mounted Billy leading", () => {
+  const { attack } = TYPES["cowboy-gatling-crew"];
+  const preview = attackExample("cowboy-gatling-crew", "buffalo-stampede");
+  const duel = fixture(
+    [actor("cowboy-sheriff", 3), actor("cowboy-mounted-billy", 3), actor("cowboy-gatling-crew", 4)],
+    [actor("wizard-skeleton", 3), actor("wizard-wizard", attack), actor("wizard-headless-horseman", 3)],
+  );
+  const action = { type: "attack", slot: 2, target: 1 };
+  for (const beats of [presentationBeats(preview.trace), present(duel, action, { match: true })]) {
+    assert.deepEqual(beats.map(beat => beat.kind), ["buffalo-stampede", "burial"]);
+    const [stampede] = beats;
+    assert.equal(stampede.contact, BUFFALO_STAMPEDE_TIMING.contact);
+    assert.deepEqual(stampede.from, { side: "cowboy", slot: 1 });
+    assert.deepEqual(orbChangesAtContact(stampede).map(({ mark, delta }) => [mark.slot, delta]), [[0, -1], [1, -attack], [2, -1]]);
+  }
+  assert.equal(moveForAttackTarget(viewFor(duel, duel.active), 2, 1)?.id, "buffalo-stampede");
+
+  duel.sides.wizard.board[0].ward = 1;
+  const [warded] = present(duel, action, { match: true });
+  assert.deepEqual(orbChangesAtContact(warded).map(({ mark }) => mark.slot), [1, 2]);
+  assert.deepEqual(warded.wardbreaks, [{ side: "wizard", slot: 0 }]);
+
+  duel.sides.cowboy.board[1] = null;
+  assert.equal(present(duel, action, { match: true })[0].kind, "gun");
+  assert.equal(moveForAttackTarget(viewFor(duel, duel.active), 2, 1)?.id, "gatling");
 });
 
 test("Ranger, Dragon counter, and a cancelled Dragon attack use their own contact snapshots", () => {

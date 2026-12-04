@@ -32,3 +32,6 @@ The cue starts with Billy's first animation beat and follows the timing in
 
 Canteen Shootout uses original synthesized smoke, porch creak, boot steps,
 breaking wood, shot and impact sounds timed to the posse's entrance.
+
+Buffalo Stampede uses an original synthesized rope whir, hoofbeats, herd
+rumble and impact timed to the rider's turn and Sweep contact.
