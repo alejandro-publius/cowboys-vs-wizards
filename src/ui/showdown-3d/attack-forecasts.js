@@ -60,7 +60,7 @@ export function bindAttackForecasts(root, choices) {
     note.hidden = !target;
   }
 
-  function paint(view) {
+  function paint(view, move) {
     clear();
     const attacker = board.querySelector("button.sd-pick[data-slot]");
     if (!attacker) return;
@@ -70,7 +70,7 @@ export function bindAttackForecasts(root, choices) {
       if (!forecast) continue;
       const target = button.dataset.enemy === "base" ? "base" : Number(button.dataset.enemy);
       targets.push({button, name: button.querySelector("strong").textContent, forecast: forecast.textContent,
-        move: moveForAttackTarget(view, slot, target)});
+        move: moveForAttackTarget(view, slot, target, move)});
     }
     compare.hidden = targets.length < 2;
     if (!compare.hidden) {

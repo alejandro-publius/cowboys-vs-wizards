@@ -1,6 +1,7 @@
 import { EFFECTS, KEYWORDS, RARITY, TYPES, typeOf, tributes } from "../../game/showdown/cards.js";
 import { portrait as cardArtwork } from "./gallery.js";
 import { bindAttackForecasts } from "./attack-forecasts.js";
+import { bindAttackBadges } from "./attack-badges.js";
 
 import { FRAMES } from "../card-frames.js";
 
@@ -227,6 +228,7 @@ export function bindTableUI(root) {
   const choices = el("div", "table-pick");
   choices.append(prompt);
   const forecasts = bindAttackForecasts(root, choices);
+  const badges = bindAttackBadges(choices);
   const turn = el("p", "table-turn");
   const turnVenue = el("span", "table-turn-venue");
   const turnNumber = el("span");
@@ -262,11 +264,12 @@ export function bindTableUI(root) {
   }
 
   return {
-    paint(view) {
+    paint(view, selection) {
       const ended = Boolean(view.result);
       paintCardFaces(root, "#sd-hand [data-card], #sd-result [data-choose], #sd-result [data-face]", view.evenFight);
       const handCards = [...hand.querySelectorAll("[data-card]")];
       showHandRules(ended ? [] : handCards);
+      badges.paint(view, selection);
       if (!root.classList.contains("sd-diorama")) return;
       table.classList.toggle("table-resolved", ended);
       root.classList.toggle("table-resolved", ended);
@@ -279,7 +282,7 @@ export function bindTableUI(root) {
       turn.hidden = ended;
       series.textContent = status.querySelector("[data-series]")?.textContent ?? "";
       series.hidden = !series.textContent;
-      forecasts.paint(view);
+      forecasts.paint(view, selection?.move);
       headline.textContent = result.querySelector("[data-capture-title]")?.textContent ?? (result.querySelector("[data-choose]")
         ? "Choose a card"
         : (added?.textContent.split(":")[0] ?? status.textContent.split(" · ")[0]));
@@ -292,6 +295,7 @@ export function bindTableUI(root) {
     restoreBoard,
     clear() {
       restoreBoard();
+      badges.clear();
       showHandRules([]);
     },
   };

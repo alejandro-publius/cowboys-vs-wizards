@@ -4,7 +4,7 @@ import {EVEN_FIGHT_MODES} from "../../match/showdown-even-fight.js";
 
 const PAGE_SIZE = 3;
 
-export function mountPlayFlow(board, {titleLaunch, getTrail, onCampaign, onEvenFight, onCamp}) {
+export function mountPlayFlow(board, {titleLaunch, getTrail, onCampaign, onEvenFight, onAttackCharge, onCamp}) {
   const launch = document.createElement("button");
   launch.type = "button";
   launch.className = "frontier-play-launch";
@@ -40,9 +40,26 @@ export function mountPlayFlow(board, {titleLaunch, getTrail, onCampaign, onEvenF
         <button type="button" data-mode="even">
           <strong>Even Fight</strong><span>Pick a field and play with fixed decks.</span>
         </button>
+        <button type="button" data-mode="charge">
+          <strong>Attack Charge trial</strong><span>Try moves that charge over your turns.</span>
+        </button>
       </div>`;
     body.querySelector('[data-mode="campaign"]').prepend(attackSprite("cowboy-hat"));
     body.querySelector('[data-mode="even"]').prepend(attackSprite("wizard-hat"));
+  }
+
+  function showChargeSides() {
+    heading.textContent = "Attack Charge trial";
+    back.textContent = "←";
+    back.setAttribute("aria-label", "Back to modes");
+    body.innerHTML = `<div class="play-flow-modes">
+      <button type="button" data-charge-side="cowboy"><strong>Cowboys</strong></button>
+      <button type="button" data-charge-side="wizard"><strong>Wizards</strong></button>
+    </div>`;
+    for (const button of body.querySelectorAll("[data-charge-side]")) {
+      button.prepend(attackSprite(`${button.dataset.chargeSide}-hat`));
+    }
+    body.querySelector("button").focus();
   }
 
   function showStages(focus) {
@@ -108,12 +125,16 @@ export function mountPlayFlow(board, {titleLaunch, getTrail, onCampaign, onEvenF
   body.addEventListener("click", (event) => {
     const button = event.target.closest("button:not(:disabled)");
     if (!button) return;
-    const {mode: selected, stage, flow} = button.dataset;
+    const {mode: selected, stage, flow, chargeSide} = button.dataset;
     if (selected) {
       mode = selected;
+      if (mode === "charge") return showChargeSides();
       const wins = selected === "campaign" ? Math.min(getTrail().wins, TRAIL.length - 1) : 0;
       page = Math.floor(wins / PAGE_SIZE);
       showStages(".play-flow-stage:not(:disabled)");
+    } else if (chargeSide) {
+      room.close();
+      onAttackCharge(chargeSide, event.detail === 0);
     } else if (flow === "prev" || flow === "next") {
       const direction = flow === "prev" ? -1 : 1;
       page += direction;

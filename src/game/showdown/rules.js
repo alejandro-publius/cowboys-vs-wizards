@@ -14,7 +14,8 @@
 // Drawing from an empty deck costs your Base one orb instead. A seventh card is discarded.
 import {mulberry32} from "../frontier-kit/seeded-rng.js";
 
-import {DECKS, effectFor, cardOf, deckIds, has, tributes} from "./cards.js";
+import {DECKS, effectFor, cardOf, deckIds, has, tributes, typeOf} from "./cards.js";
+import {attacksFor, CHARGED_ATTACKS, chargeLeft} from "./attack-moves.js";
 
 import {chooseArcMove} from "./arc-cardplay-policy.js";
 import {arcChoices, beginArcChoice, beforeArcDraw, canBottle, coveredInArc, makeTrade, resolveArcChoice,
@@ -48,7 +49,7 @@ const arrive = (cardId, turn, {health = cardOf(cardId).health, paid = false} = {
 // baseOrbs is one number for both sides or {cowboy, wizard}; decks is {cowboy, wizard} card counts (cards.js DECKS by default).
 // opening is {cowboy, wizard} lists of {type, health} troops already on the board, for a bounty's boss.
 // arrivals is {cowboy, wizard} lists of {type, turn, health}: a boss that lands by itself at the start of its side's turn `turn`, or the first turn after with a free slot.
-export function createShowdown(seed, {baseOrbs, first, secondPlayerCards = SECOND_PLAYER_CARDS, decks = {}, opening = {}, arrivals = {}, evenFight = false} = {}) {
+export function createShowdown(seed, {baseOrbs, first, secondPlayerCards = SECOND_PLAYER_CARDS, decks = {}, opening = {}, arrivals = {}, evenFight = false, attackCharges = false} = {}) {
   const next = random(seed);
   const sides = {};
   for (const side of ["cowboy", "wizard"]) {
@@ -73,7 +74,7 @@ export function createShowdown(seed, {baseOrbs, first, secondPlayerCards = SECON
     second.base = second.baseMax = 7;
   }
   const landing = ["cowboy", "wizard"].flatMap((side) => (arrivals[side] ?? []).map((arrival) => ({side, ...arrival})));
-  return {seed, ...(evenFight ? {evenFight: true} : {}), turn: 1, active: first, first, summonUsed: false, castUsed: false, setUsed: false, attacking: false, location: null, arrivals: landing, result: null, sides};
+  return {seed, ...(evenFight ? {evenFight: true} : {}), ...(attackCharges ? {attackCharges: true} : {}), turn: 1, active: first, first, summonUsed: false, castUsed: false, setUsed: false, attacking: false, location: null, arrivals: landing, result: null, sides};
 }
 
 // A troop's attack now: its card, its gear, and the location if the location names its tag.
@@ -99,6 +100,17 @@ function targetsFor(state, slot) {
   const guards = troops.filter((at) => has(enemy.board[at].cardId, "guard"));
   const open = troops.length === 0 || (guards.length === 0 && has(state.sides[state.active].board[slot].cardId, "ride"));
   return [...(guards.length ? guards : troops), ...(open ? ["base"] : [])];
+}
+
+function canUseMove(state, slot, target, move, defender) {
+  if (!defender || defender.cover || (move.foe && typeOf(defender.cardId) !== move.foe)) return false;
+  if (!move.finisher && !move.stampede) return true;
+  const {targetLeft, baseDamage} = attackOutcome(state, slot, target, move.id);
+  if (targetLeft !== 0) return false;
+  if (!move.stampede) return true;
+  // The combined Stampede scene covers exactly one lethal hit and Sweep across a full line.
+  return !baseDamage && !defender.ward && state.sides[opponent(state.active)].board.every(Boolean)
+    && state.sides[state.active].board.some(troop => troop && typeOf(troop.cardId) === "cowboy-mounted-billy");
 }
 
 // Both the spell menu and Hellfire damage use the same cover rule for this duel.
@@ -146,7 +158,15 @@ export function legalActions(state) {
   }
   for (const slot of slots) {
     const troop = own.board[slot];
-    if (canAttack(state, troop)) for (const target of targetsFor(state, slot)) actions.push({type: "attack", slot, target});
+    if (canAttack(state, troop)) {
+      const moves = state.attackCharges ? attacksFor(troop.cardId).slice(1).filter(move => chargeLeft(state.turn, troop, move) === 0) : [];
+      for (const target of targetsFor(state, slot)) {
+        actions.push({type: "attack", slot, target});
+        for (const move of moves) {
+          if (canUseMove(state, slot, target, move, enemy.board[target])) actions.push({type: "attack", slot, target, move: move.id});
+        }
+      }
+    }
     // Any troop that has not acted may take cover, even one that just arrived.
     if (troop && !troop.attacked && !troop.cover) actions.push({type: "cover", slot});
   }
@@ -206,10 +226,10 @@ function hurt(troop, amount, side) {
 
 // What one attack would do to the two troops and the Base, without changing anything and
 // without traps, Last Stand or Sweep. The screen and the bot both use it.
-export function attackOutcome(state, slot, target) {
+export function attackOutcome(state, slot, target, move) {
   const attacker = state.sides[state.active].board[slot];
   const enemy = state.sides[opponent(state.active)];
-  const attack = attackOf(state, attacker);
+  const attack = attackOf(state, attacker) + (CHARGED_ATTACKS[move]?.bonus ?? 0);
   // Riding past standing troops is a 1-orb strike, whatever the rider's attack.
   if (target === "base") return {baseDamage: enemy.board.some(Boolean) ? 1 : attack, targetLeft: null, attackerLeft: attacker.health};
   const defender = enemy.board[target];
@@ -229,6 +249,8 @@ function attack(next, action, events) {
   const attacker = own.board[action.slot];
   attacker.attacked = true;
   next.attacking = true;
+  const move = CHARGED_ATTACKS[action.move];
+  if (move) (attacker.lastChargeUse ??= {})[move.turns] = next.turn;
   const trapAt = next.arc ? enemy.traps.findIndex(id => cardOf(id).effect !== "foghorn" || action.target === "base") : (enemy.traps.length ? 0 : -1);
   if (trapAt >= 0) {
     const [trapId] = enemy.traps.splice(trapAt, 1);
@@ -240,16 +262,17 @@ function attack(next, action, events) {
     if (attacker.health === 0) defeat(own, action.slot);
     if (stopped) return;
   }
-  const outcome = attackOutcome(next, action.slot, action.target);
+  const outcome = attackOutcome(next, action.slot, action.target, action.move);
   events.push({type: "attack", side, cardId: attacker.cardId, target: action.target === "base" ? "base" : enemy.board[action.target].cardId,
     covered: action.target !== "base" && enemy.board[action.target].cover,
-    hitBack: action.target !== "base" && outcome.targetLeft > 0 && !enemy.board[action.target].cover ? attackOf(next, enemy.board[action.target]) : 0, ...outcome});
+    hitBack: action.target !== "base" && outcome.targetLeft > 0 && !enemy.board[action.target].cover ? attackOf(next, enemy.board[action.target]) : 0,
+    ...outcome, ...(move ? {move: move.id} : {})});
   if (action.target !== "base") {
     const defender = enemy.board[action.target];
     const hitBack = outcome.targetLeft > 0 && !defender.cover ? attackOf(next, defender) : 0;
     defender.health = outcome.targetLeft;
     attacker.health = outcome.attackerLeft;
-    events.push(...spendWard(defender, attackOf(next, attacker), enemySide), ...spendWard(attacker, hitBack, side));
+    events.push(...spendWard(defender, attackOf(next, attacker) + (move?.bonus ?? 0), enemySide), ...spendWard(attacker, hitBack, side));
     // Last Stand: the one defeated takes an orb off the one still standing.
     for (const [fallen, standing] of [[defender, attacker], [attacker, defender]]) {
       if (fallen.health === 0 && standing.health > 0 && has(fallen.cardId, "laststand")) {
@@ -271,12 +294,12 @@ function attack(next, action, events) {
 
 // Preview a legal target from the active player's view. A face-down trap can change whether
 // the strike lands. Resolve the untrapped strike on a copy, including Last Stand and Sweep.
-export function forecastAttack(view, slot, target) {
+export function forecastAttack(view, slot, target, move) {
   const state = structuredClone(view);
   const defender = state.sides[opponent(state.active)];
   defender.traps = [];
   const events = [];
-  attack(state, {slot, target}, events);
+  attack(state, {slot, target, move}, events);
   return {events, defendingBoard: defender.board};
 }
 

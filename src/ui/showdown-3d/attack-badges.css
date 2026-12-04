@@ -1,0 +1,121 @@
+.attack-badges {
+  grid-column: 1 / -1;
+  width: min(100%, 29rem);
+  margin: 4px auto 0;
+  color: var(--showdown-cream);
+}
+
+.attack-badges[hidden] { display: none; }
+.sd-diorama .table-pick:has(.attack-badges:not([hidden])) { width: min(90%, 42rem); }
+
+.attack-badges-readout {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 1.15em;
+  margin: 0 auto 2px;
+  padding: 2px 7px;
+  background: #18121de8;
+  font: 650 12px/1.2 system-ui, sans-serif;
+  text-align: center;
+  color: #f9edcf;
+}
+
+.attack-badges-rail {
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: 3px;
+  overflow-x: auto;
+  pointer-events: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d09c5d #241823;
+  background: #18121de8;
+  border-block: 1px solid #825a39;
+}
+
+.attack-badges-scroll {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+}
+
+#showdown .attack-badges-page {
+  flex: 0 0 44px;
+  min-height: 44px;
+  border: 1px solid #825a39;
+  border-radius: 0;
+  padding: 0;
+  background: #231824f2;
+  color: var(--showdown-cream);
+  font: 700 24px/1 system-ui, sans-serif;
+  pointer-events: auto;
+}
+
+#showdown .attack-badges-page[hidden] { display: none; }
+
+#showdown .attack-badge {
+  --edge: #9c8a79;
+  --face: #27212b;
+  --hexagon: polygon(50% 0, 94% 19%, 94% 81%, 50% 100%, 6% 81%, 6% 19%);
+  isolation: isolate;
+  position: relative;
+  flex: 0 0 47px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 47px;
+  min-height: 46px;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #fff0ce;
+  opacity: 1;
+}
+
+#showdown .attack-badge::before,
+#showdown .attack-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--hexagon);
+  background: var(--edge);
+}
+
+#showdown .attack-badge::after { inset: 2px; background: var(--face); }
+#showdown .attack-badge[data-charge-state="ready"] { --edge: #e0aa62; --face: #4e3328; }
+#showdown .attack-badge[aria-pressed="true"] { --edge: #ffe8a1; --face: #714832; }
+#showdown :is(.attack-badge, .attack-badges-page):focus-visible { outline: 2px solid #fff0b7; outline-offset: -1px; }
+#showdown .attack-badge:disabled { cursor: default; }
+.attack-badge:disabled :is(.attack-glyph, .ag-sprite) { opacity: .56; }
+.attack-badge .ag-sprite { width: 35px; }
+.attack-glyph { font: 700 25px/1 system-ui, sans-serif; text-align: center; }
+
+.attack-badge-status {
+  position: absolute;
+  bottom: 1px;
+  right: 2px;
+  min-width: 15px;
+  height: 15px;
+  padding-inline: 2px;
+  border: 1px solid var(--edge);
+  background: #211723;
+  font: 700 11px/13px system-ui, sans-serif;
+  text-align: center;
+}
+
+#showdown:not(.sd-diorama) .table-pick:has(.attack-badges:not([hidden])) {
+  position: static;
+  translate: none;
+  width: auto;
+  margin-inline: auto;
+}
+
+#showdown:not(.sd-diorama) [data-attack-ready] { outline: 2px solid #e0aa62; outline-offset: -4px; }

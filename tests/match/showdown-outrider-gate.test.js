@@ -26,6 +26,7 @@ const nightWatchChanges = [
   "src/game/showdown/arc-cardplay-cards.js",
   "src/game/showdown/arc-cardplay-policy.js",
   "src/game/showdown/arc-cardplay-rules.js",
+  "src/game/showdown/attack-moves.js",
   "src/game/showdown/cards.js",
   "src/game/showdown/rules.js"
 ];

@@ -192,6 +192,9 @@ function pawn(side, id) {
   });
   const spur = makeSelectionSpur();
   group.add(spur);
+  const readyRing = mesh(group, "ring", flat(side === "cowboy" ? 0xffce7d : 0xa7ecdb), [0, 0.155, -0.06], [2.43, 1.55, 0.62]);
+  readyRing.rotation.x = -Math.PI / 2;
+  readyRing.visible = false;
   return {
     group,
     model: miniature,
@@ -201,8 +204,9 @@ function pawn(side, id) {
     id,
     side,
     restY: 0.146,
-    highlight(selected, available) {
+    highlight(selected, available, ready) {
       spur.visible = selected;
+      readyRing.visible = ready;
       tileMaterial.color.copy(tileColor).lerp(availableColor, available ? 0.30 : 0);
     },
     update(troop, fieldTag) {
@@ -472,6 +476,7 @@ function build(host, canvas, screen, closeup = false) {
     const [pickedSide, slotIndex] = source ? source.dataset.slot.split("-") : [];
     const pickedSlot = Number(slotIndex);
     const aimingRide = !closeup && screen.hasAttribute("data-ride-choice");
+    const readinessVisible = !closeup && !canvas.dataset.motion && !view.result && display.turn === view.turn;
     if (!closeup && board) muteBoard(board, aimingRide);
     let rideTarget;
     // Exactly the same native buttons continue to receive clicks, focus and screen-reader text.
@@ -509,7 +514,8 @@ function build(host, canvas, screen, closeup = false) {
         }
         text.dataset.pieceLabel = "1";
         text.dataset.runeLabel = side === "wizard" ? "1" : "";
-        pawnAt({ side, slot })?.highlight(selected, btn?.classList.contains("sd-can"));
+        const ready = readinessVisible && !temporary && Boolean(btn?.hasAttribute("data-attack-ready"));
+        pawnAt({ side, slot })?.highlight(selected, btn?.classList.contains("sd-can"), ready);
       }
       for (const [at, count, title, glyph] of [
         ["deck", s.deckCount, "Deck", ""],
@@ -828,6 +834,7 @@ function build(host, canvas, screen, closeup = false) {
       requestAnimationFrame(frame);
     }
     canvas.dataset.motion = beats[0].kind;
+    arrange();
     requestAnimationFrame(frame);
   }
 
@@ -922,7 +929,7 @@ export function mountDiorama(root) {
       venue = id;
       scoreDeal(id);
     },
-    paint(view, start) {
+    paint(view, start, selection) {
       animationFinished = null;
       if (!failed) {
         try {
@@ -934,7 +941,7 @@ export function mountDiorama(root) {
           fallback();
         }
       }
-      table.paint(view);
+      table.paint(view, selection);
       if (!failed) game.paint(view, start);
     },
     clear() {

@@ -1,7 +1,9 @@
 import { EFFECTS, KEYWORDS, TYPES, tributes } from "../../game/showdown/cards.js";
 import { BOUNTIES } from "../../game/showdown/progress.js";
+import { attacksFor } from "../../game/showdown/attack-moves.js";
 import { attackPreviews } from "./attack-preview.js";
 import { attackSprite } from "./card-sprites.js";
+import { attackGlyph } from "./attack-badges.js";
 
 const shelves = [
   ["all", "All cards"], ["cowboy", "Cowboys", "cowboy-hat"], ["wizard", "Wizards", "wizard-hat"], ["bounties", "Bounties", "lantern"],
@@ -76,15 +78,21 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
           <div class="book-info">
             <p class="ag-kind book-faction"></p>
             <p class="book-description"></p>
-            <details class="book-details">
-              <summary>Card details</summary>
-              <div class="book-notes">
-                <dl class="book-stats" aria-label="Troop stats"></dl>
-                <div class="book-rule"></div>
-                <p class="book-ownership"></p>
-                <button class="book-models" type="button">3D models</button>
-              </div>
-            </details>
+            <div class="book-inspectors">
+              <details class="book-attacks">
+                <summary>Attacks</summary>
+                <ul class="book-notes book-attack-list" aria-label="Attack Charge trial moves"></ul>
+              </details>
+              <details class="book-details">
+                <summary>Card details</summary>
+                <div class="book-notes">
+                  <dl class="book-stats" aria-label="Troop stats"></dl>
+                  <div class="book-rule"></div>
+                  <p class="book-ownership"></p>
+                  <button class="book-models" type="button">3D models</button>
+                </div>
+              </details>
+            </div>
           </div>
           <div class="book-moves">
             <button class="ag-replay book-practice" type="button" hidden>Play card</button>
@@ -108,6 +116,10 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
   let goPractice, canPractice, reopenOrigin;
   const ownership = find(".book-ownership");
   const details = find(".book-details");
+  const attacks = find(".book-attacks");
+  for (const [panel, other] of [[attacks, details], [details, attacks]]) {
+    panel.addEventListener("toggle", () => { if (panel.open) other.open = false; });
+  }
   const models = find(".book-models");
   models.addEventListener("click", () => openReplay.model(selected, models));
   const build = element("button", "book-build");
@@ -122,7 +134,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
   function select(id) {
     selected = id;
     const card = TYPES[id];
-    details.open = false;
+    details.open = attacks.open = false;
     const frame = element("span", `sd-card table-card-painted ${card.side} ${card.rarity}`);
     frame.dataset.frame = card.kind;
     frame.dataset.face = id;
@@ -137,6 +149,15 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     description.textContent = card.kind === "troop" ? (card.keys.length ? KEYWORDS[card.keys[0]][1] : "") : EFFECTS[card.effect].text;
     description.hidden = !description.textContent;
     const troop = card.kind === "troop";
+    attacks.hidden = !troop || card.attack === 0;
+    find(".book-attack-list").replaceChildren(...(attacks.hidden ? [] : attacksFor(id).map(move => {
+      const row = element("li", "book-attack");
+      const entry = element("span", "book-attack-label");
+      const charge = move.id === "attack" ? "Standard attack" : `${move.turns} ${move.turns === 1 ? "turn" : "turns"}${move.bonus ? " · +1 attack" : ""}`;
+      entry.append(element("strong", "", move.label), element("small", "", charge));
+      row.append(attackGlyph(move), entry);
+      return row;
+    })));
     const stats = troop ? [["Attack", card.attack], ["Orbs", card.health], ["Stars", card.stars], ["Tribute", tributes(id)]] : [];
     find(".book-stats").replaceChildren(...stats.map(([label, value]) => {
       const stat = element("div");

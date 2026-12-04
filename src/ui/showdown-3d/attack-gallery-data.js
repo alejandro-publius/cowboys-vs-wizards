@@ -196,11 +196,12 @@ export function moveForBattleBeat(beat) {
   return movesByCast.get(`${card}/${mode}`);
 }
 
-export function moveForAttackTarget(view, slot, target) {
+export function moveForAttackTarget(view, slot, target, move) {
   const attacker = view.sides[view.active].board[slot];
   const foes = view.sides[opponent(view.active)].board;
   const defender = target === "base" ? null : foes[target];
   if (!attacker || (!defender && target !== "base")) return;
+  if (view.attackCharges) return movesByCast.get(`${typeOf(attacker.cardId)}/${move ?? "attack"}`);
   if (defender && typeOf(attacker.cardId) === "cowboy-gatling-crew") {
     const { events: [attack, sweep] } = forecastAttack(view, slot, target);
     if (stampedeRiderSlot(view, attack, sweep) >= 0) return movesByCast.get("cowboy-gatling-crew/buffalo-stampede");
