@@ -196,7 +196,7 @@
   #showdown.sd-diorama #sd-hand .sd-card:focus-visible { outline-color: Highlight; }
 }
 
-/* The foil stock sits behind the portrait and the two matte letterpress bands. */
+/* The foil stock sits behind the portrait. The lettering catches the same moving light. */
 .character-book .book-hero .sd-card.table-card-painted:has(> .cosmos-print) { padding: 0; }
 :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .table-card-painted .cosmos-print {
   --foil-x: .5;
@@ -229,11 +229,14 @@
 }
 .table-card-face.cosmos-print .sd-card-art::after { display: none; }
 :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .cosmos-print .table-card-title {
+  --foil-ink: #fff1d7;
+  --foil-ink-highlight: #c2f9ff;
+  --foil-ink-offset: 13%;
   padding: 0 0 1.5cqw;
   border: 0;
   border-bottom: 1px solid #ba9ac151;
   background: none;
-  color: #fff1d7;
+  color: var(--foil-ink);
   font-size: clamp(9px, 10.2cqw, 38px);
   line-height: .94;
   text-shadow: 0 1px #070610;
@@ -243,8 +246,11 @@
   font-size: clamp(8px, 9.3cqw, 25px);
 }
 :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .table-card-face.cosmos-print .hand-rarity {
+  --foil-ink: #f9bd77;
+  --foil-ink-highlight: #ffdf83;
+  --foil-ink-offset: -2%;
   border-color: #ba9ac151;
-  color: #f9bd77;
+  color: var(--foil-ink);
 }
 .cosmos-print .scroll-ledger { border-color: #ba9ac151; padding-top: 1.8cqw; }
 .cosmos-print .scroll-ledger :is(.table-card-stats, [data-stat="health"]) { color: #fff1d7; }
@@ -252,6 +258,24 @@
 .cosmos-print .scroll-reading { color: #f2dfdf; }
 .cosmos-print .scroll-imprint { color: #c9b7d1; }
 .cosmos-print .scroll-imprint [data-stat="tribute"] { color: #f9bd77; }
+@supports (background-clip: text) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .table-card-face.cosmos-print.is-catching-light :is(.table-card-title, .hand-rarity) {
+      --hit: calc(134% * var(--foil-x) - 38% * var(--foil-y) + var(--foil-ink-offset));
+      background-image: linear-gradient(
+        106deg,
+        var(--foil-ink) calc(var(--hit) - 18%),
+        var(--foil-ink-highlight) calc(var(--hit) - 7%),
+        #fffef1 calc(var(--hit) - 1%) calc(var(--hit) + 3%),
+        #dbfff3 calc(var(--hit) + 6%),
+        var(--foil-ink) calc(var(--hit) + 16%)
+      );
+      background-clip: text;
+      color: var(--foil-lettering-fill, transparent);
+      text-shadow: none;
+    }
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   :is(.book-hero, #builder-inspect-card, #camp-claim) .cosmos-print {
     transition: transform 170ms ease-out;
@@ -263,6 +287,7 @@
 }
 @media (forced-colors: active) {
   :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .table-card-painted .cosmos-print {
+    --foil-lettering-fill: CanvasText;
     background: Canvas;
     border: 1px solid CanvasText;
     box-shadow: none;
