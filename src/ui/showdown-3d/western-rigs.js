@@ -5,14 +5,30 @@ const cream = 0xded0ad,
   iron = 0x5b5667,
   skin = 0xc98e6e,
   teal = 0x48968a;
-function person(b, x, y, z, s, scout = false, apron = false, armed = !scout && !apron) {
+function person(b, x, y, z, s, scout = false, apron = false, armed = !scout && !apron, acting = false) {
   const part = (kind, color, dx, dy, dz, w, h, d, rx = 0, rz = 0) =>
     b.piece(kind, color, x + dx * s, y + dy * s, z + dz * s, w * s, h * s, d * s, rx, 0, rz);
   for (const side of [-1, 1]) {
-    part("box", 0x62505b, side * 0.118, 0.33, 0, 0.174, 0.49, 0.2, 0, side * 0.093);
-    part("box", dark, side * 0.124, 0.113, 0.072, 0.214, 0.18, 0.33);
+    const leg = () => {
+      part("box", 0x62505b, side * 0.118, 0.33, 0, 0.174, 0.49, 0.2, 0, side * 0.093);
+      if (acting && side === 1) {
+        part("box", cream, 0.124, 0.082, 0.059, 0.15, 0.10, 0.195);
+        b.group("billy-boot", () => {
+          part("box", dark, 0.124, 0.053, 0.086, 0.222, 0.06, 0.359);
+          part("rock", 0x8e5036, 0.124, 0.114, 0.119, 0.225, 0.135, 0.325);
+          part("round", 0x704136, 0.124, 0.189, 0.005, 0.205, 0.211, 0.213);
+          part("round", 0xa96c47, 0.124, 0.286, 0.005, 0.23, 0.044, 0.236);
+          part("round", 0x342431, 0.124, 0.31, 0.005, 0.178, 0.012, 0.184);
+          part("box", brass, 0.124, 0.075, -0.107, 0.12, 0.062, 0.084);
+          b.anchor("billy-boot-grip", 0.124, 0.218, 0.007);
+          b.anchor("billy-boot-mouth", 0.124, 0.322, 0.005);
+        }, [0.124, 0.11, 0.07]);
+      } else part("box", dark, side * 0.124, 0.113, 0.072, 0.214, 0.18, 0.33);
+    };
+    if (acting && side === 1) b.group("billy-kick-leg", leg, [0.118, 0.575, 0]);
+    else leg();
     if (side === 1 && armed) continue;
-    part(
+    const sleeve = () => part(
       "round",
       cream,
       side * 0.237,
@@ -24,6 +40,8 @@ function person(b, x, y, z, s, scout = false, apron = false, armed = !scout && !
       side === 1 && !apron && !scout ? -0.81 : 0.35,
       side * 0.33,
     );
+    if (acting) b.group("billy-idle-arm", sleeve);
+    else sleeve();
   }
   part("rock", apron ? dark : scout ? 0x8f7556 : 0xa06443, 0, 0.896, 0, 0.465, 0.55, 0.363);
   part("box", dark, 0, 0.671, 0.115, 0.401, 0.084, 0.15);
@@ -39,10 +57,26 @@ function person(b, x, y, z, s, scout = false, apron = false, armed = !scout && !
     0.241,
   );
   if (scout) part("box", 0xa24c45, 0, 1.18, 0.177, 0.29, 0.13, 0.059);
-  part("rock", skin, 0, 1.282, 0.03, 0.338, 0.326, 0.336);
-  part("box", dark, -0.057, 1.288, -0.106, 0.22, 0.244, 0.154, 0.084);
-  part("round", apron ? dark : 0xc49a69, 0, 1.434, -0.025, 0.558, 0.073, 0.478, -0.19);
-  part("rock", apron ? 0x7f5e55 : 0xbe9261, 0, 1.509, -0.057, 0.332, 0.225, 0.327, -0.12);
+  const head = () => {
+    part("rock", skin, 0, 1.282, 0.03, 0.338, 0.326, 0.336);
+    part("box", dark, -0.057, 1.288, -0.106, 0.22, 0.244, 0.154, 0.084);
+    part("round", apron ? dark : 0xc49a69, 0, 1.434, -0.025, 0.558, 0.073, 0.478, -0.19);
+    part("rock", apron ? 0x7f5e55 : 0xbe9261, 0, 1.509, -0.057, 0.332, 0.225, 0.327, -0.12);
+    if (!acting) return;
+    for (const side of [-1, 1]) {
+      part("box", 0x341f2d, side * 0.066, 1.312, 0.173, 0.038, 0.028, 0.026);
+      part("box", dark, side * 0.064, 1.348, 0.165, 0.056, 0.017, 0.023, 0, side * 0.14);
+    }
+    part("rock", 0xe6a87a, 0, 1.276, 0.177, 0.058, 0.049, 0.077);
+    b.group("billy-neutral", () => part("box", 0x61343a, 0.005, 1.227, 0.166, 0.064, 0.013, 0.026));
+    b.group("billy-grin", () => {
+      part("box", 0x552a31, 0.009, 1.226, 0.174, 0.119, 0.035, 0.027, 0, 0.11);
+      part("box", 0xffedcc, 0.008, 1.232, 0.19, 0.095, 0.014, 0.015, 0, 0.11);
+      part("box", 0x552a31, 0.066, 1.244, 0.163, 0.026, 0.014, 0.024, 0, 0.52);
+    });
+  };
+  if (acting) b.group("billy-head", head, [0, 1.25, 0.025]);
+  else head();
   if (armed) {
     b.group("draw-arm", () => {
       part("round", cream, 0.237, 0.88, 0.015, 0.157, 0.31, 0.156, -0.81, 0.33);
@@ -92,7 +126,8 @@ function wheel(b, x, y, z, size) {
 }
 export const ART = {
   "cowboy-billy"(b) {
-    person(b, 0, 0, 0, 1);
+    b.group("billy-body", () => person(b, 0, 0, 0, 1, false, false, true, true));
+    b.root.getObjectByName("billy-grin").visible = false;
   },
   "cowboy-mounted-billy"(b) {
     horse(b, false);

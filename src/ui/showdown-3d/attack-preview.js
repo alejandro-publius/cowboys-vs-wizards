@@ -21,6 +21,7 @@ export function attackPreviews(id) {
     return [["attack", "Rune Cannon"], ...Object.entries(SPELL_STUDIES).map(([mode, study]) => [mode, study.label])];
   }
   if (id === "cowboy-sheriff") return [["attack", "Watch attack"], ["last-call", "Last Call"]];
+  if (id === "cowboy-billy") return [["attack", "Twin Draw"], ["boot-trick", "Boot Trick"]];
   const card = TYPES[id];
   if (card?.kind !== "troop") return [];
   if (card.attack === 0) return [["guard", "Watch Guard"]];
@@ -56,8 +57,9 @@ export function attackExample(id, mode) {
   const defender = side === "cowboy" ? "wizard-skeleton" : "cowboy-sheriff";
   const returning = mode === "guard" || mode === "laststand";
   const lastCall = id === "cowboy-sheriff" && mode === "last-call";
+  const bootTrick = id === "cowboy-billy" && mode === "boot-trick";
   const wizardDuel = ["cowboy-billy", "cowboy-gatling-crew"].includes(id) || lastCall || mode === "guard" && side === "cowboy";
-  const other = [{ type: wizardDuel ? "wizard-wizard" : defender }];
+  const other = [bootTrick ? { type: "wizard-wizard", health: card.attack } : { type: wizardDuel ? "wizard-wizard" : defender }];
   if (mode === "guard") other.push({ type: side === "cowboy" ? "wizard-headless-horseman" : "cowboy-billy" });
   if (mode === "attack" && card.keys.includes("sweep"))
     other.push(
@@ -81,6 +83,7 @@ export function attackExample(id, mode) {
   const step = { before, after: end, events };
   if (id === "wizard-wizard" && SPELL_STUDIES[mode]) step.spellStudy = mode;
   if (lastCall) step.lastCall = true;
+  if (bootTrick) step.bootTrick = true;
   return { before, end, trace: [step], summary };
 }
 
