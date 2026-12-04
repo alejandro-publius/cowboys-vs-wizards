@@ -3,6 +3,7 @@ import * as T from "three";
 export function tableCamera(canvas, camera, changed, initialZoom = 1, initialFocus = [0, 0.62, 1.3], portraitBoard = false) {
   const turn = new T.Vector3();
   const focus = new T.Vector3(...initialFocus);
+  const target = new T.Vector3();
   const ray = new T.Raycaster();
   const floor = new T.Plane(new T.Vector3(0, 1, 0));
   const touches = new Map();
@@ -11,17 +12,29 @@ export function tableCamera(canvas, camera, changed, initialZoom = 1, initialFoc
     zoom = initialZoom,
     press = null;
   let w = 0,
-    h = 0;
+    h = 0,
+    shot = null;
   const scale = (value, low, high) => T.MathUtils.clamp(value, low, high);
   const isPortrait = () => portraitBoard && h > w * 1.12;
   function fit() {
     const aspect = w / h;
-    const spread = (isPortrait() ? Math.max(15.5, 8.55 / aspect) : Math.max(8.55, 19.02 / aspect)) / zoom;
+    const boardSpread = (isPortrait() ? Math.max(15.5, 8.55 / aspect) : Math.max(8.55, 19.02 / aspect)) / zoom;
+    let spread = boardSpread;
+    let yaw = azimuth;
+    let tilt = pitch;
+    target.copy(focus);
+    if (shot) {
+      const turnToShot = shot.yaw - azimuth;
+      yaw += Math.atan2(Math.sin(turnToShot), Math.cos(turnToShot)) * shot.mix;
+      tilt = T.MathUtils.lerp(pitch, shot.tilt, shot.mix);
+      spread = T.MathUtils.lerp(boardSpread, Math.max(2.3, shot.span / (2 * aspect)), shot.mix);
+      target.lerp(shot.focus, shot.mix);
+    }
     Object.assign(camera, { left: -spread * aspect, right: spread * aspect, top: spread, bottom: -spread });
-    const radius = 51 * Math.cos(pitch);
-    turn.set(radius * Math.sin(azimuth), 51 * Math.sin(pitch), radius * Math.cos(azimuth));
-    camera.position.copy(focus).add(turn);
-    camera.lookAt(focus);
+    const radius = 51 * Math.cos(tilt);
+    turn.set(radius * Math.sin(yaw), 51 * Math.sin(tilt), radius * Math.cos(yaw));
+    camera.position.copy(target).add(turn);
+    camera.lookAt(target);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld(true);
   }
@@ -122,6 +135,10 @@ export function tableCamera(canvas, camera, changed, initialZoom = 1, initialFoc
     refresh();
   }
   return {
+    stage(next) {
+      shot = next;
+      if (w && h) fit();
+    },
     frame(nextZoom, nextFocus = initialFocus) {
       initialZoom = nextZoom;
       initialFocus = nextFocus;

@@ -227,7 +227,7 @@
   aspect-ratio: auto;
   pointer-events: none;
 }
-.sd-gallery.book-replay .sd-world-labels span:not([data-piece-label], [data-vortex-orbs]) { display: none; }
+.sd-gallery.book-replay .sd-world-labels span:not([data-piece-label], [data-vortex-orbs], [data-orb-change]) { display: none; }
 .sd-gallery.book-replay .sd-replay-cards {
   display: grid;
   grid-auto-flow: column;

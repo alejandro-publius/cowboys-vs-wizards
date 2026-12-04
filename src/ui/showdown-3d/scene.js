@@ -7,6 +7,7 @@ import { battlefield } from "./battlefields.js";
 import { orbChangesAtContact, presentationBeats } from "./event-positions.js";
 import { replayIntro, showdownPace } from "./pace.js";
 import { createCombatEffects } from "./combat-effects.js";
+import { runeCannonShot } from "./rune-cannon.js";
 import { moveForBattleBeat } from "./attack-gallery-data.js";
 import { attackSprite } from "./attack-gallery.js";
 import { createCombatAudio } from "./combat-audio.js";
@@ -281,7 +282,8 @@ function build(host, canvas, screen, closeup = false) {
     epoch = 0,
     width = 0,
     height = 0,
-    locationId = null;
+    locationId = null,
+    runeFramed = false;
   const pawnAt = (mark) => (mark?.slot === undefined || mark.at ? null : held.get(mark.side + mark.slot));
   const fx = createCombatEffects(moves, pawnAt, bases, camera);
   const audio = combatAudio.createPlayback();
@@ -613,6 +615,12 @@ function build(host, canvas, screen, closeup = false) {
     spellDarkness(0);
     cameraControl.frame(closeup ? 1.63 : venue ? 0.93 : 1, closeup ? GALLERY_FOCUS : venue?.focus ?? BOOT_HILL_FOCUS);
   }
+  function stageRuneCannon(shot) {
+    if (!shot && !runeFramed) return;
+    cameraControl.stage(shot);
+    runeFramed = Boolean(shot);
+    arrange();
+  }
   function stop() {
     epoch++;
     audio.clear();
@@ -623,6 +631,7 @@ function build(host, canvas, screen, closeup = false) {
     dressing.reset();
     bases.cowboy.swing(0);
     delete canvas.dataset.motion;
+    stageRuneCannon(null);
   }
   function paint(next, start) {
     stop();
@@ -716,14 +725,15 @@ function build(host, canvas, screen, closeup = false) {
       const vortex = beat.kind === "area-vortex" || beat.kind === "vortex";
       const lantern = beat.kind === "blade" && typeOf(beat.cardId ?? "").endsWith("-wraith");
       const cannon = beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard";
+      stageRuneCannon(cannon && !lastCall ? runeCannonShot(beat, local, closeup) : null);
       const cowboyGun = beat.kind === "gun" && ["cowboy-billy", "cowboy-dynamiter", "cowboy-gatling-crew"].includes(typeOf(beat.cardId ?? ""));
       const cowboySignature = cowboyGun || ["last-call", "deadeye", "sweep"].includes(beat.kind);
-      const shade = cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : cannon || lantern ? 0.33 : 0;
+      const shade = cannon ? 0.85 : cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : lantern ? 0.33 : 0;
       if (shade || host.style.getPropertyValue("--spell-darkness")) {
         const darkness = shade
           ? shade * T.MathUtils.smoothstep(local, 120, beat.contact * 0.60) * (1 - T.MathUtils.smoothstep(local, beat.contact + 45, beat.duration))
           : 0;
-        spellDarkness(darkness, beat.kind === "last-call");
+        spellDarkness(darkness, cannon || beat.kind === "last-call");
       }
       dressing.frame(beat, local);
       bases.cowboy.swing(
