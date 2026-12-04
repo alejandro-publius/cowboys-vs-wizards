@@ -14,7 +14,7 @@ The matched regional decks won 405, 404 and 427 games for the Cowboys out of 800
 
 The standalone HTML is the verified GitHub Actions artifact for source revision `b1066f23031746b03902526710a9473e07dd830b`. Its illustrations and font are embedded. The game, its source and its tests can be rebuilt independently of the campaign version installed alongside it. [Source files and build script](https://github.com/alejandro-publius/cowboys-vs-wizards/tree/b1066f23031746b03902526710a9473e07dd830b) · [Original Actions build](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/runs/47017572866)
 
-From a repository clone with Node.js 22.18 or newer, run the following. The last two lines should print `73973c56a3de25272af5db3b8cfc5440978c4b933c25cdf5c61f3ebca456d93b`.
+From a repository clone with Node.js 22.18 or newer, run the following. The last two lines should print `5d08bdf66534f5a092e7ece60dc3a01ebe5663600c925a5d13b570b7d96f2814`.
 
 ```sh
 git fetch origin pull/288/head

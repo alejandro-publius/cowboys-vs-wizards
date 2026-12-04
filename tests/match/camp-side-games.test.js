@@ -75,7 +75,10 @@ test("every runtime import of poker/index.html resolves to a staged file inside 
     edges.push(`${from} -> ${rel}`);
     if (!reached.has(rel)) { reached.add(rel); queue.push(rel); }
   };
-  for (const [, spec] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) follow(spec, "index.html");
+  for (const [tag, spec] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
+    if (spec === "data:," && /^<link\s+rel="icon"/i.test(tag)) continue;
+    follow(spec, "index.html");
+  }
   while (queue.length) {
     const rel = queue.shift();
     assert.ok(existsSync(`apps/boot-hill-poker/${rel}`), `${rel} exists in the app`);
