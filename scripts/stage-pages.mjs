@@ -5,8 +5,8 @@
 //   /showdown/   the full Showdown reference page, from prototypes/showdown/build.mjs
 //   /replay/     the standalone Replay Inspector with the two pinned Billy engines
 //   /3d/         the same illustrated build as /, including direct query links
-//   /poker/      Boot Hill Poker, the experimental second game: the five browser files of
-//                experiments/boot-hill-poker/ copied as is (index.html with inline CSS, app.js and its
+//   /poker/      Boot Hill Poker, the second game: the five browser files of
+//                apps/boot-hill-poker/ copied as is (index.html with inline CSS, app.js and its
 //                imports controls.js, render.js, engine.js); cli.mjs, tests and README stay source-only.
 //                The import map loads the shared RNG staged beside them. The Camp saloon links here from / and /3d/.
 //   /kit/        Frontier Kit, the offline Switchyard starter and their SHA-256 checksums
@@ -22,7 +22,7 @@ import {stageFrontierKit} from "./stage-frontier-kit.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const web = new URL("../dist/web/", import.meta.url);
-const POKER_SOURCE = new URL("../experiments/boot-hill-poker/", import.meta.url);
+const POKER_SOURCE = new URL("../apps/boot-hill-poker/", import.meta.url);
 const POKER_FILES = ["index.html", "app.js", "controls.js", "render.js", "engine.js"];
 const args = process.argv.slice(2);
 const commit = args[0] === "--commit" ? args[1] : undefined;

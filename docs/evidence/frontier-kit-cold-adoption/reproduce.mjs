@@ -22,6 +22,10 @@ const quiet = (command, args, cwd) =>
 const install = ["install", "--ignore-scripts", "--no-fund", "--no-audit"];
 try {
   quiet("git", ["clone", "--quiet", "--shared", "--no-checkout", project, src], work);
+  // Poker has moved since the pinned revision, so check out its directory as that revision names it.
+  const tree = execFileSync("git", ["ls-tree", "-r", "--name-only", branch], { cwd: src, encoding: "utf8" });
+  const pokerEngines = tree.split("\n").filter((p) => p.endsWith("/boot-hill-poker/engine.js"));
+  assert.equal(pokerEngines.length, 1, "expected one Poker engine at the pinned revision");
   quiet("git", ["sparse-checkout", "init", "--cone"], src);
   quiet(
     "git",
@@ -30,7 +34,7 @@ try {
       "set",
       "packages/frontier-kit",
       "examples/frontier-kit-consumer",
-      "experiments/boot-hill-poker",
+      dirname(pokerEngines[0]),
       "src/game/frontier-kit",
       "scripts",
       ".kiro/specs/night-shift-balance-contract",

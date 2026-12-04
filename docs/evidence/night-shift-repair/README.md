@@ -69,10 +69,10 @@ Receipt: [showcase.json](../player-card-forge/showcase.json)
 
 ## Boot Hill Poker (experimental)
 
-Boot Hill Poker is a standalone two-seat five-card draw: you play the Cowboy against a deterministic local Wizard bot. It has no accounts, cash, betting or network, and it does not touch Showdown ([README](../../../experiments/boot-hill-poker/README.md)).
+Boot Hill Poker is a standalone two-seat five-card draw: you play the Cowboy against a deterministic local Wizard bot. It has no accounts, cash, betting or network, and it does not touch Showdown ([README](../../../apps/boot-hill-poker/README.md)).
 
-- Terminal: `node experiments/boot-hill-poker/cli.mjs --seed 17`
-- Browser: serve `experiments/boot-hill-poker/` over local HTTP and open `index.html?seed=17`.
+- Terminal: `node apps/boot-hill-poker/cli.mjs --seed 17`
+- Browser: serve `apps/boot-hill-poker/` over local HTTP and open `index.html?seed=17`.
 
 [`verify-poker-kit.mjs`](../../../scripts/verify-poker-kit.mjs) plays poker as both arms of the paired duel kit that Showdown uses. By default it plays 500 deals from seed 1, from both seats. It checks completeness, replay, classification and the rejection of malformed outcomes. Then it evaluates NSB-1 and NSB-2 for description only: a share outside the Showdown band is reported, not treated as a defect, and a pass is not a fairness claim. No poker results are archived here.
 

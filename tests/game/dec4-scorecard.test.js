@@ -324,19 +324,19 @@ test("agents: a counted writer has narrow write paths, a fenced shell, its own p
 });
 
 test("frontier kit: the kit must exist, the staged second game must import it, nothing crosses games, and the live page decides", (t) => {
-  const stage = {"scripts/stage-pages.mjs": 'const POKER_SOURCE = new URL("../experiments/boot-hill-poker/", import.meta.url);'};
-  assert.equal(sc.frontierKitLocal(fixture(t, {...stage, "experiments/boot-hill-poker/app.js": "import {x} from './engine.js';"})).kit, false);
+  const stage = {"scripts/stage-pages.mjs": 'const POKER_SOURCE = new URL("../apps/boot-hill-poker/", import.meta.url);'};
+  assert.equal(sc.frontierKitLocal(fixture(t, {...stage, "apps/boot-hill-poker/app.js": "import {x} from './engine.js';"})).kit, false);
   const good = sc.frontierKitLocal(fixture(t, {...stage,
     "packages/frontier-kit/package.json": {name: "frontier-kit"},
     "packages/frontier-kit/index.js": "export const deal = () => 1;",
-    "experiments/boot-hill-poker/app.js": "import {deal} from '../../packages/frontier-kit/index.js';",
+    "apps/boot-hill-poker/app.js": "import {deal} from '../../packages/frontier-kit/index.js';",
     "src/game/showdown/rules.js": "export const rules = 1;",
   }));
-  assert.deepEqual(good, {kit: true, staged: true, importers: ["experiments/boot-hill-poker/app.js"], cross: []});
+  assert.deepEqual(good, {kit: true, staged: true, importers: ["apps/boot-hill-poker/app.js"], cross: []});
   const crossing = sc.frontierKitLocal(fixture(t, {...stage,
     "packages/frontier-kit/index.js": "import {rules} from '../../src/game/showdown/rules.js';",
-    "experiments/boot-hill-poker/app.js": "import 'frontier-kit';\nimport {rules} from '../../src/game/showdown/rules.js';",
-    "src/app.js": "const poker = await import('../experiments/boot-hill-poker/engine.js');",
+    "apps/boot-hill-poker/app.js": "import 'frontier-kit';\nimport {rules} from '../../src/game/showdown/rules.js';",
+    "src/app.js": "const poker = await import('../apps/boot-hill-poker/engine.js');",
   }));
   assert.equal(crossing.cross.length, 3);
   assert.equal(sc.kitRow(crossing, "https://x.github.io/y/", null).pass, false);

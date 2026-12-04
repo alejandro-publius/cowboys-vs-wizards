@@ -37,7 +37,7 @@ possible. Use human playtests to judge clarity and fun.
   assets/ (models, clips, card paintings). Card art briefs for every
   Showdown card: prototypes/showdown/ART-DIRECTION.md, generated from
   prototypes/showdown/art.js by `node prototypes/showdown/export-art.mjs`.
-- Showdown is the supported duel. Boot Hill Poker is the separate Frontier Kit game in `experiments/boot-hill-poker/`. Current state, paths and the remaining
+- Showdown is the supported duel. Boot Hill Poker is the separate Frontier Kit game in `apps/boot-hill-poker/`. Current state, paths and the remaining
   human gate: docs/PROJECT-STATUS.md ("Current build"); Fable's
   decisions: the latest Fable comment on issue 143. Its engine is
   src/game/showdown/. Its rules are prototypes/showdown/RULEBOOK.md; the full
