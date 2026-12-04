@@ -106,7 +106,7 @@ export function mountCardFoil(face, frame) {
   foil.className = "card-foil";
   foil.width = WIDTH;
   foil.height = HEIGHT;
-  const context = foil.getContext("2d");
+  const context = foil.getContext?.("2d");
   if (!context) return;
   if (!restingPrint) {
     paintPrint(context, context.createImageData(WIDTH, HEIGHT), .45, .45, .37);

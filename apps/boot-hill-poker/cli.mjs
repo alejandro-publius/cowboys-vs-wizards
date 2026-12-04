@@ -11,7 +11,7 @@ import { renderScreen, toAnsi } from './render.js';
 
 const USAGE = `Boot Hill Poker: five-card draw on a haunted Western BBS
 
-Usage: node experiments/boot-hill-poker/cli.mjs [--seed N] [--first cowboy|wizard]
+Usage: node apps/boot-hill-poker/cli.mjs [--seed N] [--first cowboy|wizard]
        [--strategy standard|pat] [--no-color]
 
 You are the Cowboy; the Wizard is a deterministic local bot.

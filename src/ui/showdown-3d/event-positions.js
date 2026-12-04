@@ -14,8 +14,30 @@ export const LAST_CALL_TIMING = Object.freeze({
   bounces: Object.freeze([1050, 1230, 1400]),
 });
 
+export const BOOT_TRICK_TIMING = Object.freeze({
+  pop: 410,
+  catch: 920,
+  shake: 1040,
+  scratch: 1620,
+  grin: 2240,
+  release: 2720,
+  contact: 4060,
+  duration: 5180,
+});
+
+export const SCORPION_STING_TIMING = Object.freeze({
+  stomp: 535,
+  emerge: 770,
+  charge: 1510,
+  brace: 3020,
+  contact: 3700,
+  duration: 4930,
+});
+
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],
+  "boot-trick": [BOOT_TRICK_TIMING.duration, BOOT_TRICK_TIMING.contact],
+  "scorpion-sting": [SCORPION_STING_TIMING.duration, SCORPION_STING_TIMING.contact],
   gun: [720, 300],
   blade: [710, 350],
   breath: [940, 540],
@@ -74,7 +96,7 @@ function attackKind(id, to, standing) {
   return "blade";
 }
 
-export function attackAnimation(event, to, standing, turn, { match, spellStudy, lastCall } = {}) {
+export function attackAnimation(event, to, standing, turn, { match, spellStudy, lastCall, bootTrick, scorpionSting } = {}) {
   const exposed = !to.at && !event.covered;
   const type = typeOf(event.cardId);
   const round = Math.floor((turn - 1) / 2);
@@ -88,6 +110,9 @@ export function attackAnimation(event, to, standing, turn, { match, spellStudy, 
   if (exposed && (match || lastCall) && type === "cowboy-sheriff" && typeOf(event.target) === "wizard-wizard") {
     return { kind: "last-call" };
   }
+  const wizardFinisher = match && event.targetLeft === 0 && typeOf(event.target) === "wizard-wizard";
+  if (exposed && type === "cowboy-billy" && (bootTrick || wizardFinisher)) return { kind: "boot-trick" };
+  if (exposed && type === "cowboy-ranger" && (scorpionSting || wizardFinisher)) return { kind: "scorpion-sting" };
   return { kind: attackKind(event.cardId, to, standing) };
 }
 
@@ -111,7 +136,7 @@ export function orbChangesAtContact({targets, pre, hit}) {
 
 export function presentationBeats(trace, { match = false } = {}) {
   const beats = [];
-  for (const { before, after, events, spellStudy, lastCall } of trace) {
+  for (const { before, after, events, spellStudy, lastCall, bootTrick, scorpionSting } of trace) {
     const table = structuredClone(before);
     const fallen = new Map();
     const departures = [];
@@ -340,7 +365,9 @@ export function presentationBeats(trace, { match = false } = {}) {
           const to = e.target === "base" ? enemyBase : foe(e.target);
           primary = to.slot;
           const standing = table.sides[other].board.some(Boolean);
-          const { kind, spellStudy: study } = attackAnimation(e, to, standing, before.turn, { match, spellStudy, lastCall });
+          const { kind, spellStudy: study } = attackAnimation(e, to, standing, before.turn, {
+            match, spellStudy, lastCall, bootTrick, scorpionSting,
+          });
           const damage = to.at === "base" ? e.baseDamage : Math.max(0, (get(to)?.health ?? 0) - e.targetLeft);
           const shooter = get(from);
           const blocked = shooter && e.covered ? Math.max(0, attackOf(before, shooter) - damage) : 0;

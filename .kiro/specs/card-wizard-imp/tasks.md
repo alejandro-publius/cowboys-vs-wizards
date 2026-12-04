@@ -9,8 +9,8 @@ Already covered by existing tests (to re-run, not rewrite):
 
 ## Tasks
 
-- [ ] 1. Turn 1 (06). `createShowdown(seed, {first: "wizard"})`, hand set to `["wizard-imp-1"]`, Cowboy Sheriff on the board. Summon the Imp on turn 1. Assert no attack action. Run `node --test prototypes/showdown/rules.test.js`.
+- [x] 1. Turn 1 (06). `createShowdown(seed, {first: "wizard"})`, hand set to `["wizard-imp-1"]`, Cowboy Sheriff on the board. Summon the Imp on turn 1. Assert no attack action. Run `node --test prototypes/showdown/rules.test.js`.
 - [ ] 2. Overflow (07). Imp attacks a 1-orb Sheriff. Assert Cowboy Base 5 → 3 and the Imp survives.
 - [ ] 3. Falls to hit-back (08). Imp attacks a full Covered Wagon. Assert the Wagon on 1 and the Imp in the Wizard graveyard.
 - [ ] 4. Last Stand (10). Imp attacks a Dynamiter. Assert both are in their graveyards and one `laststand` event names the Imp as target with `left: 0`.
-- [ ] 5. Catalog and decks (01, 02, 03). Assert `TYPES["wizard-imp"]`, that the lane `CARD_SPECS` entry has `copies: 0, limit: 1`, that the `SHOWDOWN_SPECS` entry has neither, and the counts in 03. Run `node --test tests/game/card-specs.test.js prototypes/showdown/progress.test.js`.
+- [x] 5. Catalog and decks (01, 02, 03). Assert `TYPES["wizard-imp"]`, that the lane `CARD_SPECS` entry has `copies: 0, limit: 1`, that the `SHOWDOWN_SPECS` entry has neither, and the counts in 03. Run `node --test tests/game/card-specs.test.js prototypes/showdown/progress.test.js`.

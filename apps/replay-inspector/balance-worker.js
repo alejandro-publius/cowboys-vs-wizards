@@ -2,7 +2,7 @@ import * as original from "billy-baseline-bot";
 import * as proposed from "billy-candidate-bot";
 import {measurePairedCohort} from "../../packages/frontier-kit/index.js";
 import {play} from "../../src/review/billy-bot-duel.js";
-import {playPokerDuel, SEATS} from "../../experiments/boot-hill-poker/engine.js";
+import {playPokerDuel, SEATS} from "../boot-hill-poker/engine.js";
 import {DEALS, readSeed} from "./balance-range.js";
 
 const games = {

@@ -27,7 +27,7 @@ export function tableCamera(canvas, camera, changed, initialZoom = 1, initialFoc
       const turnToShot = shot.yaw - azimuth;
       yaw += Math.atan2(Math.sin(turnToShot), Math.cos(turnToShot)) * shot.mix;
       tilt = T.MathUtils.lerp(pitch, shot.tilt, shot.mix);
-      spread = T.MathUtils.lerp(boardSpread, Math.max(2.3, shot.span / (2 * aspect)), shot.mix);
+      spread = T.MathUtils.lerp(boardSpread, Math.max(shot.minSpread ?? 2.3, shot.span / (2 * aspect)), shot.mix);
       target.lerp(shot.focus, shot.mix);
     }
     Object.assign(camera, { left: -spread * aspect, right: spread * aspect, top: spread, bottom: -spread });

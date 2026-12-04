@@ -8,7 +8,7 @@ on:
       - 'packages/frontier-kit/**'
       - 'scripts/showdown-balance-contract.mjs'
       - 'src/game/frontier-kit/seeded-rng.js'
-      - 'experiments/boot-hill-poker/**'
+      - 'apps/boot-hill-poker/**'
       - 'tests/game/frontier-balance-gate.test.js'
 
 permissions:
@@ -26,30 +26,30 @@ jobs:
           node-version: 22
       - name: Record the two Poker policies and a missing-pair control
         run: |
-          node experiments/boot-hill-poker/balance-evidence.mjs standard > "$RUNNER_TEMP/poker.json"
-          node experiments/boot-hill-poker/balance-evidence.mjs pat > "$RUNNER_TEMP/stand-pat.json"
+          node apps/boot-hill-poker/balance-evidence.mjs standard > "$RUNNER_TEMP/poker.json"
+          node apps/boot-hill-poker/balance-evidence.mjs pat > "$RUNNER_TEMP/stand-pat.json"
           jq 'del(.holdout[-1])' "$RUNNER_TEMP/poker.json" > "$RUNNER_TEMP/missing.json"
       - id: standard
         uses: ./packages/frontier-kit
         with:
-          plan: experiments/boot-hill-poker/balance-plan.json
+          plan: apps/boot-hill-poker/balance-plan.json
           evidence: ${{ runner.temp }}/poker.json
       - name: Consume the documented revision from GitHub as another game would
         uses: alejandro-publius/cowboys-vs-wizards/packages/frontier-kit@27583b16aab4ab38805fab93b720d383eb4fb7d8
         with:
-          plan: experiments/boot-hill-poker/balance-plan.json
+          plan: apps/boot-hill-poker/balance-plan.json
           evidence: ${{ runner.temp }}/poker.json
       - id: stand-pat
         uses: ./packages/frontier-kit
         continue-on-error: true
         with:
-          plan: experiments/boot-hill-poker/balance-plan.json
+          plan: apps/boot-hill-poker/balance-plan.json
           evidence: ${{ runner.temp }}/stand-pat.json
       - id: missing
         uses: ./packages/frontier-kit
         continue-on-error: true
         with:
-          plan: experiments/boot-hill-poker/balance-plan.json
+          plan: apps/boot-hill-poker/balance-plan.json
           evidence: ${{ runner.temp }}/missing.json
       - name: Verify the Action differentiated an unbalanced policy from an incomplete input
         env:

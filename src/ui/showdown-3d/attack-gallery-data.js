@@ -1,5 +1,5 @@
 import { TYPES, typeOf } from "../../game/showdown/cards.js";
-import { opponent } from "../../game/showdown/rules.js";
+import { attackOutcome, opponent } from "../../game/showdown/rules.js";
 import { attackAnimation } from "./event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "./spell-studies.js";
 
@@ -32,6 +32,12 @@ export const ATTACK_MOVES = [
     description: "Billy fires both revolvers in quick succession.",
     target: "Wizard",
     effect: "Wizard loses 2 orbs and hits back for 2.",
+  },
+  {
+    id: "boot-trick", cardId: "cowboy-billy", mode: "boot-trick", label: "Boot Trick", tone: "warm",
+    description: "Billy catches his boot, shakes it, and sends its surprise across the board.",
+    target: "Wounded Wizard",
+    effect: `Billy's ${TYPES["cowboy-billy"].attack}-orb hit defeats the Wizard.`,
   },
   {
     id: "deadeye", cardId: "cowboy-deadeye", mode: "cast", label: "Deadeye", tone: "gold",
@@ -124,6 +130,12 @@ export const ATTACK_MOVES = [
     effect: "Skeleton loses 2 orbs and hits back for 1.",
   },
   {
+    id: "scorpion-sting", cardId: "cowboy-ranger", mode: "scorpion-sting", label: "Scorpion Sting", tone: "gold",
+    description: "Ranger stomps open a scorpion den. Its claws catch the Wizard's robes before the tail strikes.",
+    target: "Wounded Wizard",
+    effect: `Ranger's ${TYPES["cowboy-ranger"].attack}-orb hit defeats the Wizard.`,
+  },
+  {
     id: "wagon", cardId: "cowboy-covered-wagon", mode: "attack", label: "Wagon Ram", tone: "steel",
     description: "Covered Wagon rolls forward and rams Skeleton.",
     target: "Skeleton",
@@ -139,6 +151,8 @@ export const ATTACK_MOVES = [
 const movesByCast = new Map(ATTACK_MOVES.map(move => [`${move.cardId}/${move.mode}`, move]));
 const replayMode = {
   "last-call": "last-call",
+  "boot-trick": "boot-trick",
+  "scorpion-sting": "scorpion-sting",
   gun: "attack",
   blade: "attack",
   breath: "attack",
@@ -166,6 +180,9 @@ export function moveForAttackTarget(view, slot, target) {
   if (!attacker || (!defender && target !== "base")) return;
   const to = defender ? { slot: target } : { at: "base" };
   const event = { cardId: attacker.cardId, target: defender?.cardId ?? "base", covered: defender?.cover };
+  if (["cowboy-billy", "cowboy-ranger"].includes(typeOf(event.cardId)) && typeOf(event.target) === "wizard-wizard") {
+    event.targetLeft = attackOutcome(view, slot, target).targetLeft;
+  }
   const animation = attackAnimation(event, to, foes.some(Boolean), view.turn, { match: true });
   return moveForBattleBeat({ ...event, ...animation });
 }

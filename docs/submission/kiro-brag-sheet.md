@@ -1,14 +1,33 @@
 # How Kiro changed Cowboys vs. Wizards
 
-<a id="showdown-on-december-1"></a>
+> **Only here.** According to the supplied [independent December comparison](https://claude.ai/artifact/EzT4nwt4n6dHbMRRPEAAYd#sheet-sht_tcwdgmrbqx.0) of 108 tracked repositories, this is the only one with a subagent-completion hook. The comparison is independent of judging. The hook and agent counts below are at [`66eac18`](https://github.com/alejandro-publius/cowboys-vs-wizards/commit/66eac188a296e47b9e5eedf003a9daf9805dfd59).
+>
+> - **Hooks:** the 14 files in `.kiro/hooks/` define 36 enabled hooks, using 15 trigger names. [Hook files](../../.kiro/hooks/) · [Trigger receipts](../evidence/kiro-trigger-receipts.md)
+> - **Subagent-completion hook:** on November 29, Kiro CLI 3.7.1 ran the project's [SubagentStop hook](../../.kiro/hooks/reviewer-handoff.json) when a named reviewer finished. It blocked a review that had no receipt and, in a later run, accepted one with a matching receipt. [Stop receipt](../evidence/native-reviewer-handoff/correction/native-stop.json) · [Both runs and replay](../evidence/native-reviewer-handoff/README.md)
+> - **Agents:** 26 Kiro agent profiles. [Profiles](../../.kiro/agents/)
+> - **Powers:** sources for the [Balance Gate](../../.kiro/powers/balance-gate/POWER.md) and [Orb Duel Review](../../.kiro/powers/orb-duel-review/) Powers. Orb Duel Review ships its own [MCP server](../../.kiro/powers/orb-duel-review/server.mjs).
+>
+> **Spec checklist proof.** All 149 flagged rows have passing evidence. Kiro added 117 focused tests, cited 27 existing assertions and ran five trace checks. The combined suite passed 1,710 tests. [Checklist review and proof commit](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/340)
 
-## Showdown on December 2
+<a id="showdown-on-december-1"></a>
+<a id="showdown-on-december-2"></a>
+
+## Showdown on December 4
 
 At move 23, Billy fires at a two-orb Bone Wall. His current shot destroys it. With the one-point cut proposed by Kiro, the wall survives and the Wizards win that recorded duel. A solo designer can play both versions, inspect the first changed move, and decide whether the card should ship. Trail Billy still has 2 attack. [Replay the shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Play the Saloon review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review)
 
-The project register has **110 of 130 entries verified**. These are the team's tracked Kiro uses and checks. The latest two completions were a file-save hook witnessed in the native IDE (K-025) and the Hellfire ruling traced to a regression test (K-008). This summary uses the December 1 workbook, version 57, and repository revision [`e36c687`](https://github.com/alejandro-publius/cowboys-vs-wizards/commit/e36c6878a8589c6f73f99768501130d84bede8e5). [Register and outstanding evidence](../design/kiro-130-antigravity-handoff.md) · [IDE save and control](../evidence/kiro-native-ide-hook-130.md)
+The evidence-backed capability register reports **110 of 130 verified** across ten categories. Workbook version 57 records the same result. The two closures since the original version 53 baseline cover the Hellfire ruling and regression (K-008) and a file-save hook witnessed in the native IDE (K-025). [Run the register](../evidence/kiro-capability-register.md) · [Outstanding evidence and owners](../design/kiro-130-antigravity-handoff.md)
 
-On December 2, Kiro built an executable register covering all 130 entries in ten categories. It shows the evidence and owner needed for each remaining entry. Codex checked the totals against workbook version 57 and tested that a missing proof file cannot earn credit. [Run the capability scorecard](../evidence/kiro-capability-register.md)
+### Latest merged Kiro work
+
+| Evidence | Verified result |
+| --- | --- |
+| **Spec tasks** | The checklist records **470 of 559 complete**. Kiro resolved all 149 flagged rows with 117 focused tests, 27 existing assertions and five trace checks. Four native save-hook runs reviewed the 261 newly checked rows. The scorecard branch passed 1,710 tests. [Merge #340](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/340) · [Build log](../kiro-build-log.md#december-3--passing-evidence-for-the-spec-checklist) |
+| **Hooks and agents** | 37 enabled hook definitions in 15 CLI files use 15 trigger names. The release scorecard recognizes 14 of those configured names. The native run above separately witnessed SubagentStop. Nine of 26 agent profiles have verified scoped writes and a tracked invocation. [Hook configuration](../../.kiro/hooks/) · [Scorecard](../../scripts/scorecard.mjs) · [Agent profiles](../../.kiro/agents/) |
+| **Player entry and browser checks** | Kiro added the title’s **Try your own rule change** entry to Balance Lab and passed twelve desktop, phone, keyboard and pointer checks. It repaired the Modes dialog focus and Guard’s save timing, with the removed-cue control still failing as expected. [Title link #335](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/335) · [Browser checks #329](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/329) |
+| **Skeleton Crew layout** | Showdown and five-card Boot Hill Poker have separate application folders. The public replay and paired audit use the same Frontier Kit. Poker’s reproduction commands now point to its application folder. [Folder move and receipts #337](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/337) · [Two-game evidence](../evidence/frontier-kit-two-games.md) |
+
+The spec checklist and capability register measure separate work. New capability claims move into the register after the corresponding evidence is recorded.
 
 | What Kiro helped a developer do | What happened in Showdown |
 | --- | --- |

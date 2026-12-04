@@ -114,7 +114,7 @@ In Kiro IDE, open **Powers → Add Custom Power → Import power from a folder**
 From the root of this checkout, replay both Cowboy discard policies against the Wizard's standard policy. The baseline Cowboy always stands pat. This exercises the same gate as the Action.
 
 ```sh
-poker=experiments/boot-hill-poker
+poker=apps/boot-hill-poker
 pairs=$(mktemp)
 node "$poker/balance-evidence.mjs" standard > "$pairs"
 node packages/frontier-kit/balance-gate.mjs "$poker/balance-plan.json" "$pairs"  # exit 0
@@ -154,7 +154,7 @@ Showdown and Boot Hill Poker call the same `mulberry32` implementation. The pack
 | Consumer | Call site | Seed handling |
 | --- | --- | --- |
 | Showdown, including the illustrated and reference builds | `random(seed)` in `src/game/showdown/rules.js` | Coerce to uint32 using `seed >>> 0`. |
-| Boot Hill Poker, in the browser and terminal | `createRng(seed)` in `experiments/boot-hill-poker/engine.js` | Use Poker’s existing numeric and decimal seed parsing, or FNV-1a for other text. |
+| Boot Hill Poker, in the browser and terminal | `createRng(seed)` in `apps/boot-hill-poker/engine.js` | Use Poker’s existing numeric and decimal seed parsing, or FNV-1a for other text. |
 
 Each call creates an independent stream of numbers in [0, 1). The package entry for the paired audit stays at `index.js`. Each game owns its rules, shuffling order, rendering and input.
 

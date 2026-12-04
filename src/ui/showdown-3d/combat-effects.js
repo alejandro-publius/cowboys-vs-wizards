@@ -12,6 +12,8 @@ import { cowboySignatures } from "./cowboy-signatures.js";
 import { createLastCall } from "./last-call.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
 import { createWraithAttack } from "./wraith-attack.js";
+import { createBootTrick } from "./boot-trick.js";
+import { createScorpionSting } from "./scorpion-sting.js";
 
 const mounted = new Set(["cowboy-mounted-billy", "cowboy-outrider", "wizard-headless-horseman"]);
 const heavy = new Set(["cowboy-covered-wagon", "wizard-bone-wall", "cowboy-gatling-crew"]);
@@ -79,7 +81,9 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     active,
     spare,
     discardSpare,
-    castingWizard;
+    castingWizard,
+    bootTrick,
+    scorpionSting;
   const at = (mark, key, y = 1.0) => {
     const v = ground(mark);
     v.y = y;
@@ -598,6 +602,8 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     hellfire.clear();
     goldWard.clear();
     runeCannon.clear();
+    bootTrick?.clear();
+    scorpionSting?.clear();
     if (castingWizard) {
       const { staff, hand, mantle } = castingWizard;
       for (const part of [staff, hand, mantle]) part?.rotation.set(0, 0, 0);
@@ -657,6 +663,16 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
       const easeHit = smooth(t, 0.09, edge);
       const recover = 1 - smooth(t, edge + 0.07, step.duration / 1000);
       switch (kind) {
+        case "boot-trick":
+          bootTrick ??= createBootTrick(effect, { movePawn, dot, bar });
+          bootTrick.draw(actor, b, ms);
+          react(victim, age, step.hit.sides[target.side].board[target.slot]?.health === 0, dir, b);
+          break;
+        case "scorpion-sting":
+          scorpionSting ??= createScorpionSting(effect, { movePawn, dot, bar });
+          scorpionSting.draw(step, actor, victim, b, ms);
+          react(victim, age, step.hit.sides[target.side].board[target.slot]?.health === 0, dir, b);
+          break;
         case "last-call":
           lastCall.scenery(t);
           lastCall.draw(step, actor, victim, t);

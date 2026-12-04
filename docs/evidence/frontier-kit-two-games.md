@@ -25,12 +25,12 @@ Removing the last holdout pair produced exit 1 and identified the incomplete hol
 
 ### Reproduce
 
-From the verified revision, run the focused suites below. The archived Showdown comparison also needs the Git objects for `eedab9385931e093e156fdb7885c470eb2ec64eb`. In a partial clone, running the archive command first retrieves the required objects. Setting `GITHUB_ACTIONS=true` makes missing inputs fail the test.
+From the current checkout, run the focused suites below. The archived Showdown comparison also needs the Git objects for `eedab9385931e093e156fdb7885c470eb2ec64eb`. In a partial clone, running the archive command first retrieves the required objects. Setting `GITHUB_ACTIONS=true` makes missing inputs fail the test.
 
 ```sh
 git fetch --no-tags origin eedab9385931e093e156fdb7885c470eb2ec64eb
 git archive eedab9385931e093e156fdb7885c470eb2ec64eb -- src/game .kiro/specs/duel-card-pipeline/cards scripts/sync-card-specs.mjs prototypes/showdown/rules.js > /dev/null
-GITHUB_ACTIONS=true node --test tests/game/frontier-kit-seeded-rng.test.js tests/game/dec4-frontier-kit.test.js tests/game/frontier-balance-gate.test.js experiments/boot-hill-poker/engine.test.mjs
+GITHUB_ACTIONS=true node --test tests/game/frontier-kit-seeded-rng.test.js tests/game/dec4-frontier-kit.test.js tests/game/frontier-balance-gate.test.js apps/boot-hill-poker/engine.test.mjs
 ```
 
 The [package instructions](../../packages/frontier-kit/README.md#reproduce-the-poker-controls) reproduce the Poker verdicts. The evidence supports reuse of seeded deals and paired review across two games. A third-party game built from a template would be a separate claim.
