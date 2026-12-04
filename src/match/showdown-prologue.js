@@ -5,7 +5,7 @@ export const PROLOGUE_SEED = 2;
 
 export const saloonSiege = () => ({
   id: "prologue", kind: "prologue", name: "Boot Hill · The Saloon Siege", battlefield: "boot-hill",
-  lesson: "The Wizards are down to two Base orbs. Their last Rune Cannon is already charging.",
+  lesson: "The Wizards are down to two orbs. They tear open a Singularity and fire their last Rune Cannon.",
   options: {
     first: "cowboy", decks: DECKS, baseOrbs: {cowboy: 5, wizard: 2}, attackCharges: true,
     opening: {

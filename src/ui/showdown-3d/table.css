@@ -174,7 +174,7 @@
 /* The Ride or Fight? instruction is drawn over the sky, under the header. Two ids outrank the rule
    above, whose :is() list counts as (2,1,1). It overlays the board rather than pushing it down, so the
    hand, End turn and Continue to Boot Hill stay on the first screen of a phone. */
-#showdown.sd-diorama[data-contest-challenge] #sd-lesson {
+#showdown.sd-diorama:is([data-contest-challenge], [data-saloon-siege]:not(.table-resolved)) #sd-lesson {
   position: absolute;
   z-index: 3;
   top: 54px;

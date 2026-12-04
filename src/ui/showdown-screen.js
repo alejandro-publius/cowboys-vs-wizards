@@ -196,6 +196,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     const opener = document.activeElement; // the control that opened this duel, read before the deal
     [duel, players, seat] = [nextDuel, seats, seats === 1 ? side : "cowboy"];
     root.toggleAttribute("data-saloon-siege", duel.kind === "prologue");
+    if (duel.kind === "prologue") $("sd-lesson").setAttribute("aria-live", "polite");
+    else $("sd-lesson").removeAttribute("aria-live");
     $("sd-home").toggleAttribute("data-return-wanted", fromWanted);
     $("sd-home").toggleAttribute("data-return-book", fromBook);
     $("sd-home").toggleAttribute("data-return-title", fromTitle);
@@ -573,7 +575,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     if (duel.kind === "prologue" && playbackIdle) {
       const next = options[0]?.move;
       $("sd-lesson").textContent = next === "buffalo-stampede" ? "Select Gatling Crew. Buffalo Stampede breaks the Bone Wall and sweeps both flanks."
-        : next === "canteen-shootout" ? "Select Billy. Send the Saloon Posse after the last Skeleton to break the Wizard Base." : "Boot Hill is yours.";
+        : next === "canteen-shootout" ? "Select Billy. Canteen Shootout sends the Saloon Posse after the last Skeleton." : "Boot Hill is yours.";
     }
     const attackReady = new Set(options.filter(action => action.type === "attack").map(action => action.slot));
     const mine = options.length > 0;
