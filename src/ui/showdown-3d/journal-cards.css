@@ -195,3 +195,122 @@
   .table-card-painted .sd-card-art { forced-color-adjust: none; }
   #showdown.sd-diorama #sd-hand .sd-card:focus-visible { outline-color: Highlight; }
 }
+
+/* The Wraith's gold stays in the ink. Cool, pixel-sized reflections sit on the foil. */
+.character-book .book-hero .sd-card.table-card-painted:has(> .cosmos-print) { padding: 0; }
+:is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .table-card-painted .cosmos-print {
+  --foil-x: .68;
+  --foil-y: .37;
+  --foil-spot-x: calc(100% * var(--foil-x));
+  --foil-spot-y: calc(100% * var(--foil-y));
+  --foil-pixel: clamp(1px, .72cqw, 2.5px);
+  gap: 1.2cqw;
+  padding: 6.4% 7.5% 5.8%;
+  border-radius: clamp(3px, 3.3cqw, 12px);
+  background:
+    radial-gradient(ellipse at 76% 54%, #7845345e, transparent 40%),
+    radial-gradient(ellipse at 40% 43%, #3b255d, transparent 63%),
+    linear-gradient(150deg, #111826, #161025 47%, #0d0b13 84%);
+  box-shadow: inset 0 0 0 3px #9783b229, 0 7px 15px #0a061a80;
+  filter: none;
+}
+.cosmos-print.is-catching-light { --foil-glint: .83; }
+.cosmos-print::before,
+.cosmos-print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cosmos-print::before {
+  z-index: -1;
+  background:
+    conic-gradient(from 270deg at var(--foil-pixel) var(--foil-pixel), #c59bff7c 90deg, transparent 0) 5% 8% / 12% 10%,
+    conic-gradient(from 270deg at var(--foil-pixel) var(--foil-pixel), #9bdbf275 90deg, transparent 0) 17% 35% / 17% 7%,
+    conic-gradient(from 270deg at 1px 1px, #ffe1bdb3 90deg, transparent 0) 40% 13% / 7% 13%;
+  mask-image: linear-gradient(transparent 9%, #0006 23%, #000d 51%, #0005 68%, transparent 78%);
+}
+.cosmos-print::after {
+  z-index: 2;
+  padding: clamp(1px, .84cqw, 3px);
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 69% 59% at var(--foil-spot-x) var(--foil-spot-y), #fffef0ce, #e7ffe864 46%, transparent 85%),
+    conic-gradient(
+      from calc(20deg + 169deg * var(--foil-x) - 118deg * var(--foil-y)) at var(--foil-spot-x) var(--foil-spot-y),
+      #665378, #7bbddd 11%, #d9fff1 19%, #90ebc9 24%, #655070 37%,
+      #ab86d0 50%, #e6a6b7 59%, #fff1c5 65%, #c3a8ed 75%, #665378 94%
+    );
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.table-card-face.cosmos-print .sd-card-art[data-scroll-art] {
+  position: relative;
+  align-self: center;
+  width: auto;
+  height: min(100%, 85cqw);
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+.table-card-face.cosmos-print .sd-card-art::after {
+  inset: 0;
+  background: linear-gradient(
+    calc(70deg + 118deg * var(--foil-x) - 52deg * var(--foil-y)),
+    #66e9ff, #b193fa 23%, #ffa2f1 36%, #fff1ce 49%, #7af5b9 64%, #75ddec 82%, #b89bff
+  );
+  mask-image:
+    radial-gradient(ellipse 48% 43% at var(--foil-spot-x) var(--foil-spot-y), #000, #0008 46%, transparent 100%),
+    conic-gradient(from 270deg at var(--foil-pixel) var(--foil-pixel), #000 90deg, transparent 0),
+    conic-gradient(from 270deg at 1px 1px, #000 90deg, transparent 0),
+    linear-gradient(107deg, transparent 19%, #0002 33%, #0005 49%, #0001 64%, transparent 80%);
+  mask-size: auto, 3.8% 3%, 5.4% 4.7%, auto;
+  mask-position: center, top left, 15% 17%, center;
+  mask-composite: intersect, add, add;
+  mix-blend-mode: screen;
+  opacity: var(--foil-glint, .46);
+  transform: none;
+  animation: none;
+}
+:is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .cosmos-print .table-card-title {
+  padding: 0 0 1.5cqw;
+  border: 0;
+  border-bottom: 1px solid #ba9ac151;
+  background: none;
+  color: #fff1d7;
+  font-size: clamp(9px, 10.2cqw, 38px);
+  line-height: .94;
+  text-shadow: 0 1px #070610;
+}
+:is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .cosmos-print .table-card-copy {
+  gap: 1.4cqw;
+  font-size: clamp(8px, 9.3cqw, 25px);
+}
+:is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .table-card-face.cosmos-print .hand-rarity {
+  border-color: #ba9ac151;
+  color: #f9bd77;
+}
+.cosmos-print .scroll-ledger { border-color: #ba9ac151; padding-top: 1.8cqw; }
+.cosmos-print .scroll-ledger :is(.table-card-stats, [data-stat="health"]) { color: #fff1d7; }
+.cosmos-print .scroll-ledger .table-card-rule { color: #ead0ff; }
+.cosmos-print .scroll-reading { color: #f2dfdf; }
+.cosmos-print .scroll-imprint { color: #c9b7d1; }
+.cosmos-print .scroll-imprint [data-stat="tribute"] { color: #f9bd77; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.book-hero, #builder-inspect-card, #camp-claim) .cosmos-print {
+    transition: transform 170ms ease-out;
+  }
+  :is(.book-hero, #builder-inspect-card, #camp-claim) .cosmos-print.is-catching-light {
+    transform: perspective(760px) rotateX(calc((.5 - var(--foil-y)) * 22deg)) rotateY(calc((var(--foil-x) - .5) * 24deg));
+  }
+}
+@media (forced-colors: active) {
+  :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .table-card-painted .cosmos-print {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    transform: none;
+  }
+  .cosmos-print::before,
+  .cosmos-print::after,
+  .table-card-face.cosmos-print .sd-card-art::after { display: none; }
+}

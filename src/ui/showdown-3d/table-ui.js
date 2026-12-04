@@ -75,13 +75,38 @@ function statBadge(stat, text) {
   return badge;
 }
 
-export function paintedFace(type) {
+function bindCardFoil(frame, face) {
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  frame.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch" || !motion.matches) return;
+    const {left, top, width, height} = frame.getBoundingClientRect();
+    if (!width || !height) return;
+    const x = Math.max(0, Math.min(1, (event.clientX - left) / width));
+    const y = Math.max(0, Math.min(1, (event.clientY - top) / height));
+    face.style.setProperty("--foil-x", x.toFixed(3));
+    face.style.setProperty("--foil-y", y.toFixed(3));
+    face.classList.add("is-catching-light");
+  });
+  const reset = () => {
+    face.style.removeProperty("--foil-x");
+    face.style.removeProperty("--foil-y");
+    face.classList.remove("is-catching-light");
+  };
+  frame.addEventListener("pointerleave", reset);
+  frame.addEventListener("pointercancel", reset);
+}
+
+export function paintedFace(type, frameElement) {
   const card = TYPES[type];
   const face = el("span", "table-card-face");
   face.dataset.cardType = type;
   face.setAttribute("aria-hidden", "true");
   const title = el("span", "table-card-title", card.name);
   const illustration = cardArtwork(type);
+  if (type === "cowboy-captured-wraith" && illustration) {
+    face.classList.add("cosmos-print");
+    if (frameElement) bindCardFoil(frameElement, face);
+  }
   const notes = el("span", "table-card-copy");
   const rarity = el("span", "hand-rarity", RARITY[card.rarity][0]);
   const ledger = el("span", "scroll-ledger");
@@ -129,7 +154,7 @@ export function paintCardFaces(root, selector, evenFight = false) {
     } else {
       card.title = original.textContent.replace(/\s+/g, " ").trim();
     }
-    const painted = paintedFace(type);
+    const painted = paintedFace(type, card);
     card.append(original, painted);
     card.classList.add("table-card-painted", TYPES[type].rarity);
     card.classList.toggle("table-captured", type.startsWith("cowboy-captured-"));
