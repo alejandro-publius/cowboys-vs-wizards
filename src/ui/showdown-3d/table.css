@@ -174,7 +174,7 @@
 /* The Ride or Fight? instruction is drawn over the sky, under the header. Two ids outrank the rule
    above, whose :is() list counts as (2,1,1). It overlays the board rather than pushing it down, so the
    hand, End turn and Continue to Boot Hill stay on the first screen of a phone. */
-#showdown.sd-diorama[data-contest-challenge] #sd-lesson {
+#showdown.sd-diorama:is([data-contest-challenge], [data-saloon-siege]:not(.table-resolved)) #sd-lesson {
   position: absolute;
   z-index: 3;
   top: 54px;
@@ -723,6 +723,16 @@
   gap: clamp(3px, .8vw, 12px);
 }
 .sd-diorama #sd-result .bounty-reward-group .sd-card { width: clamp(72px, 23vw, 161px); }
+.sd-diorama #sd-result .siege-reward .sd-card { width: clamp(72px, 17vh, 146px); }
+@media (max-height: 480px) and (orientation: landscape) {
+  .sd-diorama[data-saloon-siege] #sd-result {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+  }
+  .sd-diorama[data-saloon-siege] #sd-result > .sd-row { margin: 0; }
+}
 .sd-diorama #sd-result .bounty-earned [data-build-capture] {
   min-height: 44px;
   width: 100%;

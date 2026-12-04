@@ -270,7 +270,7 @@ export function bindTableUI(root) {
 
   return {
     paint(view, selection) {
-      const ended = Boolean(view.result);
+      const ended = Boolean(view.result) && !root.hasAttribute("data-siege-playback");
       paintCardFaces(root, "#sd-hand [data-card], #sd-result [data-choose], #sd-result [data-face]", view.evenFight);
       const handCards = [...hand.querySelectorAll("[data-card]")];
       showHandRules(ended ? [] : handCards);
@@ -283,7 +283,7 @@ export function bindTableUI(root) {
       );
       const location = field.dataset.battlefield !== "boot-hill" ? status.textContent.split(" · ")[0] : "";
       turnVenue.textContent = location ? `${location} · ` : "";
-      turnNumber.textContent = `Turn ${view.turn}`;
+      turnNumber.textContent = root.hasAttribute("data-saloon-siege") ? "Saloon Siege" : `Turn ${view.turn}`;
       turn.hidden = ended;
       series.textContent = status.querySelector("[data-series]")?.textContent ?? "";
       series.hidden = !series.textContent;
