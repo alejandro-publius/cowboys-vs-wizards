@@ -5,13 +5,13 @@ const cream = 0xded0ad,
   iron = 0x5b5667,
   skin = 0xc98e6e,
   teal = 0x48968a;
-function person(b, x, y, z, s, scout = false, apron = false, armed = !scout && !apron) {
+function person(b, x, y, z, s, scout = false, apron = false, armed = !scout && !apron, twin = false) {
   const part = (kind, color, dx, dy, dz, w, h, d, rx = 0, rz = 0) =>
     b.piece(kind, color, x + dx * s, y + dy * s, z + dz * s, w * s, h * s, d * s, rx, 0, rz);
   for (const side of [-1, 1]) {
     part("box", 0x62505b, side * 0.118, 0.33, 0, 0.174, 0.49, 0.2, 0, side * 0.093);
     part("box", dark, side * 0.124, 0.113, 0.072, 0.214, 0.18, 0.33);
-    if (side === 1 && armed) continue;
+    if (armed && (side === 1 || twin)) continue;
     part(
       "round",
       cream,
@@ -51,6 +51,16 @@ function person(b, x, y, z, s, scout = false, apron = false, armed = !scout && !
       part("box", brown, 0.322, 1.15, 0.203, 0.105, 0.121, 0.083, 0, -0.32);
       b.anchor("muzzle", x + 0.337 * s, y + 1.467 * s, z + 0.16 * s);
     }, [x + 0.215 * s, y + 1.02 * s, z]);
+  }
+  if (twin) {
+    b.group("offhand-draw-arm", () => {
+      part("round", cream, -0.247, 0.898, 0.144, 0.157, 0.31, 0.156, -0.30, -0.12);
+      part("rock", skin, -0.274, 0.777, 0.282, 0.14, 0.155, 0.137);
+      part("box", iron, -0.280, 0.596, 0.287, 0.083, 0.33, 0.103, 0, -0.08);
+      part("box", brass, -0.279, 0.727, 0.300, 0.113, 0.11, 0.126);
+      part("box", brown, -0.269, 0.780, 0.236, 0.107, 0.126, 0.087, 0.13, -0.18);
+      b.anchor("offhand-muzzle", x - 0.293 * s, y + 0.431 * s, z + 0.288 * s);
+    }, [x - 0.221 * s, y + 1.018 * s, z + 0.14 * s]);
   }
   if (armed && !scout) {
     part("box", teal, -0.28, 1.16, -0.07, 0.43, 0.13, 0.08, -0.18, 0.20);
@@ -92,7 +102,7 @@ function wheel(b, x, y, z, size) {
 }
 export const ART = {
   "cowboy-billy"(b) {
-    person(b, 0, 0, 0, 1);
+    person(b, 0, 0, 0, 1, false, false, true, true);
   },
   "cowboy-mounted-billy"(b) {
     horse(b, false);

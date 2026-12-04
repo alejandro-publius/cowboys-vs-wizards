@@ -13,9 +13,17 @@ export const LAST_CALL_TIMING = Object.freeze({
   release: 880,
   bounces: Object.freeze([1050, 1230, 1400]),
 });
+export const TWIN_DRAW_TIMING = Object.freeze({
+  duration: 1670,
+  contact: 1190,
+  firstRelease: 660,
+  firstHit: 838,
+  secondRelease: 998,
+});
 
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],
+  "twin-draw": [TWIN_DRAW_TIMING.duration, TWIN_DRAW_TIMING.contact],
   gun: [720, 300],
   blade: [710, 350],
   breath: [940, 540],
@@ -88,6 +96,7 @@ export function attackAnimation(event, to, standing, turn, { match, spellStudy, 
   if (exposed && (match || lastCall) && type === "cowboy-sheriff" && typeOf(event.target) === "wizard-wizard") {
     return { kind: "last-call" };
   }
+  if (exposed && type === "cowboy-billy") return {kind: "twin-draw"};
   return { kind: attackKind(event.cardId, to, standing) };
 }
 

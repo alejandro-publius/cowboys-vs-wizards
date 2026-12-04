@@ -1,8 +1,12 @@
 # Showdown combat audio
 
-The stereo cues come from the project's Last Call and Rune Cannon audio review
+The Last Call and Rune Cannon cues come from the project's stereo audio review
 exports. Each cue begins at the first animation beat, 550 ms after the start of
 the review video. The cut ends with that beat, before the opponent's reply.
+
+`twin-draw.mp3` is original synthesized stereo audio. It uses two panned
+arcade transients at Billy's release times and a separate impact accent at each
+visual contact. Its timing matches `TWIN_DRAW_TIMING` in the presentation code.
 
 | Cue | Source export | Time range |
 | --- | --- | --- |

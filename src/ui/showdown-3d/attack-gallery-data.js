@@ -139,6 +139,7 @@ export const ATTACK_MOVES = [
 const movesByCast = new Map(ATTACK_MOVES.map(move => [`${move.cardId}/${move.mode}`, move]));
 const replayMode = {
   "last-call": "last-call",
+  "twin-draw": "attack",
   gun: "attack",
   blade: "attack",
   breath: "attack",

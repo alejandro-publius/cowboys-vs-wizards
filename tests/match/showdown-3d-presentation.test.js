@@ -8,7 +8,7 @@ import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { LAST_CALL_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { LAST_CALL_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
@@ -37,6 +37,23 @@ test("Last Call has one Sheriff hit followed by the Wizard's Rune Cannon counter
   assert.deepEqual(orbChangesAtContact(shot), [{mark: {side: "wizard", slot: 0}, delta: -1}]);
   assert.deepEqual(orbChangesAtContact(counter), [{mark: {side: "cowboy", slot: 0}, delta: -2}]);
   assert.equal(presentationBeats(attackExample("cowboy-sheriff", "attack").trace)[0].kind, "gun");
+});
+
+test("Twin Draw presents both shots as one Billy hit and preserves the Wizard's counter", () => {
+  const example = attackExample("cowboy-billy", "attack");
+  const [shot, counter] = presentationBeats(example.trace);
+  assert.equal(shot.kind, "twin-draw");
+  assert.equal(shot.contact, TWIN_DRAW_TIMING.contact);
+  assert.deepEqual(orbChangesAtContact(shot), [{mark: {side: "wizard", slot: 0}, delta: -2}]);
+  assert.equal(counter.counter, true);
+  assert.deepEqual(orbChangesAtContact(counter), [{mark: {side: "cowboy", slot: 0}, delta: -2}]);
+  assert.equal(moveForAttackTarget(example.before, 0, 0)?.id, "twin-draw");
+  const state = fixture([actor("cowboy-billy")], [actor("wizard-wizard")]);
+  state.sides.wizard.board[0].cover = true;
+  const action = legalActions(state).find(move => move.type === "attack" && move.target === 0);
+  const {state: end, events} = applyAction(state, action);
+  const [covered] = presentationBeats([{before: viewFor(state, "cowboy"), after: viewFor(end, "cowboy"), events}]);
+  assert.equal(covered.kind, "gun");
 });
 
 test("spell studies retain the Wizard's actual hit and the Sheriff's counter", () => {

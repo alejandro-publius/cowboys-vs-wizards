@@ -10,6 +10,7 @@ import { createGoldWard } from "./gold-ward.js";
 import { createRuneCannon, RUNE_CANNON_FLIGHT } from "./rune-cannon.js";
 import { cowboySignatures } from "./cowboy-signatures.js";
 import { createLastCall } from "./last-call.js";
+import { drawTwinDraw } from "./twin-draw.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
 import { createWraithAttack } from "./wraith-attack.js";
 
@@ -661,6 +662,9 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           lastCall.scenery(t);
           lastCall.draw(step, actor, victim, t);
           if (step.hit.sides[target.side].board[target.slot]?.health === 0) react(victim, age, true, dir, b);
+          break;
+        case "twin-draw":
+          drawTwinDraw(step, actor, victim, ms, {at, movePawn, tracer, gunFlash, dot, impactSparks, flecks});
           break;
         case "spell-study":
           spellStudies.draw(step, actor, victim, t);
