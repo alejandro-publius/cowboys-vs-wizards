@@ -24,6 +24,7 @@ export async function checkBookEntry(evaluate, id) {
     const art = portrait.querySelector(".sd-card-art");
     const thumb = getComputedStyle(art);
     const print = face.closest(".table-card-face");
+    const foil = print.querySelector(".card-foil");
     const actualSprite = getComputedStyle(face, "::before");
     const digest = async style => {
       const data = style.backgroundImage.match(/^url\\("data:image[/]webp;base64,([^"]+)"\\)$/);
@@ -39,7 +40,13 @@ export async function checkBookEntry(evaluate, id) {
       spread: [...book.querySelectorAll(".book-portrait")].map(button => button.dataset.id),
       name: book.querySelector("h3").textContent,
       hash: await digest(sprite), cell: sprite.backgroundPosition,
-      kind: face.dataset.scrollArt, paperHash: await digest(getComputedStyle(print)),
+      kind: face.dataset.scrollArt, paperHash: foil ? null : await digest(getComputedStyle(print)),
+      prismaticPrint: foil && {
+        visible: foil.checkVisibility() && foil.getBoundingClientRect().width > 0,
+        painted: foil.getContext("2d").getImageData(1, foil.height / 2, 1, 1).data[3] > 0,
+        passesInput: getComputedStyle(foil).pointerEvents === "none",
+        replacesScrollShine: finish.display === "none"
+      },
       drawnWidth: parseFloat(actualSprite.width), drawnHeight: parseFloat(actualSprite.height), windowWidth: face.getBoundingClientRect().width,
       samePainting: sprite.backgroundImage === thumb.backgroundImage && sprite.backgroundPosition === thumb.backgroundPosition,
       foil: finish.animationName, motion: matchMedia("(prefers-reduced-motion: no-preference)").matches,
@@ -56,7 +63,6 @@ export async function checkBookEntry(evaluate, id) {
   assert.equal(entry.side, card.side, id);
   assert.equal(entry.portrait, id, "the selected portrait is on the current spread");
   assert.equal(entry.name, card.name);
-  assert.equal(entry.foil, entry.motion ? "card-foil-pass" : "none", `${id} respects the motion preference`);
   assert.equal(entry.interceptsInput, false);
   assert.ok(entry.painted && entry.fits, `${id} shows its painting and fits the spread`);
   const tile = printRows.flat().indexOf(id);
@@ -64,7 +70,14 @@ export async function checkBookEntry(evaluate, id) {
   assert.equal(entry.cell, `${(tile % 6) * 20}% ${Math.floor(tile / 6) * 20}%`, `${id} shows its own painting`);
   assert.equal(entry.printed, card.name);
   assert.equal(entry.kind, card.kind);
-  assert.equal(entry.paperHash, await paperHash, `${id} uses the parchment scroll`);
+  if (id === "cowboy-captured-wraith") {
+    assert.deepEqual(entry.prismaticPrint, {
+      visible: true, painted: true, passesInput: true, replacesScrollShine: true
+    }, "Captured Wraith shows its prismatic print over the shared portrait");
+  } else {
+    assert.equal(entry.paperHash, await paperHash, `${id} uses the parchment scroll`);
+    assert.equal(entry.foil, entry.motion ? "card-foil-pass" : "none", `${id} respects the motion preference`);
+  }
   assert.ok(entry.samePainting, `${id} index and scroll show the same illustration`);
   assert.ok(entry.drawnWidth >= Math.min(38, entry.windowWidth / 4) && Math.abs(entry.drawnWidth - entry.drawnHeight) < 1, `${id} retains its drawn proportions`);
   if (card.kind === "troop") {
@@ -102,11 +115,14 @@ async function checkPracticeFace({click, evaluate, wait}, id) {
       visible: drawn(art) && parseFloat(getComputedStyle(art, "::before").width) >= 20 && sprite.backgroundImage !== "none",
       fits: notes.scrollWidth <= notes.clientWidth + 2,
       position: sprite.backgroundPosition, kind: art.dataset.scrollArt,
+      samePrint: !!face.querySelector(".card-foil") ===
+        !!document.querySelector(".book-hero .table-card-face .card-foil"),
       samePainting: [index, book].every(view => view.backgroundImage === sprite.backgroundImage && view.backgroundPosition === sprite.backgroundPosition)
     };
   })()`);
   assert.equal(hand.printed, printed, `${id} keeps the book title, badges and stats in the hand`);
   assert.ok(hand.visible, `${id} has visible artwork in the hand`);
+  assert.ok(hand.samePrint, `${id} keeps the same print finish in hand`);
   assert.ok(hand.fits, `${id} keeps its printed notes within the paper`);
   const tile = printRows.flat().indexOf(id);
   assert.ok(hand.samePainting, `${id} uses its indexed illustration in hand and book`);
