@@ -8,12 +8,13 @@ import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { BOOT_TRICK_TIMING, BUFFALO_STAMPEDE_TIMING, CANTEEN_SHOOTOUT_TIMING, LAST_CALL_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { BOOT_TRICK_TIMING, BUFFALO_STAMPEDE_TIMING, CANTEEN_SHOOTOUT_TIMING, DRY_BONES_TIMING, LAST_CALL_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
 import { makeBoardCardModel } from "../../src/ui/showdown-3d/card-models.js";
 import { createCanteenSaloon } from "../../src/ui/showdown-3d/canteen-saloon.js";
+import { createDryBones } from "../../src/ui/showdown-3d/dry-bones.js";
 import { zone } from "../../src/ui/showdown-3d/layout.js";
 
 function fixture(cowboy, wizard, side = "cowboy") {
@@ -295,6 +296,48 @@ test("Buffalo Stampede presents Gatling Crew's legal Sweep in one contact with M
   duel.sides.cowboy.board[1] = null;
   assert.equal(present(duel, action, { match: true })[0].kind, "gun");
   assert.equal(moveForAttackTarget(viewFor(duel, duel.active), 2, 1)?.id, "gatling");
+});
+
+test("Dry Bones shows the Wizard's finishing hit in one contact and preserves the opening Rune Cannon", () => {
+  const { attack } = TYPES["wizard-wizard"];
+  const example = attackExample("wizard-wizard", "dry-bones");
+  const duel = fixture([actor("cowboy-sheriff", attack)], [actor("wizard-wizard", 4)], "wizard");
+  const action = { type: "attack", slot: 0, target: 0 };
+  for (const beats of [presentationBeats(example.trace), present(duel, action, { match: true })]) {
+    assert.deepEqual(beats.map(beat => beat.kind), ["dry-bones", "burial"]);
+    const [strike] = beats;
+    assert.equal(strike.contact, DRY_BONES_TIMING.contact);
+    assert.deepEqual(orbChangesAtContact(strike), [{ mark: { side: "cowboy", slot: 0 }, delta: -attack }]);
+    assert.equal(strike.hit.sides.cowboy.board[0].health, 0);
+  }
+  assert.equal(moveForAttackTarget(viewFor(duel, "wizard"), 0, 0)?.id, "dry-bones");
+  duel.first = "cowboy";
+  duel.turn = 2;
+  assert.equal(present(duel, action, { match: true })[0].kind, "blade");
+  assert.equal(moveForAttackTarget(viewFor(duel, "wizard"), 0, 0)?.id, "rune-cannon");
+});
+
+test("Dry Bones reveals its skeleton, scatters the skull, and restores the Sheriff's original mesh", () => {
+  const parent = new Group();
+  const wizard = makeBoardCardModel("wizard-wizard");
+  const sheriff = makeBoardCardModel("cowboy-sheriff");
+  const head = sheriff.model.getObjectByName("hat").children.find(node => node.isMesh);
+  const paint = head.material;
+  const motion = createDryBones(parent, { movePawn() {}, poseCannonWizard() {}, bar() {}, dot() {} });
+  const ground = new Vector3(-5.13, 0, -3.35);
+  motion.draw(wizard, sheriff, ground, DRY_BONES_TIMING.contact);
+  const bones = parent.getObjectByName("dry-bones-remains");
+  const skull = bones.getObjectByName("skull");
+  assert.ok(bones.visible && skull.visible);
+  assert.equal(sheriff.model.visible, false);
+  assert.notEqual(head.material, paint);
+  const upright = skull.position.y;
+  motion.draw(wizard, sheriff, ground, DRY_BONES_TIMING.crumble + 695);
+  assert.ok(skull.position.y < upright / 2);
+  motion.clear();
+  assert.equal(sheriff.model.visible, true);
+  assert.equal(head.material, paint);
+  assert.equal(bones.parent.visible, false);
 });
 
 test("Ranger, Dragon counter, and a cancelled Dragon attack use their own contact snapshots", () => {

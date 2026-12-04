@@ -15,6 +15,7 @@ import { createWraithAttack } from "./wraith-attack.js";
 import { createBootTrick } from "./boot-trick.js";
 import { createCanteenShootout } from "./canteen-shootout.js";
 import { createBuffaloStampede } from "./buffalo-stampede.js";
+import { createDryBones } from "./dry-bones.js";
 
 const mounted = new Set(["cowboy-mounted-billy", "cowboy-outrider", "wizard-headless-horseman"]);
 const heavy = new Set(["cowboy-covered-wagon", "wizard-bone-wall", "cowboy-gatling-crew"]);
@@ -85,7 +86,8 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     castingWizard,
     bootTrick,
     canteenShootout,
-    buffaloStampede;
+    buffaloStampede,
+    dryBones;
   const at = (mark, key, y = 1.0) => {
     const v = ground(mark);
     v.y = y;
@@ -607,6 +609,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     bootTrick?.clear();
     canteenShootout?.clear();
     buffaloStampede?.clear();
+    dryBones?.clear();
     if (castingWizard) {
       const { staff, hand, mantle } = castingWizard;
       for (const part of [staff, hand, mantle]) part?.rotation.set(0, 0, 0);
@@ -684,6 +687,10 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
             const after = step.hit.sides[mark.side].board[mark.slot].health;
             if (after < before) react(pawnAt(mark), age, after === 0, dir, at(mark, "hit", 1.06));
           }
+          break;
+        case "dry-bones":
+          dryBones ??= createDryBones(effect, { movePawn, poseCannonWizard, bar, dot });
+          dryBones.draw(actor, victim, ending, ms);
           break;
         case "last-call":
           lastCall.scenery(t);

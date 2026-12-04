@@ -1,6 +1,6 @@
 import { ATTACK_MOVES } from "./attack-gallery-data.js";
 
-const drawnSprites = new Set(["boot-trick", "canteen-shootout", "buffalo-stampede"]);
+const drawnSprites = new Set(["boot-trick", "canteen-shootout", "buffalo-stampede", "dry-bones"]);
 const journalCells = [...ATTACK_MOVES.filter(move => !drawnSprites.has(move.id)).map(move => move.id), "cowboy-hat", "wizard-hat"];
 
 export function attackSprite(id) {

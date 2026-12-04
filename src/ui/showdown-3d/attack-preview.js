@@ -18,7 +18,7 @@ export function attackPreviews(id) {
     return [["sheriffs", "Against three Sheriffs"], ["graveyard", "Against Skeleton and Dragon"], ["targeted", "Watch one target"]];
   }
   if (id === "wizard-wizard") {
-    return [["attack", "Rune Cannon"], ...Object.entries(SPELL_STUDIES).map(([mode, study]) => [mode, study.label])];
+    return [["attack", "Rune Cannon"], ["dry-bones", "Dry Bones"], ...Object.entries(SPELL_STUDIES).map(([mode, study]) => [mode, study.label])];
   }
   if (id === "cowboy-sheriff") return [["attack", "Watch attack"], ["last-call", "Last Call"]];
   if (id === "cowboy-billy") return [["attack", "Twin Draw"], ["boot-trick", "Boot Trick"], ["canteen-shootout", "Canteen Shootout"]];
@@ -61,9 +61,10 @@ export function attackExample(id, mode) {
   const lastCall = id === "cowboy-sheriff" && mode === "last-call";
   const bootTrick = id === "cowboy-billy" && mode === "boot-trick";
   const canteenShootout = id === "cowboy-billy" && mode === "canteen-shootout";
+  const dryBones = id === "wizard-wizard" && mode === "dry-bones";
   const wizardDuel = ["cowboy-billy", "cowboy-gatling-crew"].includes(id) || lastCall || mode === "guard" && side === "cowboy";
   const opponentId = canteenShootout ? "wizard-skeleton" : wizardDuel ? "wizard-wizard" : defender;
-  const other = [{ type: opponentId, ...(bootTrick || canteenShootout ? { health: card.attack } : {}) }];
+  const other = [{ type: opponentId, ...(bootTrick || canteenShootout || dryBones ? { health: card.attack } : {}) }];
   if (mode === "guard") other.push({ type: side === "cowboy" ? "wizard-headless-horseman" : "cowboy-billy" });
   if (mode === "attack" && card.keys.includes("sweep"))
     other.push(
@@ -89,6 +90,7 @@ export function attackExample(id, mode) {
   if (lastCall) step.lastCall = true;
   if (bootTrick) step.bootTrick = true;
   if (canteenShootout) step.canteenShootout = true;
+  if (dryBones) step.dryBones = true;
   return { before, end, trace: [step], summary };
 }
 

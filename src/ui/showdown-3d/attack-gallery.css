@@ -323,6 +323,20 @@
 }
 
 .ag-sprite.ag-boot-trick { background: none; position: relative; }
+.ag-sprite.ag-dry-bones { background: none; position: relative; }
+.ag-dry-bones::before, .ag-dry-bones::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+}
+.ag-dry-bones::before {
+  background: linear-gradient(154deg, #ffebbf, #d7b387 69%, #9f7c71);
+  clip-path: polygon(22% 11%, 40% 4%, 61% 4%, 79% 12%, 91% 30%, 91% 54%, 79% 65%, 71% 70%, 71% 91%, 29% 91%, 29% 70%, 21% 65%, 9% 54%, 9% 30%);
+}
+.ag-dry-bones::after {
+  background: linear-gradient(#493049, #573c52);
+  clip-path: polygon(20% 35%, 40% 35%, 40% 53%, 22% 56%, 20% 35%, 60% 35%, 80% 35%, 78% 56%, 60% 53%, 60% 35%, 48% 61%, 52% 61%, 57% 70%, 43% 70%, 48% 61%, 34% 79%, 66% 79%, 66% 84%, 34% 84%);
+}
 .ag-sprite.ag-buffalo-stampede { background: none; position: relative; }
 .ag-buffalo-stampede::before, .ag-buffalo-stampede::after {
   content: "";

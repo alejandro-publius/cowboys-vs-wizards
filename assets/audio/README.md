@@ -35,3 +35,6 @@ breaking wood, shot and impact sounds timed to the posse's entrance.
 
 Buffalo Stampede uses an original synthesized rope whir, hoofbeats, herd
 rumble and impact timed to the rider's turn and Sweep contact.
+
+Dry Bones uses original synthesized wind, drying grit, a hollow impact and
+the clatter of the bones falling onto the board.

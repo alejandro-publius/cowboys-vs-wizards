@@ -11,6 +11,7 @@ import { runeCannonShot } from "./rune-cannon.js";
 import { bootTrickShot } from "./boot-trick.js";
 import { canteenShootoutShot } from "./canteen-shootout.js";
 import { buffaloStampedeShot } from "./buffalo-stampede.js";
+import { dryBonesShot } from "./dry-bones.js";
 import { moveForBattleBeat } from "./attack-gallery-data.js";
 import { attackSprite } from "./attack-gallery.js";
 import { createCombatAudio } from "./combat-audio.js";
@@ -20,6 +21,7 @@ import runeCannonAudio from "../../../assets/audio/rune-cannon.mp3";
 import bootTrickAudio from "../../../assets/audio/boot-trick.mp3";
 import canteenShootoutAudio from "../../../assets/audio/canteen-shootout.mp3";
 import buffaloStampedeAudio from "../../../assets/audio/buffalo-stampede.mp3";
+import dryBonesAudio from "../../../assets/audio/dry-bones.mp3";
 import { locationBadge, locationTag, createLocationMist, tintLocation } from "./location-effects.js";
 import { makeBases } from "./bases.js";
 import { makeBoardCardModel, makeCardModel } from "./card-models.js";
@@ -49,6 +51,7 @@ const combatAudio = createCombatAudio({
   "boot-trick": bootTrickAudio,
   "canteen-shootout": canteenShootoutAudio,
   "buffalo-stampede": buffaloStampedeAudio,
+  "dry-bones": dryBonesAudio,
 });
 
 function soundToggle() {
@@ -740,20 +743,22 @@ function build(host, canvas, screen, closeup = false) {
       const bootTrick = beat.kind === "boot-trick";
       const canteenShootout = beat.kind === "canteen-shootout";
       const buffaloStampede = beat.kind === "buffalo-stampede";
+      const dryBones = beat.kind === "dry-bones";
       const shot = bootTrick ? bootTrickShot(beat, local, closeup)
         : canteenShootout ? canteenShootoutShot(beat, local, closeup)
         : buffaloStampede ? buffaloStampedeShot(beat, local, closeup)
+        : dryBones ? dryBonesShot(beat, local, closeup)
         : cannon && !lastCall ? runeCannonShot(beat, local, closeup) : null;
       stageAttackCamera(shot);
       const cowboyGun = beat.kind === "gun" && ["cowboy-billy", "cowboy-dynamiter", "cowboy-gatling-crew"].includes(typeOf(beat.cardId ?? ""));
       const cowboySignature = cowboyGun || ["last-call", "deadeye", "sweep"].includes(beat.kind);
-      const shade = cannon ? 0.85 : bootTrick ? 0.52 : canteenShootout ? 0.71 : buffaloStampede || cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : lantern ? 0.33 : 0;
+      const shade = cannon ? 0.85 : bootTrick ? 0.52 : canteenShootout ? 0.71 : dryBones ? 0.68 : buffaloStampede || cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : lantern ? 0.33 : 0;
       if (shade || host.style.getPropertyValue("--spell-darkness")) {
-        const shadeIn = bootTrick ? 970 : canteenShootout ? 560 : buffaloStampede ? 1020 : beat.contact * 0.60;
+        const shadeIn = bootTrick ? 970 : canteenShootout ? 560 : buffaloStampede ? 1020 : dryBones ? 890 : beat.contact * 0.60;
         const darkness = shade
           ? shade * T.MathUtils.smoothstep(local, 120, shadeIn) * (1 - T.MathUtils.smoothstep(local, beat.contact + 45, beat.duration))
           : 0;
-        spellDarkness(darkness, cannon || beat.kind === "last-call");
+        spellDarkness(darkness, cannon || dryBones || beat.kind === "last-call");
       }
       dressing.frame(beat, local);
       bases.cowboy.swing(

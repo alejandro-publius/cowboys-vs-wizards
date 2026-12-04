@@ -42,11 +42,21 @@ export const BUFFALO_STAMPEDE_TIMING = Object.freeze({
   duration: 4520,
 });
 
+export const DRY_BONES_TIMING = Object.freeze({
+  gather: 620,
+  send: 1120,
+  drain: 1570,
+  contact: 2820,
+  crumble: 3220,
+  duration: 4430,
+});
+
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],
   "boot-trick": [BOOT_TRICK_TIMING.duration, BOOT_TRICK_TIMING.contact],
   "canteen-shootout": [CANTEEN_SHOOTOUT_TIMING.duration, CANTEEN_SHOOTOUT_TIMING.contact],
   "buffalo-stampede": [BUFFALO_STAMPEDE_TIMING.duration, BUFFALO_STAMPEDE_TIMING.contact],
+  "dry-bones": [DRY_BONES_TIMING.duration, DRY_BONES_TIMING.contact],
   gun: [720, 300],
   blade: [710, 350],
   breath: [940, 540],
@@ -105,10 +115,12 @@ function attackKind(id, to, standing) {
   return "blade";
 }
 
-export function attackAnimation(event, to, standing, turn, { match, spellStudy, lastCall, bootTrick, canteenShootout } = {}) {
+export function attackAnimation(event, to, standing, turn, { match, spellStudy, lastCall, bootTrick, canteenShootout, dryBones } = {}) {
   const exposed = !to.at && !event.covered;
   const type = typeOf(event.cardId);
   const round = Math.floor((turn - 1) / 2);
+  const driesSheriff = match && round > 0 && event.targetLeft === 0 && typeOf(event.target) === "cowboy-sheriff";
+  if (exposed && type === "wizard-wizard" && (dryBones || driesSheriff)) return { kind: "dry-bones" };
   // The opening uses Rune Cannon. Later casts depend on public turn and target slot.
   const cast = spellStudy ?? (match && exposed && round > 0
     ? wizardCasts[(round - 1 + to.slot * 7) % wizardCasts.length]
@@ -154,7 +166,7 @@ export function stampedeRiderSlot(view, attack, sweep) {
 
 export function presentationBeats(trace, { match = false } = {}) {
   const beats = [];
-  for (const { before, after, events, spellStudy, lastCall, bootTrick, canteenShootout, buffaloStampede } of trace) {
+  for (const { before, after, events, spellStudy, lastCall, bootTrick, canteenShootout, buffaloStampede, dryBones } of trace) {
     const table = structuredClone(before);
     const fallen = new Map();
     const departures = [];
@@ -394,7 +406,7 @@ export function presentationBeats(trace, { match = false } = {}) {
           }
           const standing = table.sides[other].board.some(Boolean);
           const { kind, spellStudy: study } = attackAnimation(e, to, standing, before.turn, {
-            match, spellStudy, lastCall, bootTrick, canteenShootout,
+            match, spellStudy, lastCall, bootTrick, canteenShootout, dryBones,
           });
           const damage = to.at === "base" ? e.baseDamage : Math.max(0, (get(to)?.health ?? 0) - e.targetLeft);
           const shooter = get(from);

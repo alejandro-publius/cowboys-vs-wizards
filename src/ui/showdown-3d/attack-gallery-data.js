@@ -99,6 +99,12 @@ export const ATTACK_MOVES = [
     description: "A bolt passes through three rune gates.",
   },
   {
+    id: "dry-bones", cardId: "wizard-wizard", mode: "dry-bones", label: "Dry Bones", tone: "violet",
+    description: "The Wizard draws a dry wind through Sheriff until his bones fall to the board.",
+    target: "Wounded Sheriff",
+    effect: `The Wizard's ${TYPES["wizard-wizard"].attack}-orb strike defeats Sheriff.`,
+  },
+  {
     id: "hellfire", cardId: "wizard-hellfire", mode: "cast", label: "Hellfire", tone: "warm",
     description: "Pillars of fire erupt under the enemy line.",
     target: "All enemy troops",
@@ -160,6 +166,7 @@ const replayMode = {
   "boot-trick": "boot-trick",
   "canteen-shootout": "canteen-shootout",
   "buffalo-stampede": "buffalo-stampede",
+  "dry-bones": "dry-bones",
   gun: "attack",
   blade: "attack",
   breath: "attack",
@@ -191,7 +198,9 @@ export function moveForAttackTarget(view, slot, target) {
   }
   const to = defender ? { slot: target } : { at: "base" };
   const event = { cardId: attacker.cardId, target: defender?.cardId ?? "base", covered: defender?.cover };
-  if (typeOf(event.cardId) === "cowboy-billy" && ["wizard-wizard", "wizard-skeleton"].includes(typeOf(event.target))) {
+  const attackerType = typeOf(event.cardId), defenderType = typeOf(event.target);
+  if ((attackerType === "cowboy-billy" && ["wizard-wizard", "wizard-skeleton"].includes(defenderType)) ||
+      (attackerType === "wizard-wizard" && defenderType === "cowboy-sheriff")) {
     event.targetLeft = attackOutcome(view, slot, target).targetLeft;
   }
   const animation = attackAnimation(event, to, foes.some(Boolean), view.turn, { match: true });
