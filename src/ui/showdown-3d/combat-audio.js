@@ -2,6 +2,7 @@ import { typeOf } from "../../game/showdown/cards.js";
 
 function clipFor(beat) {
   if (beat.kind === "last-call") return "last-call";
+  if (beat.kind === "boot-trick") return "boot-trick";
   if (beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard") return "rune-cannon";
   return null;
 }

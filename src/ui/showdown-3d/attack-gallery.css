@@ -322,6 +322,19 @@
   image-rendering: pixelated;
 }
 
+.ag-sprite.ag-boot-trick { background: none; position: relative; }
+.ag-boot-trick::before, .ag-boot-trick::after { content: ""; position: absolute; }
+.ag-boot-trick::before {
+  inset: 15% 24% 10% 12%;
+  background: linear-gradient(150deg, #ffd79d, #b36840 42%, #63313e 77%, #301f30);
+  clip-path: polygon(5% 0, 51% 0, 53% 52%, 64% 65%, 88% 68%, 100% 76%, 100% 91%, 89% 100%, 6% 100%, 0 88%, 8% 63%);
+}
+.ag-boot-trick::after {
+  inset: 8% 6% 24% 44%;
+  background: linear-gradient(165deg, #f7ef9c 12%, #a3bb62 38%, #5f8b58 64%, #e2ab66);
+  clip-path: polygon(0 78%, 10% 62%, 55% 56%, 70% 46%, 65% 37%, 42% 37%, 26% 24%, 27% 11%, 51% 0, 87% 0, 100% 10%, 83% 23%, 53% 22%, 51% 26%, 72% 27%, 91% 43%, 89% 62%, 67% 76%, 26% 83%, 14% 100%, 0 100%);
+}
+
 .ag-filter .ag-sprite {
   flex: 0 1 clamp(21px, 4.05vw, 70px);
   mix-blend-mode: lighten;
