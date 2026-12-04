@@ -423,7 +423,8 @@ export function makeSheriff() {
       recoil = clamp01(state.recoil),
       brace = clamp01(state.brace),
       pull = clamp01(state.pull),
-      fall = clamp01(state.fall);
+      fall = clamp01(state.fall),
+      stride = clamp01(state.stride);
     const t = Number.isFinite(state.time) ? state.time : 0;
     const breathe = Math.sin(t * 2.1);
     const sway = Math.sin(t * 1.3);
@@ -443,7 +444,10 @@ export function makeSheriff() {
     ];
     legs.forEach((L, i) => {
       L.leg.position.z = stance * L.side;
-      solveLeg(L, hx, hy - 0.02, feet[i][0], feet[i][1], -0.35 * fall * (i ? 0.4 : 1));
+      const step = t * 11 + i * Math.PI;
+      const toeX = feet[i][0] + Math.cos(step) * 0.24 * stride;
+      const toeY = feet[i][1] + Math.max(0, Math.sin(step)) * 0.15 * stride;
+      solveLeg(L, hx, hy - 0.02, toeX, toeY, -0.35 * fall * (i ? 0.4 : 1));
     });
 
     // Torso lean: forward into brace/aim, back on recoil and fall.

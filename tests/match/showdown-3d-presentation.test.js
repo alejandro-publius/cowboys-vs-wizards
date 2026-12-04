@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Group, OrthographicCamera, Vector3 } from "three";
+import { Box3, Group, OrthographicCamera, Vector3 } from "three";
 import { TYPES } from "../../src/game/showdown/cards.js";
 import { attackExample, attackPreviews } from "../../src/ui/showdown-3d/attack-preview.js";
 import { moveForAttackTarget } from "../../src/ui/showdown-3d/attack-gallery-data.js";
@@ -13,6 +13,7 @@ import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
 import { makeBoardCardModel } from "../../src/ui/showdown-3d/card-models.js";
+import { createCanteenSaloon } from "../../src/ui/showdown-3d/canteen-saloon.js";
 import { zone } from "../../src/ui/showdown-3d/layout.js";
 
 function fixture(cowboy, wizard, side = "cowboy") {
@@ -244,6 +245,29 @@ test("Canteen Shootout uses one Billy finishing hit after both visual shots", ()
   duel.sides.wizard.board[0].health = attack + 1;
   assert.equal(moveForAttackTarget(viewFor(duel, duel.active), 0, 0)?.id, "twin-draw");
   assert.equal(presentationBeats(attackExample("cowboy-billy", "boot-trick").trace)[0].kind, "boot-trick");
+});
+
+test("Canteen smoke reveals a full saloon and two cowboys flank its doors", () => {
+  const set = new Group();
+  const room = new Group();
+  set.add(room);
+  const draw = createCanteenSaloon(set, room);
+  const { smoke, reveal, kick, duration } = CANTEEN_SHOOTOUT_TIMING;
+  draw(smoke + 110, 0);
+  assert.equal(room.visible, false);
+  assert.ok(set.children.some(piece => piece.isSprite && piece.visible));
+  draw(reveal, 0);
+  assert.equal(room.visible, true);
+  assert.equal(Math.abs(room.position.y), 0);
+  assert.ok(new Box3().setFromObject(room).getSize(new Vector3()).x > 5);
+  draw(kick + 1070, 0);
+  const sheriff = set.getObjectByName("cowboy-sheriff");
+  const ranger = set.getObjectByName("cowboy-ranger");
+  assert.ok(sheriff.visible && ranger.visible);
+  assert.ok(sheriff.position.z > 1 && ranger.position.z > 1);
+  assert.ok(sheriff.position.x > 1 && ranger.position.x < -1);
+  draw(duration, 1);
+  assert.equal(room.visible || sheriff.visible || ranger.visible, false);
 });
 
 test("Ranger, Dragon counter, and a cancelled Dragon attack use their own contact snapshots", () => {

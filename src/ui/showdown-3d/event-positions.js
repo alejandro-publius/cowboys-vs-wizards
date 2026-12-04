@@ -26,11 +26,13 @@ export const BOOT_TRICK_TIMING = Object.freeze({
 });
 
 export const CANTEEN_SHOOTOUT_TIMING = Object.freeze({
-  doors: 190,
-  kick: 1030,
-  shots: Object.freeze([1125, 1395]),
-  contact: 2090,
-  duration: 3550,
+  smoke: 100,
+  doors: 285,
+  reveal: 1030,
+  kick: 1510,
+  shots: Object.freeze([1615, 1890]),
+  contact: 2850,
+  duration: 4340,
 });
 
 const timings = {

@@ -30,5 +30,5 @@ Boot Trick uses original synthesized boot, rattle, hiss and impact sounds.
 The cue starts with Billy's first animation beat and follows the timing in
 `src/ui/showdown-3d/event-positions.js`.
 
-Canteen Shootout uses original synthesized hinge, wood crack, shot and impact
-sounds timed to the door kick and the two visual flashes.
+Canteen Shootout uses original synthesized smoke, porch creak, boot steps,
+breaking wood, shot and impact sounds timed to the posse's entrance.

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { createCanteenSaloon } from "./canteen-saloon.js";
 import { CANTEEN_SHOOTOUT_TIMING as timing } from "./event-positions.js";
 import { zone } from "./layout.js";
 
@@ -17,20 +18,20 @@ function marks({ from, targets: [to] }) {
 
 export function canteenShootoutShot(beat, time, closeup) {
   const age = time - timing.contact;
-  const mix = ease(time, 30, 450) * (1 - ease(time, timing.duration - 650, timing.duration - 40));
+  const mix = ease(time, 30, 500) * (1 - ease(time, timing.duration - 630, timing.duration - 40));
   if (mix < 0.001) return null;
   const { source, target } = marks(beat);
-  const doors = ease(time, timing.kick - 155, timing.shots[0] + 115);
-  const follow = ease(time, timing.shots[0] + 170, timing.contact + 120);
+  const doors = ease(time, timing.kick - 120, timing.shots[1] + 125);
+  const follow = ease(time, timing.shots[1] + 480, timing.contact + 125);
   const kick = pulse(time, timing.kick - 18, timing.kick + 34, timing.kick + 212);
   const jolt = age < 0 ? 0 : Math.sin(age * 0.074) * (1 - ease(age, 0, 210));
-  const focus = source.clone().lerp(target, 0.045 + 0.105 * doors + 0.79 * follow);
-  focus.add(vec(jolt * 0.17, lerp(1.56, 1.31, follow) - 0.10 * kick, 0.19 + jolt * 0.10));
+  const focus = source.clone().lerp(target, -0.032 + 0.165 * doors + 0.805 * follow);
+  focus.add(vec(jolt * 0.17, lerp(2.05 - 0.22 * doors, 1.31, follow) - 0.10 * kick, 0.22 + jolt * 0.10));
   return {
     focus,
-    yaw: lerp(0.89, 0.04, doors) - 0.22 * follow,
-    tilt: lerp(0.23, 0.15, doors) + 0.12 * follow,
-    span: 7.0 + 5.1 * pulse(time, timing.shots[0] + 15, timing.contact - 430, timing.contact + 250) + 0.87 * follow,
+    yaw: lerp(0.91, 0.56, doors) - 0.74 * follow,
+    tilt: lerp(0.22, 0.19, doors) + 0.09 * follow,
+    span: lerp(10.6 - 0.87 * doors + 2.2 * pulse(time, timing.shots[0], timing.shots[1] + 440, timing.contact + 190), 7.95, follow),
     minSpread: 1.76,
     mix: mix * (closeup ? 1 : 0.94),
   };
@@ -121,7 +122,10 @@ export function createCanteenShootout(parent, { movePawn, dot, bar, gunFlash }) 
   const root = new T.Group();
   root.name = "canteen-shootout";
   const set = new T.Group();
-  const doors = makeDoors(set);
+  const room = new T.Group();
+  set.add(room);
+  const doors = makeDoors(room);
+  const drawSaloon = createCanteenSaloon(set, room);
   const rig = makeArms();
   const lamp = new T.PointLight(0xffab64, 0, 7.0, 1.6);
   const flash = new T.PointLight(0xffdb8c, 0, 7.0, 1.35);
@@ -161,11 +165,11 @@ export function createCanteenShootout(parent, { movePawn, dot, bar, gunFlash }) 
     const { direction, across, body, leg, head } = stage;
     const age = time - timing.contact;
     const doorAge = time - timing.kick;
-    const begin = ease(time, timing.doors, timing.doors + 250);
+    const begin = ease(time, timing.doors, timing.reveal);
     const retire = ease(age, 430, 1020);
-    const wind = pulse(time, 330, 855, timing.kick);
+    const wind = pulse(time, timing.reveal - 175, timing.kick - 155, timing.kick);
     const kick = pulse(time, timing.kick - 128, timing.kick, timing.kick + 320);
-    const step = ease(time, timing.kick - 136, 1470);
+    const step = ease(time, timing.kick - 136, timing.kick + 440);
     const drive = ease(time, timing.kick + 45, timing.shots[1] + 95);
     const home = ease(age, 240, timing.duration - timing.contact - 95);
     const rush = (-0.18 * wind + 0.27 * kick + 0.89 * step + 0.96 * drive) * (1 - home);
@@ -177,8 +181,7 @@ export function createCanteenShootout(parent, { movePawn, dot, bar, gunFlash }) 
     head.rotation.y = -0.13 * wind + 0.10 * recoil;
     stage.draw.visible = stage.idle.visible = false;
     root.visible = true;
-    set.visible = begin > 0.01 && retire < 0.998;
-    set.scale.set(1, Math.max(0.01, begin * (1 - retire)), 1);
+    drawSaloon(time, retire);
     const swing = ease(doorAge, 0, 189);
     const tear = ease(doorAge, 119, 530);
     for (const { side, panel } of doors) {

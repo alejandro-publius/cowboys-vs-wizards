@@ -41,7 +41,7 @@ export const ATTACK_MOVES = [
   },
   {
     id: "canteen-shootout", cardId: "cowboy-billy", mode: "canteen-shootout", label: "Canteen Shootout", tone: "warm",
-    description: "Billy kicks through both saloon doors and fires from the hip as the wood flies.",
+    description: "A saloon rises from the smoke. Billy kicks through both doors and fires as the posse fans out.",
     target: "Wounded Skeleton",
     effect: `Billy's ${TYPES["cowboy-billy"].attack}-orb hit defeats the Skeleton.`,
   },
