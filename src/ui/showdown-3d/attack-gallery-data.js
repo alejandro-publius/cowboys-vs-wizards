@@ -82,10 +82,10 @@ export const ATTACK_MOVES = [
     effect: "Skeleton loses 2 orbs and still hits the Base for 1.",
   },
   {
-    id: "lantern", cardId: "cowboy-captured-wraith", mode: "attack", label: "Lantern Rush", tone: "green",
-    description: "Captured Wraith lunges through a trail of lantern light.",
-    target: "Skeleton",
-    effect: "Skeleton loses 2 orbs and hits back for 1.",
+    id: "lantern", cardId: "wizard-lantern-wraith", mode: "attack", label: "Shadow Skull Aura", tone: "violet",
+    description: "A ghostly skull rises from a rune circle and bites Sheriff.",
+    target: "Sheriff",
+    effect: "Sheriff loses 2 orbs and hits back for 1.",
   },
   {
     id: "ember", cardId: "cowboy-captured-dragon", mode: "attack", label: "Ember Sweep", tone: "warm",
@@ -122,7 +122,7 @@ export const ATTACK_MOVES = [
   wizardStudy("clockwork", "gold", "Brass gears turn around Sheriff before the final burst."),
   wizardStudy("void", "violet", "A dark star pulls Sheriff into a spiral of debris."),
   wizardStudy("chains", "green", "Green chains reach out from anchors around Sheriff."),
-  wizardStudy("cage", "green", "Glowing green bars assemble around Sheriff."),
+  wizardStudy("cage", "green", "Wizard stamps a green seal. Four pillars trap Sheriff as the bars lock and crush inward."),
   wizardStudy("swords", "gold", "Golden blades fall from above."),
   wizardStudy("chimes", "violet", "Colorful pillars rise and send pulses across the board."),
   wizardStudy("bloom", "green", "Thorny vines bloom around Sheriff."),
@@ -167,6 +167,7 @@ export const ATTACK_MOVES = [
 });
 
 const movesByCast = new Map(ATTACK_MOVES.map(move => [`${move.cardId}/${move.mode}`, move]));
+movesByCast.set("cowboy-captured-wraith/attack", movesByCast.get("wizard-lantern-wraith/attack"));
 const replayMode = {
   "last-call": "last-call",
   "boot-trick": "boot-trick",
@@ -174,6 +175,7 @@ const replayMode = {
   "canteen-shootout": "canteen-shootout",
   "buffalo-stampede": "buffalo-stampede",
   "dry-bones": "dry-bones",
+  "twin-draw": "attack",
   gun: "attack",
   blade: "attack",
   breath: "attack",

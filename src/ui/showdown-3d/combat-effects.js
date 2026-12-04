@@ -3,14 +3,20 @@ import * as T from "three";
 import { typeOf } from "../../game/showdown/cards.js";
 import { makeCardModel } from "./card-models.js";
 import { zone } from "./layout.js";
-import { drawBearTrap, drawHex } from "./trap-effects.js";
+import { bearTrapFloor, drawBearTrap, drawHex } from "./trap-effects.js";
 import { createCreatureCombat } from "./creature-combat.js";
 import { createHellfireColumns } from "./hellfire-columns.js";
 import { createGoldWard } from "./gold-ward.js";
 import { createRuneCannon, RUNE_CANNON_FLIGHT } from "./rune-cannon.js";
 import { cowboySignatures } from "./cowboy-signatures.js";
 import { createLastCall } from "./last-call.js";
+import { drawTwinDraw } from "./twin-draw.js";
+import { drawDeadeye } from "./deadeye.js";
+import { drawGatlingSweep } from "./gatling-sweep.js";
+import { createPowderBlast } from "./powder-blast.js";
+import { createLasso } from "./lasso.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
+import { CAGE_LAUNCH } from "./green-pixel-cage.js";
 import { createWraithAttack } from "./wraith-attack.js";
 import { createBootTrick } from "./boot-trick.js";
 import { createScorpionSting } from "./scorpion-sting.js";
@@ -50,7 +56,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
   const hellfire = createHellfireColumns(effect, camera);
   const goldWard = createGoldWard(effect);
   const runeCannon = createRuneCannon(effect, camera, { bar, dot });
-  const wraith = createWraithAttack(effect, camera, bar, dot);
+  const wraith = createWraithAttack(effect, {bar, dot, movePawn, flecks, impactSparks});
   const shapes = {
     shard: new T.OctahedronGeometry(0.5),
     flame: new T.ConeGeometry(0.5, 1, 5),
@@ -102,6 +108,8 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
   };
   const creatures = createCreatureCombat(effect, { movePawn, bar, dot, at });
   const signatures = cowboySignatures(bar, dot);
+  const powderBlast = createPowderBlast({at, movePawn, bar, dot, flecks, impactSparks, faultline: signatures.faultline});
+  const lasso = createLasso({at, movePawn, bar, dot, flecks});
   const lastCall = createLastCall(effect, { at, movePawn, bar, dot, gunFlash, impactSparks, flecks });
   const spellStudies = createSpellStudyEffects(effect, camera, { at, feet: ground, movePawn });
   function dot(part, color, pos, w, h = w, d = w, rx = 0, ry = 0, rz = 0) {
@@ -267,7 +275,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     arm.rotation.z = -(ranger ? 1.97 : 1.42) * aim + 0.21 * kick;
     arm.rotation.x = 0.19 * aim;
   }
-  function poseCannonWizard(actor, dir, windup, cast, recoil, follow) {
+  function poseWizardCast(actor, dir, windup, cast, recoil, follow) {
     if (!actor) return;
     if (castingWizard?.actor !== actor) {
       castingWizard = {
@@ -295,74 +303,6 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
       }
     }
   }
-  function dynamiteAttack(actor, from, target, t, edge, dir) {
-    const release = edge - 0.50;
-    const age = t - edge;
-    const windup = pulse(t, 0.03, release - 0.10, release);
-    const throwPose = pulse(t, release - 0.10, release, release + 0.28);
-    movePawn(actor, dir * (0.30 * throwPose - 0.26 * windup), 0, 0.08 * windup, dir * (0.30 * windup - 0.22 * throwPose));
-    const held = actor?.model?.getObjectByName("held-dynamite");
-    if (held) held.visible = t < release || age > 0.54;
-    const fuse = at(from, "fuse", 1.8);
-    if (t < release) {
-      const glow = 0.21 + 0.07 * Math.sin(t * 62);
-      dot("shard", 0xffedbb, fuse, glow, glow * 1.25, glow);
-      flecks(fuse, t % 0.32, palette.gold, 7);
-      return;
-    }
-
-    const impact = ground(target);
-    impact.y = target.at === "base" ? 0.47 : 0.30;
-    impact.x -= 0.78 * dir;
-    if (age < 0) {
-      const start = at(from, "throw", 1.53);
-      const progress = (t - release) / (edge - release);
-      const stick = fly(start, impact, progress, 2.22);
-      const angle = -Math.PI * (0.17 + progress * 2.8);
-      const tip = stick.clone().add(new T.Vector3(-0.36 * Math.sin(angle), 0.36 * Math.cos(angle), 0));
-      for (const lane of [-1, 0, 1]) {
-        const tube = stick.clone().add(new T.Vector3(0.18 * lane * Math.cos(angle), 0.18 * lane * Math.sin(angle), 0));
-        dot("chip", lane === 0 ? 0xd6533d : 0x962e29, tube, 0.17, 0.66, 0.22, 0, 0, angle);
-      }
-      dot("chip", 0xe7a050, stick, 0.55, 0.15, 0.25, 0, 0, angle);
-      bar(stick.clone().lerp(tip, 0.7), tip, 0xffba60, 0.09);
-      dot("shard", 0xffedbb, tip, 0.22);
-      for (let i = 1; i <= 6 && i * 0.041 < progress; i++) {
-        const ember = fly(start, impact, progress - i * 0.041, 2.22);
-        ember.z += 0.12 * Math.sin(t * 20 + i);
-        dot("chip", i < 3 ? 0xfff4dd : powder[i % 3], ember, 0.19 - i * 0.016);
-      }
-      return;
-    }
-    signatures.faultline(impact, age);
-    const flash = 1 - smooth(age, 0.06, 0.26);
-    if (flash > 0.015) {
-      const burst = 0.52 + smooth(age, 0, 0.11) * 0.63;
-      for (let i = 0; i < 9; i++) {
-        const angle = i * 2.399;
-        const pos = impact.clone().add(new T.Vector3(Math.cos(angle) * burst, 0.42 + i % 3 * 0.33, Math.sin(angle) * burst));
-        const color = [0xb84731, 0xf58c43, 0xffd886][i % 3];
-        dot("chip", color, pos, 0.56 * flash, (0.84 + i % 3 * 0.19) * flash, 0.57 * flash, 0.16, angle, i * 0.53);
-      }
-      dot("shard", 0xfff2bd, impact.clone().add(new T.Vector3(0, 0.77, 0)), 0.95 * flash, 1.55 * flash, 0.93 * flash);
-    }
-    const spread = 0.61 + age * 5.7;
-    const fade = 1 - smooth(age, 0.20, 0.55);
-    if (fade <= 0) return;
-    for (let i = 0; i < 19; i++) {
-      const angle = i * 2.399;
-      const reach = spread * (0.43 + i % 5 * 0.16);
-      const chip = impact.clone().add(new T.Vector3(Math.cos(angle) * reach,
-        Math.max(0, age * (3.4 + i % 4) - age * age * 8.6), Math.sin(angle) * reach));
-      const size = (0.16 + i % 4 * 0.09) * fade;
-      dot("chip", i % 4 === 0 ? 0xffb960 : powder[i % 3], chip, size, size * 0.85, size, age * 7, angle, age * 5);
-    }
-    const shock = 1 - smooth(age, 0.12, 0.34);
-    if (shock > 0) {
-      dot("ring", 0xf1b66b, impact, spread * 2.16, spread * 2.16, shock, Math.PI / 2);
-      impactSparks(impact, age, palette.gold, 1.85);
-    }
-  }
   function crankGatling(actor, from, target, t, start, edge) {
     const pivot = actor?.model?.getObjectByName("gatling-pivot");
     const barrels = actor?.model?.getObjectByName("gatling-barrels");
@@ -373,31 +313,6 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     }
     if (barrels) barrels.rotation.x = 1.7 * smooth(t, 0.02, start) + 7.5 * smooth(t, start, edge + 0.20);
     return actor?.model?.getObjectByName("muzzle")?.getWorldPosition(new T.Vector3()) ?? at(from, "muzzle", 1.08);
-  }
-  function lassoAttack(actor, victim, from, ending, target, t, edge, duration) {
-    const cast = smooth(t, 0.06, edge);
-    const tug = pulse(t, edge, edge + 0.15, duration - 0.04);
-    actor?.rig?.pose({ brace: 0.50 * tug, time: 0 });
-    const source = at(from, "rope-grip", 1.18);
-    const pull = source.clone().sub(ending).setY(0).normalize().multiplyScalar(0.71 * tug);
-    movePawn(victim, pull.x, 0.09 * tug, pull.z, 0.24 * tug);
-    const center = fly(source, target, cast, 1.27).add(pull);
-    const close = smooth(t, edge - 0.06, edge + 0.14);
-    const fade = 1 - smooth(t, duration - 0.18, duration - 0.025);
-    const loop = (0.74 + 1.32 * Math.sin(cast * Math.PI / 2) - 1.05 * close) * fade;
-    const tilt = 0.62 + close * 0.94;
-    if (loop <= 0.01) return;
-    dot("ring", 0x774633, center, loop, loop, 1.85, tilt, -0.28, t * 3);
-    dot("ring", 0xe5b36f, center.clone().add(new T.Vector3(0, 0.042, 0.026)), loop, loop, 1.3, tilt, -0.28, t * 3);
-    const knot = center.clone().add(new T.Vector3(-loop / 2, -0.08, 0));
-    dot("chip", 0xe5b36f, knot, 0.16 * fade, 0.19 * fade, 0.19 * fade, 0.4, 0, t);
-    const slack = 0.38 * (1 - close) * Math.sin(cast * Math.PI);
-    for (let i = 0; i < 14; i++) {
-      const start = fly(source, knot, i / 14, -slack);
-      const end = fly(source, knot, (i + 1) / 14, -slack);
-      bar(start, end, i % 2 ? 0xc18a54 : 0xf0c080, 0.098 * fade);
-    }
-    flecks(ending.clone().add(new T.Vector3(0, 0.30, 0)), t - edge - 0.06, palette.bone, 5);
   }
   function react(token, t, defeated, dir, point) {
     if (!token || t < 0) return;
@@ -596,6 +511,16 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     }
   }
   function teardown() {
+    if (active?.kind === "twin-draw") {
+      const model = (pawnAt(active.from) ?? spare)?.model;
+      const idleArm = model?.getObjectByName("billy-idle-arm");
+      const offhand = model?.getObjectByName("offhand-draw-arm");
+      if (idleArm) idleArm.visible = true;
+      if (offhand) {
+        offhand.visible = false;
+        offhand.rotation.set(0, 0, 0);
+      }
+    }
     if (prop) effect.remove(prop);
     prop = null;
     if (spare) {
@@ -613,6 +538,8 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     canteenShootout?.clear();
     buffaloStampede?.clear();
     dryBones?.clear();
+    powderBlast.clear();
+    lasso.clear();
     if (castingWizard) {
       const { staff, hand, mantle } = castingWizard;
       for (const part of [staff, hand, mantle]) part?.rotation.set(0, 0, 0);
@@ -705,26 +632,29 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           lastCall.draw(step, actor, victim, t);
           if (step.hit.sides[target.side].board[target.slot]?.health === 0) react(victim, age, true, dir, b);
           break;
+        case "twin-draw":
+          drawTwinDraw(step, actor, victim, ms, {at, movePawn, tracer, gunFlash, dot, impactSparks, flecks});
+          break;
         case "spell-study":
+          if (step.spellStudy === "cage") {
+            poseWizardCast(actor, dir, pulse(t, .07, .42, CAGE_LAUNCH),
+              pulse(t, CAGE_LAUNCH - .11, CAGE_LAUNCH + .04, edge + .08),
+              pulse(age, -.015, .06, .43), pulse(t, CAGE_LAUNCH, CAGE_LAUNCH + .31, edge + .45));
+          }
           spellStudies.draw(step, actor, victim, t);
           break;
-        case "deadeye": {
-          const launch = edge - 0.18;
-          const aim = smooth(t, 0.08, launch - 0.07) * (1 - smooth(t, edge + 0.06, edge + 0.33));
-          const kick = pulse(t, launch, launch + 0.045, edge + 0.17);
-          drawGun(actor, aim, kick);
-          movePawn(actor, -0.17 * kick, -0.06 * aim, 0, -0.18 * aim + 0.19 * kick);
-          const muzzle = at(from, "muzzle", 1.14);
-          signatures.reticle(muzzle, b, t, edge);
-          gunFlash(muzzle, b, t - launch, 0.86);
-          impactSparks(b, age, palette.gold, 1.35);
+        case "deadeye":
+          drawDeadeye(step, actor, ms, {at, drawGun, movePawn, bar, dot, gunFlash, impactSparks, flecks});
           break;
-        }
         case "gun":
         case "shell":
         case "overflow": {
+          if (step.gatlingSweep) {
+            drawGatlingSweep(step, actor, ms, {at, movePawn, tracer, gunFlash, dot, impactSparks, flecks});
+            break;
+          }
           if (kind === "gun" && id === "cowboy-dynamiter") {
-            dynamiteAttack(actor, from, target, t, edge, dir);
+            powderBlast.draw(step, actor, ms);
             break;
           }
           const trigger = edge - 0.18;
@@ -833,7 +763,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
               dir * (0.21 * windup - 0.26 * release + 0.21 * recoil),
               dir * (0.26 * windup - 0.32 * release),
             );
-            poseCannonWizard(actor, dir, windup, release, recoil, follow);
+            poseWizardCast(actor, dir, windup, release, recoil, follow);
             runeCannon.draw(at(from, "staff-tip", 1.85), b, origin, ending, t, launch, edge);
             if (victim && body(victim.id) === "foot" && age < 0) {
               const brace = smooth(age, -0.24, -0.075);
@@ -841,7 +771,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
               victim.rig?.pose({ brace, aim: 0.11 * brace });
             }
           } else if (id.endsWith("-wraith")) {
-            wraith.draw(actor, origin, b, t, edge, step.duration / 1000, id === "cowboy-captured-wraith");
+            wraith.draw(actor, origin, b, ms);
           } else if (actor && id === "wizard-raven-familiar") {
             creatures.raven(actor, b, t, edge, step.duration / 1000);
           } else if (actor && id === "wizard-imp") {
@@ -916,6 +846,10 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
         }
         case "breath":
         case "sweep": {
+          if (step.gatlingSweep) {
+            drawGatlingSweep(step, actor, ms, {at, movePawn, tracer, gunFlash, dot, impactSparks, flecks});
+            break;
+          }
           if (id === "cowboy-gatling-crew") {
             const start = edge - 0.40;
             const span = 0.26;
@@ -944,27 +878,30 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           break;
         }
         case "trap": {
+          if (id === "cowboy-bear-trap") {
+            const foot = bearTrapFloor(target);
+            showProp(step.cardId, foot, foot, 0, 0, {width: 2.37, height: 1.28, depth: 1.95});
+            if (body(victim?.id) !== "bone") react(victim, age, step.left === 0, dir, b);
+            drawBearTrap({prop, foot, victim, step, time: ms, movePawn, dot, bar, impactSparks});
+            break;
+          }
           const foot = ending.clone();
           foot.y = 0.29;
           if (t < 0.13) break;
-          const hex = id === "wizard-hex";
           const reveal = smooth(t, 0.13, edge - 0.24);
           const source = origin.clone();
           source.y = 0.43;
-          // The springing prop lands forward of the silhouette so its jaws, pan and wick stay in view.
-          foot.z += hex ? 0.60 : 0.27;
+          foot.z += 0.60;
           showProp(step.cardId, source, foot, reveal, 0.55, {width: 2.75, height: 1.50, depth: 2.34});
           const fade = 1 - smooth(age, 0.23, step.duration / 1000 - edge);
           prop.position.y -= 0.23 * (1 - fade);
-          if (hex) drawHex({prop, foot, target, victim, muzzle: at(target, "muzzle", 1.51),
+          drawHex({prop, foot, target, victim, muzzle: at(target, "muzzle", 1.51),
             t, edge, dot, bar, movePawn});
-          else drawBearTrap({prop, foot, target, step, t, edge, dot, impactSparks});
           break;
         }
-        case "lasso": {
-          lassoAttack(actor, victim, from, ending, b, t, edge, step.duration / 1000);
+        case "lasso":
+          lasso.draw(step, actor, victim, ms);
           break;
-        }
         case "hellfire":
           hellfire.clear();
           targets.forEach((mark, i) => {
@@ -1083,8 +1020,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
       // A ward that stopped this blow flares and folds on its own tile only.
       step.wardbreaks?.forEach((mark, i) => goldWard.absorb(i, ground(mark), origin, age));
       if (
-        !["last-call", "area-vortex", "vortex", "lasso", "summon", "raise", "cover", "set", "gear", "location", "tribute", "burn", "ward", "wardfade"].includes(kind) &&
-        !(kind === "trap" && typeOf(step.cardId) === "wizard-hex")
+        !["last-call", "area-vortex", "vortex", "lasso", "trap", "summon", "raise", "cover", "set", "gear", "location", "tribute", "burn", "ward", "wardfade"].includes(kind)
       ) {
         for (const mark of targets) {
           const token = pawnAt(mark);
@@ -1092,6 +1028,12 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           react(token, age, troop?.health === 0, dir, at(mark, "hit", 0.93));
           if (kind === "gun" && id === "cowboy-dynamiter" && token && age >= 0 && age < 0.44) {
             token.model.position.y += 0.67 * Math.sin(Math.PI * age / 0.44);
+          }
+          if (kind === "blade" && id.endsWith("-wraith") && token && troop?.health > 0 && age >= 0) {
+            const skid = pulse(age, 0, .13, .57);
+            token.model.position.x += dir * .67 * skid;
+            token.model.position.y += .16 * skid;
+            token.model.rotation.z += dir * .29 * skid;
           }
           if (kind === "spell-study" && token && troop?.health > 0) {
             spellStudies.react(step.spellStudy, token, age, dir);

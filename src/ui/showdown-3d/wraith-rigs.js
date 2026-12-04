@@ -1,4 +1,4 @@
-// Wraith rigs: lantern wraith, captured wraith, raven familiar, headless horseman.
+// Rigs for the Lantern Wraith, Raven Familiar and Headless Horseman.
 // Ground at y=0, +z faces camera, centers of geometry.
 const PI = Math.PI;
 
@@ -14,7 +14,7 @@ const bar = (b, hex, x1, y1, x2, y2, z, t = 0.05, kind = "box") => {
   b.piece(kind, hex, (x1 + x2) / 2, (y1 + y2) / 2, z, t, len, t, 0, 0, Math.atan2(-dx, dy));
 };
 
-// Shared wraith core: rising tapered shroud, ragged hem, faceless hood.
+// Wraith shroud, ragged hem and faceless hood from the Hollow Star study.
 const wraithCore = (b, robe, shade, hem) => {
   b.piece("cone", robe, 0, 0.62, 0, 0.95, 1.25, 0.8); // shroud
   b.piece("round", shade, 0, 0.5, 0, 0.82, 0.55, 0.7); // inner body mass
@@ -51,47 +51,28 @@ const chain = (b, hex, x, yTop, yBot, z) => {
   }
 };
 
+function lanternWraith(b) {
+  wraithCore(b, 0x473054, 0x26192e, 0x574066);
+  bar(b, 0x473054, 0.22, 1.08, 0.88, 1.15, 0.12, 0.16); // reaching sleeve
+  b.piece("cone", 0x473054, -0.32, 0.86, 0.12, 0.2, 0.42, 0.16, 0, 0, 0.25); // other sleeve
+  b.piece("orb", 0xb9c2b0, 0.92, 1.13, 0.14, 0.11, 0.11, 0.11); // bony fingers
+  const x = 0.93;
+  b.group("lantern-chain", () => {
+    chain(b, 0x8a8f96, x, 1.1, 0.83, 0.16);
+    // green lantern
+    b.piece("ring", 0x3c3f46, x, 0.81, 0.16, 0.15, 0.15, 0.14, PI / 2);
+    b.piece("cone", 0x2a2d33, x, 0.73, 0.16, 0.31, 0.14, 0.28);
+    glow(b, "orb", 0x5cff7a, x, 0.54, 0.16, 0.24, 0.29, 0.23);
+    for (const s of [-1, 1]) b.piece("box", 0x2a2d33, x + s * 0.13, 0.54, 0.16, 0.033, 0.32, 0.03);
+    b.piece("box", 0x2a2d33, x, 0.36, 0.16, 0.31, 0.06, 0.28);
+    b.anchor("lantern-flame", x, 0.54, 0.16);
+  }, [x, 1.1, 0.16]);
+  for (const eye of [-0.06, 0.06]) glow(b, "orb", 0x8be593, eye, 1.28, 0.273, 0.066, 0.051, 0.063);
+}
+
 export const ART = {
-  "wizard-lantern-wraith": function (b) {
-    wraithCore(b, 0x746186, 0x43384e, 0x897697);
-    bar(b, 0x746186, 0.22, 1.08, 0.88, 1.15, 0.12, 0.16); // reaching sleeve
-    b.piece("cone", 0x746186, -0.32, 0.86, 0.12, 0.2, 0.42, 0.16, 0, 0, 0.25); // other sleeve
-    b.piece("orb", 0xb9c2b0, 0.92, 1.13, 0.14, 0.11, 0.11, 0.11); // bony fingers
-    const x = 0.93;
-    b.group("lantern-chain", () => {
-      chain(b, 0x8a8f96, x, 1.1, 0.83, 0.16);
-      // green lantern
-      b.piece("ring", 0x3c3f46, x, 0.81, 0.16, 0.15, 0.15, 0.14, PI / 2);
-      b.piece("cone", 0x2a2d33, x, 0.73, 0.16, 0.31, 0.14, 0.28);
-      glow(b, "orb", 0x5cff7a, x, 0.54, 0.16, 0.24, 0.29, 0.23);
-      for (const s of [-1, 1]) b.piece("box", 0x2a2d33, x + s * 0.13, 0.54, 0.16, 0.033, 0.32, 0.03);
-      b.piece("box", 0x2a2d33, x, 0.36, 0.16, 0.31, 0.06, 0.28);
-      b.anchor("lantern-flame", x, 0.54, 0.16);
-    }, [x, 1.1, 0.16]);
-    for (const eye of [-0.06, 0.06]) glow(b, "orb", 0x8be593, eye, 1.28, 0.273, 0.066, 0.051, 0.063);
-  },
-
-  "cowboy-captured-wraith": function (b) {
-    wraithCore(b, 0x8d98a8, 0x5e6878, 0xa9b3c0);
-    // sleeves pulled together in front, wrists bound with rope
-    bar(b, 0x8d98a8, -0.3, 1.05, -0.06, 0.82, 0.24, 0.15);
-    bar(b, 0x8d98a8, 0.3, 1.05, 0.06, 0.82, 0.24, 0.15);
-    b.piece("orb", 0xd8d2c4, 0, 0.78, 0.3, 0.14, 0.1, 0.1); // pale hands
-    for (const y of [0.8, 0.86]) b.piece("ring", 0xb08447, 0, y, 0.27, 0.3, 0.07, 0.3);
-    bar(b, 0xb08447, -0.05, 0.76, -0.59, 0.5, 0.3, 0.056, "round");
-    b.piece("ring", 0xb08447, -0.64, 0.41, 0.3, 0.49, 0.44, 0.105, PI / 2, 0, -0.26);
-    // warm brass railroad lantern hung from the bound wrists
-    b.group("lantern-chain", () => {
-      b.piece("ring", 0xc8962e, 0, 0.66, 0.32, 0.12, 0.12, 0.12, PI / 2); // bail handle
-      b.piece("round", 0xc8962e, 0, 0.6, 0.32, 0.24, 0.05, 0.24); // top plate
-      glow(b, "round", 0xffb347, 0, 0.47, 0.32, 0.18, 0.22, 0.18); // amber globe
-      for (const a of [0, PI / 2]) b.piece("box", 0xa8781f, 0, 0.47, 0.32, 0.22, 0.24, 0.02, 0, a, 0); // wire guard
-      b.piece("round", 0xc8962e, 0, 0.34, 0.32, 0.26, 0.06, 0.26); // base
-      b.anchor("lantern-flame", 0, 0.47, 0.32);
-    }, [0, 0.73, 0.32]);
-    glow(b, "orb", 0xffc46b, 0, 1.24, 0.24, 0.07, 0.05, 0.03); // warm reflection in void
-  },
-
+  "wizard-lantern-wraith": lanternWraith,
+  "cowboy-captured-wraith": lanternWraith,
   "wizard-raven-familiar": function (b) {
     const ink = 0x14122a,
       gloss = 0x2c2f8a,

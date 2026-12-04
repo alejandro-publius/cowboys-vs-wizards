@@ -13,6 +13,27 @@ export const LAST_CALL_TIMING = Object.freeze({
   release: 880,
   bounces: Object.freeze([1050, 1230, 1400]),
 });
+export const TWIN_DRAW_TIMING = Object.freeze({
+  duration: 1670,
+  contact: 1190,
+  firstRelease: 660,
+  firstHit: 838,
+  secondRelease: 998,
+});
+export const DEADEYE_TIMING = Object.freeze({
+  duration: 2180, contact: 1640, release: 1210, lock: 953,
+});
+export const GATLING_SWEEP_TIMING = Object.freeze({
+  release: 705, shotInterval: 83,
+  primaryDuration: 1130, primaryContact: 910,
+  sweepDuration: 1110, sweepContact: 608,
+});
+export const POWDER_BLAST_TIMING = Object.freeze({
+  duration: 2290, contact: 1535, release: 915,
+});
+export const LASSO_TIMING = Object.freeze({duration: 2075, contact: 1270, release: 730});
+export const BEAR_TRAP_TIMING = Object.freeze({duration: 1840, contact: 1040, click: 957});
+export const SHADOW_SKULL_TIMING = Object.freeze({duration: 3220, contact: 2450, release: 1690});
 
 export const BOOT_TRICK_TIMING = Object.freeze({
   pop: 410,
@@ -67,6 +88,7 @@ const timings = {
   "canteen-shootout": [CANTEEN_SHOOTOUT_TIMING.duration, CANTEEN_SHOOTOUT_TIMING.contact],
   "buffalo-stampede": [BUFFALO_STAMPEDE_TIMING.duration, BUFFALO_STAMPEDE_TIMING.contact],
   "dry-bones": [DRY_BONES_TIMING.duration, DRY_BONES_TIMING.contact],
+  "twin-draw": [TWIN_DRAW_TIMING.duration, TWIN_DRAW_TIMING.contact],
   gun: [720, 300],
   blade: [710, 350],
   breath: [940, 540],
@@ -74,8 +96,8 @@ const timings = {
   sweep: [850, 535],
   laststand: [720, 470],
   trap: [1190, 660],
-  lasso: [1060, 550],
-  deadeye: [1310, 880],
+  lasso: [LASSO_TIMING.duration, LASSO_TIMING.contact],
+  deadeye: [DEADEYE_TIMING.duration, DEADEYE_TIMING.contact],
   shell: [630, 380],
   hellfire: [1430, 870],
   ward: [1300, 1240],
@@ -102,7 +124,7 @@ const attackTimings = {
   "cowboy-sheriff": [1030, 474],
   "cowboy-billy": [1190, 735],
   "cowboy-mounted-billy": [1100, 640],
-  "cowboy-dynamiter": [1430, 835],
+  "cowboy-dynamiter": [POWDER_BLAST_TIMING.duration, POWDER_BLAST_TIMING.contact],
   "cowboy-gatling-crew": [900, 460],
   "cowboy-outrider": [990, 510],
   "cowboy-ranger": [1100, 630],
@@ -112,8 +134,8 @@ const attackTimings = {
   "wizard-wizard": [2490, 1440],
   "wizard-raven-familiar": [1080, 548],
   "wizard-headless-horseman": [1180, 690],
-  "wizard-lantern-wraith": [1010, 550],
-  "cowboy-captured-wraith": [1010, 550],
+  "wizard-lantern-wraith": [SHADOW_SKULL_TIMING.duration, SHADOW_SKULL_TIMING.contact],
+  "cowboy-captured-wraith": [SHADOW_SKULL_TIMING.duration, SHADOW_SKULL_TIMING.contact],
 };
 
 function attackKind(id, to, standing) {
@@ -146,6 +168,7 @@ export function attackAnimation(event, to, standing, turn, { match, spellStudy, 
   if (exposed && type === "cowboy-ranger" && (scorpionSting || wizardFinisher)) return { kind: "scorpion-sting" };
   const skeletonFinisher = match && event.targetLeft === 0 && typeOf(event.target) === "wizard-skeleton";
   if (exposed && type === "cowboy-billy" && (canteenShootout || skeletonFinisher)) return { kind: "canteen-shootout" };
+  if (exposed && type === "cowboy-billy") return {kind: "twin-draw"};
   return { kind: attackKind(event.cardId, to, standing) };
 }
 
@@ -213,6 +236,7 @@ export function presentationBeats(trace, { match = false } = {}) {
     const add = (kind, from, targets, details, apply) => {
       const [duration, contact] =
         (kind === "spell-study" && SPELL_STUDIES[details.spellStudy]?.timing) ||
+        (kind === "trap" && typeOf(details.cardId) === "cowboy-bear-trap" && [BEAR_TRAP_TIMING.duration, BEAR_TRAP_TIMING.contact]) ||
         ((kind === "gun" || kind === "blade" || kind === "gear") && details.cardId && attackTimings[typeOf(details.cardId)]) ||
         timings[kind];
       const pre = structuredClone(table);
@@ -458,10 +482,24 @@ export function presentationBeats(trace, { match = false } = {}) {
           );
           // No summons can occur within one attack. The canonical after state tells us
           // which of these other occupied slots lost their last orb.
-          if (targets.length === e.count)
-            add("sweep", own(e.cardId), targets, e, () => {
+          if (targets.length === e.count) {
+            const primaryBeat = beats.at(-1);
+            let presentation = e;
+            if (targets.length && typeOf(e.cardId) === "cowboy-gatling-crew" && beats.length > first &&
+                primaryBeat.kind === "gun" && primaryBeat.cardId === e.cardId && !primaryBeat.counter &&
+                !primaryBeat.covered && !primaryBeat.wardbreaks?.length && primaryBeat.targets[0]?.slot !== undefined) {
+              const firstLane = primaryBeat.targets[0];
+              const otherLanes = [...targets].sort((a, b) => Math.abs(a.slot - firstLane.slot) - Math.abs(b.slot - firstLane.slot));
+              const gatlingSweep = {lanes: [firstLane, ...otherLanes]};
+              primaryBeat.gatlingSweep = gatlingSweep;
+              primaryBeat.duration = GATLING_SWEEP_TIMING.primaryDuration;
+              primaryBeat.contact = GATLING_SWEEP_TIMING.primaryContact;
+              presentation = {...e, gatlingSweep, duration: GATLING_SWEEP_TIMING.sweepDuration, contact: GATLING_SWEEP_TIMING.sweepContact};
+            }
+            add("sweep", own(e.cardId), targets, presentation, () => {
               for (const at of targets) hurt(at, after.sides[other].board[at.slot]?.health ?? 0);
             });
+          }
           break;
         }
       }

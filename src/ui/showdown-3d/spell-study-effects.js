@@ -6,12 +6,13 @@ import { drawVoidPrismChains } from "./spell-void-prism-chains.js";
 import { drawFrontierHexes } from "./spell-frontier-hexes.js";
 import { drawFrontierSteel } from "./spell-frontier-steel.js";
 import { drawFrontierRunes } from "./spell-frontier-runes.js";
+import { CAGE_LAUNCH, drawGreenPixelCage } from "./green-pixel-cage.js";
 
 const smooth = T.MathUtils.smoothstep;
 const pulse = (t, a, b, c) => smooth(t, a, b) * (1 - smooth(t, b, c));
 
 const newMovements = {
-  cage: { brace: 0.38, recoil: 0.40 },
+  cage: { brace: 0.86, recoil: 0.72 },
   swords: { brace: 0.68, recoil: 0.48 },
   chimes: { lift: 0.13, recoil: 0.65 },
   bloom: { brace: 0.48, lift: 0.26, recoil: 0.43 },
@@ -47,6 +48,7 @@ export function createSpellStudyEffects(parent, camera, { at, feet, movePawn }) 
       movePawn(actor, -direction * 0.14 * charge + direction * 0.11 * release,
         ((motion?.casterLift ?? 0) - 0.065) * charge, 0, direction * (charge * 0.15 - release * 0.23));
       brush.begin();
+      if (name === "cage" && t <= CAGE_LAUNCH) source = at(step.from, "staff-tip", 1.85).clone();
       const context = { source, target, caster, ground, t, edge, duration: step.duration / 1000 };
       switch (name) {
         case "clockwork":
@@ -64,6 +66,8 @@ export function createSpellStudyEffects(parent, camera, { at, feet, movePawn }) 
           drawVoidPrismChains(brush, name, context);
           break;
         case "cage":
+          drawGreenPixelCage(brush, context);
+          break;
         case "chimes":
         case "bloom":
         case "faultline":
@@ -84,8 +88,9 @@ export function createSpellStudyEffects(parent, camera, { at, feet, movePawn }) 
       if (age < 0 && victim) {
         const brace = smooth(age, -0.52, -0.10);
         const pull = name === "void" ? smooth(t, edge - 1.10, edge - 0.19) : 0;
-        const bind = name === "chains" ? smooth(age, -0.39, -0.06) : 0;
-        movePawn(victim, -direction * pull * 0.56, pull * 0.67 - brace * 0.10,
+        const bind = name === "chains" ? smooth(age, -0.39, -0.06)
+          : name === "cage" ? smooth(age, -0.38, -0.025) : 0;
+        movePawn(victim, -direction * pull * 0.56, pull * 0.67 - brace * 0.10 - bind * (name === "cage" ? .13 : 0),
           -pull * 0.18, -direction * pull * 0.32 + direction * bind * 0.22);
         victim.rig?.pose({ brace: Math.max(brace * (motion?.brace ?? 0.72), bind), aim: 0.12 * brace });
       }

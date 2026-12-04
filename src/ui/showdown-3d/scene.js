@@ -13,6 +13,15 @@ import { scorpionStingShot } from "./scorpion-sting.js";
 import { canteenShootoutShot } from "./canteen-shootout.js";
 import { buffaloStampedeShot } from "./buffalo-stampede.js";
 import { dryBonesShot } from "./dry-bones.js";
+import { greenPixelCageShot } from "./green-pixel-cage.js";
+import { lastCallShot } from "./last-call.js";
+import { twinDrawShot } from "./twin-draw.js";
+import { deadeyeShot } from "./deadeye.js";
+import { gatlingSweepShot } from "./gatling-sweep.js";
+import { powderBlastShot } from "./powder-blast.js";
+import { lassoShot } from "./lasso.js";
+import { bearTrapShot } from "./trap-effects.js";
+import { shadowSkullShot } from "./wraith-attack.js";
 import { moveForBattleBeat } from "./attack-gallery-data.js";
 import { attackSprite } from "./attack-gallery.js";
 import { createCombatAudio } from "./combat-audio.js";
@@ -24,6 +33,14 @@ import scorpionStingAudio from "../../../assets/audio/scorpion-sting.mp3";
 import canteenShootoutAudio from "../../../assets/audio/canteen-shootout.mp3";
 import buffaloStampedeAudio from "../../../assets/audio/buffalo-stampede.mp3";
 import dryBonesAudio from "../../../assets/audio/dry-bones.mp3";
+import greenPixelCageAudio from "../../../assets/audio/green-pixel-cage.mp3";
+import twinDrawAudio from "../../../assets/audio/twin-draw.mp3";
+import deadeyeAudio from "../../../assets/audio/deadeye.mp3";
+import gatlingSweepAudio from "../../../assets/audio/gatling-sweep.mp3";
+import powderBlastAudio from "../../../assets/audio/powder-blast.mp3";
+import lassoAudio from "../../../assets/audio/lasso.mp3";
+import bearTrapAudio from "../../../assets/audio/bear-trap.mp3";
+import shadowSkullAudio from "../../../assets/audio/shadow-skull.mp3";
 import { locationBadge, locationTag, createLocationMist, tintLocation } from "./location-effects.js";
 import { makeBases } from "./bases.js";
 import { makeBoardCardModel, makeCardModel } from "./card-models.js";
@@ -55,6 +72,10 @@ const combatAudio = createCombatAudio({
   "canteen-shootout": canteenShootoutAudio,
   "buffalo-stampede": buffaloStampedeAudio,
   "dry-bones": dryBonesAudio,
+  "green-pixel-cage": greenPixelCageAudio,
+  "twin-draw": twinDrawAudio, deadeye: deadeyeAudio, "gatling-sweep": gatlingSweepAudio,
+  "powder-blast": powderBlastAudio, lasso: lassoAudio, "bear-trap": bearTrapAudio,
+  "shadow-skull": shadowSkullAudio,
 });
 
 function soundToggle() {
@@ -195,6 +216,7 @@ function pawn(side, id) {
         rider.rotation.set(0, 0, 0);
       }
       miniature.getObjectByName("draw-arm")?.rotation.set(0, 0, 0);
+      miniature.getObjectByName("offhand-draw-arm")?.rotation.set(0, 0, 0);
       for (const side of [-1, 1]) {
         for (const front of [-1, 1]) {
           miniature.getObjectByName(`horse-leg-${front}-${side}`)?.rotation.set(0, 0, 0);
@@ -210,10 +232,15 @@ function pawn(side, id) {
         skull.rotation.set(0, 0, 0);
       }
       miniature.getObjectByName("dagger-arm")?.rotation.set(0, 0, 0);
+      miniature.getObjectByName("skeleton-lead-leg")?.rotation.set(0, 0, 0);
+      miniature.getObjectByName("skeleton-rear-leg")?.rotation.set(0, 0, 0);
       const dynamite = miniature.getObjectByName("held-dynamite");
       if (dynamite) dynamite.visible = true;
+      miniature.getObjectByName("dynamite-arm")?.rotation.set(0, 0, 0);
       miniature.getObjectByName("gatling-pivot")?.rotation.set(0, 0, 0);
       miniature.getObjectByName("gatling-barrels")?.rotation.set(0, 0, 0);
+      miniature.getObjectByName("gatling-crank")?.rotation.set(0, 0, 0);
+      miniature.getObjectByName("gatling-operator")?.rotation.set(0, 0, 0);
       miniature.scale.set(restScale, restScale * (troop.stunned ? 0.92 : troop.cover ? 0.9 : 1), restScale);
       if (rig) rig.pose({});
       miniature.visible = true;
@@ -301,7 +328,7 @@ function build(host, canvas, screen, closeup = false) {
     width = 0,
     height = 0,
     locationId = null,
-    attackFramed = false;
+    combatFramed = false;
   const pawnAt = (mark) => (mark?.slot === undefined || mark.at ? null : held.get(mark.side + mark.slot));
   const fx = createCombatEffects(moves, pawnAt, bases, camera);
   const audio = combatAudio.createPlayback();
@@ -633,10 +660,10 @@ function build(host, canvas, screen, closeup = false) {
     spellDarkness(0);
     cameraControl.frame(closeup ? 1.63 : venue ? 0.93 : 1, closeup ? GALLERY_FOCUS : venue?.focus ?? BOOT_HILL_FOCUS);
   }
-  function stageAttackCamera(shot) {
-    if (!shot && !attackFramed) return;
+  function stageCombatCamera(shot) {
+    if (!shot && !combatFramed) return;
     cameraControl.stage(shot);
-    attackFramed = Boolean(shot);
+    combatFramed = Boolean(shot);
     arrange();
   }
   function stop() {
@@ -649,7 +676,7 @@ function build(host, canvas, screen, closeup = false) {
     dressing.reset();
     bases.cowboy.swing(0);
     delete canvas.dataset.motion;
-    stageAttackCamera(null);
+    stageCombatCamera(null);
   }
   function paint(next, start) {
     stop();
@@ -686,26 +713,29 @@ function build(host, canvas, screen, closeup = false) {
     const run = epoch;
     const initial = performance.now();
     const intro = closeup ? replayIntro(showdownPace(location.search, REDUCED.matches), beats) : 0;
-    const lastCall = closeup && beats[0].kind === "last-call";
+    const focusBeat = closeup ? beats.find(beat => (beat.kind === "deadeye" || beat.kind === "lasso") && beat.from.slot !== undefined)
+      ?? beats[0] : null;
+    const lastCall = focusBeat?.kind === "last-call";
+    const powderBlast = focusBeat?.kind === "gun" && typeOf(focusBeat.cardId) === "cowboy-dynamiter";
+    const bearTrap = focusBeat?.kind === "trap" && typeOf(focusBeat.cardId) === "cowboy-bear-trap";
+    const duelShot = lastCall ? lastCallShot : focusBeat?.kind === "twin-draw" ? twinDrawShot
+      : focusBeat?.kind === "deadeye" ? deadeyeShot
+      : focusBeat?.kind === "lasso" ? lassoShot
+      : bearTrap ? bearTrapShot
+      : focusBeat?.gatlingSweep ? gatlingSweepShot : powderBlast ? powderBlastShot : null;
+    const dusk = duelShot ? 0.30 : 0;
     if (lastCall) fx.stageLastCall(beats[0]);
+    if (duelShot) spellDarkness(dusk, true);
     let index = 0,
       edge = 0,
-      phase = "",
-      pullback = -1;
+      phase = "";
     function frame(now) {
       if (run !== epoch) return;
       const elapsed = now - initial;
       const playTime = elapsed - intro;
-      if (lastCall) {
-        fx.frameLastCallSet(playTime);
-        const wide = T.MathUtils.smoothstep(elapsed, 780, 1370);
-        if (wide !== pullback) {
-          pullback = wide;
-          cameraControl.lookAt([-2.24 * (1 - wide), 1.23 + 0.19 * wide, -3.48],
-            0.20 - 0.06 * wide, 0.54 + 0.08 * wide, 2.62 - 0.40 * wide);
-        }
-      }
       if (elapsed < intro) {
+        if (lastCall) fx.frameLastCallSet(playTime);
+        if (duelShot && focusBeat === beats[0]) stageCombatCamera(duelShot(focusBeat, playTime));
         draw();
         requestAnimationFrame(frame);
         return;
@@ -741,29 +771,41 @@ function build(host, canvas, screen, closeup = false) {
       }
       canvas.dataset.motion = beat.kind;
       const vortex = beat.kind === "area-vortex" || beat.kind === "vortex";
-      const lantern = beat.kind === "blade" && typeOf(beat.cardId ?? "").endsWith("-wraith");
+      const shadowSkull = beat.kind === "blade" && typeOf(beat.cardId ?? "").endsWith("-wraith");
       const cannon = beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard";
       const bootTrick = beat.kind === "boot-trick";
       const scorpionSting = beat.kind === "scorpion-sting";
       const canteenShootout = beat.kind === "canteen-shootout";
       const buffaloStampede = beat.kind === "buffalo-stampede";
       const dryBones = beat.kind === "dry-bones";
-      const shot = bootTrick ? bootTrickShot(beat, local, closeup)
+      const cage = beat.kind === "spell-study" && beat.spellStudy === "cage";
+      const continuingSweep = focusBeat?.gatlingSweep && focusBeat.gatlingSweep === beat.gatlingSweep;
+      const cameraShot = bootTrick ? bootTrickShot(beat, local, closeup)
         : scorpionSting ? scorpionStingShot(beat, local, closeup)
         : canteenShootout ? canteenShootoutShot(beat, local, closeup)
         : buffaloStampede ? buffaloStampedeShot(beat, local, closeup)
         : dryBones ? dryBonesShot(beat, local, closeup)
-        : cannon && !lastCall ? runeCannonShot(beat, local, closeup) : null;
-      stageAttackCamera(shot);
+        : duelShot && (beat === focusBeat || continuingSweep) ? duelShot(beat, local)
+        : cannon ? runeCannonShot(beat, local, closeup)
+        : shadowSkull ? shadowSkullShot(beat, local, closeup)
+        : cage ? greenPixelCageShot(beat, local, closeup) : null;
+      stageCombatCamera(cameraShot);
       const cowboyGun = beat.kind === "gun" && ["cowboy-billy", "cowboy-dynamiter", "cowboy-gatling-crew"].includes(typeOf(beat.cardId ?? ""));
-      const cowboySignature = cowboyGun || ["last-call", "deadeye", "sweep"].includes(beat.kind);
-      const shade = cannon ? 0.85 : bootTrick ? 0.52 : scorpionSting ? 0.66 : canteenShootout ? 0.71 : dryBones ? 0.68 : buffaloStampede || cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : lantern ? 0.33 : 0;
-      if (shade || host.style.getPropertyValue("--spell-darkness")) {
-        const shadeIn = bootTrick ? 970 : scorpionSting ? 1130 : canteenShootout ? 560 : buffaloStampede ? 1020 : dryBones ? 890 : beat.contact * 0.60;
+      const cowboySignature = cowboyGun || ["last-call", "twin-draw", "deadeye", "sweep"].includes(beat.kind);
+      const shade = cannon ? 0.85 : shadowSkull ? 0.79 : cage ? 0.72
+        : bootTrick ? 0.52 : scorpionSting ? 0.66 : canteenShootout ? 0.71 : dryBones ? 0.68
+        : buffaloStampede || cowboySignature ? 0.55 : vortex ? 0.58
+        : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : 0;
+      if (shade || dusk || host.style.getPropertyValue("--spell-darkness")) {
+        const shadeIn = bootTrick ? 970 : scorpionSting ? 1130 : canteenShootout ? 560
+          : buffaloStampede ? 1020 : dryBones ? 890 : beat.contact * 0.60;
         const darkness = shade
           ? shade * T.MathUtils.smoothstep(local, 120, shadeIn) * (1 - T.MathUtils.smoothstep(local, beat.contact + 45, beat.duration))
           : 0;
-        spellDarkness(darkness, cannon || dryBones || beat.kind === "last-call");
+        const evening = index === beats.length - 1
+          ? dusk * (1 - T.MathUtils.smoothstep(local, beat.duration - 355, beat.duration))
+          : dusk;
+        spellDarkness(Math.max(darkness, evening), Boolean(duelShot) || cannon || shadowSkull || cage || dryBones || beat.kind === "last-call");
       }
       dressing.frame(beat, local);
       bases.cowboy.swing(
@@ -825,7 +867,7 @@ function disposePawn(group) {
     geometries = new Set();
   group.traverse((node) => {
     if (node.isSprite) {
-      node.material.dispose();
+      if (!node.material.userData.showdownShared) node.material.dispose();
       return;
     }
     if (!node.isMesh) return;

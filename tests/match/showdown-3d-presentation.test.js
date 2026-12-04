@@ -3,14 +3,15 @@ import test from "node:test";
 import { Box3, Group, OrthographicCamera, Vector3 } from "three";
 import { TYPES } from "../../src/game/showdown/cards.js";
 import { attackExample, attackPreviews } from "../../src/ui/showdown-3d/attack-preview.js";
-import { moveForAttackTarget } from "../../src/ui/showdown-3d/attack-gallery-data.js";
+import { ATTACK_MOVES, moveForAttackTarget, moveForBattleBeat } from "../../src/ui/showdown-3d/attack-gallery-data.js";
 import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { BOOT_TRICK_TIMING, BUFFALO_STAMPEDE_TIMING, CANTEEN_SHOOTOUT_TIMING, DRY_BONES_TIMING, LAST_CALL_TIMING, SCORPION_STING_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { BEAR_TRAP_TIMING, BOOT_TRICK_TIMING, BUFFALO_STAMPEDE_TIMING, CANTEEN_SHOOTOUT_TIMING, DEADEYE_TIMING, DRY_BONES_TIMING, GATLING_SWEEP_TIMING, LASSO_TIMING, LAST_CALL_TIMING, POWDER_BLAST_TIMING, SCORPION_STING_TIMING, SHADOW_SKULL_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
+import { greenPixelCageShot } from "../../src/ui/showdown-3d/green-pixel-cage.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
 import { makeBoardCardModel } from "../../src/ui/showdown-3d/card-models.js";
 import { createCanteenSaloon } from "../../src/ui/showdown-3d/canteen-saloon.js";
@@ -39,6 +40,69 @@ test("Last Call has one Sheriff hit followed by the Wizard's Rune Cannon counter
   assert.deepEqual(orbChangesAtContact(shot), [{mark: {side: "wizard", slot: 0}, delta: -1}]);
   assert.deepEqual(orbChangesAtContact(counter), [{mark: {side: "cowboy", slot: 0}, delta: -2}]);
   assert.equal(presentationBeats(attackExample("cowboy-sheriff", "attack").trace)[0].kind, "gun");
+});
+
+test("Twin Draw presents both shots as one Billy hit and preserves the Wizard's counter", () => {
+  const example = attackExample("cowboy-billy", "attack");
+  const [shot, counter] = presentationBeats(example.trace);
+  assert.equal(shot.kind, "twin-draw");
+  assert.equal(shot.contact, TWIN_DRAW_TIMING.contact);
+  assert.deepEqual(orbChangesAtContact(shot), [{mark: {side: "wizard", slot: 0}, delta: -2}]);
+  assert.equal(counter.counter, true);
+  assert.deepEqual(orbChangesAtContact(counter), [{mark: {side: "cowboy", slot: 0}, delta: -2}]);
+  assert.equal(moveForAttackTarget(example.before, 0, 0)?.id, "twin-draw");
+  const state = fixture([actor("cowboy-billy")], [actor("wizard-wizard")]);
+  state.sides.wizard.board[0].cover = true;
+  const action = legalActions(state).find(move => move.type === "attack" && move.target === 0);
+  const {state: end, events} = applyAction(state, action);
+  const [covered] = presentationBeats([{before: viewFor(state, "cowboy"), after: viewFor(end, "cowboy"), events}]);
+  assert.equal(covered.kind, "gun");
+});
+
+test("Twin Draw clears Billy's second pistol before the next finisher", () => {
+  const [shot] = presentationBeats(attackExample("cowboy-billy", "attack").trace);
+  const parent = new Group();
+  const group = new Group();
+  const id = "cowboy-billy";
+  const { model } = makeBoardCardModel(id);
+  group.position.set(...zone("cowboy", "troop", 0));
+  group.add(model);
+  parent.add(group);
+  const pawn = { id, side: "cowboy", group, model, restY: .146, restScale: model.scale.x };
+  const effects = createCombatEffects(parent, mark => mark.side === "cowboy" ? pawn : null, {}, new OrthographicCamera());
+  const idleArm = model.getObjectByName("billy-idle-arm");
+  const offhand = model.getObjectByName("offhand-draw-arm");
+  assert.ok(model.getObjectByName("billy-boot"));
+  assert.equal(idleArm.visible, true);
+  assert.equal(offhand.visible, false);
+  effects.begin(shot);
+  effects.frame(shot.contact);
+  assert.equal(idleArm.visible, false);
+  assert.equal(offhand.visible, true);
+  effects.clear();
+  assert.equal(idleArm.visible, true);
+  assert.equal(offhand.visible, false);
+});
+
+test("Deadeye follows the spell's single contact and can fire from the row without Ranger", () => {
+  const example = attackExample("cowboy-deadeye", "cast");
+  const beats = presentationBeats(example.trace);
+  const shot = beats.find(beat => beat.kind === "deadeye");
+  assert.deepEqual(beats.map(beat => beat.kind), ["play", "deadeye", "burial"]);
+  assert.equal(shot.from.slot, 0);
+  assert.equal(shot.contact, DEADEYE_TIMING.contact);
+  const damage = [{mark: {side: "wizard", slot: 0}, delta: -1}];
+  assert.deepEqual(beats.flatMap(orbChangesAtContact), damage);
+
+  const state = fixture([actor("cowboy-sheriff")], [actor("wizard-wizard")]);
+  const cardId = "cowboy-deadeye-71";
+  state.sides.cowboy.hand[0] = cardId;
+  const action = legalActions(state).find(move => move.type === "spell" && move.cardId === cardId);
+  const {state: end, events} = applyAction(state, action);
+  const fallback = presentationBeats([{before: viewFor(state, "cowboy"), after: viewFor(end, "cowboy"), events}])
+    .find(beat => beat.kind === "deadeye");
+  assert.equal(fallback.from.at, "row");
+  assert.deepEqual(orbChangesAtContact(fallback), damage);
 });
 
 test("spell studies retain the Wizard's actual hit and the Sheriff's counter", () => {
@@ -86,6 +150,23 @@ test("each new spell produces visible geometry at contact and clears on replay r
         assert.ok([...mesh.position, ...mesh.scale, ...mesh.quaternion].every(Number.isFinite), mode);
       }
     }
+    if (mode === "cage") {
+      const columns = () => visible().filter(mesh => mesh.isMesh && mesh.scale.x > 2.4 && mesh.scale.y > .26
+        && new Vector3(1, 0, 0).applyQuaternion(mesh.quaternion).y > .99);
+      effects.draw(beat, null, null, edge - .32);
+      const open = columns().map(column => column.position.x);
+      assert.equal(open.length, 4);
+      effects.draw(beat, null, null, edge);
+      const locked = columns().map(column => column.position.x);
+      assert.equal(locked.length, 4);
+      assert.ok(Math.max(...open) - Math.min(...open) > Math.max(...locked) - Math.min(...locked));
+      effects.draw(beat, null, null, edge + .27);
+      assert.equal(columns().length, 0);
+      assert.ok(visible().some(object => object.isMesh), "the completed strike leaves fragments");
+      assert.ok(greenPixelCageShot(beat, 350).focus.x > 0);
+      assert.ok(greenPixelCageShot(beat, beat.contact).focus.x < 0);
+      assert.equal(greenPixelCageShot(beat, beat.duration), null);
+    }
     effects.clear();
     assert.equal(visible().length, 0, mode);
   }
@@ -130,7 +211,9 @@ test("the Cowboy replays use actual attack targets and preserve the Lasso's orbs
   const dynamite = attackExample("cowboy-dynamiter", "attack");
   const [throwBeat] = presentationBeats(dynamite.trace);
   assert.equal(throwBeat.cardId, "cowboy-dynamiter-0");
-  assert.ok(throwBeat.contact > 500 && throwBeat.duration - throwBeat.contact >= 550);
+  assert.equal(throwBeat.contact, POWDER_BLAST_TIMING.contact);
+  assert.equal(throwBeat.duration, POWDER_BLAST_TIMING.duration);
+  assert.deepEqual(orbChangesAtContact(throwBeat), [{mark: {side: "wizard", slot: 0}, delta: -3}]);
   const gatling = attackExample("cowboy-gatling-crew", "attack");
   const sweep = presentationBeats(gatling.trace).find((beat) => beat.kind === "sweep");
   assert.deepEqual(sweep.targets.map((target) => target.slot), [1, 2]);
@@ -141,6 +224,9 @@ test("the Cowboy replays use actual attack targets and preserve the Lasso's orbs
   const beats = presentationBeats(lasso.trace);
   assert.deepEqual(beats.map((beat) => beat.kind), ["play", "lasso", "burial"]);
   assert.deepEqual(beats[1].from, { side: "cowboy", slot: 0 });
+  assert.equal(beats[1].contact, LASSO_TIMING.contact);
+  assert.equal(beats[1].pre.sides.wizard.board[0].stunned, false);
+  assert.equal(beats[1].hit.sides.wizard.board[0].stunned, true);
   const start = lasso.before.sides.wizard.board[0];
   const end = lasso.end.sides.wizard.board[0];
   assert.equal(start.stunned, false);
@@ -148,6 +234,136 @@ test("the Cowboy replays use actual attack targets and preserve the Lasso's orbs
   assert.equal(end.health, start.health);
   assert.deepEqual(beats.flatMap(orbChangesAtContact), []);
 });
+
+test("Lasso draws the throw and tug, then clears its rope and restores the Wizard", () => {
+  const [, beat] = presentationBeats(attackExample("cowboy-lasso", "cast").trace);
+  const root = new Group();
+  const pawns = new Map([beat.from, beat.targets[0]].map(({side, slot}) => {
+    const group = new Group();
+    group.position.set(...zone(side, "troop", slot));
+    const id = beat.pre.sides[side].board[slot].cardId;
+    const {model, rig} = makeBoardCardModel(id);
+    group.add(model);
+    root.add(group);
+    return [side, {side, id, group, model, rig, restY: 0.146, restScale: model.scale.x}];
+  }));
+  const camera = new OrthographicCamera(-10, 10, 5, -5, 0.1, 100);
+  const effectsRoot = new Group();
+  root.add(effectsRoot);
+  const effects = createCombatEffects(effectsRoot, mark => pawns.get(mark.side), {}, camera);
+  const propGroup = effectsRoot.children[0];
+  const wizard = pawns.get("wizard");
+  effects.begin(beat);
+  effects.frame(LASSO_TIMING.release / 2);
+  effects.frame(beat.contact + 156);
+  assert.ok(wizard.model.position.x < -0.5);
+  assert.ok(propGroup.children.filter(part => part.isMesh && part.visible).length > 60);
+  effects.frame(beat.duration - 1);
+  assert.deepEqual(wizard.model.position.toArray(), [0, wizard.restY, -0.07]);
+  effects.clear();
+  assert.ok(propGroup.children.every(part => !part.isMesh || !part.visible));
+});
+
+test("Bear Trap keeps the step, snap, and attack outcome tied to the same replay", () => {
+  const survive = presentationBeats(attackExample("cowboy-bear-trap", "survive").trace);
+  const defeat = presentationBeats(attackExample("cowboy-bear-trap", "defeat").trace);
+  assert.deepEqual(survive.map(beat => beat.kind), ["trap", "blade", "burial"]);
+  assert.deepEqual(defeat.map(beat => beat.kind), ["trap", "burial", "burial"]);
+  assert.deepEqual(survive.flatMap(orbChangesAtContact).map(hit => hit.delta), [-2, -1]);
+  assert.deepEqual(defeat.flatMap(orbChangesAtContact).map(hit => hit.delta), [-2]);
+  const [trap] = survive;
+  assert.deepEqual([trap.duration, trap.contact], [BEAR_TRAP_TIMING.duration, BEAR_TRAP_TIMING.contact]);
+  assert.equal(trap.hit.sides.wizard.board[0].health, 1);
+  assert.equal(defeat[0].hit.sides.wizard.board[0].health, 0);
+
+  const root = new Group();
+  const {side, slot} = trap.targets[0];
+  const group = new Group();
+  const id = trap.pre.sides[side].board[slot].cardId;
+  const {model} = makeBoardCardModel(id);
+  group.position.set(...zone(side, "troop", slot));
+  group.add(model);
+  root.add(group);
+  const pawn = {id, side, group, model, restY: .146, restScale: model.scale.x};
+  const camera = new OrthographicCamera(-10, 10, 5, -5, 0.1, 100);
+  const effects = createCombatEffects(root, mark => mark.side === side ? pawn : null, {}, camera);
+  effects.begin(trap);
+  effects.frame(BEAR_TRAP_TIMING.click - 20);
+  const iron = root.getObjectByName("cowboy-bear-trap");
+  const jaw = iron.getObjectByName("iron-jaw--1");
+  const plate = iron.getObjectByName("pressure-plate");
+  assert.ok(jaw.rotation.x < .2, "the jaws wait for the pressure plate");
+  effects.frame(trap.contact);
+  assert.ok(jaw.rotation.x > 1.4, "the jaws clamp on the damage frame");
+  const toe = model.getObjectByName("trap-toe").getWorldPosition(new Vector3());
+  const pan = plate.getWorldPosition(new Vector3()).add(new Vector3(0, .058, 0));
+  assert.ok(toe.distanceTo(pan) < .001, "the foot meets the pressure plate");
+  effects.frame(trap.duration - 1);
+  assert.deepEqual(model.position.toArray(), [0, pawn.restY, -0.07]);
+  effects.clear();
+  assert.equal(root.getObjectByName("cowboy-bear-trap"), undefined);
+});
+
+test("Shadow Skull wraps one dark Wraith in runes and bites on the rules contact", () => {
+  const gallery = ATTACK_MOVES.filter(move => move.cardId.endsWith("-wraith"));
+  assert.deepEqual(gallery.map(move => move.label), ["Shadow Skull Aura"]);
+  for (const id of ["wizard-lantern-wraith", "cowboy-captured-wraith"]) {
+    const [strike, counter] = presentationBeats(attackExample(id, "attack").trace);
+    const {side, slot} = strike.from;
+    assert.equal(strike.kind, "blade");
+    assert.equal(moveForBattleBeat(strike), gallery[0]);
+    assert.deepEqual([strike.duration, strike.contact], [SHADOW_SKULL_TIMING.duration, SHADOW_SKULL_TIMING.contact]);
+    assert.deepEqual(orbChangesAtContact(strike), [{mark: strike.targets[0], delta: -2}]);
+    assert.equal(counter.counter, true);
+    assert.deepEqual(orbChangesAtContact(counter), [{mark: strike.from, delta: -1}]);
+
+    const root = new Group();
+    const group = new Group();
+    const {model} = makeBoardCardModel(strike.cardId);
+    group.position.set(...zone(side, "troop", slot));
+    group.add(model);
+    root.add(group);
+    const chain = model.getObjectByName("lantern-chain");
+    assert.ok(chain.getObjectByName("lantern-flame"));
+    assert.equal(model.getObjectByProperty("isMesh", true).material.color.getHex(), 0x473054);
+    const pawn = {id: strike.cardId, side, group, model, restY: .146, restScale: model.scale.x};
+    const camera = new OrthographicCamera(-10, 10, 5, -5, .1, 100);
+    const effects = createCombatEffects(root, mark => mark.side === side ? pawn : null, {}, camera);
+    const seal = root.getObjectByName("shadow-skull-seal");
+    const coil = root.getObjectByName("shadow-skull-rune-coil");
+    const skull = root.getObjectByName("shadow-skull");
+    const jaw = root.getObjectByName("shadow-skull-jaw");
+
+    effects.begin(strike);
+    effects.frame(1200);
+    assert.equal(seal.visible, true);
+    assert.ok(seal.children.every(stroke => stroke.visible && stroke.geometry.drawRange.count > 0));
+    assert.equal(coil.visible, true);
+    const [stem, ...runes] = coil.children;
+    assert.equal(stem.geometry.drawRange.count, stem.geometry.index.count);
+    assert.ok(runes.every(rune => rune.visible));
+    assert.ok(runes.some(rune => rune.position.y > 2) && runes.some(rune => rune.position.y < 1));
+    assert.ok(runes.some(rune => rune.position.z < -.5) && runes.some(rune => rune.position.z > .5));
+    assert.equal(skull.visible, true);
+    assert.ok(skull.position.y > 2);
+    const launch = skull.position.clone();
+    effects.frame(strike.contact - 157);
+    assert.equal(coil.visible, false);
+    assert.ok(jaw.rotation.x > .5);
+    assert.ok(skull.position.distanceTo(launch) > 6);
+    assert.equal(strike.pre.sides[strike.targets[0].side].board[0].health, 3);
+    effects.frame(strike.contact);
+    assert.equal(jaw.rotation.x, 0);
+    assert.equal(strike.hit.sides[strike.targets[0].side].board[0].health, 1);
+    effects.frame(strike.duration - 1);
+    assert.equal(seal.visible, false);
+    assert.equal(skull.visible, false);
+    effects.clear();
+    assert.equal(coil.visible, false);
+    assert.deepEqual(chain.rotation.toArray().slice(0, 3), [0, 0, 0]);
+  }
+});
+
 function present(before, action, options) {
   assert.ok(legalActions(before).some((a) => JSON.stringify(a) === JSON.stringify(action)));
   const { state: after, events } = applyAction(before, action);
@@ -155,6 +371,22 @@ function present(before, action, options) {
     { before: viewFor(before, before.active), after: viewFor(after, before.active), events },
   ], options);
 }
+
+test("Gatling Sweep links the primary and splash visuals without combining their damage or hiding a counter", () => {
+  const [primary, sweep] = presentationBeats(attackExample("cowboy-gatling-crew", "attack").trace);
+  assert.equal(primary.gatlingSweep, sweep.gatlingSweep);
+  assert.deepEqual(primary.gatlingSweep.lanes.map(mark => mark.slot), [0, 1, 2]);
+  assert.equal(primary.contact, GATLING_SWEEP_TIMING.primaryContact);
+  assert.equal(sweep.contact, GATLING_SWEEP_TIMING.sweepContact);
+  assert.deepEqual(orbChangesAtContact(primary), [{mark: {side: "wizard", slot: 0}, delta: -4}]);
+  assert.deepEqual(orbChangesAtContact(sweep), [1, 2].map(slot => ({mark: {side: "wizard", slot}, delta: -1})));
+
+  const defended = fixture([actor("cowboy-gatling-crew")], [actor("wizard-dragon"), actor("wizard-skeleton")]);
+  const beats = present(defended, {type: "attack", slot: 0, target: 0});
+  assert.equal(beats[1].counter, true);
+  assert.ok(beats.some(beat => beat.kind === "sweep"));
+  assert.ok(beats.every(beat => !beat.gatlingSweep));
+});
 
 test("live Wizard attacks cycle through Rune Cannon and all spell studies with identical orb changes", () => {
   const action = { type: "attack", slot: 0, target: 0 };
@@ -221,9 +453,9 @@ test("Boot Trick uses Billy's legal finishing hit in the gallery and in a match"
   assert.equal(present(duel, action, { match: true })[0].kind, "gun");
   duel.sides.wizard.board[0].cover = false;
   duel.sides.wizard.board[0].health = attack + 1;
-  assert.equal(present(duel, action, { match: true })[0].kind, "gun");
+  assert.equal(present(duel, action, { match: true })[0].kind, "twin-draw");
   assert.equal(moveForAttackTarget(viewFor(duel, duel.active), 0, 0)?.id, "twin-draw");
-  assert.equal(presentationBeats(attackExample("cowboy-billy", "attack").trace)[0].kind, "gun");
+  assert.equal(presentationBeats(attackExample("cowboy-billy", "attack").trace)[0].kind, "twin-draw");
 });
 
 test("Scorpion Sting presents the Ranger's finishing hit at tail contact", () => {

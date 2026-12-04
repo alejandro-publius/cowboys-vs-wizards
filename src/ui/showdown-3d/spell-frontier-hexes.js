@@ -3,7 +3,7 @@ import * as T from "three";
 const { smoothstep: smooth, lerp, clamp } = T.MathUtils;
 const TAU = Math.PI * 2;
 const UP = new T.Vector3(0, 1, 0);
-const fern = 0x348358, jade = 0x52ce85, mint = 0xa7f8ba, frost = 0xe4ffe3;
+const fern = 0x348358, jade = 0x52ce85, mint = 0xa7f8ba;
 const plum = 0x692478, lilac = 0xa052dd, orchid = 0xe19cff, quartz = 0xffe0ff;
 const rust = 0x962e36, ember = 0xff733b, honey = 0xffc771;
 const rose = 0xf25fa5, blush = 0xffc0e3, teal = 0x4bddd5, foam = 0xb8fff0;
@@ -62,76 +62,6 @@ function fragments(brush, center, age, duration, spread, lift, count, palette, p
     brush.mesh("box", palette[i % palette.length], position, [size, size * (0.7 + (i % 3) * 0.35), size],
       [a + 5 * u, (i % 7) * 0.41 + 4 * u, -a - 6 * u]);
   }
-}
-
-const CAGE_CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-
-function cage(brush, { source, target, caster, ground, t, edge, duration }) {
-  const age = t - edge;
-  const { point } = lanes(caster, ground);
-  const anchors = CAGE_CORNERS.map(([x, z]) => point(x * 1.46, z * 1.34, 0.07));
-  for (let i = 0; i < anchors.length; i++) {
-    const launch = 0.28 + i * 0.115;
-    seed(brush, source, anchors[i], t, launch, launch + 0.51, 0.62 + (i % 3) * 0.28, jade, mint);
-  }
-
-  const lattice = smooth(t, 0.69, 1.26) * (1 - smooth(age, 0.15, Math.min(0.83, duration - edge)));
-  if (lattice > 0.005) {
-    for (let i = -2; i <= 2; i++) {
-      const pos = i * 0.63;
-      const crawl = smooth(t, 0.73 + (i + 2) * 0.06, 1.11 + (i + 2) * 0.06);
-      brush.bar(point(-1.61, pos, 0.064), point(lerp(-1.61, 1.61, crawl), pos, 0.064),
-        i === 0 ? jade : fern, (i === 0 ? 0.079 : 0.047) * lattice);
-      brush.bar(point(pos, 1.48, 0.077), point(pos, lerp(1.48, -1.48, crawl), 0.077),
-        i === 0 ? jade : fern, (i === 0 ? 0.079 : 0.047) * lattice);
-      for (const side of [-1, 1]) {
-        brush.mesh("box", mint, point(pos, side * 1.46, 0.084), [0.13 * lattice * crawl, 0.095, 0.12 * lattice * crawl]);
-      }
-    }
-  }
-
-  const crush = smooth(age, -0.25, 0.065);
-  const shell = 1 - smooth(age, 0.015, 0.14);
-  if (shell > 0.005) {
-    const foot = (x, z, h) => point(x * lerp(1.46, 0.38, crush), z * lerp(1.34, 0.34, crush), h);
-    const height = i => (2.24 + (i * 3 % 4) * 0.15) * smooth(t, 0.88 + i * 0.11, 1.56 + i * 0.11) * (1 - 0.67 * crush);
-    for (let i = 0; i < anchors.length; i++) {
-      const [x, z] = CAGE_CORNERS[i];
-      const [nx, nz] = CAGE_CORNERS[(i + 1) % anchors.length];
-      const h = height(i), next = height((i + 1) % anchors.length);
-      if (h < 0.005) continue;
-      const home = foot(x, z, 0.11 + 0.37 * crush);
-      const cap = at(home, 0, h, 0);
-      brush.mesh("box", fern, home, [0.37 * shell, 0.22 * shell, 0.37 * shell]);
-      brush.bar(home, cap, jade, 0.12 * shell);
-      brush.mesh("box", mint, cap, [0.27 * shell, 0.25 * shell, 0.27 * shell], [0, 0.33, 0]);
-      brush.mesh("box", frost, at(cap, 0, 0.15 * shell, 0), 0.11 * shell, [0, -0.35, 0]);
-
-      if (next < 0.05) continue;
-      const rail = smooth(t, 1.26 + i * 0.07, 1.71 + i * 0.07);
-      const end = foot(nx, nz, home.y - ground.y + next);
-      brush.bar(cap, cap.clone().lerp(end, rail), mint, 0.085 * shell);
-      brush.bar(at(home, 0, 0.31, 0), foot(lerp(x, nx, rail), lerp(z, nz, rail), home.y - ground.y + 0.31), fern, 0.09 * shell);
-      for (let j = 1; j <= 3; j++) {
-        const along = j / 4;
-        const wire = smooth(t, 1.09 + i * 0.064 + j * 0.064, 1.63 + i * 0.064 + j * 0.064);
-        if (wire < 0.005) continue;
-        const bottom = foot(lerp(x, nx, along), lerp(z, nz, along), home.y - ground.y);
-        const top = at(bottom, 0, lerp(h, next, along) * wire, 0);
-        brush.bar(bottom, top, j === 2 ? jade : fern, (j === 2 ? 0.074 : 0.052) * shell);
-        if (j === 2) brush.mesh("box", mint, at(bottom, 0, lerp(h, next, along) * wire * 0.65, 0),
-          0.15 * shell, [0, Math.PI / 4, Math.PI / 4]);
-      }
-    }
-  }
-
-  if (age >= 0 && age < 0.58) {
-    const flash = 1 - smooth(age, 0.02, 0.58);
-    brush.ring(point(0, 0, 0.10), 0.41 + 1.74 * (1 - flash), mint, 0.092 * flash);
-    brush.mesh("box", frost, target, 0.42 * (1 - smooth(age, 0, 0.18)), [t * 3, t * 5, 0.26]);
-    brush.light(target, jade, 7 * flash, 5.5);
-  }
-  fragments(brush, target, age, Math.min(0.91, duration - edge), 2.85, 1.19, 22, [jade, fern, mint, frost], 0.82);
 }
 
 function chimes(brush, { source, target, caster, ground, t, edge, duration }) {
@@ -343,7 +273,6 @@ function faultline(brush, { source, target, caster, ground, t, edge, duration })
 
 export function drawFrontierHexes(brush, name, context) {
   switch (name) {
-    case "cage": cage(brush, context); break;
     case "chimes": chimes(brush, context); break;
     case "bloom": bloom(brush, context); break;
     case "faultline": faultline(brush, context); break;
