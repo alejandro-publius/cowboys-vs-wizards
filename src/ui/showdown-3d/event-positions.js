@@ -33,7 +33,7 @@ export const POWDER_BLAST_TIMING = Object.freeze({
 });
 export const LASSO_TIMING = Object.freeze({duration: 2075, contact: 1270, release: 730});
 export const BEAR_TRAP_TIMING = Object.freeze({duration: 1840, contact: 1040, click: 957});
-export const HOLLOW_STAR_TIMING = Object.freeze({duration: 3290, contact: 2575, release: 1470});
+export const SHADOW_SKULL_TIMING = Object.freeze({duration: 3220, contact: 2450, release: 1690});
 
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],
@@ -83,8 +83,8 @@ const attackTimings = {
   "wizard-wizard": [2490, 1440],
   "wizard-raven-familiar": [1080, 548],
   "wizard-headless-horseman": [1180, 690],
-  "wizard-lantern-wraith": [HOLLOW_STAR_TIMING.duration, HOLLOW_STAR_TIMING.contact],
-  "cowboy-captured-wraith": [HOLLOW_STAR_TIMING.duration, HOLLOW_STAR_TIMING.contact],
+  "wizard-lantern-wraith": [SHADOW_SKULL_TIMING.duration, SHADOW_SKULL_TIMING.contact],
+  "cowboy-captured-wraith": [SHADOW_SKULL_TIMING.duration, SHADOW_SKULL_TIMING.contact],
 };
 
 function attackKind(id, to, standing) {

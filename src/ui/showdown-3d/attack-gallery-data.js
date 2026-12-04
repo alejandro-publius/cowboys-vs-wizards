@@ -64,10 +64,10 @@ export const ATTACK_MOVES = [
     effect: "Skeleton loses 2 orbs and still hits the Base for 1.",
   },
   {
-    id: "lantern", cardId: "cowboy-captured-wraith", mode: "attack", label: "Captured Hollow Star", tone: "gold",
-    description: "An amber spectral hand rises from a seal and slams Skeleton onto its tile.",
-    target: "Skeleton",
-    effect: "Skeleton loses 2 orbs and hits back for 1.",
+    id: "lantern", cardId: "wizard-lantern-wraith", mode: "attack", label: "Shadow Skull Aura", tone: "violet",
+    description: "A ghostly skull rises from a rune circle and bites Sheriff.",
+    target: "Sheriff",
+    effect: "Sheriff loses 2 orbs and hits back for 1.",
   },
   {
     id: "ember", cardId: "cowboy-captured-dragon", mode: "attack", label: "Ember Sweep", tone: "warm",
@@ -79,12 +79,6 @@ export const ATTACK_MOVES = [
     ...wizardClash,
     id: "rune-cannon", mode: "attack", label: "Rune Cannon", tone: "violet",
     description: "A bolt passes through three rune gates.",
-  },
-  {
-    id: "hollow-star", cardId: "wizard-lantern-wraith", mode: "attack", label: "Hollow Star", tone: "violet", icon: "hex",
-    description: "Gold runes summon a spectral hand that lifts Sheriff and slams him onto the seal.",
-    target: "Sheriff",
-    effect: "Sheriff loses 2 orbs and hits back for 1.",
   },
   {
     id: "hellfire", cardId: "wizard-hellfire", mode: "cast", label: "Hellfire", tone: "warm",
@@ -143,6 +137,7 @@ export const ATTACK_MOVES = [
 });
 
 const movesByCast = new Map(ATTACK_MOVES.map(move => [`${move.cardId}/${move.mode}`, move]));
+movesByCast.set("cowboy-captured-wraith/attack", movesByCast.get("wizard-lantern-wraith/attack"));
 const replayMode = {
   "last-call": "last-call",
   "twin-draw": "attack",

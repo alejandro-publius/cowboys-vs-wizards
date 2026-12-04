@@ -24,8 +24,8 @@ swish, snap, and pull follow `LASSO_TIMING`.
 `bear-trap.mp3` is original synthesized stereo audio. The pressure plate click,
 jaws closing, and spring rattle follow `BEAR_TRAP_TIMING`.
 
-`hollow-star.mp3` is original synthesized stereo audio. Five ignition tones,
-the shadow's approach, the grip, and the slam follow `HOLLOW_STAR_TIMING`.
+`shadow-skull.mp3` is original synthesized stereo audio. The summoning tones,
+airborne rush, and bite follow `SHADOW_SKULL_TIMING`.
 
 | Cue | Source export | Time range |
 | --- | --- | --- |

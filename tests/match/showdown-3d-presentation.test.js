@@ -3,12 +3,12 @@ import test from "node:test";
 import { Group, OrthographicCamera, Vector3 } from "three";
 import { TYPES } from "../../src/game/showdown/cards.js";
 import { attackExample, attackPreviews } from "../../src/ui/showdown-3d/attack-preview.js";
-import { moveForAttackTarget } from "../../src/ui/showdown-3d/attack-gallery-data.js";
+import { ATTACK_MOVES, moveForAttackTarget, moveForBattleBeat } from "../../src/ui/showdown-3d/attack-gallery-data.js";
 import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { BEAR_TRAP_TIMING, DEADEYE_TIMING, GATLING_SWEEP_TIMING, HOLLOW_STAR_TIMING, LASSO_TIMING, LAST_CALL_TIMING, POWDER_BLAST_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { BEAR_TRAP_TIMING, DEADEYE_TIMING, GATLING_SWEEP_TIMING, SHADOW_SKULL_TIMING, LASSO_TIMING, LAST_CALL_TIMING, POWDER_BLAST_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
@@ -259,57 +259,51 @@ test("Bear Trap keeps the step, snap, and attack outcome tied to the same replay
   assert.equal(root.getObjectByName("cowboy-bear-trap"), undefined);
 });
 
-test("Hollow Star uses the same Wraith art on both sides and slams on the hit", () => {
+test("Shadow Skull has one Wraith replay and bites on the rules contact", () => {
+  const gallery = ATTACK_MOVES.filter(move => move.cardId.endsWith("-wraith"));
+  assert.deepEqual(gallery.map(move => move.label), ["Shadow Skull Aura"]);
   const approved = makeBoardCardModel("cowboy-captured-wraith").model.getObjectByName("wraith-art");
   for (const id of ["wizard-lantern-wraith", "cowboy-captured-wraith"]) {
-    const [star, counter] = presentationBeats(attackExample(id, "attack").trace);
-    assert.equal(star.kind, "blade");
-    assert.deepEqual([star.duration, star.contact], [HOLLOW_STAR_TIMING.duration, HOLLOW_STAR_TIMING.contact]);
-    assert.deepEqual(orbChangesAtContact(star), [{mark: star.targets[0], delta: -2}]);
+    const [strike, counter] = presentationBeats(attackExample(id, "attack").trace);
+    const {side, slot} = strike.from;
+    assert.equal(strike.kind, "blade");
+    assert.equal(moveForBattleBeat(strike), gallery[0]);
+    assert.deepEqual([strike.duration, strike.contact], [SHADOW_SKULL_TIMING.duration, SHADOW_SKULL_TIMING.contact]);
+    assert.deepEqual(orbChangesAtContact(strike), [{mark: strike.targets[0], delta: -2}]);
     assert.equal(counter.counter, true);
-    assert.deepEqual(orbChangesAtContact(counter), [{mark: star.from, delta: -1}]);
+    assert.deepEqual(orbChangesAtContact(counter), [{mark: strike.from, delta: -1}]);
 
     const root = new Group();
-    const pawns = new Map([star.from, star.targets[0]].map(({side, slot}) => {
-      const group = new Group();
-      const id = star.pre.sides[side].board[slot].cardId;
-      const {model} = makeBoardCardModel(id);
-      group.position.set(...zone(side, "troop", slot));
-      model.position.set(0, .146, -.07);
-      group.add(model);
-      root.add(group);
-      return [side, {id, side, group, model, restY: .146, restScale: model.scale.x}];
-    }));
-    const actor = pawns.get(star.from.side);
-    const victim = pawns.get(star.targets[0].side);
-    const art = actor.model.getObjectByName("wraith-art");
-    assert.equal(art.isSprite, true);
-    assert.equal(art.material, approved.material);
-
+    const group = new Group();
+    const {model} = makeBoardCardModel(strike.cardId);
+    group.position.set(...zone(side, "troop", slot));
+    group.add(model);
+    root.add(group);
+    assert.equal(model.getObjectByName("wraith-art").material, approved.material);
+    const pawn = {id: strike.cardId, side, group, model, restY: .146, restScale: model.scale.x};
     const camera = new OrthographicCamera(-10, 10, 5, -5, .1, 100);
-    const effects = createCombatEffects(root, mark => pawns.get(mark.side), {}, camera);
-    const seal = root.getObjectByName("hollow-star-seal");
-    const targetSeal = root.getObjectByName("hollow-star-impact-seal");
-    const hand = root.getObjectByName("hollow-star-hand");
+    const effects = createCombatEffects(root, mark => mark.side === side ? pawn : null, {}, camera);
+    const seal = root.getObjectByName("shadow-skull-seal");
+    const skull = root.getObjectByName("shadow-skull");
+    const jaw = root.getObjectByName("shadow-skull-jaw");
 
-    effects.begin(star);
-    effects.frame(HOLLOW_STAR_TIMING.release - 80);
+    effects.begin(strike);
+    effects.frame(1200);
     assert.equal(seal.visible, true);
-    assert.equal(seal.children.length, 12);
     assert.ok(seal.children.every(stroke => stroke.visible && stroke.geometry.drawRange.count > 0));
-    assert.equal(hand.visible, false);
-    effects.frame(star.contact - 202);
-    assert.equal(hand.visible, true);
-    assert.equal(targetSeal.visible, true);
-    assert.ok(victim.model.position.y > victim.restY + .75);
-    assert.equal(star.pre.sides[star.targets[0].side].board[0].health, 3);
-    effects.frame(star.contact);
-    assert.equal(victim.model.position.y, victim.restY);
-    assert.equal(star.hit.sides[star.targets[0].side].board[0].health, 1);
-    effects.frame(star.duration - 1);
+    assert.equal(skull.visible, true);
+    assert.ok(skull.position.y > 2);
+    const launch = skull.position.clone();
+    effects.frame(strike.contact - 157);
+    assert.ok(jaw.rotation.x > .5);
+    assert.ok(skull.position.distanceTo(launch) > 6);
+    assert.equal(strike.pre.sides[strike.targets[0].side].board[0].health, 3);
+    effects.frame(strike.contact);
+    assert.equal(jaw.rotation.x, 0);
+    assert.equal(strike.hit.sides[strike.targets[0].side].board[0].health, 1);
+    effects.frame(strike.duration - 1);
     assert.equal(seal.visible, false);
-    assert.equal(targetSeal.visible, false);
-    assert.equal(hand.visible, false);
+    assert.equal(skull.visible, false);
   }
 });
 

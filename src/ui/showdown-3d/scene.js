@@ -15,7 +15,7 @@ import { gatlingSweepShot } from "./gatling-sweep.js";
 import { powderBlastShot } from "./powder-blast.js";
 import { lassoShot } from "./lasso.js";
 import { bearTrapShot } from "./trap-effects.js";
-import { hollowStarShot } from "./wraith-attack.js";
+import { shadowSkullShot } from "./wraith-attack.js";
 import { moveForBattleBeat } from "./attack-gallery-data.js";
 import { attackSprite } from "./attack-gallery.js";
 import { createCombatAudio } from "./combat-audio.js";
@@ -28,7 +28,7 @@ import gatlingSweepAudio from "../../../assets/audio/gatling-sweep.mp3";
 import powderBlastAudio from "../../../assets/audio/powder-blast.mp3";
 import lassoAudio from "../../../assets/audio/lasso.mp3";
 import bearTrapAudio from "../../../assets/audio/bear-trap.mp3";
-import hollowStarAudio from "../../../assets/audio/hollow-star.mp3";
+import shadowSkullAudio from "../../../assets/audio/shadow-skull.mp3";
 import { locationBadge, locationTag, createLocationMist, tintLocation } from "./location-effects.js";
 import { makeBases } from "./bases.js";
 import { makeBoardCardModel, makeCardModel } from "./card-models.js";
@@ -56,7 +56,7 @@ const combatAudio = createCombatAudio({
   "last-call": lastCallAudio, "rune-cannon": runeCannonAudio,
   "twin-draw": twinDrawAudio, deadeye: deadeyeAudio, "gatling-sweep": gatlingSweepAudio,
   "powder-blast": powderBlastAudio, lasso: lassoAudio, "bear-trap": bearTrapAudio,
-  "hollow-star": hollowStarAudio,
+  "shadow-skull": shadowSkullAudio,
 });
 
 function soundToggle() {
@@ -752,16 +752,16 @@ function build(host, canvas, screen, closeup = false) {
       }
       canvas.dataset.motion = beat.kind;
       const vortex = beat.kind === "area-vortex" || beat.kind === "vortex";
-      const hollowStar = beat.kind === "blade" && typeOf(beat.cardId ?? "").endsWith("-wraith");
+      const shadowSkull = beat.kind === "blade" && typeOf(beat.cardId ?? "").endsWith("-wraith");
       const cannon = beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard";
       const continuingSweep = focusBeat?.gatlingSweep && focusBeat.gatlingSweep === beat.gatlingSweep;
       const cameraShot = duelShot && (beat === focusBeat || continuingSweep)
         ? duelShot(beat, local)
-        : cannon ? runeCannonShot(beat, local, closeup) : hollowStar ? hollowStarShot(beat, local, closeup) : null;
+        : cannon ? runeCannonShot(beat, local, closeup) : shadowSkull ? shadowSkullShot(beat, local, closeup) : null;
       stageCombatCamera(cameraShot);
       const cowboyGun = beat.kind === "gun" && ["cowboy-billy", "cowboy-dynamiter", "cowboy-gatling-crew"].includes(typeOf(beat.cardId ?? ""));
       const cowboySignature = cowboyGun || ["last-call", "twin-draw", "deadeye", "sweep"].includes(beat.kind);
-      const shade = cannon ? 0.85 : hollowStar ? 0.75 : cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : 0;
+      const shade = cannon ? 0.85 : shadowSkull ? 0.79 : cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : 0;
       if (shade || dusk || host.style.getPropertyValue("--spell-darkness")) {
         const darkness = shade
           ? shade * T.MathUtils.smoothstep(local, 120, beat.contact * 0.60) * (1 - T.MathUtils.smoothstep(local, beat.contact + 45, beat.duration))
@@ -769,7 +769,7 @@ function build(host, canvas, screen, closeup = false) {
         const evening = index === beats.length - 1
           ? dusk * (1 - T.MathUtils.smoothstep(local, beat.duration - 355, beat.duration))
           : dusk;
-        spellDarkness(Math.max(darkness, evening), Boolean(duelShot) || cannon || hollowStar || beat.kind === "last-call");
+        spellDarkness(Math.max(darkness, evening), Boolean(duelShot) || cannon || shadowSkull || beat.kind === "last-call");
       }
       dressing.frame(beat, local);
       bases.cowboy.swing(
