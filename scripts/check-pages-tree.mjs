@@ -699,6 +699,15 @@ async function browserChecks() {
       check(`${width} x ${height}: book replay, Billy's cover and Hellfire are playable from the first screen`, {homeWords, tableWords, forgeWords});
     }
 
+    await open("?gallery=attacks");
+    const dryBones = '.sd-attack-gallery[open] .ag-grid [data-move="dry-bones"]';
+    await wait(`document.querySelector(${JSON.stringify(dryBones)})?.checkVisibility()`);
+    await click(dryBones);
+    await click(".sd-attack-gallery[open] .ag-inspector:not([hidden]) .ag-replay");
+    await wait("document.querySelector('.attack-gallery-replay[open] .sd-gallery-repeat:enabled')?.checkVisibility()");
+    clean();
+    check("Dry Bones completes its illustrated replay and enables Replay again");
+
     await send("Storage.clearDataForOrigin", {origin: new URL(site).origin, storageTypes: "all"});
     let bookIndex;
     for (const width of [1440, 390]) {

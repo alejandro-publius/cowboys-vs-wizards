@@ -624,7 +624,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           }
           break;
         case "dry-bones":
-          dryBones ??= createDryBones(effect, { movePawn, poseCannonWizard, bar, dot });
+          dryBones ??= createDryBones(effect, { movePawn, poseCannonWizard: poseWizardCast, bar, dot });
           dryBones.draw(actor, victim, ending, ms);
           break;
         case "last-call":
