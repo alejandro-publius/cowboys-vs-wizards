@@ -253,7 +253,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     const batch = record(session.opening, null);
     finish(() => {
       const trace = session.openingTrace;
-      if (trace.length && boardPresentation?.animate) {
+      if (trace?.length && boardPresentation?.animate) {
         const activeRun = run;
         playbackIdle = false;
         render(trace[0].before);
