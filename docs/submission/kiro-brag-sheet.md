@@ -1,6 +1,6 @@
 # How Kiro changed Cowboys vs. Wizards
 
-> The [independent December comparison](https://claude.ai/artifact/EzT4nwt4n6dHbMRRPEAAYd#sheet-sht_tcwdgmrbqx.0) found one subagent-completion hook among its 108 tracked repositories, in this project. The comparison is independent of judging. The hook and agent counts below were checked against Showdown’s December 4 release source at [`342f3d3`](https://github.com/alejandro-publius/cowboys-vs-wizards/commit/342f3d3ac777d2bf60a10563de8283f7537948f5).
+> The hook and agent counts below were checked against Showdown’s December 4 release source at [`342f3d3`](https://github.com/alejandro-publius/cowboys-vs-wizards/commit/342f3d3ac777d2bf60a10563de8283f7537948f5).
 >
 > - **Hooks:** 15 CLI files define 37 enabled hooks using 15 trigger names. The release scorecard counts 14 recognized trigger types. Native receipts cover the separate SubagentStop event and the file-delete and IDE file-save checks. [Hook files](../../.kiro/hooks/) · [Trigger receipts](../evidence/kiro-trigger-receipts.md)
 > - **Subagent-completion hook:** on November 29, Kiro CLI 3.7.1 ran the project's [SubagentStop hook](../../.kiro/hooks/reviewer-handoff.json) when a named reviewer finished. It blocked a review that had no receipt and, in a later run, accepted one with a matching receipt. [Stop receipt](../evidence/native-reviewer-handoff/correction/native-stop.json) · [Both runs and replay](../evidence/native-reviewer-handoff/README.md)
