@@ -70,13 +70,13 @@ Open **Leaderboard** in Camp to see your solo Cowboy wins ranked by fewest turns
 
 ### Attacks
 
-The Wizard’s **Singularity** pulls three Sheriffs toward a black hole. Visit the Attacks gallery to replay it, try **Rune Cannon** or the Sheriff’s **Last Call**, and build a sequence with **Play Reel**.
+Three hand-drawn sprite studies show the Wizard’s **Rune Cannon**, Billy’s **Boot Trick**, and **Canteen Shootout** with his posse. Open the Attacks gallery to replay the moves or queue them with **Play Reel**.
 
 [![Showdown’s pixel-art Attacks gallery with Rune Cannon and its three rune gates selected.](docs/media/showdown-readme-attacks.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
 
-[![The Wizard opens a black hole in front of three Sheriffs at Boot Hill.](docs/media/showdown-singularity.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
+[![Three equal panels show a Rune Cannon bolt crossing the gates, Billy’s snake striking the Wizard, and Billy and his posse firing from the saloon.](docs/media/showdown-cinematic-attacks.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
 
-[Open the Attacks gallery](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
+[Open the Attacks gallery](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks) · [Image sources](docs/submission/devpost-gallery.md#readme-attack-studies)
 
 ### Update Arcs
 
