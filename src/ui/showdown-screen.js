@@ -142,7 +142,6 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   root.innerHTML = TEMPLATE;
   const $ = (id) => root.querySelector(`#${id}`);
   let session, duel, seed, lines, latest, pick, outcome, picked, run, started, challengeAttacked = false, playbackIdle = true, bootHillOffered = false;
-  let lastAttack;
   // Only an Outrider attack made as the first move can be compared by replaying the opening deal.
   let atChallengeOpening = false, openingShot = null;
   // The lesson record of the current game: its frozen setup and the Cowboy's actions in order. lesson: a rematch's session factory.
@@ -232,7 +231,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     curtain = !solo();
     lines = [{turn: true, text: `Turn 1: the ${session.view().first === "cowboy" ? "Cowboys" : "Wizards"}.`}];
     latest = [];
-    pick = lastAttack = null;
+    pick = null;
     outcome = null;
     picked = null;
     run = newRunId();
@@ -262,8 +261,6 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     closeSheet(false);
     pick = null;
     const [before, seat] = [session.view(), viewer()];
-    lastAttack = before.attackCharges && action.type === "attack"
-      ? {slot: action.slot, cardId: before.sides[seat].board[action.slot].cardId, move: action.move} : null;
     const trace = [];
     const events = session.act(action, boardPresentation ? (step) => trace.push(step) : undefined);
     if (action.type === "attack") challengeAttacked = true;
@@ -384,7 +381,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     } else if (pick?.card) {
       const gear = playsOf(pick.card).find((a) => a.type === "gear" && a.slot === slot);
       if (gear) return act(gear);
-    } else if (duel.options.attackCharges || session.legal().some((a) => (a.type === "attack" || a.type === "cover") && a.slot === slot)) pick = {troop: slot};
+    } else if (duel.options.attackCharges) pick = pick?.troop === slot ? null : {troop: slot};
+    else if (session.legal().some((a) => (a.type === "attack" || a.type === "cover") && a.slot === slot)) pick = {troop: slot};
     render();
   }
   const chosenAttack = (action, selection) => action.type === "attack" && action.slot === selection.troop && action.move === selection.move;
@@ -596,7 +594,11 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
           const actable = options.some((a) => (a.type === "attack" || a.type === "cover") && a.slot === slot);
           if (tribute) { cls = pick.tributes.includes(slot) ? " sd-chosen" : " sd-can"; data = `data-own="${slot}"` + (raising ? ' aria-describedby="sd-prompt"' : ""); note = "Tribute"; }
           else if (carriers.has(slot)) { cls = " sd-can"; data = `data-own="${slot}"`; note = "Give it the gear"; }
-          else if (pick?.troop === slot) { cls = " sd-pick"; note = ready ? "Choose a target, or take cover" : "It can take cover"; }
+          else if (pick?.troop === slot) {
+            cls = " sd-pick";
+            if (view.attackCharges) data = `data-own="${slot}" aria-pressed="true"`;
+            note = ready ? "Choose a target, or take cover" : actable ? "It can take cover" : note;
+          }
           else if ((!pick || attacking) && actable) { cls = " sd-can"; data = `data-own="${slot}"`; note = ready ? "Can attack" : "Can take cover"; }
           else if (troop.arrived === view.turn && !ready && !troop.attacked) note = note || "Rests the turn it arrives";
           else if (troop.attacked && !troop.cover) note = "Has attacked";
@@ -686,9 +688,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     $("sd-keywords").innerHTML = Object.entries(KEYWORDS).filter(([key]) => inPlay.has(key)).map(([, [word, rule]]) => `<li><strong>${word}.</strong> ${rule}</li>`).join("")
       || "<li>No keywords in this duel.</li>";
     cues.paint();
-    const inspected = !pick && lastAttack && view.sides[own].board[lastAttack.slot]?.cardId === lastAttack.cardId;
-    boardPresentation?.paint(view, presentationStart, {slot: pick?.troop ?? (inspected ? lastAttack.slot : undefined),
-      move: inspected ? lastAttack.move : pick?.move, options});
+    boardPresentation?.paint(view, presentationStart, {slot: pick?.troop, move: pick?.move, options});
     paintZones(view, root.classList.contains("sd-diorama"));
     if (lost && !root.hidden) usable("#sd-hand button", "#sd-board [data-own]", "#sd-end", "#sd-result button")?.focus();
   }
@@ -774,7 +774,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     else if (d.enemy) clickEnemy(d.enemy === "base" ? "base" : Number(d.enemy));
     else if (b.id === "sd-end") act({type: "end"});
     else if (b.id === "sd-cover" && pick?.troop !== undefined) act(session.legal().find((a) => a.type === "cover" && a.slot === pick.troop));
-    else if (b.id === "sd-cancel") { pick = lastAttack = null; render(); }
+    else if (b.id === "sd-cancel") { pick = null; render(); }
     else if (b.id === "sd-restart") {
       const replay = openingShot;
       deal(seed);
@@ -835,7 +835,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     }
     if (event.key === "Escape" && pick && !sheet && !root.hidden) {
       const [key, before] = [keyOf(document.activeElement), pick];
-      pick = lastAttack = null;
+      pick = null;
       render();
       if (key) refocus(key, before);
     }

@@ -847,9 +847,9 @@ function build(host, canvas, screen, closeup = false) {
   return { paint, clear, animate, size, setBattlefield, frame: cameraControl.frame, lookAt: cameraControl.lookAt };
 }
 
-export function mountGallery(title, duel, ownedBySide) {
+export function mountGallery(title, duel, ownedBySide, attackLoadouts) {
   const openReplay = mountCardGallery(title, duel, (host, canvas, dialog) => build(host, canvas, dialog, true), soundToggle);
-  const openBook = mountCharacterBook(title, duel, {ownedBySide, openReplay, portrait: cardArtwork, handFace: paintedFace});
+  const openBook = mountCharacterBook(title, duel, {ownedBySide, attackLoadouts, openReplay, portrait: cardArtwork, handFace: paintedFace});
   const more = title.querySelector(".opening-more");
   const route = new URLSearchParams(location.search);
   more.open = route.get("book") === "1" || route.get("gallery") === "1";

@@ -87,17 +87,22 @@
 .character-book .book-stats dd { margin: 0; font-weight: 750; }
 .character-book .book-rule summary { padding-block: 6px; min-height: 32px; cursor: pointer; font-weight: 700; }
 .character-book .book-rule p, .character-book .book-ownership { margin: 5px 0; }
-.character-book .book-attack-list { margin: 0; padding: 4px 9px; list-style: none; }
+.character-book .book-attack-notes { padding: 4px 9px; }
+.character-book .book-attack-count { margin: 4px 0; color: #603f33; font-size: .85em; }
+.character-book .book-attack-list { margin: 0; padding: 0; list-style: none; }
 .character-book .book-attack {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 7px;
   padding: 6px 0;
 }
-.character-book .book-attack + .book-attack { border-top: 1px solid #bd9870; }
+.character-book .book-attack-list > li { border-top: 1px solid #bd9870; }
 .character-book .book-attack-label > * { display: block; }
 .character-book .book-attack small { color: #603f33; }
+.character-book .book-attack-equip { width: 18px; height: 18px; margin: 0; accent-color: #75402d; }
+.character-book label.book-attack:has(input:enabled) { cursor: pointer; }
+.character-book .book-attack-equip:focus-visible { outline: 2px solid #6d4438; outline-offset: 2px; }
 .character-book .book-moves { display: flex; flex-wrap: wrap; gap: 4px; }
 .character-book .book-moves button { flex: 1 1 auto; min-height: 42px; padding-inline: 5px; margin: 0; font-size: clamp(15px, 1.45vw, 25px); }
 .character-book :is(.book-watch, .book-build, .book-pages button) {
@@ -181,7 +186,7 @@
   .character-book .book-entry:has(.book-inspectors > details[open]) .book-info { align-self: stretch; overflow-y: auto; }
   .character-book .book-inspectors > details[open] { flex: 0 0 100%; min-width: 0; }
   .character-book .book-notes { position: static; width: auto; max-height: none; }
-  .character-book .book-attack-list { max-height: 42dvh; }
+  .character-book .book-attack-notes { max-height: 42dvh; }
   .character-book .book-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .character-book .book-inspectors > details > summary { min-height: 24px; padding: 3px; }
   .character-book .book-moves button { min-height: 30px; }

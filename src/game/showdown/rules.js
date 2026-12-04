@@ -15,7 +15,7 @@
 import {mulberry32} from "../frontier-kit/seeded-rng.js";
 
 import {DECKS, effectFor, cardOf, deckIds, has, tributes, typeOf} from "./cards.js";
-import {attacksFor, CHARGED_ATTACKS, chargeLeft} from "./attack-moves.js";
+import {equippedAttacksFor, CHARGED_ATTACKS, chargeLeft} from "./attack-moves.js";
 
 import {chooseArcMove} from "./arc-cardplay-policy.js";
 import {arcChoices, beginArcChoice, beforeArcDraw, canBottle, coveredInArc, makeTrade, resolveArcChoice,
@@ -49,7 +49,10 @@ const arrive = (cardId, turn, {health = cardOf(cardId).health, paid = false} = {
 // baseOrbs is one number for both sides or {cowboy, wizard}; decks is {cowboy, wizard} card counts (cards.js DECKS by default).
 // opening is {cowboy, wizard} lists of {type, health} troops already on the board, for a bounty's boss.
 // arrivals is {cowboy, wizard} lists of {type, turn, health}: a boss that lands by itself at the start of its side's turn `turn`, or the first turn after with a free slot.
-export function createShowdown(seed, {baseOrbs, first, secondPlayerCards = SECOND_PLAYER_CARDS, decks = {}, opening = {}, arrivals = {}, evenFight = false, attackCharges = false} = {}) {
+export function createShowdown(seed, {
+  baseOrbs, first, secondPlayerCards = SECOND_PLAYER_CARDS, decks = {}, opening = {}, arrivals = {}, evenFight = false,
+  attackCharges = false, attackLoadouts = {},
+} = {}) {
   const next = random(seed);
   const sides = {};
   for (const side of ["cowboy", "wizard"]) {
@@ -74,7 +77,8 @@ export function createShowdown(seed, {baseOrbs, first, secondPlayerCards = SECON
     second.base = second.baseMax = 7;
   }
   const landing = ["cowboy", "wizard"].flatMap((side) => (arrivals[side] ?? []).map((arrival) => ({side, ...arrival})));
-  return {seed, ...(evenFight ? {evenFight: true} : {}), ...(attackCharges ? {attackCharges: true} : {}), turn: 1, active: first, first, summonUsed: false, castUsed: false, setUsed: false, attacking: false, location: null, arrivals: landing, result: null, sides};
+  const charges = attackCharges ? {attackCharges: true, attackLoadouts: structuredClone(attackLoadouts)} : {};
+  return {seed, ...(evenFight ? {evenFight: true} : {}), ...charges, turn: 1, active: first, first, summonUsed: false, castUsed: false, setUsed: false, attacking: false, location: null, arrivals: landing, result: null, sides};
 }
 
 // A troop's attack now: its card, its gear, and the location if the location names its tag.
@@ -159,7 +163,9 @@ export function legalActions(state) {
   for (const slot of slots) {
     const troop = own.board[slot];
     if (canAttack(state, troop)) {
-      const moves = state.attackCharges ? attacksFor(troop.cardId).slice(1).filter(move => chargeLeft(state.turn, troop, move) === 0) : [];
+      const moves = state.attackCharges
+        ? equippedAttacksFor(troop.cardId, state.attackLoadouts).slice(1).filter(move => chargeLeft(state.turn, troop, move) === 0)
+        : [];
       for (const target of targetsFor(state, slot)) {
         actions.push({type: "attack", slot, target});
         for (const move of moves) {

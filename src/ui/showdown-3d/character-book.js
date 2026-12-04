@@ -1,6 +1,6 @@
 import { EFFECTS, KEYWORDS, TYPES, tributes } from "../../game/showdown/cards.js";
 import { BOUNTIES } from "../../game/showdown/progress.js";
-import { attacksFor } from "../../game/showdown/attack-moves.js";
+import { ATTACK_LOADOUT_SIZE, attacksFor, equippedAttacksFor } from "../../game/showdown/attack-moves.js";
 import { attackPreviews } from "./attack-preview.js";
 import { attackSprite } from "./card-sprites.js";
 import { attackGlyph } from "./attack-badges.js";
@@ -56,7 +56,7 @@ function element(tag, className, text) {
   return node;
 }
 
-export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portrait, handFace}) {
+export function mountCharacterBook(title, duel, {ownedBySide, attackLoadouts, openReplay, portrait, handFace}) {
   const book = element("dialog", "character-book");
   book.setAttribute("aria-labelledby", "field-guide-title");
   book.innerHTML = `
@@ -81,7 +81,10 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
             <div class="book-inspectors">
               <details class="book-attacks">
                 <summary>Attacks</summary>
-                <ul class="book-notes book-attack-list" aria-label="Attack Charge trial moves"></ul>
+                <div class="book-notes book-attack-notes">
+                  <p class="book-attack-count" role="status"></p>
+                  <ul class="book-attack-list" aria-label="Attack Charge trial moves"></ul>
+                </div>
               </details>
               <details class="book-details">
                 <summary>Card details</summary>
@@ -131,6 +134,47 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
   let selected;
   let onBuild;
 
+  function showAttacks(id) {
+    const list = find(".book-attack-list");
+    if (attacks.hidden) return list.replaceChildren();
+    const count = find(".book-attack-count");
+    const equipped = new Set(equippedAttacksFor(id, attackLoadouts.get()).map(move => move.id));
+    const choices = new Map();
+    function sync() {
+      count.textContent = `${equipped.size}/${ATTACK_LOADOUT_SIZE} equipped for the next trial`;
+      for (const [move, input] of choices) {
+        input.checked = equipped.has(move);
+        input.disabled = !input.checked && equipped.size >= ATTACK_LOADOUT_SIZE;
+      }
+    }
+    list.replaceChildren(...attacksFor(id).map(move => {
+      const basic = move.id === "attack";
+      const row = element("li");
+      const label = element(basic ? "span" : "label", "book-attack");
+      const entry = element("span", "book-attack-label");
+      const charge = `${move.turns} ${move.turns === 1 ? "turn" : "turns"}`;
+      const detail = basic ? `Standard attack · ${charge}` : `${charge}${move.bonus ? " · +1 attack" : ""}`;
+      entry.append(element("strong", "", move.label), element("small", "", detail));
+      label.append(attackGlyph(move), entry);
+      if (!basic) {
+        const input = element("input", "book-attack-equip");
+        input.type = "checkbox";
+        input.setAttribute("aria-label", `Equip ${move.label}`);
+        input.onchange = () => {
+          if (!input.checked) equipped.delete(move.id);
+          else if (equipped.size < ATTACK_LOADOUT_SIZE) equipped.add(move.id);
+          attackLoadouts.set(id, [...equipped].filter(move => move !== "attack"));
+          sync();
+        };
+        choices.set(move.id, input);
+        label.append(input);
+      }
+      row.append(label);
+      return row;
+    }));
+    sync();
+  }
+
   function select(id) {
     selected = id;
     const card = TYPES[id];
@@ -150,14 +194,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     description.hidden = !description.textContent;
     const troop = card.kind === "troop";
     attacks.hidden = !troop || card.attack === 0;
-    find(".book-attack-list").replaceChildren(...(attacks.hidden ? [] : attacksFor(id).map(move => {
-      const row = element("li", "book-attack");
-      const entry = element("span", "book-attack-label");
-      const charge = move.id === "attack" ? "Standard attack" : `${move.turns} ${move.turns === 1 ? "turn" : "turns"}${move.bonus ? " · +1 attack" : ""}`;
-      entry.append(element("strong", "", move.label), element("small", "", charge));
-      row.append(attackGlyph(move), entry);
-      return row;
-    })));
+    showAttacks(id);
     const stats = troop ? [["Attack", card.attack], ["Orbs", card.health], ["Stars", card.stars], ["Tribute", tributes(id)]] : [];
     find(".book-stats").replaceChildren(...stats.map(([label, value]) => {
       const stat = element("div");

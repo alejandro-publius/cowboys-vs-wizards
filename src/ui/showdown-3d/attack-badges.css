@@ -28,35 +28,10 @@
   box-sizing: border-box;
   margin-inline: auto;
   padding: 3px;
-  overflow-x: auto;
   pointer-events: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #d09c5d #241823;
   background: #18121de8;
   border-block: 1px solid #825a39;
 }
-
-.attack-badges-scroll {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 2px;
-  max-width: 100%;
-}
-
-#showdown .attack-badges-page {
-  flex: 0 0 44px;
-  min-height: 44px;
-  border: 1px solid #825a39;
-  border-radius: 0;
-  padding: 0;
-  background: #231824f2;
-  color: var(--showdown-cream);
-  font: 700 24px/1 system-ui, sans-serif;
-  pointer-events: auto;
-}
-
-#showdown .attack-badges-page[hidden] { display: none; }
 
 #showdown .attack-badge {
   --edge: #9c8a79;
@@ -92,7 +67,7 @@
 #showdown .attack-badge::after { inset: 2px; background: var(--face); }
 #showdown .attack-badge[data-charge-state="ready"] { --edge: #e0aa62; --face: #4e3328; }
 #showdown .attack-badge[aria-pressed="true"] { --edge: #ffe8a1; --face: #714832; }
-#showdown :is(.attack-badge, .attack-badges-page):focus-visible { outline: 2px solid #fff0b7; outline-offset: -1px; }
+#showdown .attack-badge:focus-visible { outline: 2px solid #fff0b7; outline-offset: -1px; }
 #showdown .attack-badge:disabled { cursor: default; }
 .attack-badge:disabled :is(.attack-glyph, .ag-sprite) { opacity: .56; }
 .attack-badge .ag-sprite { width: 35px; }
