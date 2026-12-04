@@ -2,6 +2,13 @@
 
 [![The Showdown title screen. Sparks shimmer around the Cowboy’s bullet and the Wizard’s green orb glimmers.](docs/media/showdown-readme-title-loop.gif)](https://alejandro-publius.github.io/cowboys-vs-wizards/)
 
+[![Play Showdown](https://img.shields.io/badge/Play-Showdown-9D5719?style=flat-square&labelColor=352823)](https://alejandro-publius.github.io/cowboys-vs-wizards/)
+[![Play Boot Hill Poker](https://img.shields.io/badge/Play-Boot%20Hill%20Poker-8F4932?style=flat-square&labelColor=352823)](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)
+[![Frontier Kit toolkit](https://img.shields.io/badge/Frontier%20Kit-Toolkit-326259?style=flat-square&labelColor=352823)](packages/frontier-kit/)
+[![Built with Kiro](https://img.shields.io/badge/Built%20with-Kiro-6146AB?style=flat-square&labelColor=352823)](docs/submission/kiro-brag-sheet.md#showdown-on-december-4)
+[![Tests on main](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/alejandro-publius/cowboys-vs-wizards/actions/workflows/ci.yml?query=branch%3Amain)
+[![MIT license](https://img.shields.io/badge/License-MIT-44536E?style=flat-square&labelColor=352823)](LICENSE)
+
 **Frontier Kit** lets solo and small-team card-game designers test a rule change by comparing the old and new rules on the same seeded deals before they ship it.
 
 Cowboys vs. Wizards uses the kit in two haunted Western card games that run in the browser. **Showdown** is the main game, a short tactical card fight against the Wizard. Its Billy card is the test case below. **Boot Hill Poker** is a separate five-card draw game with its own rules, and it shows the same kit testing a second game.
