@@ -10,6 +10,7 @@ import replayLessons from "../apps/replay-room/src/lessons.json";
 import {TRAIL} from "./game/showdown/trail.js";
 import {parseDealSeed} from "./game/showdown/seed.js";
 import {EVEN_FIGHT_MODES, evenFightDuel, evenFightFromQuery} from "./match/showdown-even-fight.js";
+import {sitePageHref} from "./ui/showdown-3d/site-page.js";
 
 const node = (id) => document.getElementById(id);
 
@@ -395,6 +396,19 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     const primary = node("menu-challenge") ?? play;
     primary.classList.add("title-play");
     primary.setAttribute("aria-label", "Play Showdown");
+    // The title-led menu that / and /3d/ serve gets one line under its buttons: the duel in a sentence and a link to
+    // the Balance Lab. sitePageHref drops the /3d/ alias and keeps a project subpath, so every copy links one replay/ page.
+    if (contest) {
+      const pitch = document.createElement("p");
+      pitch.className = "title-pitch";
+      pitch.textContent = "A haunted Western card duel. Fight a blocker or ride past it. ";
+      const lab = document.createElement("a");
+      lab.className = "title-lab";
+      lab.href = `${sitePageHref(document.baseURI, "replay/")}?lab=showdown`;
+      lab.textContent = "Try your own rule change";
+      pitch.append(lab);
+      primary.closest("nav").after(pitch);
+    }
   }
   const focusFlowDuel = () => {
     (screen.querySelector("#sd-curtain:not([hidden]) button, #sd-hand button:not(:disabled), #sd-end:not([hidden]):not(:disabled)"))?.focus({preventScroll: true});
