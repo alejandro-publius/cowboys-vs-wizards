@@ -40,6 +40,7 @@ function audioFixture(decoding = Promise.resolve()) {
   const audio = createCombatAudio({
     "last-call": new Uint8Array([1]),
     "rune-cannon": new Uint8Array([2]),
+    "gatling-sweep": new Uint8Array([3]),
   }, AudioContext);
 
   function control() {
@@ -107,6 +108,20 @@ test("a new stage replaces the current cue, and mute cancels sound across stages
   gallery.frame(runeCannon, 0);
   gallery.clear();
   assert.equal(started[2].source.stops, 1, "closing or replacing the stage stops its cue");
+});
+
+test("Gatling Sweep plays one uninterrupted cue across the primary and splash beats", async () => {
+  const {audio, control, started} = audioFixture();
+  const [primary, sweep, burial] = presentationBeats(attackExample("cowboy-gatling-crew", "attack").trace);
+  await control().click();
+  const stage = audio.createPlayback();
+  stage.frame(primary, 15);
+  stage.frame(sweep, 22);
+  assert.equal(started.length, 1);
+  assert.equal(started[0].source.buffer.id, 3);
+  assert.equal(started[0].source.stops, 0);
+  stage.frame(burial, 0);
+  assert.equal(started[0].source.stops, 1);
 });
 
 test("late decoding follows the current timeline and cannot revive cleared playback", async () => {

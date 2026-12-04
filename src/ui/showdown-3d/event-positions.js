@@ -23,6 +23,11 @@ export const TWIN_DRAW_TIMING = Object.freeze({
 export const DEADEYE_TIMING = Object.freeze({
   duration: 2180, contact: 1640, release: 1210, lock: 953,
 });
+export const GATLING_SWEEP_TIMING = Object.freeze({
+  release: 705, shotInterval: 83,
+  primaryDuration: 1130, primaryContact: 910,
+  sweepDuration: 1110, sweepContact: 608,
+});
 
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],
@@ -392,10 +397,24 @@ export function presentationBeats(trace, { match = false } = {}) {
           );
           // No summons can occur within one attack. The canonical after state tells us
           // which of these other occupied slots lost their last orb.
-          if (targets.length === e.count)
-            add("sweep", own(e.cardId), targets, e, () => {
+          if (targets.length === e.count) {
+            const primaryBeat = beats.at(-1);
+            let presentation = e;
+            if (targets.length && typeOf(e.cardId) === "cowboy-gatling-crew" && beats.length > first &&
+                primaryBeat.kind === "gun" && primaryBeat.cardId === e.cardId && !primaryBeat.counter &&
+                !primaryBeat.covered && !primaryBeat.wardbreaks?.length && primaryBeat.targets[0]?.slot !== undefined) {
+              const firstLane = primaryBeat.targets[0];
+              const otherLanes = [...targets].sort((a, b) => Math.abs(a.slot - firstLane.slot) - Math.abs(b.slot - firstLane.slot));
+              const gatlingSweep = {lanes: [firstLane, ...otherLanes]};
+              primaryBeat.gatlingSweep = gatlingSweep;
+              primaryBeat.duration = GATLING_SWEEP_TIMING.primaryDuration;
+              primaryBeat.contact = GATLING_SWEEP_TIMING.primaryContact;
+              presentation = {...e, gatlingSweep, duration: GATLING_SWEEP_TIMING.sweepDuration, contact: GATLING_SWEEP_TIMING.sweepContact};
+            }
+            add("sweep", own(e.cardId), targets, presentation, () => {
               for (const at of targets) hurt(at, after.sides[other].board[at.slot]?.health ?? 0);
             });
+          }
           break;
         }
       }

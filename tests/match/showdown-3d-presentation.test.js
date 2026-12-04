@@ -8,7 +8,7 @@ import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { DEADEYE_TIMING, LAST_CALL_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { DEADEYE_TIMING, GATLING_SWEEP_TIMING, LAST_CALL_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
@@ -191,6 +191,22 @@ function present(before, action, options) {
     { before: viewFor(before, before.active), after: viewFor(after, before.active), events },
   ], options);
 }
+
+test("Gatling Sweep links the primary and splash visuals without combining their damage or hiding a counter", () => {
+  const [primary, sweep] = presentationBeats(attackExample("cowboy-gatling-crew", "attack").trace);
+  assert.equal(primary.gatlingSweep, sweep.gatlingSweep);
+  assert.deepEqual(primary.gatlingSweep.lanes.map(mark => mark.slot), [0, 1, 2]);
+  assert.equal(primary.contact, GATLING_SWEEP_TIMING.primaryContact);
+  assert.equal(sweep.contact, GATLING_SWEEP_TIMING.sweepContact);
+  assert.deepEqual(orbChangesAtContact(primary), [{mark: {side: "wizard", slot: 0}, delta: -4}]);
+  assert.deepEqual(orbChangesAtContact(sweep), [1, 2].map(slot => ({mark: {side: "wizard", slot}, delta: -1})));
+
+  const defended = fixture([actor("cowboy-gatling-crew")], [actor("wizard-dragon"), actor("wizard-skeleton")]);
+  const beats = present(defended, {type: "attack", slot: 0, target: 0});
+  assert.equal(beats[1].counter, true);
+  assert.ok(beats.some(beat => beat.kind === "sweep"));
+  assert.ok(beats.every(beat => !beat.gatlingSweep));
+});
 
 test("live Wizard attacks cycle through Rune Cannon and all spell studies with identical orb changes", () => {
   const action = { type: "attack", slot: 0, target: 0 };

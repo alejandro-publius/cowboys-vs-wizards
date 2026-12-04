@@ -11,6 +11,10 @@ visual contact. Its timing matches `TWIN_DRAW_TIMING` in the presentation code.
 `deadeye.mp3` is original synthesized stereo audio. The quiet sight cue, the
 single shot, and the orb impact follow `DEADEYE_TIMING` in the presentation code.
 
+`gatling-sweep.mp3` is original synthesized stereo audio. Its wind-up, burst,
+and two contact accents sync to `GATLING_SWEEP_TIMING`. One cue plays across
+both damage beats.
+
 | Cue | Source export | Time range |
 | --- | --- | --- |
 | `last-call.mp3` | `Last_Call_Audio_Review.mp4` | 0.550–2.740 s |

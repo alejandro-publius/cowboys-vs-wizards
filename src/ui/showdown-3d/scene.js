@@ -11,6 +11,7 @@ import { runeCannonShot } from "./rune-cannon.js";
 import { lastCallShot } from "./last-call.js";
 import { twinDrawShot } from "./twin-draw.js";
 import { deadeyeShot } from "./deadeye.js";
+import { gatlingSweepShot } from "./gatling-sweep.js";
 import { moveForBattleBeat } from "./attack-gallery-data.js";
 import { attackSprite } from "./attack-gallery.js";
 import { createCombatAudio } from "./combat-audio.js";
@@ -19,6 +20,7 @@ import lastCallAudio from "../../../assets/audio/last-call.mp3";
 import runeCannonAudio from "../../../assets/audio/rune-cannon.mp3";
 import twinDrawAudio from "../../../assets/audio/twin-draw.mp3";
 import deadeyeAudio from "../../../assets/audio/deadeye.mp3";
+import gatlingSweepAudio from "../../../assets/audio/gatling-sweep.mp3";
 import { locationBadge, locationTag, createLocationMist, tintLocation } from "./location-effects.js";
 import { makeBases } from "./bases.js";
 import { makeBoardCardModel, makeCardModel } from "./card-models.js";
@@ -44,7 +46,7 @@ const GALLERY_FOCUS = [0, 1.05, -1.74];
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
 const combatAudio = createCombatAudio({
   "last-call": lastCallAudio, "rune-cannon": runeCannonAudio,
-  "twin-draw": twinDrawAudio, deadeye: deadeyeAudio,
+  "twin-draw": twinDrawAudio, deadeye: deadeyeAudio, "gatling-sweep": gatlingSweepAudio,
 });
 
 function soundToggle() {
@@ -205,6 +207,8 @@ function pawn(side, id) {
       if (dynamite) dynamite.visible = true;
       miniature.getObjectByName("gatling-pivot")?.rotation.set(0, 0, 0);
       miniature.getObjectByName("gatling-barrels")?.rotation.set(0, 0, 0);
+      miniature.getObjectByName("gatling-crank")?.rotation.set(0, 0, 0);
+      miniature.getObjectByName("gatling-operator")?.rotation.set(0, 0, 0);
       miniature.scale.set(restScale, restScale * (troop.stunned ? 0.92 : troop.cover ? 0.9 : 1), restScale);
       if (rig) rig.pose({});
       miniature.visible = true;
@@ -680,7 +684,8 @@ function build(host, canvas, screen, closeup = false) {
     const focusBeat = closeup ? beats.find(beat => beat.kind === "deadeye" && beat.from.slot !== undefined) ?? beats[0] : null;
     const lastCall = focusBeat?.kind === "last-call";
     const duelShot = lastCall ? lastCallShot : focusBeat?.kind === "twin-draw" ? twinDrawShot
-      : focusBeat?.kind === "deadeye" ? deadeyeShot : null;
+      : focusBeat?.kind === "deadeye" ? deadeyeShot
+      : focusBeat?.gatlingSweep ? gatlingSweepShot : null;
     const dusk = duelShot ? 0.30 : 0;
     if (lastCall) fx.stageLastCall(beats[0]);
     if (duelShot) spellDarkness(dusk, true);
@@ -731,7 +736,8 @@ function build(host, canvas, screen, closeup = false) {
       const vortex = beat.kind === "area-vortex" || beat.kind === "vortex";
       const lantern = beat.kind === "blade" && typeOf(beat.cardId ?? "").endsWith("-wraith");
       const cannon = beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard";
-      const cameraShot = beat === focusBeat && duelShot
+      const continuingSweep = focusBeat?.gatlingSweep && focusBeat.gatlingSweep === beat.gatlingSweep;
+      const cameraShot = duelShot && (beat === focusBeat || continuingSweep)
         ? duelShot(beat, local)
         : cannon ? runeCannonShot(beat, local, closeup) : null;
       stageCombatCamera(cameraShot);

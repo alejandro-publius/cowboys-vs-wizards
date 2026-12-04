@@ -1,6 +1,8 @@
 import { typeOf } from "../../game/showdown/cards.js";
+import { GATLING_SWEEP_TIMING } from "./event-positions.js";
 
 function clipFor(beat) {
+  if (beat.gatlingSweep) return "gatling-sweep";
   if (beat.kind === "last-call") return "last-call";
   if (beat.kind === "twin-draw") return "twin-draw";
   if (beat.kind === "deadeye") return "deadeye";
@@ -69,13 +71,14 @@ export function createCombatAudio(clips, Context = globalThis.AudioContext ?? gl
     },
 
     createPlayback() {
-      let beat, clip, startedWith, source;
+      let cue, clip, startedWith, source;
       return {
         frame(nextBeat, elapsed) {
-          if (beat !== nextBeat) {
+          const nextCue = nextBeat.gatlingSweep ?? nextBeat;
+          if (cue !== nextCue) {
             stop(source);
-            beat = nextBeat;
-            clip = intent ? clipFor(beat) : null;
+            cue = nextCue;
+            clip = intent ? clipFor(nextBeat) : null;
             startedWith = intent;
           }
           if (!clip || startedWith !== intent || context?.state !== "running" || globalThis.document?.hidden) return;
@@ -83,7 +86,8 @@ export function createCombatAudio(clips, Context = globalThis.AudioContext ?? gl
           if (!buffer) return;
           clip = null;
           // A late frame or decode starts at the current visual beat, including after the gallery lead-in.
-          const offset = elapsed / 1000;
+          const carried = nextBeat.gatlingSweep && nextBeat.kind === "sweep" ? GATLING_SWEEP_TIMING.primaryDuration : 0;
+          const offset = (elapsed + carried) / 1000;
           if (offset >= buffer.duration) return;
 
           stop(playing);
@@ -100,7 +104,7 @@ export function createCombatAudio(clips, Context = globalThis.AudioContext ?? gl
 
         clear() {
           stop(source);
-          beat = clip = source = null;
+          cue = clip = source = null;
         },
       };
     },

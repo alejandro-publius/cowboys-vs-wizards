@@ -12,6 +12,7 @@ import { cowboySignatures } from "./cowboy-signatures.js";
 import { createLastCall } from "./last-call.js";
 import { drawTwinDraw } from "./twin-draw.js";
 import { drawDeadeye } from "./deadeye.js";
+import { drawGatlingSweep } from "./gatling-sweep.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
 import { createWraithAttack } from "./wraith-attack.js";
 
@@ -676,6 +677,10 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
         case "gun":
         case "shell":
         case "overflow": {
+          if (step.gatlingSweep) {
+            drawGatlingSweep(step, actor, ms, {at, movePawn, tracer, gunFlash, dot, impactSparks, flecks});
+            break;
+          }
           if (kind === "gun" && id === "cowboy-dynamiter") {
             dynamiteAttack(actor, from, target, t, edge, dir);
             break;
@@ -869,6 +874,10 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
         }
         case "breath":
         case "sweep": {
+          if (step.gatlingSweep) {
+            drawGatlingSweep(step, actor, ms, {at, movePawn, tracer, gunFlash, dot, impactSparks, flecks});
+            break;
+          }
           if (id === "cowboy-gatling-crew") {
             const start = edge - 0.40;
             const span = 0.26;
