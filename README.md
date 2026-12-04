@@ -67,6 +67,8 @@ On turn 3 of the fixed Boot Hill practice deal, Deadeye’s crosshair locks onto
 
 ### Update Arcs
 
+[![Update Arcs I–III. The Cowboy’s red cape flutters and the Wizard’s staff glints in the Sundown Mesa preview.](docs/media/showdown-readme-update-arcs.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs)
+
 | Arc I · Sundown Mesa | Arc II · The Veiled Coast | Arc III · Frostcrown Divide |
 | --- | --- | --- |
 | [![A sunset over the Sundown Mesa rail bridge.](assets/menu/attack-gallery/arcs/sundown-mesa.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) | [![A lighthouse above the surf on The Veiled Coast.](assets/menu/attack-gallery/arcs/veiled-coast.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) | [![A snowy rail bridge at Frostcrown Divide.](assets/menu/attack-gallery/arcs/frostcrown-divide.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) |
