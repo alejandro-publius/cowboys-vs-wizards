@@ -12,6 +12,27 @@ const sparks = [0xffdb8e, 0xfff0c3, 0xe69a58];
 const stone = [0xa28370, 0xc6a38a, 0x896e69];
 const floor = mark => new T.Vector3(...zone(mark.side, "troop", mark.slot));
 
+export function lastCallShot(beat, elapsed) {
+  const {release, contact, duration, bounces: [bell]} = LAST_CALL_TIMING;
+  const source = floor(beat.from);
+  const target = floor(beat.targets[0]);
+  const pullback = smooth(elapsed, release - 95, bell - 22);
+  const follow = smooth(elapsed, release, contact);
+  const impact = smooth(elapsed, contact - 20, contact + 195);
+  const ready = source.clone().add(new T.Vector3(0.39, 1.26, 0.03));
+  const track = source.clone().lerp(target, 0.37 + 0.20 * follow).add(new T.Vector3(0, 1.44, 0.10));
+  const hit = target.clone().add(new T.Vector3(-0.48, 1.21, 0.19));
+  const wide = Math.max(15.4, source.distanceTo(target) + 4.9);
+  const mix = T.MathUtils.lerp;
+  return {
+    focus: ready.lerp(track, pullback).lerp(hit, impact),
+    yaw: mix(mix(0.65, 0.12, pullback), -0.37, impact),
+    tilt: mix(mix(0.21, 0.50, pullback), 0.27, impact),
+    span: mix(mix(8.2, wide, pullback), 8.8, impact),
+    mix: 1 - smooth(elapsed, contact + 405, duration),
+  };
+}
+
 // The props use the same flat-shaded materials and shapes as the Boot Hill table.
 function makeSet(parent) {
   const set = new T.Group();
@@ -139,15 +160,17 @@ export function createLastCall(parent, { at, movePawn, bar, dot, gunFlash, impac
     if (t >= release) {
       muzzle ??= at(step.from, "muzzle", 1.1);
       const waypoints = [muzzle, ...stations, hit];
-      gunFlash(muzzle, first, t - release, 1.27);
+      gunFlash(muzzle, first, t - release, 1.47);
       for (let i = 0; i < times.length - 1; i++) {
         if (t < times[i]) break;
-        const end = waypoints[i].clone().lerp(waypoints[i + 1], clamp((t - times[i]) / (times[i + 1] - times[i]), 0, 1));
-        const light = 1 - smooth(t, times[i + 1] + 0.07, contact + 0.26);
+        const flight = times[i + 1] - times[i];
+        const start = waypoints[i].clone().lerp(waypoints[i + 1], clamp((t - times[i] - 0.30) / flight, 0, 1));
+        const end = waypoints[i].clone().lerp(waypoints[i + 1], clamp((t - times[i]) / flight, 0, 1));
+        const light = 1 - smooth(t, times[i + 1] + 0.035, times[i + 1] + 0.25);
         if (light > 0.02) {
-          const rim = new T.Vector3(0, 0.13 * light, 0.17 * light);
-          bar(waypoints[i], end, 0x342b38, 0.25 * light);
-          bar(waypoints[i].clone().add(rim), end.clone().add(rim), 0xf5fcff, 0.13 * light);
+          const rim = new T.Vector3(0, 0.062 * light, 0.062 * light);
+          bar(start, end, 0xffa051, 0.17 * light);
+          bar(start.clone().add(rim), end.clone().add(rim), 0xfff0bf, 0.087 * light);
         }
         if (t < times[i + 1]) dot("shard", 0xfff4ca, end, 0.19, 0.11, 0.12, 0, 0, t * 19);
       }
@@ -157,7 +180,7 @@ export function createLastCall(parent, { at, movePawn, bar, dot, gunFlash, impac
           const radius = 0.39 + 4.8 * after;
           dot("ring", 0xffcd78, point, radius, radius, 1 - after / 0.31, 0, 0.18, 0);
         }
-        impactSparks(point, after, sparks, [0.92, 1.12, 0.73][i]);
+        impactSparks(point, after, sparks, [1.22, 1.33, 1.09][i]);
         if (after >= 0 && after < 0.08) dot("shard", 0xfff3c4, point, 0.26, 0.43, 0.22, 0, 0, 0.52);
       });
     }
