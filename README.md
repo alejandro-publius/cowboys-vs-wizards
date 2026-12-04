@@ -1,10 +1,12 @@
 # Cowboys vs. Wizards: Showdown
 
-Cowboys vs. Wizards is two haunted Western card games that run in the browser, **Showdown** and **Boot Hill Poker**, plus **Frontier Kit**, the seeded balance-testing kit they share.
+**Frontier Kit** lets solo and small-team card-game designers test a rule change by comparing the old and new rules on the same seeded deals before they ship it.
 
-It is for players who want a short tactical card fight, and for solo card-game designers who need evidence that a new card or rule is fair before it ships.
+Cowboys vs. Wizards uses the kit in two haunted Western card games that run in the browser. **Showdown** is the main game, a short tactical card fight against the Wizard. Its Billy card is the test case below. **Boot Hill Poker** is a separate five-card draw game with its own rules, and it shows the same kit testing a second game.
 
-A one-person team can test rule changes on identical seeded deals before shipping. In a paired audit of 100,000 bot duels, Kiro’s proposed cut to Billy’s attack moved Cowboy wins from 59.8% to 51.9%. The opening player still won 58.1%. [Paired results and decision record](docs/evidence/billy-seat-audit/README.md)
+In a paired audit of 100,000 bot duels, Kiro’s proposed cut to Billy’s attack moved Cowboy wins from 59.8% to 51.9%. The opening player still won 58.1%. [Paired results and decision record](docs/evidence/billy-seat-audit/README.md)
+
+To try a rule change yourself, open the [Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown) and choose **Run 16 deals**. Bots play each deal with Billy at 2 and at 1 attack, from both starting seats.
 
 <!-- youtube-demo: Alex adds the public YouTube demo URL here after the upload. Until then this marker stays hidden and no placeholder link is published. -->
 

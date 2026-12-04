@@ -4,17 +4,23 @@ Draft for Alex’s review. The pitch and Built With tags below are ready to past
 
 ## Pitch
 
-I’m a solo card-game designer. When Kiro proposed taking one attack point off Billy, I wanted to know which games it would change. In one duel, Billy’s shot used to break Bone Wall. With the proposed card, the Wall survived on one orb and the Wizards went on to win. Across 100,000 bot duels, the Cowboys’ win rate went from 59.8% to 51.9%. Going first still paid off. The opening player won 58.1% under the proposal. [Replay the shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [See the audit](../evidence/billy-seat-audit/README.md)
+Frontier Kit lets solo and small-team card-game designers test a rule change by comparing the old and new rules on the same seeded deals before they ship it.
 
-I built Frontier Kit so another designer can ask that question about their own game. Choose a starting seed in the Balance Lab and run both versions from both seats. Open a changed Showdown duel at the first different move. Switch to Boot Hill Poker and use the same kit to test what happens when the Cowboy starts discarding instead of keeping all five cards. [Try the Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown) · [Run the kit in a separate game](../../examples/frontier-kit-consumer/README.md)
+In Showdown, Kiro proposed cutting Billy’s attack from 2 to 1. At move 23 of one recorded duel, Billy’s 2-attack shot destroys Bone Wall and the Cowboys win on turn 13. At 1 attack the Wall survives on one orb and the Wizards win on turn 20. A 100,000-duel bot audit then played both versions on the same 25,000 held-out deals, with each side going first. Cowboy wins fell from 59.8% to 51.9%, inside the 45–55% band the balance rules require. The opening player still won 58.1%, down from 59.4%. The campaign still uses Billy at 2 attack, and both versions stay playable. [Replay the shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [See the audit](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/docs/evidence/billy-seat-audit/README.md)
 
-In Showdown, your Outrider can shoot the Skeleton blocking the road or ride past it to hit the Wizard Base. If you ride, the Skeleton lives to fight again. Start with a 16-card deck at Boot Hill, fight through six Trail battlefields, and win five hunts against the Graveyard Dragon to play the Dragon yourself. [Try Ride or Fight?](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e) · [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) · [Play Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)
+**Judge path**
+
+1. **Play Showdown.** On a fresh save, **Play** opens the Outrider’s choice: fight the Skeleton blocking the road, or ride past it to hit the Wizard Base. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)
+2. **Try one change in the Balance Lab.** Keep the starting seed or enter your own, then choose **Run 16 deals**. Billy plays at 2 and at 1 attack on the same deals, with each side going first. **Inspect this duel** opens a changed game at the first move where the versions differ. [Open the Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown)
+3. **See the same kit in Boot Hill Poker.** Switch **Game** to Boot Hill Poker and run it again. The kit compares keeping all five cards with standard discards, and **Play this hand** deals the same hand at the Poker table. [Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) · [Run the kit in a separate game](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/examples/frontier-kit-consumer/README.md)
+
+Showdown’s campaign starts with a 16-card deck at Boot Hill. Clear six Trail battlefields, then win five hunts against the Graveyard Dragon to play the Dragon yourself. [Try Ride or Fight?](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e) · [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
 
 ## What a judge can try
 
 | Devpost criterion | See it in Showdown |
 | --- | --- |
-| Potential impact | A solo designer can choose deals, see which winners change, and inspect the first changed move before approving a card. [Run a comparison](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown) |
+| Potential impact | A solo or small-team designer can choose deals, see which winners change, and inspect the first changed move before approving a card. [Run a comparison](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown) |
 | Technological implementation | Follow one [recorded Kiro review](../evidence/kiro-contest-run.md#balance-run) from a proposed card edit to a reviewer’s decision. The [paired-seed audit](../evidence/billy-seat-audit/README.md) lets another developer repeat the larger experiment. |
 | Design | The same Dragon appears as a bounty poster, an opponent and an earned deck card. [See the hunt and deck on real screens](../../README.md#from-a-wanted-poster-to-your-deck). |
 | Innovation / idea | Take the Ranger’s turn in a recorded Dragon hunt. Try a different target and see how the choice changes the fight. [Play the turn](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5). |
