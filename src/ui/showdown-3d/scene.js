@@ -7,7 +7,8 @@ import { battlefield } from "./battlefields.js";
 import { orbChangesAtContact, presentationBeats } from "./event-positions.js";
 import { replayIntro, showdownPace } from "./pace.js";
 import { createCombatEffects } from "./combat-effects.js";
-import { runeCannonShot } from "./rune-cannon.js";
+import { RUNE_CANNON_FLIGHT, runeCannonShot } from "./rune-cannon.js";
+import { createRuneCannonCutIn } from "./rune-cannon-cut-in.js";
 import { lastCallShot } from "./last-call.js";
 import { twinDrawShot } from "./twin-draw.js";
 import { deadeyeShot } from "./deadeye.js";
@@ -312,6 +313,7 @@ function build(host, canvas, screen, closeup = false) {
     combatFramed = false;
   const pawnAt = (mark) => (mark?.slot === undefined || mark.at ? null : held.get(mark.side + mark.slot));
   const fx = createCombatEffects(moves, pawnAt, bases, camera);
+  const cannonCutIn = createRuneCannonCutIn(host);
   const audio = combatAudio.createPlayback();
   const cameraControl = tableCamera(
     canvas,
@@ -651,6 +653,7 @@ function build(host, canvas, screen, closeup = false) {
     epoch++;
     audio.clear();
     fx.clear();
+    cannonCutIn.clear();
     if (host.dataset.spell || host.style.getPropertyValue("--spell-darkness")) spellDarkness(0);
     moveBadge?.replaceChildren();
     transfers.clear();
@@ -754,6 +757,8 @@ function build(host, canvas, screen, closeup = false) {
       const vortex = beat.kind === "area-vortex" || beat.kind === "vortex";
       const shadowSkull = beat.kind === "blade" && typeOf(beat.cardId ?? "").endsWith("-wraith");
       const cannon = beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard";
+      if (cannon) cannonCutIn.frame(local, beat.contact - RUNE_CANNON_FLIGHT, width, height);
+      else cannonCutIn.clear();
       const continuingSweep = focusBeat?.gatlingSweep && focusBeat.gatlingSweep === beat.gatlingSweep;
       const cameraShot = duelShot && (beat === focusBeat || continuingSweep)
         ? duelShot(beat, local)
