@@ -8,7 +8,7 @@ import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { DEADEYE_TIMING, GATLING_SWEEP_TIMING, LAST_CALL_TIMING, POWDER_BLAST_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { DEADEYE_TIMING, GATLING_SWEEP_TIMING, LASSO_TIMING, LAST_CALL_TIMING, POWDER_BLAST_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
@@ -179,6 +179,9 @@ test("the Cowboy replays use actual attack targets and preserve the Lasso's orbs
   const beats = presentationBeats(lasso.trace);
   assert.deepEqual(beats.map((beat) => beat.kind), ["play", "lasso", "burial"]);
   assert.deepEqual(beats[1].from, { side: "cowboy", slot: 0 });
+  assert.equal(beats[1].contact, LASSO_TIMING.contact);
+  assert.equal(beats[1].pre.sides.wizard.board[0].stunned, false);
+  assert.equal(beats[1].hit.sides.wizard.board[0].stunned, true);
   const start = lasso.before.sides.wizard.board[0];
   const end = lasso.end.sides.wizard.board[0];
   assert.equal(start.stunned, false);
@@ -186,6 +189,36 @@ test("the Cowboy replays use actual attack targets and preserve the Lasso's orbs
   assert.equal(end.health, start.health);
   assert.deepEqual(beats.flatMap(orbChangesAtContact), []);
 });
+
+test("Lasso draws the throw and tug, then clears its rope and restores the Wizard", () => {
+  const [, beat] = presentationBeats(attackExample("cowboy-lasso", "cast").trace);
+  const root = new Group();
+  const pawns = new Map([beat.from, beat.targets[0]].map(({side, slot}) => {
+    const group = new Group();
+    group.position.set(...zone(side, "troop", slot));
+    const id = beat.pre.sides[side].board[slot].cardId;
+    const {model, rig} = makeBoardCardModel(id);
+    group.add(model);
+    root.add(group);
+    return [side, {side, id, group, model, rig, restY: 0.146, restScale: model.scale.x}];
+  }));
+  const camera = new OrthographicCamera(-10, 10, 5, -5, 0.1, 100);
+  const effectsRoot = new Group();
+  root.add(effectsRoot);
+  const effects = createCombatEffects(effectsRoot, mark => pawns.get(mark.side), {}, camera);
+  const propGroup = effectsRoot.children[0];
+  const wizard = pawns.get("wizard");
+  effects.begin(beat);
+  effects.frame(LASSO_TIMING.release / 2);
+  effects.frame(beat.contact + 156);
+  assert.ok(wizard.model.position.x < -0.5);
+  assert.ok(propGroup.children.filter(part => part.isMesh && part.visible).length > 60);
+  effects.frame(beat.duration - 1);
+  assert.deepEqual(wizard.model.position.toArray(), [0, wizard.restY, -0.07]);
+  effects.clear();
+  assert.ok(propGroup.children.every(part => !part.isMesh || !part.visible));
+});
+
 function present(before, action, options) {
   assert.ok(legalActions(before).some((a) => JSON.stringify(a) === JSON.stringify(action)));
   const { state: after, events } = applyAction(before, action);

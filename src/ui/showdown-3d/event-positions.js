@@ -31,6 +31,7 @@ export const GATLING_SWEEP_TIMING = Object.freeze({
 export const POWDER_BLAST_TIMING = Object.freeze({
   duration: 2290, contact: 1535, release: 915,
 });
+export const LASSO_TIMING = Object.freeze({duration: 2075, contact: 1270, release: 730});
 
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],
@@ -42,7 +43,7 @@ const timings = {
   sweep: [850, 535],
   laststand: [720, 470],
   trap: [1190, 660],
-  lasso: [1060, 550],
+  lasso: [LASSO_TIMING.duration, LASSO_TIMING.contact],
   deadeye: [DEADEYE_TIMING.duration, DEADEYE_TIMING.contact],
   shell: [630, 380],
   hellfire: [1430, 870],

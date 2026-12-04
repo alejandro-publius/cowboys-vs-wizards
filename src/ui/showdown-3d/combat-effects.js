@@ -14,6 +14,7 @@ import { drawTwinDraw } from "./twin-draw.js";
 import { drawDeadeye } from "./deadeye.js";
 import { drawGatlingSweep } from "./gatling-sweep.js";
 import { createPowderBlast } from "./powder-blast.js";
+import { createLasso } from "./lasso.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
 import { createWraithAttack } from "./wraith-attack.js";
 
@@ -97,6 +98,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
   const creatures = createCreatureCombat(effect, { movePawn, bar, dot, at });
   const signatures = cowboySignatures(bar, dot);
   const powderBlast = createPowderBlast({at, movePawn, bar, dot, flecks, impactSparks, faultline: signatures.faultline});
+  const lasso = createLasso({at, movePawn, bar, dot, flecks});
   const lastCall = createLastCall(effect, { at, movePawn, bar, dot, gunFlash, impactSparks, flecks });
   const spellStudies = createSpellStudyEffects(effect, camera, { at, feet: ground, movePawn });
   function dot(part, color, pos, w, h = w, d = w, rx = 0, ry = 0, rz = 0) {
@@ -300,31 +302,6 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     }
     if (barrels) barrels.rotation.x = 1.7 * smooth(t, 0.02, start) + 7.5 * smooth(t, start, edge + 0.20);
     return actor?.model?.getObjectByName("muzzle")?.getWorldPosition(new T.Vector3()) ?? at(from, "muzzle", 1.08);
-  }
-  function lassoAttack(actor, victim, from, ending, target, t, edge, duration) {
-    const cast = smooth(t, 0.06, edge);
-    const tug = pulse(t, edge, edge + 0.15, duration - 0.04);
-    actor?.rig?.pose({ brace: 0.50 * tug, time: 0 });
-    const source = at(from, "rope-grip", 1.18);
-    const pull = source.clone().sub(ending).setY(0).normalize().multiplyScalar(0.71 * tug);
-    movePawn(victim, pull.x, 0.09 * tug, pull.z, 0.24 * tug);
-    const center = fly(source, target, cast, 1.27).add(pull);
-    const close = smooth(t, edge - 0.06, edge + 0.14);
-    const fade = 1 - smooth(t, duration - 0.18, duration - 0.025);
-    const loop = (0.74 + 1.32 * Math.sin(cast * Math.PI / 2) - 1.05 * close) * fade;
-    const tilt = 0.62 + close * 0.94;
-    if (loop <= 0.01) return;
-    dot("ring", 0x774633, center, loop, loop, 1.85, tilt, -0.28, t * 3);
-    dot("ring", 0xe5b36f, center.clone().add(new T.Vector3(0, 0.042, 0.026)), loop, loop, 1.3, tilt, -0.28, t * 3);
-    const knot = center.clone().add(new T.Vector3(-loop / 2, -0.08, 0));
-    dot("chip", 0xe5b36f, knot, 0.16 * fade, 0.19 * fade, 0.19 * fade, 0.4, 0, t);
-    const slack = 0.38 * (1 - close) * Math.sin(cast * Math.PI);
-    for (let i = 0; i < 14; i++) {
-      const start = fly(source, knot, i / 14, -slack);
-      const end = fly(source, knot, (i + 1) / 14, -slack);
-      bar(start, end, i % 2 ? 0xc18a54 : 0xf0c080, 0.098 * fade);
-    }
-    flecks(ending.clone().add(new T.Vector3(0, 0.30, 0)), t - edge - 0.06, palette.bone, 5);
   }
   function react(token, t, defeated, dir, point) {
     if (!token || t < 0) return;
@@ -536,6 +513,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     goldWard.clear();
     runeCannon.clear();
     powderBlast.clear();
+    lasso.clear();
     if (castingWizard) {
       const { staff, hand, mantle } = castingWizard;
       for (const part of [staff, hand, mantle]) part?.rotation.set(0, 0, 0);
@@ -858,10 +836,9 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           else drawBearTrap({prop, foot, target, step, t, edge, dot, impactSparks});
           break;
         }
-        case "lasso": {
-          lassoAttack(actor, victim, from, ending, b, t, edge, step.duration / 1000);
+        case "lasso":
+          lasso.draw(step, actor, victim, ms);
           break;
-        }
         case "hellfire":
           hellfire.clear();
           targets.forEach((mark, i) => {

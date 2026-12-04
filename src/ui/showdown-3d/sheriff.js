@@ -383,7 +383,7 @@ export function makeSheriff() {
   }
 
   const arms = [buildArm(chest, 1, burn), buildArm(chest, -1, burn)];
-  const { muzzle } = buildRevolver(arms[0].wrist);
+  const { gun, muzzle } = buildRevolver(arms[0].wrist);
   const ropeGrip = anchor(arms[1].wrist, [0.03, -0.056, 0], "rope-grip");
 
   // ---- Head ----
@@ -475,9 +475,20 @@ export function makeSheriff() {
     fz = lerp(fz, fsz - 0.15, fall);
     fx = lerp(fx, 0.35, fall);
     fez = lerp(fez, 0.5, fall);
+    let ropeYaw = 0;
+    gun.visible = !state.lasso;
+    if (state.lasso) {
+      const raise = clamp01(state.ropeRaise);
+      const castRope = clamp01(state.ropeCast);
+      const sweep = Math.sin(12.7 * t);
+      fz = lerp(lerp(1.08, 2.49 + .19 * sweep, raise), 1.43, castRope);
+      fx = lerp(.12, .31 + .34 * sweep, raise);
+      fez = .64 + .31 * raise - .31 * castRope + .33 * pull;
+      ropeYaw = Math.cos(12.7 * t) * .37 * raise;
+    }
     near.shoulder.rotation.set(sx, 0, sz);
     near.elbow.rotation.set(0, 0, ez);
-    far.shoulder.rotation.set(fx, 0, fz);
+    far.shoulder.rotation.set(fx, ropeYaw, fz);
     far.elbow.rotation.set(0, 0, fez);
     // Wrist keeps the revolver level along +X, muzzle flips on recoil, flops on fall.
     near.wrist.rotation.set(0, 0, lerp(-(sz + ez) + 0.05 + 0.5 * recoil, -0.4, fall));
