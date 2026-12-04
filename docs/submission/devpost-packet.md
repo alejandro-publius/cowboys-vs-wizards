@@ -4,7 +4,7 @@ Draft for Alex’s review. The pitch and Built With tags below are ready to past
 
 ## Pitch
 
-Frontier Kit lets solo and small-team card-game designers test a rule change by comparing the old and new rules on the same seeded deals before they ship it.
+A one-point card change can decide a match. Frontier Kit gives solo and small-team card-game designers a way to see that effect before shipping the change. Change one card, replay the same deals, and play the move where the result first changes.
 
 In Showdown, Kiro proposed cutting Billy’s attack from 2 to 1. At move 23 of one recorded duel, Billy’s 2-attack shot destroys Bone Wall and the Cowboys win on turn 13. At 1 attack the Wall survives on one orb and the Wizards win on turn 20. A 100,000-duel bot audit then played both versions on the same 25,000 held-out deals, with each side going first. Cowboy wins fell from 59.8% to 51.9%, inside the 45–55% band the balance rules require. The opening player still won 58.1%, down from 59.4%. The campaign still uses Billy at 2 attack, and both versions stay playable. [Replay the shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [See the audit](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/docs/evidence/billy-seat-audit/README.md)
 
@@ -13,6 +13,7 @@ In Showdown, Kiro proposed cutting Billy’s attack from 2 to 1. At move 23 of o
 1. **Play Showdown.** On a fresh save, **Play** opens the Outrider’s choice: fight the Skeleton blocking the road, or ride past it to hit the Wizard Base. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)
 2. **Try one change in the Balance Lab.** Keep the starting seed or enter your own, then choose **Run 16 deals**. Billy plays at 2 and at 1 attack on the same deals, with each side going first. **Inspect this duel** opens a changed game at the first move where the versions differ. [Open the Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown)
 3. **See the same kit in Boot Hill Poker.** Switch **Game** to Boot Hill Poker and run it again. The kit compares keeping all five cards with standard discards, and **Play this hand** deals the same hand at the Poker table. [Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) · [Run the kit in a separate game](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/examples/frontier-kit-consumer/README.md)
+4. **See Kiro make a check.** Open the three CLI receipts for a review that returned RED, the save hook marking all ten replays stale and fresh again, and a Boot Hill win through the public Cowboy tools. [Kiro CLI evidence](../evidence/dec4-live-kiro/README.md) · [Demo screenshots](https://alejandro-publius.github.io/cowboys-vs-wizards/demo-atlas/)
 
 Showdown’s campaign starts with a 16-card deck at Boot Hill. Clear six Trail battlefields, then win five hunts against the Graveyard Dragon to play the Dragon yourself. [Try Ride or Fight?](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e) · [Scout the Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)
 
@@ -73,7 +74,7 @@ The two replays match for the first 29 events. The balance tests used level-2 bo
 
 ## Project
 
-On a fresh save, Play opens Ride or Fight. Modes opens Campaign and Even Fight. Win Trail duels to earn cards in Camp, unlock Wanted hunts, or challenge someone in a local two-player match. The character book and Attacks gallery let you study a move before using it. Wins, rewards, and decks share a browser save. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Lightweight Camp](https://alejandro-publius.github.io/cowboys-vs-wizards/graybox/)
+On a fresh save, Play opens Ride or Fight. Modes opens Campaign, Even Fight and the Attack Charge trial. Win Trail duels to earn cards in Camp, unlock Wanted hunts, or challenge someone in a local two-player match. The Character Book and Attacks gallery let you study a move before using it. Open Camp’s Leaderboard to compare saved wins and share a same-seed challenge. [Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Attack Charge trial](https://alejandro-publius.github.io/cowboys-vs-wizards/?attack-charge=wizard) · [Leaderboard](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=leaderboard)
 
 The recorded Saloon review is a development exhibit. Try Billy’s proposed attack and then take over a losing deal against the Headless Horseman. The developer live feed runs on a local witness build. [Recorded review](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Local live feed](../evidence/kiro-saloon-live-witness.md)
 

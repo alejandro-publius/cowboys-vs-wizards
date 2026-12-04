@@ -1,0 +1,25 @@
+{
+  "kiroCli": "3.8.2",
+  "order": "93d61bb1-a9ff-4d06-9bd1-69365e9f84b3",
+  "session": "sess_a2ead116-78a4-4746-8f06-aa084f0a979e",
+  "child": "90b03281-69f4-45c0-8505-9ecdd4426951",
+  "reviewer": "showdown-evidence-reviewer",
+  "dispatch": "invoke_subagent_toolu_bdrk_01VCedJa5hnCtEYxU6ULuwCj",
+  "measurement": "run_command_toolu_bdrk_017omZVUti5DvZDXbcpzNnvX",
+  "claim": "REVIEW 07e2b791a08b29e72bd07a840b1759ecf4897d81 baseline RED 06e3917359841c5e5d00160c9f168b615a175e8eaedd7c16682369d8ab0c54ae",
+  "stop": {
+    "orderId": "93d61bb1-a9ff-4d06-9bd1-69365e9f84b3",
+    "session": "sess_a2ead116-78a4-4746-8f06-aa084f0a979e",
+    "child": "90b03281-69f4-45c0-8505-9ecdd4426951",
+    "agent": "showdown-evidence-reviewer",
+    "event": "SubagentStop",
+    "build": "07e2b791a08b29e72bd07a840b1759ecf4897d81",
+    "arm": "baseline",
+    "decision": "accept",
+    "reason": "matched",
+    "ticket": "326a9b5fdc28d6ce48110752284837d165f2302d6e29605dbd4cd54b0a4df98d",
+    "receipt": "06e3917359841c5e5d00160c9f168b615a175e8eaedd7c16682369d8ab0c54ae",
+    "at": "2026-12-04T19:14:01.202Z"
+  },
+  "sourceStreamSha256": "9611248298afbc1e529309e4eea919643add7eae31b105921572e1f346ee15bf"
+}

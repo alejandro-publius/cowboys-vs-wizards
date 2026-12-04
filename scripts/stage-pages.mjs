@@ -11,6 +11,7 @@
 //                The import map loads the shared RNG staged beside them. The Camp saloon links here from / and /3d/.
 //   /kit/        Frontier Kit, the offline Switchyard starter and their SHA-256 checksums
 //   /playtests/arcs/  standalone regional deck playtest, also playable offline
+//   /demo-atlas/  numbered screenshots and controls from the illustrated release
 //   /trailer/ and /docs/submission/one-point/  redirects to the Billy replay
 //   /build.json  with --commit: the release identity of /index.html (scripts/write-build-identity.mjs)
 // dist/web/ is deleted first, so nothing from an earlier layout survives.
@@ -60,6 +61,10 @@ for (const [source, route] of [["trailer/", "trailer/"], ["one-point/", "docs/su
   await cp(new URL(`../docs/submission/${source}index.html`, import.meta.url), new URL(`${route}index.html`, web));
 }
 await cp(new URL("../experiments/arc-playtest/Showdown_Arc_Playtest.html", import.meta.url), new URL("playtests/arcs/index.html", web));
+const atlas = new URL("../docs/demo-atlas/", import.meta.url);
+for (const entry of ["index.html", "coverage.json", "screens/"]) {
+  await cp(new URL(entry, atlas), new URL(`demo-atlas/${entry}`, web), {recursive: true});
+}
 await stageFrontierKit({repo: root, output: fileURLToPath(new URL("kit/", web))});
 if (commit !== undefined) run("scripts/write-build-identity.mjs", "--commit", commit, "--dir", "dist/web");
 const digest = createHash("sha256").update(await readFile(new URL("index.html", web))).digest("hex");

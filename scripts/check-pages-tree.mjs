@@ -171,9 +171,28 @@ async function checkStagedTree() {
   const recordings = Object.values(battlefieldTracks).flat().flatMap(track => track.loop ? [track.id, track.loop] : [track.id]);
   const music = ["CREDITS.txt", "tracks.json", ...recordings.map(id => id + ".mp3")];
   const formerVideoPages = ["trailer/", "docs/submission/one-point/"];
+  const atlasResponse = await get("demo-atlas/coverage.json");
+  assert.equal(atlasResponse.status, 200, "the screenshot inventory is served");
+  const atlas = JSON.parse(atlasResponse.bytes);
+  assert.match(atlas.revision, /^[a-f0-9]{40}$/);
+  assert.ok(atlas.screenshots.length, "the release has captured screenshots");
+  const atlasFiles = ["index.html", "coverage.json"];
+  for (const [index, image] of atlas.screenshots.entries()) {
+    assert.equal(image.number, String(index + 1).padStart(3, "0"), "screenshot order");
+    assert.match(image.file, /^screens\/\d{3,}-[a-z0-9-]+\.webp$/);
+    const bytes = await readFile(path.join(dir, "demo-atlas", image.file));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), image.sha256, image.file);
+    atlasFiles.push(image.file);
+  }
+  assert.equal(new Set(atlasFiles).size, atlasFiles.length, "each screenshot has its own file");
+  const atlasIndex = await get("demo-atlas/");
+  assert.equal(atlasIndex.status, 200);
+  assert.match(atlasIndex.bytes.toString("utf8"), /<h1>Showdown demo screenshots<\/h1>/);
+  check("the screenshot atlas and every numbered image are staged", {screenshots: atlas.screenshots.length, revision: atlas.revision});
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
     ...music.map(name => `music/${name}`), ...formerVideoPages.map(route => `${route}index.html`),
     ...POKER_FILES.map((name) => `poker/${name}`), "kit/frontier-kit.tgz", "kit/switchyard-draft.tgz", "kit/SHA256SUMS",
+    ...atlasFiles.map(name => `demo-atlas/${name}`),
     "playtests/arcs/index.html", "replay/index.html", "showdown/index.html", "showdown-preview.webp"].sort(), "staged files");
   const arcPlaytest = await get("playtests/arcs/");
   assert.equal(arcPlaytest.status, 200);
