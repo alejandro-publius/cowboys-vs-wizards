@@ -9,7 +9,7 @@ Already covered by existing tests (to re-run, not rewrite):
 
 ## Tasks
 
-- [ ] 1. Free and resting (04, 05). In `prototypes/showdown/rules.test.js`, Wizards to act, hand `["wizard-skeleton-1"]`, a Cowboy Sheriff opposite. Assert the summon has `tributes: []` and the arrived Skeleton has `canAttack` false. Run `node --test prototypes/showdown/rules.test.js`.
+- [x] 1. Free and resting (04, 05). In `prototypes/showdown/rules.test.js`, Wizards to act, hand `["wizard-skeleton-1"]`, a Cowboy Sheriff opposite. Assert the summon has `tributes: []` and the arrived Skeleton has `canAttack` false. Run `node --test prototypes/showdown/rules.test.js`.
 - [ ] 2. Hit-back (06). Cowboy Sheriff attacks a full Skeleton. Assert Skeleton 2 orbs, Sheriff 2 orbs, attack event `hitBack` 1.
-- [ ] 3. Raised Skeleton rests (09). Extend task 1 with a Wizard summon that tributes a Skeleton. Assert the returned Skeleton has `canAttack` false while the Wizard's is true.
-- [ ] 4. Catalog and decks (01, 02, 03). Assert `TYPES["wizard-skeleton"]`, no `copies` in its `SHOWDOWN_SPECS` record, and the counts in 03. Run `node --test tests/game/card-specs.test.js prototypes/showdown/progress.test.js`.
+- [x] 3. Raised Skeleton rests (09). Extend task 1 with a Wizard summon that tributes a Skeleton. Assert the returned Skeleton has `canAttack` false while the Wizard's is true.
+- [x] 4. Catalog and decks (01, 02, 03). Assert `TYPES["wizard-skeleton"]`, no `copies` in its `SHOWDOWN_SPECS` record, and the counts in 03. Run `node --test tests/game/card-specs.test.js prototypes/showdown/progress.test.js`.
