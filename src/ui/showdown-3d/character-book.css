@@ -176,12 +176,14 @@
   .character-book .book-info { text-align: center; }
   .character-book .book-description { display: none; }
   .character-book .book-faction { font-size: 14px; }
-.character-book .book-entry:has(.book-details[open]) { grid-template-rows: minmax(0, 1fr) auto; }
-.character-book .book-entry:has(.book-details[open]) .book-hero { display: none; }
-  .character-book .book-entry:has(.book-details[open]) .book-info { align-self: stretch; overflow-y: auto; }
+  .character-book .book-entry:has(.book-inspectors > details[open]) { grid-template-rows: minmax(0, 1fr) auto; }
+  .character-book .book-entry:has(.book-inspectors > details[open]) .book-hero { display: none; }
+  .character-book .book-entry:has(.book-inspectors > details[open]) .book-info { align-self: stretch; overflow-y: auto; }
+  .character-book .book-inspectors > details[open] { flex: 0 0 100%; min-width: 0; }
   .character-book .book-notes { position: static; width: auto; max-height: none; }
+  .character-book .book-attack-list { max-height: 42dvh; }
   .character-book .book-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .character-book .book-details > summary { min-height: 24px; padding: 3px; }
+  .character-book .book-inspectors > details > summary { min-height: 24px; padding: 3px; }
   .character-book .book-moves button { min-height: 30px; }
 }
 @media (forced-colors: active) {

@@ -710,10 +710,8 @@ async function browserChecks() {
     for (const [width, height] of [[667, 375], [844, 390]]) {
       await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: true});
       const layout = await checkLandscapeBookNotes({open, click, evaluate, wait}, width);
-      await click(".character-book .book-details > summary");
-      await wait("!document.querySelector('.character-book .book-details').open");
       clean();
-      check(`${width} x ${height}: opening Character Book details uses the landscape sidebar`, layout);
+      check(`${width} x ${height}: Card details and Attacks use the Character Book landscape sidebar`, layout);
     }
 
     await send("Storage.clearDataForOrigin", {origin: new URL(site).origin, storageTypes: "all"});
