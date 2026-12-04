@@ -1,16 +1,16 @@
 # Tasks: Billy (`cowboy-billy`)
 
-Status words as in the Sheriff tasks. No test title cites these IDs, so the trace lists them as orphans. No test was run for this spec in this session. Rules test file: `prototypes/showdown/rules.test.js`.
+Status words as in the Sheriff tasks. No test was run when this checklist was written. Rules test file: `prototypes/showdown/rules.test.js`. Catalog proofs: `tests/game/card-ears-catalog-proofs.test.js`, test ending "Billy catalog, 1-tribute summon, combat, Outlaw tag, Hex interaction, and Trail/progress rules", whose title cites CARD-COWBOY-BILLY-01 to CARD-COWBOY-BILLY-12. Campaign proofs: `tests/game/dec4-proof-campaign.test.js`. With those titles, `node scripts/trace.mjs --require CARD-COWBOY-BILLY-` reports every clause proven.
 
-- [x] CARD-COWBOY-BILLY-01 partial: `tests/game/card-specs.test.js`, "Showdown keeps the lane catalog's numbers for lane cards" asserts side, name, kind, stars, attack, health and bounty. Tag, keys and rarity have no exact assertion.
-- [x] CARD-COWBOY-BILLY-02 unsigned. Assertion to add: with 0, 1 and 3 own troops, the Billy summon actions number 0, 1 and 3.
+- [x] CARD-COWBOY-BILLY-01 covered: catalog proofs: `TYPES["cowboy-billy"]` deep-equals `{side: "cowboy", name: "Billy", kind: "troop", stars: 5, attack: 2, health: 4, bounty: false, keys: [], rarity: "basic", tag: "Outlaw"}`.
+- [x] CARD-COWBOY-BILLY-02 covered: campaign proofs, "CARD-COWBOY-BILLY-02: with 0, 1 and 3 own troops a Billy in hand gives 0, 1 and 3 summons, each paying one troop": `assert.deepEqual([none.length, one.length, three.length], [0, 1, 3])`; the troop in slot 1 gives `[{type: "summon", cardId: "cowboy-billy-1", tributes: [1]}]` and a full board gives tributes `[0]`, `[1]` and `[2]`.
 - [x] CARD-COWBOY-BILLY-03 covered: rules, "free troops rest on arrival, tribute troops strike at once, and nothing is played after an attack": `assert.equal(canAttack(withBilly, withBilly.sides.cowboy.board[0]), true)`.
 - [x] CARD-COWBOY-BILLY-04 covered: rules, "a Base can be struck directly only when its side has no troops": `act(open, {type: "attack", slot: 0, target: "base"}).sides.wizard.base` equals 3.
-- [x] CARD-COWBOY-BILLY-05 unsigned. Assertion to add: Billy attacks a full Skeleton; Skeleton health 1, Billy health 3.
+- [x] CARD-COWBOY-BILLY-05 covered: catalog proofs: Billy on 4 orbs attacks a Skeleton on 3; `assert.equal(skelFight.state.sides.wizard.board[0].health, 1)` and `assert.equal(skelFight.state.sides.cowboy.board[0].health, 3)`.
 - [x] CARD-COWBOY-BILLY-06 covered: rules, "Last Stand: the defeated troop takes an orb off the troop that fought it, attacking or defending": `assert.equal(defending.sides.cowboy.board[0].health, 3)`.
 - [x] CARD-COWBOY-BILLY-07 covered: rules, "locations: one for the whole table, it adds attack by type tag, and a new one replaces it": `[2, 2, null]`, "the Lawman gains, the Outlaw does not".
 - [x] CARD-COWBOY-BILLY-08 covered: rules, "a set trap springs on the next enemy attack: Hex cancels it, Bear Trap bites first": events `["trap"]`, Skeleton health 3, traps `[]`, discard `["wizard-hex-1"]`.
-- [x] CARD-COWBOY-BILLY-09 unsigned. Assertion to add: `DECKS.cowboy["cowboy-billy"] === 2`.
-- [x] CARD-COWBOY-BILLY-10 unsigned. Assertion to add: `STARTER["cowboy-billy"] === 5`.
-- [x] CARD-COWBOY-BILLY-11 unsigned. Assertion to add: `deckAfter(6)["cowboy-billy"] === 2`.
-- [x] CARD-COWBOY-BILLY-12 partial: `prototypes/showdown/progress.test.js`, "offers and packs: the same save gives the same cards, never a basic or legendary card, never past the deck limit" asserts no pack card is basic.
+- [x] CARD-COWBOY-BILLY-09 covered: catalog proofs: `assert.equal(DECKS.cowboy["cowboy-billy"], 2)`.
+- [x] CARD-COWBOY-BILLY-10 covered: catalog proofs: `assert.equal(STARTER["cowboy-billy"], 5)`.
+- [x] CARD-COWBOY-BILLY-11 covered: catalog proofs: `assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((wins) => deckAfter(wins)["cowboy-billy"]), [5, 5, 5, 4, 4, 3, 2])`. One Billy leaves at wins 3, 5 and 6, where `TRAIL` pays the Ranger, Mounted Billy and Gatling Crew.
+- [x] CARD-COWBOY-BILLY-12 covered: campaign proofs, "CARD-COWBOY-BILLY-12: Billy is owned in any number, and no pool, offer or pack card in a whole career is Billy": `owned(save, "cowboy-billy")` is `Infinity` at all 132 saves of the test's career walk (six Trail wins, four rival wins, nine even-match wins from each of five stops); `deckProblems` finds nothing in 16 Billys plus 4 in the side deck; none of the walk's 14 two-card offers or 15 pack cards is Billy, and neither `pool(save)` nor `pool(save, {met: true})` holds it at any of its 55 wins or 21 pack openings.

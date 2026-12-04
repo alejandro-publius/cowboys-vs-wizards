@@ -1,15 +1,15 @@
 # Tasks: Mounted Billy (`cowboy-mounted-billy`)
 
-Status words as in the Sheriff tasks. No test title cites these IDs, so the trace lists them as orphans. No test was run for this spec in this session. Rules test file: `prototypes/showdown/rules.test.js`.
+Status words as in the Sheriff tasks. Every CARD-COWBOY-MOUNTED-BILLY ID is cited in a test title: all 11 in the whole-card test of `tests/game/card-ears-catalog-proofs.test.js`, and each row below that names `tests/game/dec4-proof-combat.test.js` in its own test there, titled with the row's ID. No test was run for this spec when this list was written; on 2026-12-03 `node --test tests/game/dec4-proof-combat.test.js` passed all 52 tests, 5 of them for this card. Rules test file: `prototypes/showdown/rules.test.js`.
 
-- [x] CARD-COWBOY-MOUNTED-BILLY-01 partial: `tests/game/card-specs.test.js`, "Showdown keeps the lane catalog's numbers for lane cards" asserts side, name, kind, stars, attack, health and bounty.
-- [x] CARD-COWBOY-MOUNTED-BILLY-02 unsigned. Assertion to add: with 1, 2 and 3 own troops, the summon actions number 0, 1 and 3.
-- [x] CARD-COWBOY-MOUNTED-BILLY-03 unsigned. Assertion to add: after a 2-tribute summon on turn 4, `canAttack` is true.
+- [x] CARD-COWBOY-MOUNTED-BILLY-01 covered: `tests/game/dec4-proof-combat.test.js`: `assert.deepEqual(TYPES["cowboy-mounted-billy"], {side: "cowboy", name: "Mounted Billy", kind: "troop", stars: 7, attack: 3, health: 5, bounty: false, keys: ["ride"], rarity: "rare", tag: "Outlaw"})`, which adds the tag, keys and rarity that the lane-number test in `tests/game/card-specs.test.js` leaves out.
+- [x] CARD-COWBOY-MOUNTED-BILLY-02 covered: `tests/game/dec4-proof-combat.test.js`: with 1, 2 and 3 own Sheriffs the summon actions number `[0, 1, 3]`; their tributes deep-equal `[]` with no troop, `[[0, 1]]` with two, `[[0, 2]]` with troops in slots 0 and 2, and `[[0, 1], [0, 2], [1, 2]]` with three.
+- [x] CARD-COWBOY-MOUNTED-BILLY-03 covered: `tests/game/dec4-proof-combat.test.js`: on turn 2 and on turn 4, after a summon that pays the Sheriffs in slots 0 and 1, Mounted Billy has `arrived` equal to that turn and `ready: true`, `canAttack` is true, and the attack actions against a Skeleton are `["0>0", "0>base"]`.
 - [x] CARD-COWBOY-MOUNTED-BILLY-04 covered: rules, "Ride: a rider may pass standing troops to strike the Base for one orb": `assert.deepEqual(attacks(state), ["0>0", "0>base", "1>0"])`.
 - [x] CARD-COWBOY-MOUNTED-BILLY-05 covered: same test, Wizard Base 4 after the ride-past.
 - [x] CARD-COWBOY-MOUNTED-BILLY-06 covered: rules, "damage beyond the target's last orb hits its Base, and a defeated target does not hit back": outcome `{baseDamage: 2, targetLeft: 0, attackerLeft: 5}`, Wizard Base 3.
 - [x] CARD-COWBOY-MOUNTED-BILLY-07 covered: rules, "the hit back an attack reports is the defender's attack, and the bot leaves a finished game alone": `hitBack` 3.
 - [x] CARD-COWBOY-MOUNTED-BILLY-08 covered: same test, `hitBack` 0 for the Mounted Billy in cover.
-- [x] CARD-COWBOY-MOUNTED-BILLY-09 unsigned. Assertion to add: `DECKS.cowboy["cowboy-mounted-billy"] === 1`.
-- [x] CARD-COWBOY-MOUNTED-BILLY-10 unsigned. Assertion to add: `settle(saveAt({wins: 4}), "trail", true).earned.cards` deep-equals `[["cowboy-mounted-billy", 1]]`.
+- [x] CARD-COWBOY-MOUNTED-BILLY-09 covered: `tests/game/dec4-proof-combat.test.js`: `assert.equal(DECKS.cowboy["cowboy-mounted-billy"], 1)`.
+- [x] CARD-COWBOY-MOUNTED-BILLY-10 covered: `tests/game/dec4-proof-combat.test.js`: `TRAIL[4].name` is "The Hexed Mile", and `settle(saveAt({wins: 4}), "trail", true).earned.cards` deep-equals `[["cowboy-mounted-billy", 1]]`; Mounted Billy goes from none to 1 in both the collection and the deck, and the Billy count goes from 4 to 3.
 - [x] CARD-COWBOY-MOUNTED-BILLY-11 covered: `prototypes/showdown/progress.test.js`, "deck rules: sixteen cards, only what you own, rarity limits across deck and side deck, four in the side deck": `/Mounted Billy is Rare: at most 2/`.

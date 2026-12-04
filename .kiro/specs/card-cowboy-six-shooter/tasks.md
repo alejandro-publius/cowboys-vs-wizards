@@ -1,18 +1,18 @@
 # Tasks: Six-Shooter (`cowboy-six-shooter`)
 
-Status words as in the Sheriff tasks. No test title cites these IDs, so the trace lists them as orphans. No test was run for this spec in this session. Rules test file: `prototypes/showdown/rules.test.js`; progress test file: `prototypes/showdown/progress.test.js`.
+Status words as in the Sheriff tasks. No test was run when this checklist was written. Rules test file: `prototypes/showdown/rules.test.js`; progress test file: `prototypes/showdown/progress.test.js`. Catalog proofs: `tests/game/card-ears-catalog-proofs.test.js`, test ending "Six-Shooter full specification", whose title cites CARD-COWBOY-SIX-SHOOTER-01 to CARD-COWBOY-SIX-SHOOTER-14. Campaign proofs: `tests/game/dec4-proof-campaign.test.js`. With those titles, `node scripts/trace.mjs --require CARD-COWBOY-SIX-SHOOTER-` reports every clause proven.
 
-- [x] CARD-COWBOY-SIX-SHOOTER-01 partial: `tests/game/card-specs.test.js`, "Showdown has exactly 29 catalog cards: the lane cards in lane order, then the Showdown-only ones" asserts it is Showdown-only and `fresh`.
-- [x] CARD-COWBOY-SIX-SHOOTER-02 unsigned. Assertion to add: with troops in slots 0 and 2, gear actions are for slots 0 and 2; with an empty board, none.
+- [x] CARD-COWBOY-SIX-SHOOTER-01 covered: catalog proofs: `TYPES["cowboy-six-shooter"]` deep-equals `{side: "cowboy", name: "Six-Shooter", rarity: "uncommon", kind: "gear", effect: "sixshooter", fresh: true}`.
+- [x] CARD-COWBOY-SIX-SHOOTER-02 covered: campaign proofs, "CARD-COWBOY-SIX-SHOOTER-02: a Six-Shooter in hand gives one gear action per occupied own slot and none on an empty board": troops in slots 0 and 2 give `[{type: "gear", cardId: "cowboy-six-shooter-1", slot: 0}, {type: "gear", cardId: "cowboy-six-shooter-1", slot: 2}]`, an empty board gives `[]`, and a full board gives slots `[0, 1, 2]`.
 - [x] CARD-COWBOY-SIX-SHOOTER-03 covered: rules, "gear: a Six-Shooter adds 1 attack, Bone Armor adds 2 orbs, and gear goes to the graveyard with its troop": `attackOf` is 2 for the armed Sheriff, and its attack leaves the Skeleton on 1.
 - [x] CARD-COWBOY-SIX-SHOOTER-04 covered: same test, "gear uses the turn's one other card".
-- [x] CARD-COWBOY-SIX-SHOOTER-05 unsigned. Assertion to add: a Sheriff with `gear: ["cowboy-six-shooter-1", "cowboy-six-shooter-2"]` has `attackOf` 3.
+- [x] CARD-COWBOY-SIX-SHOOTER-05 covered: catalog proofs: a Sheriff given `cowboy-six-shooter-1` on turn 4 and `cowboy-six-shooter-2` on turn 6 has `assert.equal(attackOf(g2, g2.sides.cowboy.board[0]), 3)`.
 - [x] CARD-COWBOY-SIX-SHOOTER-06 covered: same gear test, `cowboy.discard` deep-equals `["cowboy-sheriff-1", "cowboy-six-shooter-1"]`.
-- [x] CARD-COWBOY-SIX-SHOOTER-07 unsigned. Assertion to add: an armed Sheriff paid for a Billy; the discard holds both ids.
-- [x] CARD-COWBOY-SIX-SHOOTER-08 unsigned. Assertion to add: Wizard to act, Skeleton attacks the armed Sheriff; Skeleton health 1, Sheriff health 2.
-- [x] CARD-COWBOY-SIX-SHOOTER-09 unsigned. Assertion to add: armed Mounted Billy rides past a Skeleton; Wizard Base 4.
-- [x] CARD-COWBOY-SIX-SHOOTER-10 unsigned. Assertion to add: `presentEvent({type: "gear", side: "cowboy", cardId: "cowboy-six-shooter-1", target: "cowboy-sheriff-1"})` equals the exact sentence.
+- [x] CARD-COWBOY-SIX-SHOOTER-07 covered: catalog proofs: an armed Sheriff paid for a Billy leaves `assert.deepEqual(trib.state.sides.cowboy.discard, ["cowboy-sheriff-1", "cowboy-six-shooter-1"])`.
+- [x] CARD-COWBOY-SIX-SHOOTER-08 covered: campaign proofs, "CARD-COWBOY-SIX-SHOOTER-08: a full Skeleton attacking a full Sheriff that carries a Six-Shooter ends on 1 orb, hit back for 2": with the Wizards to act, the Skeleton ends on 1 and the Sheriff on 2, the attack event has `hitBack: 2`, and without the gear the Skeleton ends on 2.
+- [x] CARD-COWBOY-SIX-SHOOTER-09 covered: catalog proofs: an armed Mounted Billy rides past a standing Skeleton and the Wizard Base drops from 5 to `assert.equal(mbRide.state.sides.wizard.base, 4)`.
+- [x] CARD-COWBOY-SIX-SHOOTER-10 covered: catalog proofs: the `gear` event for `cowboy-six-shooter-1` on `cowboy-sheriff-1` gives `assert.equal(presentEvent(g1.events[0]), "The Cowboys' Sheriff now carries Six-Shooter.")`.
 - [x] CARD-COWBOY-SIX-SHOOTER-11 covered: progress, "the Trail's end pays a pack and opens the rivals in order, the bounties and the even match": `beaten.earned` deep-equals `{cards: [["cowboy-six-shooter", 1]], packs: 1, captured: null}`.
-- [x] CARD-COWBOY-SIX-SHOOTER-12 partial: progress, "a rival's own reward cannot be earned before that rival is beaten, and never goes past its limit": thirty packs before any rival hold no Six-Shooter. Offers share `pool()` but are not asserted.
-- [x] CARD-COWBOY-SIX-SHOOTER-13 unsigned. Assertion to add: `DECKS.cowboy["cowboy-six-shooter"] === undefined`.
-- [x] CARD-COWBOY-SIX-SHOOTER-14 unsigned. Assertion to add: a deck of 3 plus a side deck of 1 returns a problem.
+- [x] CARD-COWBOY-SIX-SHOOTER-12 covered: campaign proofs, "CARD-COWBOY-SIX-SHOOTER-12: until The Stargazer is beaten, no pool, offer or pack card is the Six-Shooter": before the Stargazer win, the test's career walk shows 9 two-card offers and 6 pack cards, and neither those cards nor `pool(save)` and `pool(save, {met: true})` at each of its 15 wins and 4 pack openings hold `cowboy-six-shooter`; right after the win `pool()` includes it.
+- [x] CARD-COWBOY-SIX-SHOOTER-13 covered: catalog proofs: `assert.equal("cowboy-six-shooter" in DECKS.cowboy, false)`, so `DECKS.cowboy["cowboy-six-shooter"]` is `undefined`.
+- [x] CARD-COWBOY-SIX-SHOOTER-14 covered: catalog proofs: `assertCopyCap(starWin.save, "cowboy-six-shooter", 3, "Uncommon")`. With 4 owned, 13 Sheriffs and 3 Six-Shooters pass, and 1 more in the side deck returns exactly `["Six-Shooter is Uncommon: at most 3 in a deck and its side deck."]`.

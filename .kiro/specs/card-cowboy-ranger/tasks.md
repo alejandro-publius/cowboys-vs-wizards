@@ -1,12 +1,12 @@
 # Tasks: Ranger (`cowboy-ranger`)
 
-Status words as in the Sheriff tasks. No test title cites these IDs, so the trace lists them as orphans. No test was run for this spec in this session.
+Status words as in the Sheriff tasks. Every CARD-COWBOY-RANGER ID is cited in a test title: all 8 in the whole-card test of `tests/game/card-ears-catalog-proofs.test.js`, and each row below that names `tests/game/dec4-proof-combat.test.js` in its own test there, titled with the row's ID. No test was run for this spec when this list was written; on 2026-12-03 `node --test tests/game/dec4-proof-combat.test.js` passed all 52 tests, 7 of them for this card.
 
-- [x] CARD-COWBOY-RANGER-01 partial: `tests/game/card-specs.test.js`, "Showdown keeps the lane catalog's numbers for lane cards" asserts side, name, kind, stars, attack, health and bounty.
+- [x] CARD-COWBOY-RANGER-01 covered: `tests/game/dec4-proof-combat.test.js`: `assert.deepEqual(TYPES["cowboy-ranger"], {side: "cowboy", name: "Ranger", kind: "troop", stars: 5, attack: 2, health: 4, bounty: false, keys: ["scout"], rarity: "uncommon", tag: "Lawman"})`, which adds the tag, keys and rarity that the lane-number test in `tests/game/card-specs.test.js` leaves out.
 - [x] CARD-COWBOY-RANGER-02 covered: `prototypes/showdown/rules.test.js`, "Scout draws a card on arrival": `assert.deepEqual(applied.state.sides.cowboy.hand, [top])` and `assert.deepEqual(types(applied.events), ["tribute", "summon", "draw"])`.
-- [x] CARD-COWBOY-RANGER-03 unsigned. Assertion to add: with `cowboy.deck = []`, the events are `["tribute", "summon"]` and `cowboy.base` is unchanged.
-- [x] CARD-COWBOY-RANGER-04 unsigned. Assertion to add: after the summon on turn 4, `canAttack` is true.
-- [x] CARD-COWBOY-RANGER-05 unsigned. Assertion to add: with Sheriff's Office as the location, `attackOf` for the Ranger is 3.
-- [x] CARD-COWBOY-RANGER-06 unsigned. Assertion to add: in a position where the best plan summons the Ranger, `planTurn(state).at(-1)` is that summon action.
-- [x] CARD-COWBOY-RANGER-07 unsigned. Assertion to add: `DECKS.cowboy["cowboy-ranger"] === 1`.
-- [x] CARD-COWBOY-RANGER-08 unsigned. Assertion to add: `settle(saveAt({wins: 2}), "trail", true).earned.cards` includes `["cowboy-ranger", 1]`.
+- [x] CARD-COWBOY-RANGER-03 covered: `tests/game/dec4-proof-combat.test.js`: with `cowboy.deck = []`, a Ranger summoned for the Sheriff in slot 0 gives events that deep-equal `[{type: "tribute", side: "cowboy", cardId: "cowboy-sheriff-1"}, {type: "summon", side: "cowboy", cardId: "cowboy-ranger-1"}]`; the hand keeps only its Deadeye, the deck stays empty and `cowboy.base` stays 5.
+- [x] CARD-COWBOY-RANGER-04 covered: `tests/game/dec4-proof-combat.test.js`: after that 1-tribute summon on turn 4 with a Skeleton standing, the Ranger has `arrived: 4` and `ready: true`, `canAttack` is true and `attacks` is `["0>0"]`.
+- [x] CARD-COWBOY-RANGER-05 covered: `tests/game/dec4-proof-combat.test.js`: `attackOf` for the Ranger is 2 with no location and 3 with `location = {cardId: "cowboy-sheriffs-office-1", side: "cowboy"}`.
+- [x] CARD-COWBOY-RANGER-06 covered: `tests/game/dec4-proof-combat.test.js`: with a Sheriff on 1 orb, a Skeleton on 1 orb, the Ranger in hand and the deck `["cowboy-deadeye-1", "cowboy-billy-1"]`, `planTurn(state).at(-1)` and the whole plan deep-equal the summon `{type: "summon", cardId: "cowboy-ranger-1", tributes: [0]}`; `playTurn(state, 2)` then begins with the tribute, the summon, the draw and a `spell` that casts the drawn `cowboy-deadeye-1`.
+- [x] CARD-COWBOY-RANGER-07 covered: `tests/game/dec4-proof-combat.test.js`: `assert.equal(DECKS.cowboy["cowboy-ranger"], 1)`.
+- [x] CARD-COWBOY-RANGER-08 covered: `tests/game/dec4-proof-combat.test.js`: `TRAIL[2].name` is "The Bone Fence", and `settle(saveAt({wins: 2}), "trail", true).earned.cards` deep-equals `[["cowboy-ranger", 1], ["cowboy-lasso", 1]]`, so it includes `["cowboy-ranger", 1]`; the Ranger goes from none to 1 in both the collection and the deck, and the Billy count goes from 5 to 4.

@@ -1,18 +1,18 @@
 # Tasks: Sheriff's Office (`cowboy-sheriffs-office`)
 
-Status words as in the Sheriff tasks. No test title cites these IDs, so the trace lists them as orphans. No test was run for this spec in this session. Rules test file: `prototypes/showdown/rules.test.js`; progress test file: `prototypes/showdown/progress.test.js`.
+Status words as in the Sheriff tasks. No test was run when this checklist was written. Rules test file: `prototypes/showdown/rules.test.js`; progress test file: `prototypes/showdown/progress.test.js`. Catalog proofs: `tests/game/card-ears-catalog-proofs.test.js`, test ending "Sheriff's Office full specification", whose title cites CARD-COWBOY-SHERIFFS-OFFICE-01 to CARD-COWBOY-SHERIFFS-OFFICE-14. Campaign proofs: `tests/game/dec4-proof-campaign.test.js`. With those titles, `node scripts/trace.mjs --require CARD-COWBOY-SHERIFFS-OFFICE-` reports every clause proven.
 
 - [x] CARD-COWBOY-SHERIFFS-OFFICE-01 covered: `tests/game/card-specs.test.js`, "canonical Showdown values for a sample of cards": `TYPES["cowboy-sheriffs-office"]` deep-equals `{side: "cowboy", name: "Sheriff's Office", rarity: "rare", kind: "location", effect: "office", fresh: true}`.
-- [x] CARD-COWBOY-SHERIFFS-OFFICE-02 partial: rules, "locations: one for the whole table, it adds attack by type tag, and a new one replaces it" plays the Office from hand. The action list is not asserted.
+- [x] CARD-COWBOY-SHERIFFS-OFFICE-02 covered: catalog proofs: with two Offices, a Deadeye and a Six-Shooter in hand and the Boneyard in play, `assert.deepEqual(legalActions(st).filter((a) => a.type === "location"), [{type: "location", cardId: "cowboy-sheriffs-office-1"}])`.
 - [x] CARD-COWBOY-SHERIFFS-OFFICE-03 covered: same test, "The location already in play cannot be played again": no `location` action.
-- [x] CARD-COWBOY-SHERIFFS-OFFICE-04 unsigned. Assertion to add: after the play, `state.location` deep-equals `{cardId: "cowboy-sheriffs-office-1", side: "cowboy"}` and `cowboy.discard` does not include it.
-- [x] CARD-COWBOY-SHERIFFS-OFFICE-05 partial: same test, the Sheriff's `attackOf` is 2. Outrider and Ranger are not asserted.
+- [x] CARD-COWBOY-SHERIFFS-OFFICE-04 covered: catalog proofs: after the play, `assert.deepEqual(res.state.location, {cardId: "cowboy-sheriffs-office-1", side: "cowboy"})` and `assert.deepEqual(res.state.sides.cowboy.discard, [])`.
+- [x] CARD-COWBOY-SHERIFFS-OFFICE-05 covered: catalog proofs: under the Office, `attackOf` is 2 for the Sheriff (1 + 1), 2 for the Outrider (1 + 1) and 3 for the Ranger (2 + 1), the three Lawman troops in `TYPES`.
 - [x] CARD-COWBOY-SHERIFFS-OFFICE-06 covered: same test, Billy's `attackOf` stays 2 ("the Outlaw does not").
-- [x] CARD-COWBOY-SHERIFFS-OFFICE-07 unsigned. Assertion to add: with the Boneyard in play, the Office play leaves `wizard.discard` ending with `wizard-boneyard-1`.
+- [x] CARD-COWBOY-SHERIFFS-OFFICE-07 covered: catalog proofs: the Office played over the Boneyard leaves `assert.deepEqual(res.state.sides.wizard.discard, ["wizard-boneyard-1"])`.
 - [x] CARD-COWBOY-SHERIFFS-OFFICE-08 covered: same test, `assert.deepEqual(state.sides.cowboy.discard, ["cowboy-sheriffs-office-1"])` after the Boneyard.
-- [x] CARD-COWBOY-SHERIFFS-OFFICE-09 unsigned. Assertion to add: after the Office, a Deadeye and a Six-Shooter in hand give no `spell` or `gear` action.
-- [x] CARD-COWBOY-SHERIFFS-OFFICE-10 unsigned. Assertion to add: `presentEvent({type: "location", side: "cowboy", cardId: "cowboy-sheriffs-office-1"})` equals the exact sentence.
-- [x] CARD-COWBOY-SHERIFFS-OFFICE-11 unsigned. Assertion to add: `win(saveAt({rivals: 1}), "rival:imp").earned` deep-equals `{cards: [["cowboy-sheriffs-office", 1]], packs: 1, captured: null}`.
-- [x] CARD-COWBOY-SHERIFFS-OFFICE-12 partial: progress, "a rival's own reward cannot be earned before that rival is beaten, and never goes past its limit": thirty packs after one rival hold the Six-Shooter but no Office. Offers are not asserted.
-- [x] CARD-COWBOY-SHERIFFS-OFFICE-13 unsigned. Assertion to add: `DECKS.cowboy["cowboy-sheriffs-office"] === undefined`.
-- [x] CARD-COWBOY-SHERIFFS-OFFICE-14 unsigned. Assertion to add: a deck of 2 plus a side deck of 1 returns a problem.
+- [x] CARD-COWBOY-SHERIFFS-OFFICE-09 covered: catalog proofs: after the Office, with a Deadeye and a Six-Shooter still in hand, `assert.equal(legalActions(res.state).some((a) => ["spell", "gear", "location"].includes(a.type)), false)`.
+- [x] CARD-COWBOY-SHERIFFS-OFFICE-10 covered: catalog proofs: the play's `location` event gives `assert.equal(presentEvent(res.events[0]), "The Cowboys' Sheriff's Office is now the location.")`.
+- [x] CARD-COWBOY-SHERIFFS-OFFICE-11 covered: campaign proofs, "CARD-COWBOY-SHERIFFS-OFFICE-11: the first win over The Imp pays one Sheriff's Office and one pack": `assert.deepEqual(win(saveAt({rivals: 1}), "rival:imp").earned, {cards: [["cowboy-sheriffs-office", 1]], packs: 1, captured: null})`, the save then owns 1, and a rematch pays `{cards: [], packs: 0, captured: null}`.
+- [x] CARD-COWBOY-SHERIFFS-OFFICE-12 covered: campaign proofs, "CARD-COWBOY-SHERIFFS-OFFICE-12: until The Imp is beaten, no pool, offer or pack card is the Sheriff's Office": before the Imp win, the test's career walk shows 13 two-card offers and 10 pack cards, and neither those cards nor `pool(save)` and `pool(save, {met: true})` at each of its 25 wins and 8 pack openings hold `cowboy-sheriffs-office`; right after the win `pool()` includes it.
+- [x] CARD-COWBOY-SHERIFFS-OFFICE-13 covered: catalog proofs: `assert.equal("cowboy-sheriffs-office" in DECKS.cowboy, false)`, so `DECKS.cowboy["cowboy-sheriffs-office"]` is `undefined`.
+- [x] CARD-COWBOY-SHERIFFS-OFFICE-14 covered: catalog proofs: `assertCopyCap(impWin.save, "cowboy-sheriffs-office", 2, "Rare")`. With 3 owned, 14 Sheriffs and 2 Offices pass, and 1 more Office in the side deck returns exactly `["Sheriff's Office is Rare: at most 2 in a deck and its side deck."]`.
