@@ -14,7 +14,7 @@
 import {EFFECTS, KEYWORDS, RARITY, TYPES, cardOf, has, tributes, typeOf} from "../game/showdown/cards.js";
 import {presentAttackForecast, presentEvent} from "../game/showdown/presenter.js";
 import {newRunId} from "../match/showdown-playtest.js";
-import {afterWard, attackOf, canAttack, newestUndeadIndex, opponent} from "../game/showdown/rules.js";
+import {afterWard, attackOf, newestUndeadIndex, opponent} from "../game/showdown/rules.js";
 import {createShowdownSession} from "../match/showdown-session.js";
 import {matchOver, matchWinner, newMatch, nextGame, offersSwap, recordGame, swapPool, withSwap} from "../match/showdown-match.js";
 import {createCuePlayer, cuesFor} from "./showdown-cues.js";
@@ -142,6 +142,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   root.innerHTML = TEMPLATE;
   const $ = (id) => root.querySelector(`#${id}`);
   let session, duel, seed, lines, latest, pick, outcome, picked, run, started, challengeAttacked = false, playbackIdle = true, bootHillOffered = false;
+  let lastAttack;
   // Only an Outrider attack made as the first move can be compared by replaying the opening deal.
   let atChallengeOpening = false, openingShot = null;
   // The lesson record of the current game: its frozen setup and the Cowboy's actions in order. lesson: a rematch's session factory.
@@ -201,7 +202,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     $("sd-home").textContent = fromTitle ? "Back to title" : fromBook ? "Back to book" : fromWanted ? "Back to Wanted" : "Back to camp";
     $("sd-home").setAttribute("aria-label", $("sd-home").textContent);
     lesson = rematch && seats === 1 && seat === "cowboy" && best === 1 ? rematch : null;
-    camp = lesson || fromBook || duel.kind === "even-fight" ? null : own ?? (seat === "cowboy" ? campaign : null);
+    camp = lesson || fromBook || duel.kind === "even-fight" || duel.options.attackCharges ? null : own ?? (seat === "cowboy" ? campaign : null);
     const progress = solo() ? camp?.progress() : null;
     match = best > 1 ? newMatch(progress ? {deck: progress.deck, side: progress.side} : {}) : null;
     deal(dealSeed);
@@ -231,7 +232,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     curtain = !solo();
     lines = [{turn: true, text: `Turn 1: the ${session.view().first === "cowboy" ? "Cowboys" : "Wizards"}.`}];
     latest = [];
-    pick = null;
+    pick = lastAttack = null;
     outcome = null;
     picked = null;
     run = newRunId();
@@ -261,6 +262,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     closeSheet(false);
     pick = null;
     const [before, seat] = [session.view(), viewer()];
+    lastAttack = before.attackCharges && action.type === "attack"
+      ? {slot: action.slot, cardId: before.sides[seat].board[action.slot].cardId, move: action.move} : null;
     const trace = [];
     const events = session.act(action, boardPresentation ? (step) => trace.push(step) : undefined);
     if (action.type === "attack") challengeAttacked = true;
@@ -381,12 +384,20 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     } else if (pick?.card) {
       const gear = playsOf(pick.card).find((a) => a.type === "gear" && a.slot === slot);
       if (gear) return act(gear);
-    } else if (session.legal().some((a) => (a.type === "attack" || a.type === "cover") && a.slot === slot)) pick = {troop: slot};
+    } else if (duel.options.attackCharges || session.legal().some((a) => (a.type === "attack" || a.type === "cover") && a.slot === slot)) pick = {troop: slot};
+    render();
+  }
+  const chosenAttack = (action, selection) => action.type === "attack" && action.slot === selection.troop && action.move === selection.move;
+  function clickAttackMove(id) {
+    if (pick?.troop === undefined) return;
+    const next = {...pick, move: id === "attack" ? undefined : id};
+    if (!session.legal().some(action => chosenAttack(action, next))) return;
+    pick = next;
     render();
   }
   function clickEnemy(target) {
     const options = session.legal();
-    const chosen = pick?.troop !== undefined ? options.find((a) => a.type === "attack" && a.slot === pick.troop && a.target === target)
+    const chosen = pick?.troop !== undefined ? options.find((a) => chosenAttack(a, pick) && a.target === target)
       : pick?.card ? playsOf(pick.card).find((a) => a.target === target) : null;
     if (chosen) act(chosen);
   }
@@ -395,7 +406,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
 
   // What an attack would do, computed on the public view: face-down traps are not counted.
   function preview(view, target) {
-    const {text, tone} = presentAttackForecast(view, pick.troop, target);
+    const {text, tone} = presentAttackForecast(view, pick.troop, target, pick.move);
     return `<span id="${previewId(target)}" aria-hidden="true" class="sd-note${tone ? ` sd-${tone}` : ""}">${text}</span>`;
   }
 
@@ -537,11 +548,12 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     // Two players after the result: both look at the board, so no hand or set trap is shown.
     const shared = !solo() && Boolean(view.result);
     const options = session.legal();
+    const attackReady = new Set(options.filter(action => action.type === "attack").map(action => action.slot));
     const mine = options.length > 0;
     root.toggleAttribute("data-opening-decision", atChallengeOpening);
     const attacking = pick?.troop !== undefined;
     const kind = pick?.card ? cardOf(pick.card).kind : null;
-    const aims = new Set(attacking ? options.filter((a) => a.type === "attack" && a.slot === pick.troop).map((a) => a.target)
+    const aims = new Set(attacking ? options.filter((a) => chosenAttack(a, pick)).map((a) => a.target)
       : kind === "spell" ? playsOf(pick.card).map((a) => a.target) : []);
     const carriers = new Set(kind === "gear" ? playsOf(pick.card).map((a) => a.slot) : []);
     // Legal attacks describe the outcome as well as the shared aiming prompt.
@@ -577,10 +589,10 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
         const label = `id="sd-troop-${at}" aria-labelledby="sd-where-${at} sd-troop-${at}"`;
         if (!troop) return `${named}<button type="button" class="sd-slot ${side}" data-slot="${at}" ${label} disabled><span class="sd-note">empty</span></button>`;
         const card = cardOf(troop.cardId);
+        const ready = isOwn && attackReady.has(slot);
         let cls = "", data = "disabled", note = troop.cover ? "In cover" : troop.stunned ? "Stunned" : "";
         if (isOwn && mine) {
           const tribute = pick?.tributes && playsOf(pick.card).some((a) => a.tributes.includes(slot));
-          const ready = canAttack(view, troop);
           const actable = options.some((a) => (a.type === "attack" || a.type === "cover") && a.slot === slot);
           if (tribute) { cls = pick.tributes.includes(slot) ? " sd-chosen" : " sd-can"; data = `data-own="${slot}"` + (raising ? ' aria-describedby="sd-prompt"' : ""); note = "Tribute"; }
           else if (carriers.has(slot)) { cls = " sd-can"; data = `data-own="${slot}"`; note = "Give it the gear"; }
@@ -588,12 +600,13 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
           else if ((!pick || attacking) && actable) { cls = " sd-can"; data = `data-own="${slot}"`; note = ready ? "Can attack" : "Can take cover"; }
           else if (troop.arrived === view.turn && !ready && !troop.attacked) note = note || "Rests the turn it arrives";
           else if (troop.attacked && !troop.cover) note = "Has attacked";
+          if ((!pick || attacking) && pick?.troop !== slot && view.attackCharges && !actable) data = `data-own="${slot}"`;
         } else if (!isOwn && aims.has(slot)) {
           cls = " sd-can"; data = `data-enemy="${slot}"`;
           if (kind === "spell") { const left = troop.health - afterWard(troop, 1); note = cardOf(pick.card).effect === "tie" ? "Would be stunned" : left === troop.health ? "Its ward stops it" : left === 0 ? "Would be defeated" : `Would drop to ${left}`; }
         }
         const attack = attackOf(view, troop);
-        return `${named}<button type="button" class="sd-slot ${side}${cls}" data-frame="troop" data-slot="${at}" ${label} ${data}${isOwn ? "" : targetDescription(slot)}><strong>${card.name}</strong><span class="sd-type">${FRAME.troop.mark} Troop · ${card.tag}</span>
+        return `${named}<button type="button" class="sd-slot ${side}${cls}" data-frame="troop" data-slot="${at}" ${label} ${data}${ready ? " data-attack-ready" : ""}${isOwn ? "" : targetDescription(slot)}><strong>${card.name}</strong><span class="sd-type">${FRAME.troop.mark} Troop · ${card.tag}</span>
           ${attack} attack${attack !== card.attack ? ` (+${attack - card.attack})` : ""} ${orbs(troop.health, card.health)} ${keywords(card)}
           ${troop.gear.length ? `<span class="sd-note">◆ ${troop.gear.map(name).join(", ")}</span>` : ""}${troop.ward ? `<span class="sd-note">Ward ${troop.ward}</span>` : ""}${note ? `<span class="sd-note">${note}</span>` : ""}${!isOwn && attacking && aims.has(slot) ? preview(view, slot) : ""}</button>`;
       }).join("");
@@ -673,7 +686,9 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     $("sd-keywords").innerHTML = Object.entries(KEYWORDS).filter(([key]) => inPlay.has(key)).map(([, [word, rule]]) => `<li><strong>${word}.</strong> ${rule}</li>`).join("")
       || "<li>No keywords in this duel.</li>";
     cues.paint();
-    boardPresentation?.paint(view,presentationStart);
+    const inspected = !pick && lastAttack && view.sides[own].board[lastAttack.slot]?.cardId === lastAttack.cardId;
+    boardPresentation?.paint(view, presentationStart, {slot: pick?.troop ?? (inspected ? lastAttack.slot : undefined),
+      move: inspected ? lastAttack.move : pick?.move, options});
     paintZones(view, root.classList.contains("sd-diorama"));
     if (lost && !root.hidden) usable("#sd-hand button", "#sd-board [data-own]", "#sd-end", "#sd-result button")?.focus();
   }
@@ -698,8 +713,9 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   function refocus(key, before) {
     if (root.hidden) return;
     if (curtain) return $("sd-ready").focus();
-    const choices = pick?.troop !== undefined ? "#sd-board [data-enemy]" : "#sd-board button";
-    const next = (pickStarted(before) ? usable(choices, "#sd-cover", "#sd-cancel") : null)
+    const choices = pick?.troop !== undefined ? "[data-attack-move]:enabled, #sd-board [data-enemy]" : "#sd-board button";
+    const firstMove = pick?.troop !== undefined && usable('[data-attack-move="attack"]');
+    const next = (pickStarted(before) ? firstMove || usable(choices, "#sd-cover", "#sd-cancel") : null)
       ?? (before && !pick ? usable(origin) : null) ?? usable(key)
       ?? usable("#sd-hand button", "#sd-board [data-own]", "#sd-end", "#sd-result button", "#sd-home");
     if (next && next !== document.activeElement) next.focus();
@@ -750,10 +766,15 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     if (sheet) closeSheet(false);
     if (d.card) clickCard(d.card);
     else if (d.own) clickOwn(Number(d.own));
+    else if (d.attackMove) {
+      clickAttackMove(d.attackMove);
+      if (keyboard) usable("#sd-board [data-enemy]")?.focus();
+      return;
+    }
     else if (d.enemy) clickEnemy(d.enemy === "base" ? "base" : Number(d.enemy));
     else if (b.id === "sd-end") act({type: "end"});
     else if (b.id === "sd-cover" && pick?.troop !== undefined) act(session.legal().find((a) => a.type === "cover" && a.slot === pick.troop));
-    else if (b.id === "sd-cancel") { pick = null; render(); }
+    else if (b.id === "sd-cancel") { pick = lastAttack = null; render(); }
     else if (b.id === "sd-restart") {
       const replay = openingShot;
       deal(seed);
@@ -814,7 +835,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     }
     if (event.key === "Escape" && pick && !sheet && !root.hidden) {
       const [key, before] = [keyOf(document.activeElement), pick];
-      pick = null;
+      pick = lastAttack = null;
       render();
       if (key) refocus(key, before);
     }

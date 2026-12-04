@@ -10,6 +10,7 @@ import replayLessons from "../apps/replay-room/src/lessons.json";
 import {TRAIL} from "./game/showdown/trail.js";
 import {parseDealSeed} from "./game/showdown/seed.js";
 import {EVEN_FIGHT_MODES, evenFightDuel, evenFightFromQuery} from "./match/showdown-even-fight.js";
+import {ATTACK_CHARGE_SEED, attackChargeDuel} from "./match/showdown-attack-charge.js";
 import {sitePageHref} from "./ui/showdown-3d/site-page.js";
 
 const node = (id) => document.getElementById(id);
@@ -51,7 +52,10 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   // K-096: a direct practice or Wizard preview visit writes no Cowboy key until the player chooses the Camp
   // (campaign.enter() in toCamp).
   const directBook = diorama && query.get("book") === "1";
-  const campaign = createCampaign(storage, {deferImport: practice !== null || wizard || directRoom || directBook || evenFight !== null});
+  const chargeSide = query.get("attack-charge");
+  const directCharge = diorama && ["cowboy", "wizard"].includes(chargeSide) &&
+    !["turn", "outrider", "practice", "wizard", "lesson", "saloon", "replay", "room", "even-fight", "board", "book", "gallery"].some(key => query.has(key));
+  const campaign = createCampaign(storage, {deferImport: practice !== null || wizard || directRoom || directBook || directCharge || evenFight !== null});
   const hasOpening = contest && VERIFIED.some((entry) => entry.id === "case-e");
   const startsWithOpening = () => hasOpening && campaign.trailDuel()?.battlefield === "boot-hill";
   function updateTitleModes() {
@@ -413,6 +417,16 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   const focusFlowDuel = () => {
     (screen.querySelector("#sd-curtain:not([hidden]) button, #sd-hand button:not(:disabled), #sd-end:not([hidden]):not(:disabled)"))?.focus({preventScroll: true});
   };
+  function openAttackCharge(seat, keyboard = false) {
+    back = () => {
+      showOnly(title);
+      (title.querySelector("#menu-modes:not([hidden])") ?? node("menu-challenge") ?? play).focus();
+    };
+    delete screen.dataset.contestChallenge;
+    showOnly(screen);
+    showdown.start(attackChargeDuel(seat), seed ?? ATTACK_CHARGE_SEED, {seat, fromTitle: true});
+    if (keyboard) screen.querySelector("[data-attack-ready]")?.focus({preventScroll: true});
+  }
   const openPlayModes = diorama?.mountPlayFlow(screen, {
     titleLaunch: node("menu-modes"),
     getTrail: () => {
@@ -429,6 +443,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
       openEvenFight(id, field);
       if (keyboard) focusFlowDuel();
     },
+    onAttackCharge: openAttackCharge,
     onCamp: toCamp,
   });
   node("menu-challenge")?.addEventListener("click", (event) => {
@@ -453,6 +468,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   if (practice !== null) openPractice(practice);
   if (wizard) toWizard();
   if (evenFight !== null) openEvenFight(evenFight);
+  if (directCharge) return openAttackCharge(chargeSide);
   if (query.get("lesson") === "saved" && !["turn", "outrider", "practice", "wizard"].some((key) => query.has(key))) openSavedLesson();
   if (!["turn", "outrider", "practice", "wizard", "lesson"].some((key) => query.has(key))) {
     if (outpost && query.get("saloon") === "review") {

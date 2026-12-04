@@ -3,6 +3,7 @@
 // screen that draws through it cannot silently skip a rule. No DOM: screens decide where the
 // text goes. Wording follows the prototype screen's log (prototypes/showdown/main.js).
 import {cardOf} from "./cards.js";
+import {CHARGED_ATTACKS} from "./attack-moves.js";
 import {EVENTS} from "./contract.js";
 import {forecastAttack, HAND_CAP, opponent} from "./rules.js";
 
@@ -35,10 +36,10 @@ function clashForecast(hit, lastStand, attackerHealth) {
 }
 
 // The same words describe a focused target, the illustrated comparison and the graybox.
-export function presentAttackForecast(view, slot, target) {
+export function presentAttackForecast(view, slot, target, move) {
   const foe = opponent(view.active);
   const before = view.sides[foe];
-  const {defendingBoard, events} = forecastAttack(view, slot, target);
+  const {defendingBoard, events} = forecastAttack(view, slot, target, move);
   const [hit] = events;
   const result = target === "base"
     ? {text: `${before.board.some(Boolean) ? "Ride past: " : ""}Hit the Base for ${hit.baseDamage}`, tone: "good"}
@@ -69,7 +70,8 @@ function attackText(e) {
     : e.covered ? `left it on ${e.targetLeft}; it was in cover and did not hit back`
     : !e.hitBack ? `left it on ${e.targetLeft}; it has no attack, so it did not hit back`
     : `left it on ${e.targetLeft}, and it hit back for ${e.hitBack}${e.attackerLeft === 0 ? `, defeating ${name(e.cardId)}` : ""}`;
-  return `${owned(e.side, e.cardId)} attacked ${name(e.target)} and ${result}.`;
+  const move = CHARGED_ATTACKS[e.move];
+  return `${owned(e.side, e.cardId)} attacked ${name(e.target)}${move ? ` with ${move.label}` : ""} and ${result}.`;
 }
 
 export const PRESENTERS = Object.freeze({

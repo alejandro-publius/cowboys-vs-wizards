@@ -7,6 +7,18 @@ Campaign and Even Fight. **Attacks** opens the replay and Update Arcs galleries.
 and add `&seed=0` for a reproducible deal. Recorded positions such as
 `?turn=dragon-c5` and `?outrider=case-e` retain their own entry points.
 
+**Modes → Attack Charge trial** opens a Boot Hill duel from either seat. Use
+`?attack-charge=cowboy` or `?attack-charge=wizard` to open the default deal directly.
+Select a troop to see its badges below the fight. A bright ring marks a troop
+with a legal attack on your turn. It clears as soon as the troop acts.
+The Character Book's **Attacks** list uses the same names and icons.
+
+Standard attacks follow Showdown's usual readiness rules. Charged variations
+count the troop's own subsequent turns from arrival or use. Two-turn moves
+add one attack and share the same charge on that troop. A finished charge can
+be held until a legal target is available. Traps can spend the charge by
+cancelling the attack.
+
 The pixel-rendered terrain fills the battlefield viewport. The Camp and Saloon
 use WebP views of their sets, embedded for offline play. The hand and gallery
 share one embedded atlas. Each Dragon and Wraith card has its own faction

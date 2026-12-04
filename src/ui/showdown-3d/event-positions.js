@@ -148,6 +148,8 @@ function attackKind(id, to, standing) {
 }
 
 export function attackAnimation(event, to, standing, turn, { match, spellStudy, lastCall, bootTrick, scorpionSting, canteenShootout, dryBones } = {}) {
+  if (Object.hasOwn(SPELL_STUDIES, event.move)) return {kind: "spell-study", spellStudy: event.move};
+  if (event.move) return {kind: event.move};
   const exposed = !to.at && !event.covered;
   const type = typeOf(event.cardId);
   const round = Math.floor((turn - 1) / 2);
@@ -429,7 +431,9 @@ export function presentationBeats(trace, { match = false } = {}) {
           const from = own(e.cardId);
           const to = e.target === "base" ? enemyBase : foe(e.target);
           primary = to.slot;
-          const rider = match || buffaloStampede ? stampedeRiderSlot(table, e, events[i + 1]) : -1;
+          const auto = match && !before.attackCharges;
+          const stampede = auto || buffaloStampede || e.move === "buffalo-stampede";
+          const rider = stampede ? stampedeRiderSlot(table, e, events[i + 1]) : -1;
           if (rider >= 0) {
             // This exact attack followed immediately by Sweep has one board-wide contact in the cinematic.
             const targets = table.sides[other].board.flatMap((troop, slot) => troop ? [{ side: other, slot }] : []);
@@ -441,7 +445,7 @@ export function presentationBeats(trace, { match = false } = {}) {
           }
           const standing = table.sides[other].board.some(Boolean);
           const { kind, spellStudy: study } = attackAnimation(e, to, standing, before.turn, {
-            match, spellStudy, lastCall, bootTrick, scorpionSting, canteenShootout, dryBones,
+            match: auto, spellStudy, lastCall, bootTrick, scorpionSting, canteenShootout, dryBones,
           });
           const damage = to.at === "base" ? e.baseDamage : Math.max(0, (get(to)?.health ?? 0) - e.targetLeft);
           const shooter = get(from);

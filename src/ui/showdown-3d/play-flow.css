@@ -79,6 +79,7 @@
   background: linear-gradient(95deg, #24152df5 8%, #271b32cf 72%, #22182fbf), #494362;
 }
 .play-flow-modes .ag-sprite { width: clamp(44px, 9vw, 102px); margin: 0 auto; mix-blend-mode: lighten; }
+.play-flow-modes button[data-mode="charge"] { grid-column: 1 / -1; min-height: 0; }
 .play-flow-modes strong { display: block; font-size: clamp(17px, 3.3vw, 26px); font-weight: 400; text-transform: uppercase; }
 .play-flow-modes button:is(:hover, :focus-visible) { border-color: var(--showdown-gold); --frame-accent: var(--showdown-gold); }
 .play-flow-modes span { display: block; margin-top: 5px; color: #ded1bb; font: 500 13px / 1.35 system-ui, sans-serif; }
