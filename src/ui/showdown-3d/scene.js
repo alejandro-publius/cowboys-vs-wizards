@@ -754,14 +754,17 @@ function build(host, canvas, screen, closeup = false) {
       const vortex = beat.kind === "area-vortex" || beat.kind === "vortex";
       const shadowSkull = beat.kind === "blade" && typeOf(beat.cardId ?? "").endsWith("-wraith");
       const cannon = beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard";
+      const cage = beat.kind === "spell-study" && beat.spellStudy === "cage";
       const continuingSweep = focusBeat?.gatlingSweep && focusBeat.gatlingSweep === beat.gatlingSweep;
       const cameraShot = duelShot && (beat === focusBeat || continuingSweep)
         ? duelShot(beat, local)
-        : cannon ? runeCannonShot(beat, local, closeup) : shadowSkull ? shadowSkullShot(beat, local, closeup) : null;
+        : cannon ? runeCannonShot(beat, local, closeup)
+          : shadowSkull ? shadowSkullShot(beat, local, closeup)
+            : cage ? fx.cageShot(beat, local, closeup) : null;
       stageCombatCamera(cameraShot);
       const cowboyGun = beat.kind === "gun" && ["cowboy-billy", "cowboy-dynamiter", "cowboy-gatling-crew"].includes(typeOf(beat.cardId ?? ""));
       const cowboySignature = cowboyGun || ["last-call", "twin-draw", "deadeye", "sweep"].includes(beat.kind);
-      const shade = cannon ? 0.85 : shadowSkull ? 0.79 : cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : 0;
+      const shade = cannon ? 0.85 : shadowSkull ? 0.79 : cage ? 0.68 : cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : 0;
       if (shade || dusk || host.style.getPropertyValue("--spell-darkness")) {
         const darkness = shade
           ? shade * T.MathUtils.smoothstep(local, 120, beat.contact * 0.60) * (1 - T.MathUtils.smoothstep(local, beat.contact + 45, beat.duration))
@@ -769,7 +772,7 @@ function build(host, canvas, screen, closeup = false) {
         const evening = index === beats.length - 1
           ? dusk * (1 - T.MathUtils.smoothstep(local, beat.duration - 355, beat.duration))
           : dusk;
-        spellDarkness(Math.max(darkness, evening), Boolean(duelShot) || cannon || shadowSkull || beat.kind === "last-call");
+        spellDarkness(Math.max(darkness, evening), Boolean(duelShot) || cannon || shadowSkull || cage || beat.kind === "last-call");
       }
       dressing.frame(beat, local);
       bases.cowboy.swing(

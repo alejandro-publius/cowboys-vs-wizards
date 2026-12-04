@@ -98,7 +98,7 @@ export const ATTACK_MOVES = [
   wizardStudy("clockwork", "gold", "Brass gears turn around Sheriff before the final burst."),
   wizardStudy("void", "violet", "A dark star pulls Sheriff into a spiral of debris."),
   wizardStudy("chains", "green", "Green chains reach out from anchors around Sheriff."),
-  wizardStudy("cage", "green", "Glowing green bars assemble around Sheriff."),
+  { ...wizardStudy("cage", "green", "A flying seal locks four pillars around Sheriff, then crushes the cage inward."), target: "Sheriff" },
   wizardStudy("swords", "gold", "Golden blades fall from above."),
   wizardStudy("chimes", "violet", "Colorful pillars rise and send pulses across the board."),
   wizardStudy("bloom", "green", "Thorny vines bloom around Sheriff."),

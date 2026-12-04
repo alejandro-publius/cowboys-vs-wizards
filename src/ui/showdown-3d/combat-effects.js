@@ -530,6 +530,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
       lastCall.clear();
     },
     stageLastCall: lastCall.stage,
+    cageShot: spellStudies.cageShot,
     frameLastCallSet(ms) {
       lastCall.scenery(ms / 1000);
     },

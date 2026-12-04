@@ -65,56 +65,103 @@ function fragments(brush, center, age, duration, spread, lift, count, palette, p
 }
 
 const CAGE_CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+export const CAGE_LAUNCH = 0.53;
+const CAGE_LAND = 1.10;
+
+function cageSealPoint(source, ground, time) {
+  return lob(source, at(ground, 0, 0.14, 0), smooth(time, CAGE_LAUNCH, CAGE_LAND), 1.16);
+}
+
+export function greenPixelCageShot(source, ground, time, contact, duration, closeup) {
+  const age = time - contact;
+  const weight = smooth(time, 0, 0.36) * (1 - smooth(time, contact + 0.53, duration - 0.08));
+  if (weight < 0.001) return null;
+
+  const track = smooth(time, CAGE_LAUNCH, CAGE_LAND);
+  const reveal = smooth(time, CAGE_LAND - 0.12, CAGE_LAND + 0.26);
+  const flight = smooth(time, CAGE_LAUNCH - 0.13, CAGE_LAUNCH + 0.15) * (1 - reveal);
+  const kick = age < 0 ? 0 : 1 - smooth(age, 0, 0.22);
+  const jolt = Math.sin(age * 72) * kick;
+  const focus = cageSealPoint(source, ground, time);
+  focus.y = lerp(Math.max(0.97, focus.y - 0.45), ground.y + 1.26, reveal) + 0.08 * jolt;
+  focus.z += 0.16 + 0.13 * jolt;
+  return {
+    focus,
+    yaw: lerp(0.41, -0.32, track) - 0.13 * reveal,
+    tilt: lerp(0.25, 0.41, reveal),
+    span: lerp(6.8, 7.6, reveal) + 1.75 * flight - 0.44 * kick,
+    mix: weight * (closeup ? 1 : 0.82),
+  };
+}
+
+function cageSeal(brush, source, ground, t) {
+  const glow = smooth(t, 0.08, 0.39) * (1 - smooth(t, CAGE_LAND - 0.06, CAGE_LAND + 0.04));
+  if (glow < 0.005) return;
+  const tip = cageSealPoint(source, ground, t);
+  const size = (0.34 + 0.045 * Math.sin(t * 22)) * glow;
+  const corners = CAGE_CORNERS.map(([x, y]) => {
+    const angle = t * 4;
+    const across = x * Math.cos(angle) - y * Math.sin(angle);
+    const vertical = x * Math.sin(angle) + y * Math.cos(angle);
+    return tip.clone().addScaledVector(brush.cameraRight, across * size)
+      .addScaledVector(brush.cameraUp, vertical * size);
+  });
+  for (let i = 0; i < corners.length; i++) {
+    brush.bar(corners[i], corners[(i + 1) % corners.length], mint, 0.105 * glow);
+    brush.mesh("box", jade, corners[i], 0.18 * glow, [0.24, t * 5, t * 4]);
+  }
+  brush.mesh("box", frost, tip, 0.27 * glow, [t * 5, t * 7, t * 4]);
+  brush.light(tip, jade, 4.7 * glow, 4.2);
+  for (let i = 1; i <= 6; i++) {
+    const past = t - i * 0.026;
+    if (past <= CAGE_LAUNCH) break;
+    brush.mesh("box", i % 2 ? jade : fern, cageSealPoint(source, ground, past),
+      (0.26 - 0.027 * i) * glow, [i * 0.35, t * 4, -i * 0.27]);
+  }
+}
 
 function cage(brush, { source, target, caster, ground, t, edge, duration }) {
   const age = t - edge;
   const { point } = lanes(caster, ground);
-  const anchors = CAGE_CORNERS.map(([x, z]) => point(x * 1.46, z * 1.34, 0.07));
-  for (let i = 0; i < anchors.length; i++) {
-    const launch = 0.28 + i * 0.115;
-    seed(brush, source, anchors[i], t, launch, launch + 0.51, 0.62 + (i % 3) * 0.28, jade, mint);
-  }
+  cageSeal(brush, source, ground, t);
 
-  const lattice = smooth(t, 0.69, 1.26) * (1 - smooth(age, 0.15, Math.min(0.83, duration - edge)));
-  if (lattice > 0.005) {
-    for (let i = -2; i <= 2; i++) {
-      const pos = i * 0.63;
-      const crawl = smooth(t, 0.73 + (i + 2) * 0.06, 1.11 + (i + 2) * 0.06);
-      brush.bar(point(-1.61, pos, 0.064), point(lerp(-1.61, 1.61, crawl), pos, 0.064),
-        i === 0 ? jade : fern, (i === 0 ? 0.079 : 0.047) * lattice);
-      brush.bar(point(pos, 1.48, 0.077), point(pos, lerp(1.48, -1.48, crawl), 0.077),
-        i === 0 ? jade : fern, (i === 0 ? 0.079 : 0.047) * lattice);
-      for (const side of [-1, 1]) {
-        brush.mesh("box", mint, point(pos, side * 1.46, 0.084), [0.13 * lattice * crawl, 0.095, 0.12 * lattice * crawl]);
-      }
+  const seal = smooth(t, CAGE_LAND - 0.03, CAGE_LAND + 0.29) * (1 - smooth(age, 0.12, 0.64));
+  if (seal > 0.005) {
+    const center = point(0, 0, 0.09);
+    brush.sigil(center, 1.2, jade, seal, 4);
+    const corners = CAGE_CORNERS.map(([x, z]) => point(x * 1.46 * seal, z * 1.34 * seal, 0.09));
+    for (let i = 0; i < corners.length; i++) {
+      brush.bar(corners[i], corners[(i + 1) % corners.length], fern, 0.13 * seal);
+      brush.mesh("box", mint, corners[i], [0.28 * seal, 0.12, 0.28 * seal], [0, Math.PI / 4, 0]);
     }
   }
 
-  const crush = smooth(age, -0.25, 0.065);
+  const crush = smooth(age, -0.17, 0.052);
   const shell = 1 - smooth(age, 0.015, 0.14);
   if (shell > 0.005) {
     const foot = (x, z, h) => point(x * lerp(1.46, 0.38, crush), z * lerp(1.34, 0.34, crush), h);
-    const height = i => (2.24 + (i * 3 % 4) * 0.15) * smooth(t, 0.88 + i * 0.11, 1.56 + i * 0.11) * (1 - 0.67 * crush);
-    for (let i = 0; i < anchors.length; i++) {
+    const height = i => 2.76 * smooth(t, 1.23 + i * 0.074, 1.63 + i * 0.074) * (1 - 0.66 * crush);
+    for (let i = 0; i < CAGE_CORNERS.length; i++) {
       const [x, z] = CAGE_CORNERS[i];
-      const [nx, nz] = CAGE_CORNERS[(i + 1) % anchors.length];
-      const h = height(i), next = height((i + 1) % anchors.length);
+      const nextCorner = (i + 1) % CAGE_CORNERS.length;
+      const [nx, nz] = CAGE_CORNERS[nextCorner];
+      const h = height(i), next = height(nextCorner);
       if (h < 0.005) continue;
       const home = foot(x, z, 0.11 + 0.37 * crush);
       const cap = at(home, 0, h, 0);
       brush.mesh("box", fern, home, [0.37 * shell, 0.22 * shell, 0.37 * shell]);
-      brush.bar(home, cap, jade, 0.12 * shell);
+      brush.bar(home, cap, jade, 0.18 * shell);
       brush.mesh("box", mint, cap, [0.27 * shell, 0.25 * shell, 0.27 * shell], [0, 0.33, 0]);
       brush.mesh("box", frost, at(cap, 0, 0.15 * shell, 0), 0.11 * shell, [0, -0.35, 0]);
 
       if (next < 0.05) continue;
-      const rail = smooth(t, 1.26 + i * 0.07, 1.71 + i * 0.07);
+      const rail = smooth(t, 1.49 + i * 0.055, 1.81 + i * 0.055);
       const end = foot(nx, nz, home.y - ground.y + next);
       brush.bar(cap, cap.clone().lerp(end, rail), mint, 0.085 * shell);
       brush.bar(at(home, 0, 0.31, 0), foot(lerp(x, nx, rail), lerp(z, nz, rail), home.y - ground.y + 0.31), fern, 0.09 * shell);
       for (let j = 1; j <= 3; j++) {
         const along = j / 4;
-        const wire = smooth(t, 1.09 + i * 0.064 + j * 0.064, 1.63 + i * 0.064 + j * 0.064);
+        const wire = smooth(t, 1.45 + i * 0.045 + j * 0.036, 1.70 + i * 0.045 + j * 0.036);
         if (wire < 0.005) continue;
         const bottom = foot(lerp(x, nx, along), lerp(z, nz, along), home.y - ground.y);
         const top = at(bottom, 0, lerp(h, next, along) * wire, 0);

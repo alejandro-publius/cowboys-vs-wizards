@@ -3,7 +3,7 @@ import { createSpellBrush } from "./spell-brush.js";
 import { drawGearsAndSeals } from "./spell-gears-and-seals.js";
 import { drawFrostAndStorm } from "./spell-frost-and-storm.js";
 import { drawVoidPrismChains } from "./spell-void-prism-chains.js";
-import { drawFrontierHexes } from "./spell-frontier-hexes.js";
+import { CAGE_LAUNCH, drawFrontierHexes, greenPixelCageShot } from "./spell-frontier-hexes.js";
 import { drawFrontierSteel } from "./spell-frontier-steel.js";
 import { drawFrontierRunes } from "./spell-frontier-runes.js";
 
@@ -32,6 +32,11 @@ export function createSpellStudyEffects(parent, camera, { at, feet, movePawn }) 
       brush.clear();
       source = target = caster = ground = null;
     },
+    cageShot(step, elapsed, closeup) {
+      const start = source ?? at(step.from, "staff-tip", 1.85);
+      const landing = ground ?? feet(step.targets[0]);
+      return greenPixelCageShot(start, landing, elapsed / 1000, step.contact / 1000, step.duration / 1000, closeup);
+    },
     draw(step, actor, victim, t) {
       const name = step.spellStudy;
       const edge = step.contact / 1000;
@@ -41,11 +46,15 @@ export function createSpellStudyEffects(parent, camera, { at, feet, movePawn }) 
       target ??= at(step.targets[0], "hit", 1.06).clone();
       caster ??= feet(step.from);
       ground ??= feet(step.targets[0]);
-      const charge = pulse(t, 0.08, edge - 0.42, edge + 0.19);
-      const release = pulse(age, -0.19, 0.025, 0.53);
+      const cage = name === "cage";
+      const charge = cage ? pulse(t, 0.04, CAGE_LAUNCH - 0.06, CAGE_LAUNCH + 0.22)
+        : pulse(t, 0.08, edge - 0.42, edge + 0.19);
+      const release = cage ? pulse(t, CAGE_LAUNCH - 0.045, CAGE_LAUNCH + 0.12, CAGE_LAUNCH + 0.50)
+        : pulse(age, -0.19, 0.025, 0.53);
       const motion = newMovements[name];
       movePawn(actor, -direction * 0.14 * charge + direction * 0.11 * release,
         ((motion?.casterLift ?? 0) - 0.065) * charge, 0, direction * (charge * 0.15 - release * 0.23));
+      if (cage && t <= CAGE_LAUNCH) source = at(step.from, "staff-tip", 1.85).clone();
       brush.begin();
       const context = { source, target, caster, ground, t, edge, duration: step.duration / 1000 };
       switch (name) {
