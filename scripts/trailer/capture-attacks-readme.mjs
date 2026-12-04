@@ -20,9 +20,9 @@ try {
   const gallery=app.locator("dialog.sd-attack-gallery[open]");
   await gallery.waitFor({state:"visible"});
   await app.evaluate(()=>document.fonts.ready.then(()=>undefined));
-  assert.equal(await gallery.locator(".ag-name").textContent(),"Rune Cannon");
+  assert.equal(await gallery.locator(".ag-inspector-info .ag-name").textContent(),"Rune Cannon");
   for (const label of ["Green Pixel Cage","Canteen Shootout","Shadow Skull Aura","Dry Bones"]) {
-    assert.ok((await gallery.locator(".ag-grid").textContent()).includes(label),label);
+    assert.ok((await gallery.locator('.ag-grid[aria-label="Moves"]').textContent()).includes(label),label);
   }
   const bytes=await gallery.screenshot({type:"png",animations:"disabled"});
   const shot=await app.evaluate(async (base64)=>{
