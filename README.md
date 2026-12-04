@@ -1,5 +1,7 @@
 # Cowboys vs. Wizards: Showdown
 
+[![The Showdown title screen. Sparks shimmer around the Cowboy’s bullet and the Wizard’s green orb glimmers.](docs/media/showdown-readme-title-loop.gif)](https://alejandro-publius.github.io/cowboys-vs-wizards/)
+
 **Frontier Kit** lets solo and small-team card-game designers test a rule change by comparing the old and new rules on the same seeded deals before they ship it.
 
 Cowboys vs. Wizards uses the kit in two haunted Western card games that run in the browser. **Showdown** is the main game, a short tactical card fight against the Wizard. Its Billy card is the test case below. **Boot Hill Poker** is a separate five-card draw game with its own rules, and it shows the same kit testing a second game.
@@ -57,9 +59,19 @@ Open **Leaderboard** in Camp to see your solo Cowboy wins ranked by fewest turns
 
 On turn 3 of the fixed Boot Hill practice deal, Deadeye’s crosshair locks onto the Wizard’s Skeleton. The Attacks gallery shows each move’s target and effect. Try the Sheriff’s **Last Call**, the Wizard’s **Rune Cannon** or **Singularity**, then use **Play Reel** to watch a sequence.
 
+[![Showdown’s pixel-art Attacks gallery with Rune Cannon and its three rune gates selected.](docs/media/showdown-readme-attacks.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
+
 [![A Boot Hill practice duel on turn 3. Two Sheriffs hold the Cowboy side while Deadeye’s crosshair locks onto the Skeleton.](docs/media/showdown-boot-hill-deadeye.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?practice=0)
 
 [Play the practice deal](https://alejandro-publius.github.io/cowboys-vs-wizards/?practice=0) · [Open the Attacks gallery](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
+
+### Update Arcs
+
+| Arc I · Sundown Mesa | Arc II · The Veiled Coast | Arc III · Frostcrown Divide |
+| --- | --- | --- |
+| [![A sunset over the Sundown Mesa rail bridge.](assets/menu/attack-gallery/arcs/sundown-mesa.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) | [![A lighthouse above the surf on The Veiled Coast.](assets/menu/attack-gallery/arcs/veiled-coast.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) | [![A snowy rail bridge at Frostcrown Divide.](assets/menu/attack-gallery/arcs/frostcrown-divide.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) |
+
+Browse the regional rosters and try the three proposed decks. [Open Update Arcs](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=arcs) · [Playtest the arcs](https://alejandro-publius.github.io/cowboys-vs-wizards/playtests/arcs/)
 
 ### Character Book
 
@@ -97,6 +109,8 @@ Kiro proposed three one-card edits to Showdown. Two missed the tuning target. Bi
 | **Hooks and steering** | A file-save hook rechecked ten Outrider positions after a rule edit. Scoped steering loaded for an engine read and stayed out of a UI read. [Hook receipts](docs/evidence/outrider-gate/hook-receipts.jsonl) · [Native steering check](docs/evidence/showdown-scoped-steering.md) |
 | **Power and MCP** | Kiro played Boot Hill with legal moves and one seat’s view. Changing the rules file marked a saved replay stale. [Installed Power runs](docs/evidence/showdown-installed-power.md) |
 | **Crew and release review** | A scheduled Crew job compared two revisions on the same 1,000 deals from both seats. A separate CLI release reviewer refused a mismatched commit before running tests. [Crew record](docs/evidence/night-shift/crew-scheduled-2026-11-20.json) · [Release review](docs/evidence/showdown-native-release-workflow/positive-report.md) |
+
+Kiro audited 149 flagged checklist rows with 117 focused tests, 27 existing assertions and five trace checks. The spec checklist records 470 of 559 tasks complete, with evidence linked from each checked row. [Spec audit and proof](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/340) · [Kiro brag sheet](docs/submission/kiro-brag-sheet.md#showdown-on-december-4)
 
 When a deck wins more often, Frontier Kit can show how much of the difference comes from facing a different mix of opponents or maps. In one controlled example the deck gained six percentage points with identical rules. The report also names any matchup whose results are missing. [Worked field comparison](docs/evidence/kiro-field-mix.md)
 
