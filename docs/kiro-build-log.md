@@ -4,6 +4,12 @@ The [November 30 provenance index](evidence/kiro-provenance-index-1130.md) binds
 
 Started November 14, 2026, in Pacific time. Entry dates use America/Los_Angeles. This file records work as it happens and supplies evidence for the Kiroween submission. Codex prepared this initial log and the accompanying steering file. Kiro activity starts when a Kiro session actually performs and records work.
 
+## December 3 · Spec audit, steering and skills
+
+Parallel Kiro CLI 3.8.1 workers on Claude Opus 5.5 at max effort audited 50 spec files and took checked tasks from 209 of 559 to 470 of 559. They expanded steering from 7 to 26 files and added 69 skills, for a catalog of 74. A new v1 agent prompt hook asks for a read-only evidence report when a spec checklist is saved. It was observed firing once in a scratch Kiro CLI session. [Spec checklist hook](../.kiro/hooks/spec-task-evidence.json)
+
+The Kiro CLI workers did the implementation, tests and validation. Codex integrated the work in Git. The integrated scorecard, steering and trace tests passed 34 of 34. A separately loaded QA skill led to the focused zones test, which passed 5 of 5. Some baseline browser checks, such as the Modes landmark and the Guard target flow, need attention.
+
 ## December 1 · Hellfire and Wanted reward checks
 
 The fixed register reached 110 of 130 after K-008. Native Kiro CLI on Opus 5.5 drafted the Hellfire requirement test and card-name lookup. Codex verified the Rules Desk citations and referee comparison. [Hellfire decision](evidence/showdown-hellfire-decision-packet.md)
