@@ -1,7 +1,7 @@
 {
   "name": "frontier-kit",
   "version": "0.1.0",
-  "description": "Seeded games, paired cohorts and a command-line balance gate.",
+  "description": "Replay the same deals under two rules and see what a card change did.",
   "license": "MIT",
   "type": "module",
   "types": "./index.d.ts",
@@ -46,5 +46,16 @@
     "dist/contract/reader.mjs",
     "dist/.kiro/specs/night-shift-balance-contract/requirements.md",
     "dist/LICENSE"
+  ],
+  "homepage": "https://github.com/alejandro-publius/cowboys-vs-wizards/tree/main/packages/frontier-kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alejandro-publius/cowboys-vs-wizards.git",
+    "directory": "packages/frontier-kit"
+  },
+  "keywords": [
+    "card-games",
+    "game-balance",
+    "replay"
   ]
 }

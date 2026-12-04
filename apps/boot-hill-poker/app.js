@@ -45,6 +45,7 @@ function press(key) {
 document.addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   // A focused button already handles Enter/Space through its click event.
+  if (event.target.closest?.('a[href]')) return;
   if (event.target instanceof HTMLButtonElement && (event.key === 'Enter' || event.key === ' ')) return;
   if (!keyToAction(event.key) && !(session.hungUp && event.key.length === 1)) return;
   event.preventDefault();

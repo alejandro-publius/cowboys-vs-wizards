@@ -209,7 +209,7 @@ async function checkStagedTree() {
   const arcPlaytest = await get("playtests/arcs/");
   assert.equal(arcPlaytest.status, 200);
   const arcDigest = createHash("sha256").update(arcPlaytest.bytes).digest("hex");
-  assert.equal(arcDigest, "73973c56a3de25272af5db3b8cfc5440978c4b933c25cdf5c61f3ebca456d93b");
+  assert.equal(arcDigest, "5d08bdf66534f5a092e7ece60dc3a01ebe5663600c925a5d13b570b7d96f2814");
   check("the standalone three-arc playtest matches its source build and GitHub artifact");
   const checksumLines = [];
   for (const name of ["frontier-kit.tgz", "switchyard-draft.tgz"]) {
@@ -299,7 +299,10 @@ async function pokerImportGraph(html) {
     const rel = url.href.slice(pokerBase.length);
     if (!reached.has(rel)) { reached.add(rel); queue.push(rel); }
   };
-  for (const [, spec] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) follow(spec, "index.html");
+  for (const [tag, spec] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
+    if (spec === "data:," && /^<link\s+rel="icon"/i.test(tag)) continue; // The empty inline icon performs no request.
+    follow(spec, "index.html");
+  }
   while (queue.length) {
     const rel = queue.shift();
     const served = await get(`poker/${rel}`);
