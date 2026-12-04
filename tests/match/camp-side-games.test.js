@@ -40,9 +40,9 @@ test("a detached copy of the game can load Poker without fetching its scripts", 
 });
 
 test("staging stages the six poker browser files to poker/ and the tree check expects them", () => {
-  for (const name of POKER_FILES) assert.ok(existsSync(`experiments/boot-hill-poker/${name}`), `experiments/boot-hill-poker/${name} exists`);
+  for (const name of POKER_FILES) assert.ok(existsSync(`apps/boot-hill-poker/${name}`), `apps/boot-hill-poker/${name} exists`);
   const stage = readFileSync("scripts/stage-pages.mjs", "utf8");
-  assert.match(stage, /"\.\.\/experiments\/boot-hill-poker\/"/);
+  assert.match(stage, /"\.\.\/apps\/boot-hill-poker\/"/);
   assert.match(stage, /\["index\.html", "app\.js", "controls\.js", "render\.js", "engine\.js"\]/);
   assert.match(stage, /src\/game\/frontier-kit\/seeded-rng\.js/);
   const staged = stage.indexOf("poker/${name}"), identity = stage.indexOf("write-build-identity.mjs\", \"--commit\"");
@@ -57,11 +57,11 @@ test("staging stages the six poker browser files to poker/ and the tree check ex
 });
 
 // Mirrors how a browser resolves poker/ under a nested GitHub Pages project path, from the
-// experiment source: every runtime script and module import must be relative, stay in poker/,
+// app source: every runtime script and module import must be relative, stay in poker/,
 // and the reachable set must be exactly the staged files.
 test("every runtime import of poker/index.html resolves to a staged file inside a nested project", () => {
   const pokerBase = "https://alejandro-publius.github.io/cowboys-vs-wizards/poker/";
-  const html = readFileSync("experiments/boot-hill-poker/index.html", "utf8");
+  const html = readFileSync("apps/boot-hill-poker/index.html", "utf8");
   assert.doesNotMatch(html, /<link\b[^>]*\bstylesheet\b/i, "CSS is inline");
   assert.match(html, /<style>/);
   const importMap = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
@@ -78,8 +78,8 @@ test("every runtime import of poker/index.html resolves to a staged file inside 
   for (const [, spec] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) follow(spec, "index.html");
   while (queue.length) {
     const rel = queue.shift();
-    assert.ok(existsSync(`experiments/boot-hill-poker/${rel}`), `${rel} exists in the experiment`);
-    const source = readFileSync(`experiments/boot-hill-poker/${rel}`, "utf8");
+    assert.ok(existsSync(`apps/boot-hill-poker/${rel}`), `${rel} exists in the app`);
+    const source = readFileSync(`apps/boot-hill-poker/${rel}`, "utf8");
     assert.doesNotMatch(source, /from\s*["']node:|import\s*\(?\s*["']node:/, `${rel} has no Node-only import`);
     for (const [, spec] of source.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["']([^"']+)["']/g)) follow(spec, rel);
   }

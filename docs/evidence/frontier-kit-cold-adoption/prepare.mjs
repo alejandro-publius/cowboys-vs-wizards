@@ -59,7 +59,12 @@ function add(id, label, input, expected, extra = {}) {
 const pkgSource = join(lab, "consumer/switchyard-source.mjs");
 copyFileSync(join(repo, "examples/frontier-kit-consumer/game.js"), pkgSource);
 const { playDraft } = await load(pkgSource);
-const poker = await load(join(repo, "experiments/boot-hill-poker/engine.js"));
+// Poker has moved since the pinned revision, so take its engine path from the checked-out tree.
+const pokerEngines = git("ls-tree", "-r", "--name-only", "HEAD")
+  .split("\n")
+  .filter((p) => p.endsWith("/boot-hill-poker/engine.js"));
+if (pokerEngines.length !== 1) throw Error("expected one Poker engine at the pinned revision");
+const poker = await load(join(repo, pokerEngines[0]));
 const lantern = await load(join(repo, "packages/frontier-kit/examples/lantern-race/rules.js"));
 const plan = (sides, firstSeed, deals, hFirst = firstSeed + 100, hDeals = deals) => ({
   sides,

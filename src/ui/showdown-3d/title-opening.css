@@ -231,7 +231,8 @@
 #title-screen nav button:hover { text-decoration: underline; text-underline-offset: .2em; }
 
 #title-screen nav button:focus-visible,
-#title-screen summary:focus-visible {
+#title-screen summary:focus-visible,
+#title-screen .title-lab:focus-visible {
   outline: 3px solid #fff1c6;
   outline-offset: 3px;
 }
@@ -387,6 +388,31 @@ body[data-showdown-retro] #title-screen nav:has(#menu-saloon) button:is(:hover, 
   border-color: var(--showdown-gold);
   filter: brightness(1.18);
   text-decoration: none;
+}
+/* The duel in one sentence, then the Balance Lab link, under the buttons. The nav padding spaces it from them. */
+body[data-showdown-retro] .title-scene:has(#menu-saloon) .title-pitch {
+  grid-row: 4;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0 clamp(7px, 1.4vw, 15px) clamp(6px, 1vw, 10px);
+  color: #ded1bb;
+  font: 500 13px/1.3 system-ui, sans-serif;
+  text-align: center;
+  text-wrap: balance;
+}
+body[data-showdown-retro] #title-screen .title-lab {
+  padding-block: 4px;
+  color: var(--showdown-gold);
+  font-weight: 700;
+  text-underline-offset: .2em;
+  white-space: nowrap;
+}
+body[data-showdown-retro] #title-screen .title-lab:hover { text-decoration-thickness: 2px; }
+/* Short landscape phones: the line sits 5px under the buttons, so a title that fit before it still fits. */
+@media (max-height: 500px) and (orientation: landscape) {
+  body[data-showdown-retro] .title-scene:has(#menu-saloon) nav:has(+ .title-pitch) { padding-bottom: 5px; }
+  body[data-showdown-retro] .title-scene:has(#menu-saloon) .title-pitch { padding-bottom: 4px; }
 }
 @media (max-width: 520px) and (orientation: portrait) {
   body[data-showdown-retro] .title-scene:has(#menu-saloon) nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -25,6 +25,15 @@ export const BOOT_TRICK_TIMING = Object.freeze({
   duration: 5180,
 });
 
+export const SCORPION_STING_TIMING = Object.freeze({
+  stomp: 535,
+  emerge: 770,
+  charge: 1510,
+  brace: 3020,
+  contact: 3700,
+  duration: 4930,
+});
+
 export const CANTEEN_SHOOTOUT_TIMING = Object.freeze({
   smoke: 100,
   doors: 285,
@@ -54,6 +63,7 @@ export const DRY_BONES_TIMING = Object.freeze({
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],
   "boot-trick": [BOOT_TRICK_TIMING.duration, BOOT_TRICK_TIMING.contact],
+  "scorpion-sting": [SCORPION_STING_TIMING.duration, SCORPION_STING_TIMING.contact],
   "canteen-shootout": [CANTEEN_SHOOTOUT_TIMING.duration, CANTEEN_SHOOTOUT_TIMING.contact],
   "buffalo-stampede": [BUFFALO_STAMPEDE_TIMING.duration, BUFFALO_STAMPEDE_TIMING.contact],
   "dry-bones": [DRY_BONES_TIMING.duration, DRY_BONES_TIMING.contact],
@@ -115,7 +125,7 @@ function attackKind(id, to, standing) {
   return "blade";
 }
 
-export function attackAnimation(event, to, standing, turn, { match, spellStudy, lastCall, bootTrick, canteenShootout, dryBones } = {}) {
+export function attackAnimation(event, to, standing, turn, { match, spellStudy, lastCall, bootTrick, scorpionSting, canteenShootout, dryBones } = {}) {
   const exposed = !to.at && !event.covered;
   const type = typeOf(event.cardId);
   const round = Math.floor((turn - 1) / 2);
@@ -133,6 +143,7 @@ export function attackAnimation(event, to, standing, turn, { match, spellStudy, 
   }
   const wizardFinisher = match && event.targetLeft === 0 && typeOf(event.target) === "wizard-wizard";
   if (exposed && type === "cowboy-billy" && (bootTrick || wizardFinisher)) return { kind: "boot-trick" };
+  if (exposed && type === "cowboy-ranger" && (scorpionSting || wizardFinisher)) return { kind: "scorpion-sting" };
   const skeletonFinisher = match && event.targetLeft === 0 && typeOf(event.target) === "wizard-skeleton";
   if (exposed && type === "cowboy-billy" && (canteenShootout || skeletonFinisher)) return { kind: "canteen-shootout" };
   return { kind: attackKind(event.cardId, to, standing) };
@@ -166,7 +177,7 @@ export function stampedeRiderSlot(view, attack, sweep) {
 
 export function presentationBeats(trace, { match = false } = {}) {
   const beats = [];
-  for (const { before, after, events, spellStudy, lastCall, bootTrick, canteenShootout, buffaloStampede, dryBones } of trace) {
+  for (const { before, after, events, spellStudy, lastCall, bootTrick, scorpionSting, canteenShootout, buffaloStampede, dryBones } of trace) {
     const table = structuredClone(before);
     const fallen = new Map();
     const departures = [];
@@ -406,7 +417,7 @@ export function presentationBeats(trace, { match = false } = {}) {
           }
           const standing = table.sides[other].board.some(Boolean);
           const { kind, spellStudy: study } = attackAnimation(e, to, standing, before.turn, {
-            match, spellStudy, lastCall, bootTrick, canteenShootout, dryBones,
+            match, spellStudy, lastCall, bootTrick, scorpionSting, canteenShootout, dryBones,
           });
           const damage = to.at === "base" ? e.baseDamage : Math.max(0, (get(to)?.health ?? 0) - e.targetLeft);
           const shooter = get(from);

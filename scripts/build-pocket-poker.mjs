@@ -3,7 +3,7 @@ import {readFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import {build} from "esbuild";
 
-const poker = new URL("../experiments/boot-hill-poker/", import.meta.url);
+const poker = new URL("../apps/boot-hill-poker/", import.meta.url);
 const hostedScripts = /<script type="importmap">[^<]*<\/script>\s*<script type="module" src="\.\/app\.js"><\/script>/;
 
 export async function buildPocketPoker() {

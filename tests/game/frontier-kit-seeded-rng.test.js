@@ -7,11 +7,11 @@ import {mulberry32} from "../../packages/frontier-kit/seeded-rng.js";
 import {createHash} from "node:crypto";
 import * as showdown from "../../src/game/showdown/rules.js";
 import {deckIds} from "../../src/game/showdown/cards.js";
-import * as poker from "../../experiments/boot-hill-poker/engine.js";
+import * as poker from "../../apps/boot-hill-poker/engine.js";
 
 const KIT_RNG = "src/game/frontier-kit/seeded-rng.js";
 const SHOWDOWN_RULES = "src/game/showdown/rules.js";
-const POKER_ENGINE = "experiments/boot-hill-poker/engine.js";
+const POKER_ENGINE = "apps/boot-hill-poker/engine.js";
 const url = (path) => new URL(`../../${path}`, import.meta.url);
 const source = (path) => readFileSync(url(path), "utf8").replace(/\r\n/g, "\n");
 

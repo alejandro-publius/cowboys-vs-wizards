@@ -1,7 +1,7 @@
 // Local verification, run once from the project root:
 //   node scripts/verify-duel.mjs            Node suites in tests/game, tests/match, tests/assets,
 //                                           prototypes/showdown and the staged /poker/ engine suite
-//                                           (experiments/boot-hill-poker), then the Dragon and Mounted Billy GLB
+//                                           (apps/boot-hill-poker), then the Dragon and Mounted Billy GLB
 //                                           structure preflight (source assets; nothing renders them)
 //   node scripts/verify-duel.mjs --browser  also stage the Pages tree once for HEAD (scripts/stage-pages.mjs)
 //                                           and check it in native Chrome (scripts/check-pages-tree.mjs
@@ -31,7 +31,7 @@ function run(cmd, cmdArgs) {
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
 
-const files = ["tests/game", "tests/match", "tests/assets", "prototypes/showdown", "experiments/boot-hill-poker", "experiments/dragon-discovery"].flatMap((dir) =>
+const files = ["tests/game", "tests/match", "tests/assets", "prototypes/showdown", "apps/boot-hill-poker", "experiments/dragon-discovery"].flatMap((dir) =>
   readdirSync(new URL(`../${dir}/`, import.meta.url))
     .filter((f) => /\.test\.m?js$/.test(f))
     .sort()

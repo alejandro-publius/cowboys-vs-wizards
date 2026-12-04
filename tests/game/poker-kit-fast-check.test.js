@@ -23,7 +23,7 @@ import {
   submitDraw,
   toggleDiscard,
   viewState,
-} from "../../experiments/boot-hill-poker/engine.js";
+} from "../../apps/boot-hill-poker/engine.js";
 import {DRAW, PairedCohortError, measurePairedCohort} from "../../packages/frontier-kit/index.js";
 import {mulberry32} from "../../packages/frontier-kit/seeded-rng.js";
 import {wilson} from "../../scripts/balance-evidence.mjs";

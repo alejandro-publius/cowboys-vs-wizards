@@ -1,5 +1,14 @@
 # How Kiro changed Cowboys vs. Wizards
 
+> **Only here.** According to the supplied [independent December comparison](https://claude.ai/artifact/EzT4nwt4n6dHbMRRPEAAYd#sheet-sht_tcwdgmrbqx.0) of 108 tracked repositories, this is the only one with a subagent-completion hook. The comparison is independent of judging. The hook and agent counts below are at [`66eac18`](https://github.com/alejandro-publius/cowboys-vs-wizards/commit/66eac188a296e47b9e5eedf003a9daf9805dfd59).
+>
+> - **Hooks:** the 14 files in `.kiro/hooks/` define 36 enabled hooks, using 15 trigger names. [Hook files](../../.kiro/hooks/) · [Trigger receipts](../evidence/kiro-trigger-receipts.md)
+> - **Subagent-completion hook:** on November 29, Kiro CLI 3.7.1 ran the project's [SubagentStop hook](../../.kiro/hooks/reviewer-handoff.json) when a named reviewer finished. It blocked a review that had no receipt and, in a later run, accepted one with a matching receipt. [Stop receipt](../evidence/native-reviewer-handoff/correction/native-stop.json) · [Both runs and replay](../evidence/native-reviewer-handoff/README.md)
+> - **Agents:** 26 Kiro agent profiles. [Profiles](../../.kiro/agents/)
+> - **Powers:** sources for the [Balance Gate](../../.kiro/powers/balance-gate/POWER.md) and [Orb Duel Review](../../.kiro/powers/orb-duel-review/) Powers. Orb Duel Review ships its own [MCP server](../../.kiro/powers/orb-duel-review/server.mjs).
+>
+> **Spec checklist proof.** All 149 flagged rows have passing evidence. Kiro added 117 focused tests, cited 27 existing assertions and ran five trace checks. The combined suite passed 1,710 tests. [Checklist review and proof commit](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/340)
+
 <a id="showdown-on-december-1"></a>
 
 ## Showdown on December 2

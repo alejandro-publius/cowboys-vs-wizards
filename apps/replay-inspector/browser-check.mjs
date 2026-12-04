@@ -39,7 +39,7 @@ async function checkBalanceLab({open, evaluate, wait, activateByKey, send}, reco
 
   await open("replay/?lab=poker&seed=501");
   await wait(resultVisible);
-  const poker = JSON.parse(execFileSync(process.execPath, ["experiments/boot-hill-poker/balance-evidence.mjs", "standard"],
+  const poker = JSON.parse(execFileSync(process.execPath, ["apps/boot-hill-poker/balance-evidence.mjs", "standard"],
     {cwd: root, encoding: "utf8"})).holdout.slice(0, 32);
   assert.deepEqual(await displayedPairs(), poker.map(row =>
     [String(row.seed), row.first, row.baseline.winner, row.candidate.winner]), "Poker matches its CLI producer row for row");

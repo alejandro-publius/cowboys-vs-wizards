@@ -31,7 +31,7 @@ const mime = {
 // Select generated, route-specific content so static shells and loading screens cannot pass.
 const ROUTES = [
   {id: "title-3d", rel: "", marker: "#title-screen #menu-challenge", buttonName: "Play Showdown"},
-  {id: "title-play", rel: "", enter: "#title-screen #menu-modes", marker: "#frontier-play[open] [data-mode=campaign]"},
+  {id: "title-play", rel: "", enter: "#title-screen #menu-modes", marker: "#frontier-play[open] [data-mode=campaign]", modal: true},
   {id: "outrider", rel: "?outrider=case-e", marker: "#showdown[data-contest-challenge] [data-own]", polite: true},
   {id: "saloon-review", rel: "?saloon=review", enter: '#room-for-night-shift-saloon[open] [data-saloon-show="table"]',
     marker: '[data-saloon-page="table"] [data-shot=baseline]', modal: true, polite: true, feedback: ".saloon-shot-result"},
@@ -221,6 +221,21 @@ try {
     await wait(`!document.querySelector("dialog:modal") && document.activeElement.matches(${JSON.stringify(launcher)})`);
   }
 
+  // Modes is a named modal over the title, so the title's main landmark is excluded while it is open. Focus starts on
+  // Campaign. Escape closes it, returns focus to Modes and exposes the title's main landmark again.
+  async function checkModes() {
+    const opener = "#title-screen #menu-modes";
+    const [dialog] = await exposedNodes("#frontier-play");
+    assert.equal(dialog?.role.value, "dialog", "Modes is exposed as a dialog");
+    assert.match(dialog.name.value, /^Play$/i, "the Modes dialog is named by its heading");
+    assert.ok(dialog.properties?.some((p) => p.name === "modal" && p.value.value), "Chrome exposes the Modes dialog as modal");
+    assert.ok(await evaluate(`document.activeElement.matches("#frontier-play:modal [data-mode=campaign]")`), "keyboard focus starts on Campaign in the modal Modes dialog");
+    await press("Escape", 27);
+    await wait(`!document.querySelector("dialog:modal") && document.activeElement.matches(${JSON.stringify(opener)})`);
+    const mains = (await send("Accessibility.getFullAXTree")).nodes.filter((n) => !n.ignored && n.role.value === "main").map((n) => n.name?.value);
+    assert.deepEqual(mains, ["Main menu"], "after Escape the title's main landmark is the page's only main");
+  }
+
   async function checkEvenFight() {
     const hand = ".table-hand-rules > summary";
     const rules = [
@@ -309,6 +324,7 @@ try {
     if (route.polite && !polite) routeIssues.push("no exposed polite live region");
     const feedback = route.feedback ? await checkFeedback(route) : undefined;
     if (feedback === false) routeIssues.push("keyboard action produced no exposed polite feedback");
+    if (route.id === "title-play") await checkModes();
     if (route.id === "outrider") await checkDuelNavigation();
     if (route.id === "even-fight") await checkEvenFight();
     if (pageErrors.length) routeIssues.push(`console/page errors: ${pageErrors.join("; ")}`);

@@ -13,6 +13,7 @@ import { createLastCall } from "./last-call.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
 import { createWraithAttack } from "./wraith-attack.js";
 import { createBootTrick } from "./boot-trick.js";
+import { createScorpionSting } from "./scorpion-sting.js";
 import { createCanteenShootout } from "./canteen-shootout.js";
 import { createBuffaloStampede } from "./buffalo-stampede.js";
 import { createDryBones } from "./dry-bones.js";
@@ -85,6 +86,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     discardSpare,
     castingWizard,
     bootTrick,
+    scorpionSting,
     canteenShootout,
     buffaloStampede,
     dryBones;
@@ -607,6 +609,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     goldWard.clear();
     runeCannon.clear();
     bootTrick?.clear();
+    scorpionSting?.clear();
     canteenShootout?.clear();
     buffaloStampede?.clear();
     dryBones?.clear();
@@ -672,6 +675,11 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
         case "boot-trick":
           bootTrick ??= createBootTrick(effect, { movePawn, dot, bar });
           bootTrick.draw(actor, b, ms);
+          react(victim, age, step.hit.sides[target.side].board[target.slot]?.health === 0, dir, b);
+          break;
+        case "scorpion-sting":
+          scorpionSting ??= createScorpionSting(effect, { movePawn, dot, bar });
+          scorpionSting.draw(step, actor, victim, b, ms);
           react(victim, age, step.hit.sides[target.side].board[target.slot]?.health === 0, dir, b);
           break;
         case "canteen-shootout":
