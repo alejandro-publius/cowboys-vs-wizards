@@ -116,6 +116,16 @@ export function openBalanceLab(params) {
     const config = games[gameInput.value];
     byId("lab-question").textContent = config.question;
     byId("lab-description").textContent = config.description;
+    if (gameInput.value === "showdown") {
+      const shot = document.createElement("a");
+      shot.href = byId("replay-link").href;
+      shot.textContent = "See Billy’s shot at move 23";
+      byId("lab-sample").replaceChildren(shot,
+        ". The same shot drops Bone Wall at two attack and leaves it with one orb at one attack.");
+    } else {
+      byId("lab-sample").replaceChildren(resultLink("poker", {seed: 501, first: "cowboy"}, "Play the sample hand"),
+        ". Seed 501, Cowboy first.");
+    }
     byId("lab-evidence").href = github + config.evidence;
     byId("lab-evidence").textContent = config.source;
   }

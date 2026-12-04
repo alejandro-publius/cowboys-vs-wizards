@@ -20,7 +20,13 @@ function checkSeat(view) {
 
 async function checkBalanceLab({open, evaluate, wait, activateByKey, send}, recorded) {
   const resultVisible = "document.querySelector('#lab-result')?.hidden === false";
+  const sampleLink = "document.querySelector('#lab-sample a')?.href";
   await open("replay/?lab=showdown");
+  const shot = await evaluate(sampleLink);
+  assert.ok(shot, "the Billy sample link is shown before the result");
+  assert.equal(shot, await evaluate("document.querySelector('#replay-link').href"),
+    "the Billy sample opens the canonical Replay Inspector link");
+  assert.equal(new URL(shot).hash, "#move=23");
   await activateByKey("#lab-form button");
   await wait(resultVisible);
   await activateByKey("#lab-example a");
@@ -38,6 +44,10 @@ async function checkBalanceLab({open, evaluate, wait, activateByKey, send}, reco
   assert.equal(await evaluate("document.querySelector('#lab-finding').textContent"), "5 of 32 matchups changed winner");
 
   await open("replay/?lab=poker&seed=501");
+  const sampleHand = new URL(await evaluate(sampleLink));
+  assert.ok(sampleHand.pathname.endsWith("/poker/"), "the sample hand opens Poker before the result");
+  assert.equal(sampleHand.searchParams.get("seed"), "501");
+  assert.equal(sampleHand.searchParams.get("first"), "cowboy");
   await wait(resultVisible);
   const poker = JSON.parse(execFileSync(process.execPath, ["apps/boot-hill-poker/balance-evidence.mjs", "standard"],
     {cwd: root, encoding: "utf8"})).holdout.slice(0, 32);
