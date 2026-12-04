@@ -14,6 +14,8 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
+.project-links { max-width: 62rem; margin: auto; display: flex; gap: 1rem; padding: .4rem 1rem; }
+.project-links a { color: #f2d5a4; padding-block: .35rem; }
 #replay-room { max-width: 50rem; margin: auto; padding: 1rem; }
 #replay-room-back { margin: 0 0 .75rem; }
 [hidden] { display: none !important; }

@@ -88,3 +88,6 @@
   .acp-recruit :is(small,h3,p) {grid-column:2;}
   .acp-recruit .acp-rule {grid-column:1 / -1;}
 }
+
+.acp-project-links { display: flex; flex-wrap: wrap; gap: .8rem; }
+.acp-project-links a { color: #f8deb3; padding-block: .35rem; }

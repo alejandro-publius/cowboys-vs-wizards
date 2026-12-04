@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Boot Hill Poker BBS</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Play five-card draw against the Wizard. Keep a card, draw four or deal the same hand again.">
+  <meta property="og:title" content="Boot Hill Poker">
+  <meta property="og:description" content="Five-card draw at the Saloon’s back table.">
+  <meta property="og:image" content="https://alejandro-publius.github.io/cowboys-vs-wizards/showdown-preview.webp">
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -12,6 +17,7 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
+      grid-template-columns: minmax(0, 1fr);
       padding: 16px;
       background:
         radial-gradient(ellipse at 18% 0, #dfaa5a55, transparent 50%),
@@ -23,7 +29,8 @@
     }
     .crt {
       position: relative;
-      max-width: 100%;
+      width: min(100%, 80ch);
+      min-width: 0;
       padding: 22px 26px 18px;
       border-radius: 20px;
       background: radial-gradient(ellipse at center, #1c1004 0%, #110902 80%);
@@ -75,11 +82,22 @@
     button:hover:not(:disabled), button:focus-visible { background: #3a2210; outline: 2px solid #ffc95e; outline-offset: 1px; }
     button[aria-pressed="true"] { color: #ff5c3c; border-color: #ff5c3c; }
     button:disabled { opacity: 0.4; cursor: default; }
+    .site-links { gap: 1rem; margin: 0 0 .65rem; }
+    .site-links a { color: #ffc95e; padding-block: .35rem; }
+    .site-links a:focus-visible { outline: 2px solid #ffc95e; outline-offset: 2px; }
+    @media (max-width: 500px) {
+      body { padding: 10px; }
+      .crt { padding: 12px 8px; }
+      #screen { font-size: clamp(8px, 2.18vw, 10px); }
+    }
     .hint { margin: 10px 0 0; font-size: 12px; color: #a77a42; }
   </style>
 </head>
 <body>
   <main class="crt">
+    <nav class="site-links" aria-label="Project links"><a href="../">Play Showdown</a>
+<a href="https://github.com/alejandro-publius/cowboys-vs-wizards">Source</a>
+      <a href="../?saloon=review">Saloon</a></nav>
     <pre id="screen" aria-live="polite">Dialing Boot Hill... (this page needs JavaScript modules; serve the folder over http)</pre>
     <nav aria-label="Controls">
       <button type="button" data-key="1" aria-pressed="false">[1] card</button>

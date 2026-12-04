@@ -80,6 +80,17 @@ function evaluate(planPath, evidencePath) {
 }
 
 function run(args) {
+  if (args.length === 1 && ["--help", "-h"].includes(args[0])) {
+    console.log([
+      "frontier-balance PLAN.json EVIDENCE.json",
+      "  Compare two versions of a game on the deals and opening sides listed in PLAN.json.",
+      "  EVIDENCE.json contains their recorded outcomes.",
+      "  Example: frontier-balance plan.json pairs.json",
+      "frontier-balance --review STUDY.json",
+      "  Read a developer report covering one or more matchups.",
+    ].join("\n"));
+    return 0;
+  }
   if (args.length !== 2) throw new Error('Usage: frontier-balance PLAN.json EVIDENCE.json | --review STUDY.json');
   if (args[0] === '--review') {
     const [study] = readInput(args[1]);

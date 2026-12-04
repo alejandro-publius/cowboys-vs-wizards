@@ -322,7 +322,18 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
       challenge.id = "menu-outrider";
       challenge.textContent = "Ride or Fight?";
       challenge.addEventListener("click", () => openOutrider("case-e"));
-      title.querySelector(".book-shelf").append(challenge);
+      const shelf = title.querySelector(".book-shelf");
+      shelf.append(challenge);
+      for (const [label, href] of [
+        ["How to play", "https://github.com/alejandro-publius/cowboys-vs-wizards/blob/main/prototypes/showdown/RULEBOOK.md"],
+        ["Build your own game", "https://github.com/alejandro-publius/cowboys-vs-wizards/tree/main/packages/frontier-kit"],
+        ["Credits", "https://github.com/alejandro-publius/cowboys-vs-wizards#assets-and-attribution"],
+      ]) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = label;
+        shelf.append(link);
+      }
     }
   }
   // K-096: Boot Hill practice, collapsed at the end of the Camp. Each deal is a native link (?practice=<seed>) that can

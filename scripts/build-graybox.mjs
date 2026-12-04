@@ -128,5 +128,6 @@ await writeFile(file(output), pageTemplate.replace("@@PAGE_PREVIEW@@", () => pre
   .replace("Cowboys vs. Wizards | Graybox", diorama ? "Cowboys vs. Wizards" : "Cowboys vs. Wizards | Graybox")
   .replace("@@TITLE_NAME@@", diorama ? ' <span class="title-showdown">Showdown</span>' : "")
   .replace("@@TITLE_STAGE@@", diorama ? titleStage : "")
+  .replace("@@HOSTED_NAV@@", hosted ? '<nav class="project-links" aria-label="Project links"><a href="../">Play Showdown</a><a href="https://github.com/alejandro-publius/cowboys-vs-wizards">Source</a></nav>' : "")
   .replace("@@SCRIPT@@", () => script + (boardLicense ? `\n/*\n${boardLicense}\n*/` : "")));
 console.log(`Built ${output} (${diorama ? "3D diorama" : "graybox"}, build ${label ?? "not identified"}); Outrider gate: ${outrider.note}`);

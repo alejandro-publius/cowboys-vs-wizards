@@ -82,7 +82,18 @@ export function arcCardplay({standalone = false} = {}) {
     group.append(make("small", `Showdown / Arc ${arc.numeral}`), title);
     head.append(group);
     if (state) head.append(button("Card guide", menu));
-    if (!standalone) head.append(button("Close", () => dialog.close()));
+    if (standalone) {
+      const nav = make("nav", "", "acp-project-links");
+      nav.setAttribute("aria-label", "Project links");
+      for (const [label, href] of [["Play Showdown", "https://alejandro-publius.github.io/cowboys-vs-wizards/"], ["Source", "https://github.com/alejandro-publius/cowboys-vs-wizards"]]) {
+        const link = make("a", label);
+        link.href = href;
+        nav.append(link);
+      }
+      head.append(nav);
+    } else {
+      head.append(button("Close", () => dialog.close()));
+    }
     parent.append(head);
   }
   function duelOptions() {
