@@ -570,7 +570,7 @@ export function measureAgents(root = ROOT) {
 // either game), and the deployed /poker/ page or its app.js references frontier-kit.
 // shortcut: the game's folder and route are fixed to the current stage-pages.mjs copy; update them if another
 // app becomes the second game.
-export const SECOND_GAME = "experiments/boot-hill-poker";
+export const SECOND_GAME = "apps/boot-hill-poker";
 const KIT = "packages/frontier-kit";
 const SHOWDOWN_DIRS = ["src", "prototypes/showdown"];
 const SPECIFIER = /\b(?:import|export)\s+(?:[^'";]*?\sfrom\s+)?["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/g;

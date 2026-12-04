@@ -115,7 +115,7 @@ On November 26, GitHub served the repository publicly and identified its root li
 
 ## Category and bonuses
 
-**Skeleton Crew.** The [Showdown application](../../prototypes/showdown/) and [Boot Hill Poker application](../../experiments/boot-hill-poker/) use Frontier Kit to reproduce a deal from its seed. Judges can play both games, then run the same balance gate on Poker’s recorded deals. [Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) · [Run the kit example](../../packages/frontier-kit/README.md)
+**Skeleton Crew.** The [Showdown application](../../prototypes/showdown/) and [Boot Hill Poker application](../../apps/boot-hill-poker/) use Frontier Kit to reproduce a deal from its seed. Judges can play both games, then run the same balance gate on Poker’s recorded deals. [Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) · [Run the kit example](../../packages/frontier-kit/README.md)
 
 - **Crew bonus.** Night Watch compares two game commits on the same deals. [Crew bonus write-up and recorded runs](night-watch-crew-writeup.md) · [Standalone app](https://github.com/alejandro-publius/cowboys-vs-wizards-night-watch)
 - **Blog bonus:** requires a public third-party post that mentions Kiroween 2026. The publishable [build story](build-story.md) opens with the Billy audit. The earlier lane version is archived below its end marker.

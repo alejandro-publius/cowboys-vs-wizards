@@ -4,7 +4,7 @@ import { playPokerDuel } from './engine.js';
 
 const args = process.argv.slice(2);
 if (args.length !== 1 || !['standard', 'pat'].includes(args[0])) {
-  console.error('Usage: node experiments/boot-hill-poker/balance-evidence.mjs standard|pat');
+  console.error('Usage: node apps/boot-hill-poker/balance-evidence.mjs standard|pat');
   process.exit(2);
 }
 

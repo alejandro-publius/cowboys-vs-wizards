@@ -15,8 +15,8 @@
 //   - the root and /3d/ carry illustrated Showdown; /graybox/ remains lightweight
 //   - no page carries the retired lane game
 //   - /showdown/ is served
-//   - /poker/ (the experimental second game) is served under the project path, byte for byte from
-//     experiments/boot-hill-poker/, with no root-absolute links; every script, stylesheet and module
+//   - /poker/ (the second game) is served under the project path, byte for byte from
+//     apps/boot-hill-poker/, with no root-absolute links; every script, stylesheet and module
 //     import reachable from poker/index.html resolves inside poker/ and is served, and that import
 //     graph is exactly the six staged files; the root carries the saloon link
 // --browser, native headless Chrome with a fresh profile:
@@ -55,7 +55,7 @@ import {checkShowdownLeaderboard} from "./check-showdown-leaderboard.mjs";
 import {checkTitleArt} from "./check-title-art.mjs";
 import {checkWantedCollection} from "./check-wanted-collection.mjs";
 import {checkReplayInspector} from "../apps/replay-inspector/browser-check.mjs";
-import {shuffleDeck, newDeal} from "../experiments/boot-hill-poker/engine.js";
+import {shuffleDeck, newDeal} from "../apps/boot-hill-poker/engine.js";
 import {SAVE_KEY} from "../src/game/showdown/campaign-store.js";
 import {newSave, settle} from "../src/game/showdown/progress.js";
 import battlefieldTracks from "../assets/audio/battlefields/tracks.json" with {type: "json"};
@@ -234,12 +234,12 @@ async function checkStagedTree() {
   check("the four game pages contain Showdown and the staged files match the allowlist", {files});
   check("the published game pages expose their own canonical URLs, descriptions and screenshot previews before JavaScript runs");
 
-  // Boot Hill Poker, the experimental second game, staged as its six browser files.
+  // Boot Hill Poker, the second game, staged as its six browser files.
   assert.equal((await get("poker", "manual")).location, `${BASE_PATH}poker/`, "/poker redirects to /poker/");
   for (const name of POKER_FILES) {
     const served = await get(`poker/${name}`);
     assert.equal(served.status, 200, `poker/${name} is served under ${BASE_PATH}`);
-    const sourceDir = name.startsWith("frontier-kit/") ? "src/game" : "experiments/boot-hill-poker";
+    const sourceDir = name.startsWith("frontier-kit/") ? "src/game" : "apps/boot-hill-poker";
     assert.ok(served.bytes.equals(await readFile(path.join(root, sourceDir, name))), `poker/${name} matches its source`);
   }
   const pokerText = (await get("poker/")).bytes.toString("utf8");
@@ -248,7 +248,7 @@ async function checkStagedTree() {
   const graph = await pokerImportGraph(pokerText);
   assert.deepEqual(graph, POKER_FILES, "the poker/ runtime import graph is exactly the staged files");
   assert.match(rootText, /outpost-poker-link/, "the illustrated root carries the saloon's poker link");
-  check("/poker/ serves the experimental Boot Hill Poker files under the project path; every runtime import resolves", {graph});
+  check("/poker/ serves the Boot Hill Poker app files under the project path; every runtime import resolves", {graph});
 }
 
 // Follows poker/index.html's <script src> and <link href> and every static or dynamic module
