@@ -2,7 +2,7 @@
 
 Kiro CLI on Claude Opus 5.5 drafted this watchlist audit. The Nov 30 native probes added runtime records for SessionEnd and Stop and confirmed shell dispatch on PreToolUse and PostToolUse.
 
-This table covers the 14 lifecycle triggers configured in the Night Shift hook file on `732bf6a`. The separate `dec2/lane-specs` table was unavailable.
+This table covers the 14 lifecycle triggers configured in the Night Shift hook file on `732bf6a`. The separate `dec2/lane-specs` table was unavailable. The [native SubagentStop receipt](native-reviewer-handoff/correction/native-stop.json) covers the reviewer handoff hook in its own file.
 
 ## Rules for this table
 
@@ -25,7 +25,7 @@ The source row for each trigger is its line in [`.kiro/hooks/night-shift-activit
 | PostToolUse | [`check-showdown-guard-access.json:7`](../../.kiro/hooks/check-showdown-guard-access.json) | Log line 2, 2026-11-20T17:17:11.929Z: `str_replace` → `failed`, session `sess_3212e1c1-466b-46f1-9c15-796eda97f20b`. [Dispatch log](showdown-guard-access/kiro-cli-v3-hook-dispatch.jsonl) | Kiro CLI 3.5.0, V3 engine |
 | PostFileCreate | `night-shift-activity.json:62` | Record `a-daf1922ec976489cf5215503`, 04:33:33.829Z. [Lifecycle audit](native-saloon-lifecycle.md#evidence-table-native-hook-records-this-session) | Native Kiro agent session |
 | PostFileSave | [`check-project-doc-links.json:6`](../../.kiro/hooks/check-project-doc-links.json) | Log line 1, 2026-11-17T06:21:54.395Z: `failed`, 1 broken link, session `sess_88cb21c9-4565-49b1-a423-4535069dba51`. [Hook recheck](parallel-closeout-2200/hook-recheck.jsonl) | Kiro CLI 3.4.0, V3 engine |
-| PostFileDelete | `night-shift-activity.json:78` | **Unobserved.** No delete happened. [Missing events](native-saloon-lifecycle.md#missing-events) | none |
+| PostFileDelete | `night-shift-activity.json:78` | On November 30, the native `delete_file` tool fired the project hook in a disposable workspace. The shell deletion control recorded PostToolUse only. [Dispatch and controls](kiro-cli-post-file-delete.json) | Kiro CLI 3.8.0 V3 |
 | PreTaskExec | `night-shift-activity.json:86` | Runtime record `sess_fc5a9e47-4698-4f40-9193-aae996c1fc1d`, 2026-12-01T01:23:17.902Z. [Native receipt](kiro-trigger-receipts/v3-compaction-spec-task.json) | Kiro CLI 3.8.0 V3 |
 | PostTaskExec | `night-shift-activity.json:94` | Runtime record `sess_fc5a9e47-4698-4f40-9193-aae996c1fc1d`, 2026-12-01T01:23:38.679Z. [Native receipt](kiro-trigger-receipts/v3-compaction-spec-task.json) | Kiro CLI 3.8.0 V3 |
 | PreCompact | `night-shift-activity.json:102` | Runtime record `a-d12ffbf6823a6145466f371c`, 2026-12-01T01:13:44.547Z. [Native receipt](kiro-trigger-receipts/v3-compaction-spec-task.json) | Kiro CLI 3.8.0 V3 |
@@ -39,7 +39,9 @@ The [live browser witness](kiro-saloon-live-witness.md#native-samples-real-hooks
 
 The Kiro CLI V2 engine does not load `.kiro/hooks/*.json`. A V2 probe logged no dispatch. [Guard note](showdown-guard-access/README.md#kiro-cli-posttooluse-hook)
 
-Both compaction phases were recorded around one native `/compact` in the Showdown checkout. The spec-task evidence comes from Kiro’s `/spec run` in an isolated one-task fixture using the same v1 trigger names. The file deletion check still needs a native file-tool event. [Compaction and spec-task receipt](kiro-trigger-receipts/v3-compaction-spec-task.json)
+Both compaction phases were recorded around one native `/compact` in the Showdown checkout. The spec-task evidence comes from Kiro’s `/spec run` in an isolated one-task fixture using the same v1 trigger names. [Compaction and spec-task receipt](kiro-trigger-receipts/v3-compaction-spec-task.json)
+
+On December 1, Kiro IDE 1.6.8 ran an isolated `fileEdited` workspace hook for a matching save. The matching save wrote one receipt line. The control save used a different filename and left the receipt absent. [Native IDE file-save witness](kiro-native-ide-hook-130.md)
 
 ## Other configured hooks of the same types
 
@@ -52,12 +54,14 @@ These hooks add matchers or agents, not new trigger types. Each has its own rece
 
 ## Evidence that is not proof of firing
 
-- **IDE hooks:** no Kiro IDE hook receipt is found. The contest gates were written in a Kiro IDE session and state that "no hook has fired natively". The Post Task Execution hook planned in the [build log](../kiro-build-log.md) has no receipt in the notes cited here.
+- **IDE contest gates:** the December 1 witness covers one isolated file-save hook. Native dispatch evidence for the separate contest-gate hooks and the IDE Post Task Execution hook planned in the [build log](../kiro-build-log.md) remains open.
 - **Registration only:** on November 23, Kiro CLI 3.5.0 V3 `/hooks` listed `PreTaskExec` and `PostTaskExec`. This confirms the spelling, not a dispatch. [Contest gates](kiro-contest-gates.md)
 - **Application-level mocks:** the Saloon tests send constructed payloads for all 14 phases. The live witness wrote one synthetic `PreTaskExecution` record. The guard and gate scripts were run by hand with piped JSON. These checks test decoding and decisions only. [Native presence vs synthetic](native-saloon-lifecycle.md#native-presence-vs-decodedsynthetic-coverage)
 - **Negative observation:** `scripts/saloon-hooks.mjs` notes that standalone task-execution triggers did not dispatch in two observed `/spec` runs. Those runs predate the November 23 spelling check.
 
-## Smallest native exercise for each unobserved trigger
+<a id="smallest-native-exercise-for-each-unobserved-trigger"></a>
+
+## Reproduce native trigger checks
 
 For each exercise, use a disposable checkout with an empty `.artifacts/night-shift-saloon/activity/` and the V3 engine: `kiro-cli chat --agent-engine v3 --no-interactive --trust-workspace "<prompt>"`. Then sort the activity records by `at` and record the phase, time and record ID. Exercising a trigger does not by itself prove it fired. Record the result only from the journal.
 

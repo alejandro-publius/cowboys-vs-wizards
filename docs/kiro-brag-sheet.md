@@ -1,6 +1,6 @@
 # How we used Kiro on Cowboys vs. Wizards: evidence map
 
-The [current Showdown brag sheet](submission/kiro-brag-sheet.md#showdown-on-december-4) records **110 of 130 verified Kiro capabilities**, **470 of 559 checked spec tasks**, and the latest merged evidence. The [remaining work](submission/kiro-brag-sheet.md#what-still-needs-finishing) names player, device, design and submission evidence still needed. The dated notes below preserve how the project reached Showdown, including the earlier lane duel.
+The [current Showdown brag sheet](submission/kiro-brag-sheet.md#showdown-on-december-4) records **110 of 130 verified Kiro capabilities**, **470 of 559 checked spec tasks**, and the latest merged evidence. The [December 4 Night Watch follow-up](submission/kiro-brag-sheet.md#night-watch-on-december-4) records the paired Scout replay, shallow-checkout proof and remaining standalone release work. The [remaining work](submission/kiro-brag-sheet.md#what-still-needs-finishing) names player, device, design and submission evidence still needed. The dated notes below preserve how the project reached Showdown, including the earlier lane duel.
 
 ## November 30 Showdown evidence
 
