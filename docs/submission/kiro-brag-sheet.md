@@ -7,7 +7,7 @@
 > - **Agents:** 26 Kiro agent profiles. [Profiles](../../.kiro/agents/)
 > - **Powers:** sources for the [Balance Gate](../../.kiro/powers/balance-gate/POWER.md) and [Orb Duel Review](../../.kiro/powers/orb-duel-review/) Powers. Orb Duel Review ships its own [MCP server](../../.kiro/powers/orb-duel-review/server.mjs).
 >
-> **Spec checklist proof:** 149 flagged spec checklist rows have passing evidence. Of those, 117 have new focused tests, 27 cite exact passing assertions that already existed and five are trace-check tasks. The combined proof branch's npm test passed 1,710 tests. [Scorecard compare](https://github.com/alejandro-publius/cowboys-vs-wizards/compare/main...kiro%2Fscorecard-improvements-dec3)
+> **Spec checklist proof.** All 149 flagged rows have passing evidence. Kiro added 117 focused tests, cited 27 existing assertions and ran five trace checks. The combined suite passed 1,710 tests. [Checklist review and proof commit](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/340)
 
 <a id="showdown-on-december-1"></a>
 
