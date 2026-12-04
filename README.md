@@ -40,6 +40,10 @@ Pick a starting seed in the **Balance Lab** and run either decision on 16 deals 
 
 To try the kit offline, download Switchyard Draft. The starter includes the npm package and a six-turn game, and its tests show a fair rule pass, a biased rule fail and an incomplete record rejected. Eight independent Kiro sessions used the packaged API guide to write small game and reporting tools, and all eight passed their 50 hidden fixtures. [Download the starter](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/switchyard-draft.tgz) · [Download Frontier Kit](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/frontier-kit.tgz) · [SHA-256 checksums](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/SHA256SUMS) · [Installation and commands](examples/frontier-kit-consumer/README.md) · [Consumer tasks and results](docs/evidence/frontier-kit-cold-adoption/README.md)
 
+### Replay an attack with your own models
+
+Kiro audited the Skeleton GLB and generated a brass bell through Tripo. The Unity sample replays Rune Cannon on both models and checks that each loses two life on the same frame. Open the browser proof or download the project and swap in your own GLBs. [Open the asset handoff](https://alejandro-publius.github.io/cowboys-vs-wizards/unity-handoff/) · [Source and setup](examples/unity-asset-handoff/README.md) · [Original comparison clip](docs/media/showdown-rune-cannon-unity-comparison.mp4)
+
 ## Showdown
 
 Break the Wizard Base before yours falls. Fight a defender head-on or ride past it to strike the Base. Win on the six-stop Trail, build a 16-card deck, and bring defeated bosses back as playable cards.

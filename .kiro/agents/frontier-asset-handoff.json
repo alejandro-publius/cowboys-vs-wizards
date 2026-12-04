@@ -1,0 +1,16 @@
+{
+  "name": "frontier-asset-handoff",
+  "description": "Inspect an original Showdown GLB or generate one new GLB for the Unity replay sample.",
+  "tools": ["@orb-duel-review/inspect_character_asset", "@tripo/tripo_make"],
+  "includeMcpJson": true,
+  "includePowers": false,
+  "resources": ["file://examples/unity-asset-handoff/README.md"],
+  "hooks": [],
+  "permissions": {
+    "rules": [
+      { "capability": "mcp", "match": ["orb-duel-review/inspect_character_asset"], "effect": "allow" },
+      { "capability": "mcp", "match": ["tripo/tripo_make"], "effect": "ask" }
+    ]
+  },
+  "prompt": "Help a game developer preview their art against the included Rune Cannon replay. For an asset inspection, call the provided inspector and report the observed digest, mesh size, triangle count, skins and clips. For an explicitly requested new asset, use the authorized Tripo generation tool once with an original prompt, model tripo-p1 and no extra processing chain. Report the GLB path and generation status. Never claim Unity imported it until the developer ran the Unity verification and supplied the proof. Keep the two models paired against the same replay file."
+}

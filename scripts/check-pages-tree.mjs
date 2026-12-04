@@ -62,6 +62,8 @@ import battlefieldTracks from "../assets/audio/battlefields/tracks.json" with {t
 
 const BASE_PATH = "/cowboys-vs-wizards/";
 const POKER_FILES = ["app.js", "controls.js", "engine.js", "frontier-kit/seeded-rng.js", "index.html", "render.js"];
+const HANDOFF_FILES = ["index.html", "handoff.css", "handoff.js", "MEKSans-Regular.woff2", "before.webp", "contact.webp",
+  "receipt.json", "comparison.mp4", "unity-asset-handoff.tgz", "SHA256SUMS"];
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const args = process.argv.slice(2);
@@ -192,8 +194,18 @@ async function checkStagedTree() {
   assert.deepEqual(files, ["3d/index.html", "build.json", "graybox/index.html", "index.html",
     ...music.map(name => `music/${name}`), ...formerVideoPages.map(route => `${route}index.html`),
     ...POKER_FILES.map((name) => `poker/${name}`), "kit/frontier-kit.tgz", "kit/switchyard-draft.tgz", "kit/SHA256SUMS",
-    ...atlasFiles.map(name => `demo-atlas/${name}`),
+    ...atlasFiles.map(name => `demo-atlas/${name}`), ...HANDOFF_FILES.map(name => `unity-handoff/${name}`),
     "playtests/arcs/index.html", "replay/index.html", "showdown/index.html", "showdown-preview.webp"].sort(), "staged files");
+  const [handoffPage, archive, archiveSums, handoffReceipt] = await Promise.all(
+    ["", "unity-asset-handoff.tgz", "SHA256SUMS", "receipt.json"].map(name => get(`unity-handoff/${name}`)));
+  for (const response of [handoffPage, archive, archiveSums, handoffReceipt]) assert.equal(response.status, 200);
+  assert.match(handoffPage.bytes.toString("utf8"), /<h1>Replay an attack with your own models<\/h1>/);
+  const archiveHash = createHash("sha256").update(archive.bytes).digest("hex");
+  assert.equal(archiveSums.bytes.toString("utf8"), `${archiveHash}  unity-asset-handoff.tgz\n`);
+  const {unity} = JSON.parse(handoffReceipt.bytes);
+  assert.deepEqual([unity.beforeFrame, unity.contactFrame, unity.leftBefore, unity.rightBefore, unity.leftContact, unity.rightContact],
+    [59,60,3,3,1,1], "Unity replay proof matches the published frames");
+  check("the asset handoff serves the comparison, receipt and verified Unity archive", {archiveHash});
   const arcPlaytest = await get("playtests/arcs/");
   assert.equal(arcPlaytest.status, 200);
   const arcDigest = createHash("sha256").update(arcPlaytest.bytes).digest("hex");

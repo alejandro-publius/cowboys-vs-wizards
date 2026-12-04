@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-04",
+  "kiroCli": "3.8.2",
+  "tripoCli": "0.11.5",
+  "inspect": {
+    "session": "sess_8feb7883-1d30-4211-898a-a34450d2ad0b",
+    "call": "toolu_bdrk_01LYQQj33FFG1pgTMqFdJxcQ",
+    "tool": "inspect_character_asset",
+    "model": "skeleton",
+    "sha256": "e0ecd8619a3d4e310bebfa56650f77c0a01c4fdd5827d70c9f6f7406cc62dc0a",
+    "triangles": 59999,
+    "bytes": 3067712,
+    "skins": 0,
+    "clips": []
+  },
+  "generate": {
+    "session": "sess_e06e5e7c-3db8-4214-b98d-5a03400446e1",
+    "call": "toolu_bdrk_012xe93dCVXLEcvztpodv4pm",
+    "tool": "tripo_make",
+    "task": "2b89bcfa-7036-48cb-a0af-381fc1bea933",
+    "status": "success",
+    "promptSelectionSeed": 20261204,
+    "prompt": "A brass camp bell capped by a violet crystal. Single original tabletop game prop, clean stylized low-poly silhouette, worn painted metal, compact body and flat stable base, no lettering, no surrounding scene or extra objects.",
+    "model": "tripo-p1",
+    "pbr": false,
+    "artifact": "sample/BrassCampBell.glb",
+    "sha256": "7ccaa68347b8d435ade0946704e3d1b46e26259fb0467ac4b2b1887e13f42850"
+  },
+  "unity": {
+    "unity": "6000.6.12f1",
+    "move": "Rune Cannon",
+    "revision": "e8d32551",
+    "leftSha256": "e0ecd8619a3d4e310bebfa56650f77c0a01c4fdd5827d70c9f6f7406cc62dc0a",
+    "rightSha256": "7ccaa68347b8d435ade0946704e3d1b46e26259fb0467ac4b2b1887e13f42850",
+    "seed": 7,
+    "fps": 30,
+    "beforeFrame": 59,
+    "contactFrame": 60,
+    "leftBefore": 3,
+    "rightBefore": 3,
+    "leftContact": 1,
+    "rightContact": 1,
+    "contactSeconds": 1.99
+  },
+  "originalCapture": {
+    "recording": "Seed 7 Boot Hill comparison",
+    "fps": 30,
+    "before": {
+      "frame": 59,
+      "originalSheriffLife": 3,
+      "rebuiltSheriffLife": 3
+    },
+    "contact": {
+      "frame": 60,
+      "originalSheriffLife": 1,
+      "rebuiltSheriffLife": 1
+    }
+  }
+}

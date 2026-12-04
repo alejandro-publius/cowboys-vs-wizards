@@ -1,0 +1,12 @@
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/obj/
+/Assets/Models/*.glb
+/Assets/Models/*.glb.meta
+/Assets/Scenes/
+/Assets/Scenes.meta
+/proof-output/
+/ProjectSettings/*
+!/ProjectSettings/ProjectVersion.txt
