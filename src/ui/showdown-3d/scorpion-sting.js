@@ -192,7 +192,7 @@ export function createScorpionSting(parent, { movePawn, dot, bar }) {
   function draw(beat, actor, victim, impact, time) {
     if (!actor) return;
     if (!stage) {
-      leg = actor.model.getObjectByName("ranger-stomp-leg");
+      leg = actor.model.getObjectByName("ranger-near-leg");
       weapon = actor.model.getObjectByName("draw-arm");
       const { den } = marks(beat);
       const direction = impact.clone().sub(den).setY(0).normalize();

@@ -5,7 +5,7 @@ const cream = 0xded0ad,
   iron = 0x5b5667,
   skin = 0xc98e6e,
   teal = 0x48968a;
-function person(b, x, y, z, s, scout = false, apron = false, armed = !scout && !apron, acting = false) {
+function person(b, x, y, z, s, scout = false, apron = false, armed = !scout && !apron, acting = false, twin = false) {
   const part = (kind, color, dx, dy, dz, w, h, d, rx = 0, rz = 0) =>
     b.piece(kind, color, x + dx * s, y + dy * s, z + dz * s, w * s, h * s, d * s, rx, 0, rz);
   for (const side of [-1, 1]) {
@@ -86,6 +86,16 @@ function person(b, x, y, z, s, scout = false, apron = false, armed = !scout && !
       b.anchor("muzzle", x + 0.337 * s, y + 1.467 * s, z + 0.16 * s);
     }, [x + 0.215 * s, y + 1.02 * s, z]);
   }
+  if (twin) {
+    b.group("offhand-draw-arm", () => {
+      part("round", cream, -0.247, 0.898, 0.144, 0.157, 0.31, 0.156, -0.30, -0.12);
+      part("rock", skin, -0.274, 0.777, 0.282, 0.14, 0.155, 0.137);
+      part("box", iron, -0.280, 0.596, 0.287, 0.083, 0.33, 0.103, 0, -0.08);
+      part("box", brass, -0.279, 0.727, 0.300, 0.113, 0.11, 0.126);
+      part("box", brown, -0.269, 0.780, 0.236, 0.107, 0.126, 0.087, 0.13, -0.18);
+      b.anchor("offhand-muzzle", x - 0.293 * s, y + 0.431 * s, z + 0.288 * s);
+    }, [x - 0.221 * s, y + 1.018 * s, z + 0.14 * s]);
+  }
   if (armed && !scout) {
     part("box", teal, -0.28, 1.16, -0.07, 0.43, 0.13, 0.08, -0.18, 0.20);
     part("box", 0x38766e, -0.43, 1.06, -0.09, 0.24, 0.09, 0.065, 0, 0.52);
@@ -126,8 +136,9 @@ function wheel(b, x, y, z, size) {
 }
 export const ART = {
   "cowboy-billy"(b) {
-    b.group("billy-body", () => person(b, 0, 0, 0, 1, false, false, true, true));
+    b.group("billy-body", () => person(b, 0, 0, 0, 1, false, false, true, true, true));
     b.root.getObjectByName("billy-grin").visible = false;
+    b.root.getObjectByName("offhand-draw-arm").visible = false;
   },
   "cowboy-mounted-billy"(b) {
     horse(b, false);
@@ -183,7 +194,12 @@ export const ART = {
     }, [-0.128, 0.824, 0]);
     b.box(brass, -0.108, 1.11, -0.025, 0.23, 0.57, 0.23, 0, 0, -0.19);
     b.box(iron, -0.071, 1.42, -0.025, 0.30, 0.10, 0.26, 0, 0, -0.19);
-    person(b, -0.647, 0.009, 0.191, 0.81, false, true);
+    b.group("gatling-crank", () => {
+      b.piece("round", iron, -0.34, 0.78, 0.25, 0.106, 0.22, 0.106, Math.PI / 2);
+      b.box(brass, -0.34, 0.88, 0.36, 0.066, 0.26, 0.055);
+      b.box(brown, -0.34, 0.993, 0.41, 0.12, 0.063, 0.125);
+    }, [-0.34, 0.78, 0.25]);
+    b.group("gatling-operator", () => person(b, -0.647, 0.009, 0.191, 0.81, false, true), [-0.647, 0.064, 0.191]);
     person(b, 0.43, 0.017, -0.565, 0.81, true, true);
   },
 };

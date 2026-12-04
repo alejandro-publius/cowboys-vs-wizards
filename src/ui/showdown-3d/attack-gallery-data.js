@@ -1,6 +1,6 @@
 import { TYPES, typeOf } from "../../game/showdown/cards.js";
-import { attackOutcome, opponent } from "../../game/showdown/rules.js";
-import { attackAnimation } from "./event-positions.js";
+import { attackOutcome, forecastAttack, opponent } from "../../game/showdown/rules.js";
+import { attackAnimation, stampedeRiderSlot } from "./event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "./spell-studies.js";
 
 const wizardClash = {
@@ -40,6 +40,12 @@ export const ATTACK_MOVES = [
     effect: `Billy's ${TYPES["cowboy-billy"].attack}-orb hit defeats the Wizard.`,
   },
   {
+    id: "canteen-shootout", cardId: "cowboy-billy", mode: "canteen-shootout", label: "Canteen Shootout", tone: "warm",
+    description: "A saloon rises from the smoke. Billy kicks through both doors and fires as the posse fans out.",
+    target: "Wounded Skeleton",
+    effect: `Billy's ${TYPES["cowboy-billy"].attack}-orb hit defeats the Skeleton.`,
+  },
+  {
     id: "deadeye", cardId: "cowboy-deadeye", mode: "cast", label: "Deadeye", tone: "gold",
     description: "Ranger lines up a single rifle shot.",
     target: "Wizard",
@@ -50,6 +56,12 @@ export const ATTACK_MOVES = [
     description: "Gatling Crew rakes the enemy line with a burst.",
     target: "Wizard",
     effect: "Defeats Wizard. Each other enemy troop loses 1 orb.",
+  },
+  {
+    id: "buffalo-stampede", cardId: "cowboy-gatling-crew", mode: "buffalo-stampede", label: "Buffalo Stampede", tone: "warm",
+    description: "Mounted Billy turns a herd of buffalo across all three Wizard lanes.",
+    target: "Full Wizard line",
+    effect: "Wizard is defeated. Each other Wizard troop loses 1 orb.",
   },
   {
     id: "powder", cardId: "cowboy-dynamiter", mode: "attack", label: "Powder Blast", tone: "warm",
@@ -70,10 +82,10 @@ export const ATTACK_MOVES = [
     effect: "Skeleton loses 2 orbs and still hits the Base for 1.",
   },
   {
-    id: "lantern", cardId: "cowboy-captured-wraith", mode: "attack", label: "Lantern Rush", tone: "green",
-    description: "Captured Wraith lunges through a trail of lantern light.",
-    target: "Skeleton",
-    effect: "Skeleton loses 2 orbs and hits back for 1.",
+    id: "lantern", cardId: "wizard-lantern-wraith", mode: "attack", label: "Shadow Skull Aura", tone: "violet",
+    description: "A ghostly skull rises from a rune circle and bites Sheriff.",
+    target: "Sheriff",
+    effect: "Sheriff loses 2 orbs and hits back for 1.",
   },
   {
     id: "ember", cardId: "cowboy-captured-dragon", mode: "attack", label: "Ember Sweep", tone: "warm",
@@ -85,6 +97,12 @@ export const ATTACK_MOVES = [
     ...wizardClash,
     id: "rune-cannon", mode: "attack", label: "Rune Cannon", tone: "violet",
     description: "A bolt passes through three rune gates.",
+  },
+  {
+    id: "dry-bones", cardId: "wizard-wizard", mode: "dry-bones", label: "Dry Bones", tone: "violet",
+    description: "The Wizard draws a dry wind through Sheriff until his bones fall to the board.",
+    target: "Wounded Sheriff",
+    effect: `The Wizard's ${TYPES["wizard-wizard"].attack}-orb strike defeats Sheriff.`,
   },
   {
     id: "hellfire", cardId: "wizard-hellfire", mode: "cast", label: "Hellfire", tone: "warm",
@@ -104,7 +122,7 @@ export const ATTACK_MOVES = [
   wizardStudy("clockwork", "gold", "Brass gears turn around Sheriff before the final burst."),
   wizardStudy("void", "violet", "A dark star pulls Sheriff into a spiral of debris."),
   wizardStudy("chains", "green", "Green chains reach out from anchors around Sheriff."),
-  wizardStudy("cage", "green", "Glowing green bars assemble around Sheriff."),
+  wizardStudy("cage", "green", "Wizard stamps a green seal. Four pillars trap Sheriff as the bars lock and crush inward."),
   wizardStudy("swords", "gold", "Golden blades fall from above."),
   wizardStudy("chimes", "violet", "Colorful pillars rise and send pulses across the board."),
   wizardStudy("bloom", "green", "Thorny vines bloom around Sheriff."),
@@ -149,10 +167,15 @@ export const ATTACK_MOVES = [
 });
 
 const movesByCast = new Map(ATTACK_MOVES.map(move => [`${move.cardId}/${move.mode}`, move]));
+movesByCast.set("cowboy-captured-wraith/attack", movesByCast.get("wizard-lantern-wraith/attack"));
 const replayMode = {
   "last-call": "last-call",
   "boot-trick": "boot-trick",
   "scorpion-sting": "scorpion-sting",
+  "canteen-shootout": "canteen-shootout",
+  "buffalo-stampede": "buffalo-stampede",
+  "dry-bones": "dry-bones",
+  "twin-draw": "attack",
   gun: "attack",
   blade: "attack",
   breath: "attack",
@@ -178,9 +201,18 @@ export function moveForAttackTarget(view, slot, target) {
   const foes = view.sides[opponent(view.active)].board;
   const defender = target === "base" ? null : foes[target];
   if (!attacker || (!defender && target !== "base")) return;
+  if (defender && typeOf(attacker.cardId) === "cowboy-gatling-crew") {
+    const { events: [attack, sweep] } = forecastAttack(view, slot, target);
+    if (stampedeRiderSlot(view, attack, sweep) >= 0) return movesByCast.get("cowboy-gatling-crew/buffalo-stampede");
+  }
   const to = defender ? { slot: target } : { at: "base" };
   const event = { cardId: attacker.cardId, target: defender?.cardId ?? "base", covered: defender?.cover };
-  if (["cowboy-billy", "cowboy-ranger"].includes(typeOf(event.cardId)) && typeOf(event.target) === "wizard-wizard") {
+  const actorType = typeOf(event.cardId);
+  const targetType = typeOf(event.target);
+  const wizardFinisher = targetType === "wizard-wizard" && ["cowboy-billy", "cowboy-ranger"].includes(actorType);
+  const skeletonFinisher = targetType === "wizard-skeleton" && actorType === "cowboy-billy";
+  const sheriffFinisher = actorType === "wizard-wizard" && targetType === "cowboy-sheriff";
+  if (wizardFinisher || skeletonFinisher || sheriffFinisher) {
     event.targetLeft = attackOutcome(view, slot, target).targetLeft;
   }
   const animation = attackAnimation(event, to, foes.some(Boolean), view.turn, { match: true });

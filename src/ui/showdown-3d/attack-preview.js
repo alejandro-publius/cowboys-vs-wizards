@@ -18,10 +18,10 @@ export function attackPreviews(id) {
     return [["sheriffs", "Against three Sheriffs"], ["graveyard", "Against Skeleton and Dragon"], ["targeted", "Watch one target"]];
   }
   if (id === "wizard-wizard") {
-    return [["attack", "Rune Cannon"], ...Object.entries(SPELL_STUDIES).map(([mode, study]) => [mode, study.label])];
+    return [["attack", "Rune Cannon"], ["dry-bones", "Dry Bones"], ...Object.entries(SPELL_STUDIES).map(([mode, study]) => [mode, study.label])];
   }
   if (id === "cowboy-sheriff") return [["attack", "Watch attack"], ["last-call", "Last Call"]];
-  if (id === "cowboy-billy") return [["attack", "Twin Draw"], ["boot-trick", "Boot Trick"]];
+  if (id === "cowboy-billy") return [["attack", "Twin Draw"], ["boot-trick", "Boot Trick"], ["canteen-shootout", "Canteen Shootout"]];
   if (id === "cowboy-ranger") return [["attack", "Ranger Shot"], ["scorpion-sting", "Scorpion Sting"], ["scout", "Watch Scout"]];
   const card = TYPES[id];
   if (card?.kind !== "troop") return [];
@@ -30,6 +30,7 @@ export function attackPreviews(id) {
   if (card.keys.includes("sweep")) label = "Watch Sweep";
   else if (id === "cowboy-dynamiter") label = "Watch Dynamite";
   const options = [["attack", label]];
+  if (id === "cowboy-gatling-crew") options.push(["buffalo-stampede", "Buffalo Stampede"]);
   if (card.keys.includes("ride")) options.push(["ride", "Watch Ride"]);
   if (card.keys.includes("laststand")) options.push(["laststand", "Watch Last Stand"]);
   if (card.keys.includes("guard")) options.push(["guard", "Watch Guard"]);
@@ -38,6 +39,7 @@ export function attackPreviews(id) {
 
 export function attackExample(id, mode) {
   if (!attackPreviews(id).some(([key]) => key === mode)) return null;
+  if (mode === "buffalo-stampede") return stampedeExample();
   if (TYPES[id].kind === "trap") return trapExample(id, mode);
   if (TYPES[id].kind === "location") return locationExample(id);
   if (id === "wizard-hellfire") return hellfireExample();
@@ -59,10 +61,12 @@ export function attackExample(id, mode) {
   const lastCall = id === "cowboy-sheriff" && mode === "last-call";
   const bootTrick = id === "cowboy-billy" && mode === "boot-trick";
   const scorpionSting = id === "cowboy-ranger" && mode === "scorpion-sting";
+  const canteenShootout = id === "cowboy-billy" && mode === "canteen-shootout";
+  const dryBones = id === "wizard-wizard" && mode === "dry-bones";
   const wizardDuel = ["cowboy-billy", "cowboy-gatling-crew"].includes(id) || lastCall || mode === "guard" && side === "cowboy";
-  const other = [bootTrick || scorpionSting
-    ? { type: "wizard-wizard", health: card.attack }
-    : { type: wizardDuel ? "wizard-wizard" : defender }];
+  const opponentId = canteenShootout ? "wizard-skeleton" : wizardDuel || scorpionSting ? "wizard-wizard" : defender;
+  const finisher = bootTrick || scorpionSting || canteenShootout || dryBones;
+  const other = [{ type: opponentId, ...(finisher ? { health: card.attack } : {}) }];
   if (mode === "guard") other.push({ type: side === "cowboy" ? "wizard-headless-horseman" : "cowboy-billy" });
   if (mode === "attack" && card.keys.includes("sweep"))
     other.push(
@@ -88,6 +92,8 @@ export function attackExample(id, mode) {
   if (lastCall) step.lastCall = true;
   if (bootTrick) step.bootTrick = true;
   if (scorpionSting) step.scorpionSting = true;
+  if (canteenShootout) step.canteenShootout = true;
+  if (dryBones) step.dryBones = true;
   return { before, end, trace: [step], summary };
 }
 
@@ -95,6 +101,18 @@ function resolvedExample(state, action, viewer) {
   const {state: after, events} = applyAction(state, action);
   const before = viewFor(state, viewer), end = viewFor(after, viewer);
   return {before, end, trace: [{before, after: end, events}], summary: events.map(event => presentEvent(event)).join(" ")};
+}
+
+function stampedeExample() {
+  const state = createShowdown(7, { first: "cowboy", opening: {
+    cowboy: [{ type: "cowboy-sheriff" }, { type: "cowboy-mounted-billy" }, { type: "cowboy-gatling-crew" }],
+    wizard: [{ type: "wizard-skeleton" }, { type: "wizard-wizard" }, { type: "wizard-headless-horseman" }],
+  } });
+  state.turn = 5;
+  const action = legalActions(state).find(each => each.type === "attack" && each.slot === 2 && each.target === 1);
+  const example = resolvedExample(state, action, "cowboy");
+  example.trace[0].buffaloStampede = true;
+  return example;
 }
 
 function supportExample(id, mode) {

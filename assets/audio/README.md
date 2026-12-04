@@ -1,8 +1,34 @@
 # Showdown combat audio
 
-The stereo cues come from the project's Last Call and Rune Cannon audio review
+The Last Call and Rune Cannon cues come from the project's stereo audio review
 exports. Each cue begins at the first animation beat, 550 ms after the start of
 the review video. The cut ends with that beat, before the opponent's reply.
+
+`twin-draw.mp3` is original synthesized stereo audio. It uses two panned
+arcade transients at Billy's release times and a separate impact accent at each
+visual contact. Its timing matches `TWIN_DRAW_TIMING` in the presentation code.
+
+`deadeye.mp3` is original synthesized stereo audio. The quiet sight cue, the
+single shot, and the orb impact follow `DEADEYE_TIMING` in the presentation code.
+
+`gatling-sweep.mp3` is original synthesized stereo audio. Its wind-up, burst,
+and two contact accents sync to `GATLING_SWEEP_TIMING`. One cue plays across
+both damage beats.
+
+`powder-blast.mp3` is original synthesized stereo audio. Its fuse, airborne
+whistle, blast, and debris accents follow `POWDER_BLAST_TIMING`.
+
+`lasso.mp3` is original synthesized stereo audio. The rope swirl, travelling
+swish, snap, and pull follow `LASSO_TIMING`.
+
+`bear-trap.mp3` is original synthesized stereo audio. The pressure plate click,
+jaws closing, and spring rattle follow `BEAR_TRAP_TIMING`.
+
+`shadow-skull.mp3` is original synthesized stereo audio. The summoning tones,
+airborne rush, and bite follow `SHADOW_SKULL_TIMING`.
+
+`green-pixel-cage.mp3` is original synthesized stereo audio. The staff seal,
+sequential pillar locks, and cage collapse follow the Green Pixel Cage beat.
 
 | Cue | Source export | Time range |
 | --- | --- | --- |
@@ -33,3 +59,12 @@ The cue starts with Billy's first animation beat and follows the timing in
 Scorpion Sting uses original synthesized sounds for the stomp, cracking ground,
 scuttling feet, pincer snap and tail impact. Its cue follows the Ranger's
 cinematic beat in the same timing file.
+
+Canteen Shootout uses original synthesized smoke, porch creak, boot steps,
+breaking wood, shot and impact sounds timed to the posse's entrance.
+
+Buffalo Stampede uses an original synthesized rope whir, hoofbeats, herd
+rumble and impact timed to the rider's turn and Sweep contact.
+
+Dry Bones uses original synthesized wind, drying grit, a hollow impact and
+the clatter of the bones falling onto the board.

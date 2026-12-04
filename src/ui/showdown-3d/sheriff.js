@@ -383,7 +383,7 @@ export function makeSheriff() {
   }
 
   const arms = [buildArm(chest, 1, burn), buildArm(chest, -1, burn)];
-  const { muzzle } = buildRevolver(arms[0].wrist);
+  const { gun, muzzle } = buildRevolver(arms[0].wrist);
   const ropeGrip = anchor(arms[1].wrist, [0.03, -0.056, 0], "rope-grip");
 
   // ---- Head ----
@@ -423,7 +423,8 @@ export function makeSheriff() {
       recoil = clamp01(state.recoil),
       brace = clamp01(state.brace),
       pull = clamp01(state.pull),
-      fall = clamp01(state.fall);
+      fall = clamp01(state.fall),
+      stride = clamp01(state.stride);
     const t = Number.isFinite(state.time) ? state.time : 0;
     const breathe = Math.sin(t * 2.1);
     const sway = Math.sin(t * 1.3);
@@ -443,7 +444,10 @@ export function makeSheriff() {
     ];
     legs.forEach((L, i) => {
       L.leg.position.z = stance * L.side;
-      solveLeg(L, hx, hy - 0.02, feet[i][0], feet[i][1], -0.35 * fall * (i ? 0.4 : 1));
+      const step = t * 11 + i * Math.PI;
+      const toeX = feet[i][0] + Math.cos(step) * 0.24 * stride;
+      const toeY = feet[i][1] + Math.max(0, Math.sin(step)) * 0.15 * stride;
+      solveLeg(L, hx, hy - 0.02, toeX, toeY, -0.35 * fall * (i ? 0.4 : 1));
     });
 
     // Torso lean: forward into brace/aim, back on recoil and fall.
@@ -475,9 +479,20 @@ export function makeSheriff() {
     fz = lerp(fz, fsz - 0.15, fall);
     fx = lerp(fx, 0.35, fall);
     fez = lerp(fez, 0.5, fall);
+    let ropeYaw = 0;
+    gun.visible = !state.lasso;
+    if (state.lasso) {
+      const raise = clamp01(state.ropeRaise);
+      const castRope = clamp01(state.ropeCast);
+      const sweep = Math.sin(12.7 * t);
+      fz = lerp(lerp(1.08, 2.49 + .19 * sweep, raise), 1.43, castRope);
+      fx = lerp(.12, .31 + .34 * sweep, raise);
+      fez = .64 + .31 * raise - .31 * castRope + .33 * pull;
+      ropeYaw = Math.cos(12.7 * t) * .37 * raise;
+    }
     near.shoulder.rotation.set(sx, 0, sz);
     near.elbow.rotation.set(0, 0, ez);
-    far.shoulder.rotation.set(fx, 0, fz);
+    far.shoulder.rotation.set(fx, ropeYaw, fz);
     far.elbow.rotation.set(0, 0, fez);
     // Wrist keeps the revolver level along +X, muzzle flips on recoil, flops on fall.
     near.wrist.rotation.set(0, 0, lerp(-(sz + ez) + 0.05 + 0.5 * recoil, -0.4, fall));
