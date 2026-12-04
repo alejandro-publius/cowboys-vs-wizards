@@ -1,5 +1,25 @@
 # Devpost image gallery
-Open the game links below to follow the capture path.
+
+| Image | On-image copy | Capture and evidence |
+| --- | --- | --- |
+| **Cowboys vs. Wizards · Showdown** | Change one card. Replay the same deals. Play the move where it first matters. | Capture the [title screen](https://alejandro-publius.github.io/cowboys-vs-wizards/?seed=0&menu=1). The copy summarizes the [Devpost pitch](devpost-packet.md#pitch). |
+| **Application 1 · Ride or Fight** | Fight the Skeleton, or ride past it to strike the Wizard Base. | Select the Outrider in the [opening duel](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e). [Judge walkthrough](../JUDGE-GUIDE.md#play-the-frontier) |
+| **Same shot. Two outcomes.** | Move 23. Two attack breaks Bone Wall. One attack leaves it on one orb. Cowboys win on turn 13 with the original rule. Wizards win on turn 20 with the proposal. | Capture the [Replay Inspector](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23). [Recorded duel](../evidence/billy-replay.md) |
+| **Test the card on the same deals** | Run both versions on 16 deals, with each side going first. Open a match that changed winners. | In the [Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown&seed=726421042), click **Run 16 deals**. The recorded browser run showed 4 of 32 matchups changed winner. [Lab procedure](devpost-packet.md#pitch) |
+| **Kiro’s save hook checks the evidence** | One Ride past rule edit marked all 10 saved positions stale. Restoring the rule made all 10 fresh. | Use the [save-hook excerpt](../demo-atlas/screens/672-save-marks-replays-stale.webp). [Native save receipts](../evidence/dec4-live-kiro/save-hook.json) |
+| **Application 2 · Boot Hill Poker** | Choose what to keep in five-card draw. Seed 17 deals the same opening hand in the browser and terminal. | Open [seed 17](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/?seed=17). Keep the ten of hearts and draw four cards. [Poker rules and CLI](../../apps/boot-hill-poker/README.md#play) |
+
+## README attack studies
+
+The strip uses the middle, hand-drawn sprite view from each of Alex’s comparison clips. The captions use the game’s [MEK Sans font](../../assets/fonts/mek-sans/README.md). The in-game move names and effects are defined in the [Attacks gallery data](../../src/ui/showdown-3d/attack-gallery-data.js).
+
+| Panel | Comparison clip | Frame |
+| --- | --- | --- |
+| Rune Cannon | `Showdown_Rune_Cannon_Three_Way_Comparison.mp4` | 1.74 seconds |
+| Snake in My Boot · Boot Trick | `Showdown_Boot_Trick_Three_Way_Comparison.mp4` | 3.86 seconds |
+| The Posse · Canteen Shootout | `Showdown_Canteen_Shootout_Posse_Three_Way_Comparison.mp4` | 2.30 seconds |
+
+## Earlier Dragon capture set
 
 | Upload | Caption | Alt text |
 | --- | --- | --- |
