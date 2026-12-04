@@ -20,6 +20,9 @@ export const TWIN_DRAW_TIMING = Object.freeze({
   firstHit: 838,
   secondRelease: 998,
 });
+export const DEADEYE_TIMING = Object.freeze({
+  duration: 2180, contact: 1640, release: 1210, lock: 953,
+});
 
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],
@@ -32,7 +35,7 @@ const timings = {
   laststand: [720, 470],
   trap: [1190, 660],
   lasso: [1060, 550],
-  deadeye: [1310, 880],
+  deadeye: [DEADEYE_TIMING.duration, DEADEYE_TIMING.contact],
   shell: [630, 380],
   hellfire: [1430, 870],
   ward: [1300, 1240],

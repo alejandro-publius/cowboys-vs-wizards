@@ -11,6 +11,7 @@ import { createRuneCannon, RUNE_CANNON_FLIGHT } from "./rune-cannon.js";
 import { cowboySignatures } from "./cowboy-signatures.js";
 import { createLastCall } from "./last-call.js";
 import { drawTwinDraw } from "./twin-draw.js";
+import { drawDeadeye } from "./deadeye.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
 import { createWraithAttack } from "./wraith-attack.js";
 
@@ -669,18 +670,9 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
         case "spell-study":
           spellStudies.draw(step, actor, victim, t);
           break;
-        case "deadeye": {
-          const launch = edge - 0.18;
-          const aim = smooth(t, 0.08, launch - 0.07) * (1 - smooth(t, edge + 0.06, edge + 0.33));
-          const kick = pulse(t, launch, launch + 0.045, edge + 0.17);
-          drawGun(actor, aim, kick);
-          movePawn(actor, -0.17 * kick, -0.06 * aim, 0, -0.18 * aim + 0.19 * kick);
-          const muzzle = at(from, "muzzle", 1.14);
-          signatures.reticle(muzzle, b, t, edge);
-          gunFlash(muzzle, b, t - launch, 0.86);
-          impactSparks(b, age, palette.gold, 1.35);
+        case "deadeye":
+          drawDeadeye(step, actor, ms, {at, drawGun, movePawn, bar, dot, gunFlash, impactSparks, flecks});
           break;
-        }
         case "gun":
         case "shell":
         case "overflow": {

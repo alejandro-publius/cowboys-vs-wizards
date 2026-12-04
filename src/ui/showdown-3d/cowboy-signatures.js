@@ -12,37 +12,6 @@ export function cowboySignatures(bar, dot) {
     bar(start.clone().add(rim), end.clone().add(rim), silver, width * 0.47);
   }
 
-  function reticle(muzzle, hit, time, contact) {
-    const launch = contact - 0.18;
-    if (time <= launch) {
-      const lock = smooth(time, 0, launch - 0.07);
-      const center = offset(hit, 0, 0.12, 0.25);
-      for (let ring = 0; ring < 3; ring++) {
-        const radius = 0.44 + ring * 0.23 + (1 - lock) * (0.67 + ring * 0.16);
-        const spin = (ring % 2 ? -1 : 1) * (1 - lock) * 1.8;
-        dot("ring", ring === 1 ? 0xab7144 : 0xefc985, center, 2 * radius, 2 * radius, 1);
-        for (let tick = 0; tick < 6; tick++) {
-          const angle = tick * Math.PI / 3 + spin + ring * 0.3;
-          const x = Math.cos(angle), y = Math.sin(angle);
-          bar(offset(center, radius*x, radius*y, 0), offset(center, (radius+0.14)*x, (radius+0.14)*y, 0), brass, 0.067);
-        }
-      }
-      dot("shard", 0xac3544, center, 0.46, 0.6, 0.25);
-      dot("shard", silver, offset(center, 0, 0, 0.14), 0.19, 0.26, 0.15);
-      return;
-    }
-    const progress = smooth(time, launch, contact);
-    const fade = 1 - smooth(time, contact, contact + 0.22);
-    if (fade <= 0) return;
-    brightStroke(muzzle, muzzle.clone().lerp(hit, progress), 0.18 * fade);
-    for (let i = 1; i <= 3; i++) {
-      if (progress < i / 4) continue;
-      const point = muzzle.clone().lerp(hit, i / 4);
-      const size = (0.55 + progress - i / 4) * fade;
-      dot("ring", 0xb8efef, point, size * 1.4, size * 1.4, 0.75, 0, 1.04);
-    }
-  }
-
   function cyclone(muzzle, hit, time, contact, dir) {
     const hub = offset(muzzle, -dir * 0.83, 0.4, -0.48);
     const fade = smooth(time, 0, 0.14) * (1 - smooth(time, contact + 0.03, contact + 0.36));
@@ -100,5 +69,5 @@ export function cowboySignatures(bar, dot) {
       dot("ring", delay ? brass : 0xfbe5b4, center, size, size, fade, Math.PI/2);
     }
   }
-  return { reticle, cyclone, brassStorm, faultline };
+  return { cyclone, brassStorm, faultline };
 }

@@ -8,7 +8,7 @@ import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { LAST_CALL_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { DEADEYE_TIMING, LAST_CALL_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
@@ -54,6 +54,27 @@ test("Twin Draw presents both shots as one Billy hit and preserves the Wizard's 
   const {state: end, events} = applyAction(state, action);
   const [covered] = presentationBeats([{before: viewFor(state, "cowboy"), after: viewFor(end, "cowboy"), events}]);
   assert.equal(covered.kind, "gun");
+});
+
+test("Deadeye follows the spell's single contact and can fire from the row without Ranger", () => {
+  const example = attackExample("cowboy-deadeye", "cast");
+  const beats = presentationBeats(example.trace);
+  const shot = beats.find(beat => beat.kind === "deadeye");
+  assert.deepEqual(beats.map(beat => beat.kind), ["play", "deadeye", "burial"]);
+  assert.equal(shot.from.slot, 0);
+  assert.equal(shot.contact, DEADEYE_TIMING.contact);
+  const damage = [{mark: {side: "wizard", slot: 0}, delta: -1}];
+  assert.deepEqual(beats.flatMap(orbChangesAtContact), damage);
+
+  const state = fixture([actor("cowboy-sheriff")], [actor("wizard-wizard")]);
+  const cardId = "cowboy-deadeye-71";
+  state.sides.cowboy.hand[0] = cardId;
+  const action = legalActions(state).find(move => move.type === "spell" && move.cardId === cardId);
+  const {state: end, events} = applyAction(state, action);
+  const fallback = presentationBeats([{before: viewFor(state, "cowboy"), after: viewFor(end, "cowboy"), events}])
+    .find(beat => beat.kind === "deadeye");
+  assert.equal(fallback.from.at, "row");
+  assert.deepEqual(orbChangesAtContact(fallback), damage);
 });
 
 test("spell studies retain the Wizard's actual hit and the Sheriff's counter", () => {
