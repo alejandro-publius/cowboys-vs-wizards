@@ -19,7 +19,7 @@ To try a rule change yourself, open the [Balance Lab](https://alejandro-publius.
 
 <a id="play-showdown"></a>
 
-**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Demo narration and captions](docs/submission/judge-demo-narration.md) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
+**[Play Showdown](https://alejandro-publius.github.io/cowboys-vs-wizards/)** · **[Play Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/)** · [Demo screenshots](https://alejandro-publius.github.io/cowboys-vs-wizards/demo-atlas/) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Demo narration and captions](docs/submission/judge-demo-narration.md) · [Judge walkthrough](docs/JUDGE-GUIDE.md) · [Build locally](#local-build)
 
 | Folder | What it holds |
 | --- | --- |

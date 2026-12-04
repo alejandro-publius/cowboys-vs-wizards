@@ -1,0 +1,159 @@
+{
+  "kiroCli": "3.8.2",
+  "session": "sess_81589894-ecc8-4f5b-ae52-36abf5684a01",
+  "engineRevision": "8446ebe068e3687bce7ff4b1db697eed30e45319",
+  "sourceStreamSha256": "b46ee855adb15c3c08dba5843d2cbeac4959558fa1e2e9e1d246f9b3d888face",
+  "startCommitment": "1bea1864ff24b146aebbb22fc61731750604ac5fa93f603e4311273afb6971d3",
+  "finalTurn": 9,
+  "startTool": "@orb-duel-review/start_showdown_duel",
+  "actionTool": "@orb-duel-review/act_showdown",
+  "toolActions": 17,
+  "result": {
+    "winner": "cowboy",
+    "reason": "base"
+  },
+  "proof": {
+    "version": 2,
+    "seed": 60,
+    "salt": "a5aa0483718b92eb",
+    "commitment": "1bea1864ff24b146aebbb22fc61731750604ac5fa93f603e4311273afb6971d3",
+    "duel": "boot-hill",
+    "actions": [
+      {
+        "type": "summon",
+        "cardId": "cowboy-sheriff-5",
+        "tributes": []
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "spell",
+        "cardId": "cowboy-deadeye-2",
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-sheriff-2",
+        "tributes": []
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": "base"
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-billy-4",
+        "tributes": [
+          0
+        ]
+      },
+      {
+        "type": "spell",
+        "cardId": "cowboy-deadeye-1",
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": "base"
+      },
+      {
+        "type": "end"
+      },
+      {
+        "type": "summon",
+        "cardId": "cowboy-sheriff-1",
+        "tributes": []
+      },
+      {
+        "type": "spell",
+        "cardId": "cowboy-deadeye-3",
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 0,
+        "target": 0
+      },
+      {
+        "type": "attack",
+        "slot": 1,
+        "target": "base"
+      }
+    ],
+    "engine": {
+      "sha256": "23b026d101fe7a2604cc571e80f2d1e754dabee102a740675f1f7116d9f0437f",
+      "fileCount": 12,
+      "files": {
+        "src/game/card-specs.generated.js": "45bccec5c5ce49e06e622cd8bd2490b50d81a54b055d173c7a370b77f1ac4644",
+        "src/game/frontier-kit/seeded-rng.js": "cf065f21ed8011ec9c40576605c8f9daffea2a0dc1f284970e9b1a7e754ee59a",
+        "src/game/showdown/arc-cardplay-cards.js": "f0d0c10357706c489e9c13feb91f8b06095b456ae6cb66dba6bb1031a2221ebb",
+        "src/game/showdown/arc-cardplay-policy.js": "29482b883e1c2e7fe5313f2745efb5fc6759653ea1c7a6bfa62d9ce40c524d08",
+        "src/game/showdown/arc-cardplay-rules.js": "46ca3e13248cbc0bcfa49b628015585edcdc04586b8fe62cbe1c5f7b30fe4594",
+        "src/game/showdown/attack-moves.js": "0e8dada736b84e9f90b106d9099dca32452a46e7533cfda88c589490df555f61",
+        "src/game/showdown/cards.js": "ed8d6ec4d93ed19be0ccf1d28d840f3eebc9a49873e439ea6b6f737570c69822",
+        "src/game/showdown/contract.js": "411b039243e8ba5d50285ee7bc13539527f7ebe931c6dbd065fd94d41ac68ef7",
+        "src/game/showdown/progress.js": "5a9476365297e2217871f465c880ecc58bf574f1bd431cd0381c5922fd3355e4",
+        "src/game/showdown/rules.js": "87e14afc82454042dbffea44ad6632d8d469798c547aa24f294169d073017ca6",
+        "src/game/showdown/trail.js": "e141a0dd4925921843f53731a91c5f35fe4020e57d62816e828ff8c32ae67e1a",
+        "src/match/showdown-session.js": "93bd8613dbf7ef6a9aa8c3eabc14f0ee3446cd98186da416e99a57a523d45e67"
+      }
+    }
+  },
+  "verification": {
+    "kind": "showdown-gameplay-proof",
+    "scope": "Replays a finished Showdown seat proof on the bound project's Showdown engine. Not a Chrome or page replay; says nothing about appearance, clarity or fun.",
+    "currentEngine": {
+      "sha256": "23b026d101fe7a2604cc571e80f2d1e754dabee102a740675f1f7116d9f0437f",
+      "fileCount": 12
+    },
+    "verdict": "pass",
+    "reasons": [],
+    "receipt": {
+      "what": null,
+      "date": null,
+      "app": null,
+      "debugSeed": null,
+      "duel": "boot-hill",
+      "seed": 60,
+      "actions": 17,
+      "result": {
+        "winner": "cowboy",
+        "reason": "base"
+      },
+      "engine": {
+        "sha256": "23b026d101fe7a2604cc571e80f2d1e754dabee102a740675f1f7116d9f0437f",
+        "fileCount": 12
+      },
+      "coversCurrentEngine": true,
+      "changedFiles": []
+    },
+    "replay": {
+      "actions": 17,
+      "illegalActionAt": null,
+      "result": {
+        "winner": "cowboy",
+        "reason": "base"
+      },
+      "matchesRecordedResult": true
+    }
+  }
+}

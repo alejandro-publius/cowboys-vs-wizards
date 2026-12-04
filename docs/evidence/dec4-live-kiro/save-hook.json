@@ -1,0 +1,26 @@
+{
+  "kiroCli": "3.8.2",
+  "changedLine": "enemy.board.some(Boolean) ? 1 : attack",
+  "scratchLine": "enemy.board.some(Boolean) ? 2 : attack",
+  "restored": true,
+  "receipts": [
+    {
+      "at": "2026-12-04T19:16:44.484Z",
+      "session_id": "sess_d2de5d6f-db72-4357-841c-db31fbfbb883",
+      "hook_event_name": "PostFileSave",
+      "file": "src/game/showdown/rules.js",
+      "status": "failed",
+      "exit": 1,
+      "output": "n\":14}; ride: line differs from the receipt; fight: line differs from the receipt\nSTALE case-e: ride: replayed {\"winner\":\"cowboy\",\"turn\":9} but measured {\"winner\":\"wizard\",\"turn\":10}; ride: line differs from the receipt\nSTALE case-f: ride: replayed {\"winner\":\"cowboy\",\"turn\":5} but measured {\"winner\":\"cowboy\",\"turn\":13}; ride: line differs from the receipt\nSTALE case-g: ride: replayed {\"winner\":\"cowboy\",\"turn\":5} but measured {\"winner\":\"wizard\",\"turn\":10}; ride: line differs from the receipt\nSTALE case-h: ride: replayed {\"winner\":\"cowboy\",\"turn\":9} but measured {\"winner\":\"wizard\",\"turn\":14}; fight: replayed {\"winner\":\"cowboy\",\"turn\":21} but measured {\"winner\":\"cowboy\",\"turn\":23}; ride: line differs from the receipt; fight: line differs from the receipt\nSTALE case-i: ride: replayed {\"winner\":\"cowboy\",\"turn\":5} but measured {\"winner\":\"wizard\",\"turn\":14}; ride: line differs from the receipt\nSTALE case-j: ride: replayed {\"winner\":\"cowboy\",\"turn\":11} but measured {\"winner\":\"wizard\",\"turn\":20}; ride: line differs from the receipt; fight: line differs from the receipt\nLedger: stale; links none; camp none; Night Watch e813ae8 engine differs: src/game/card-specs.generated.js, src/game/frontier-kit/seeded-rng.js, src/game/showdown/arc-cardplay-cards.js, src/game/showdown/arc-cardplay-policy.js, src/game/showdown/arc-cardplay-rules.js, src/game/showdown/attack-moves.js, src/game/showdown/cards.js, src/game/showdown/rules.js\nOutrider gate: 0 fresh, 10 stale; stale cases get no Camp link.\n"
+    },
+    {
+      "at": "2026-12-04T19:17:32.689Z",
+      "session_id": "sess_756f5771-ef54-4c7f-8b62-ba108dad7bd2",
+      "hook_event_name": "PostFileSave",
+      "file": "src/game/showdown/rules.js",
+      "status": "passed",
+      "exit": 0,
+      "output": "fresh case-a\nfresh case-b\nfresh case-c\nfresh case-d\nfresh case-e\nfresh case-f\nfresh case-g\nfresh case-h\nfresh case-i\nfresh case-j\nLedger: fresh; links case-a, case-e; camp case-e; Night Watch e813ae8 engine differs: src/game/card-specs.generated.js, src/game/frontier-kit/seeded-rng.js, src/game/showdown/arc-cardplay-cards.js, src/game/showdown/arc-cardplay-policy.js, src/game/showdown/arc-cardplay-rules.js, src/game/showdown/attack-moves.js, src/game/showdown/cards.js, src/game/showdown/rules.js\nOutrider gate: 10 fresh, 0 stale.\n"
+    }
+  ]
+}

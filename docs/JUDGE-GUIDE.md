@@ -1,6 +1,6 @@
 # Cowboys vs. Wizards — quick judge review
 
-[Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Narration, timestamps and English captions](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
+[Play](https://alejandro-publius.github.io/cowboys-vs-wizards/) · [Source](https://github.com/alejandro-publius/cowboys-vs-wizards) · [Demo screenshots](https://alejandro-publius.github.io/cowboys-vs-wizards/demo-atlas/) · [Replay Billy’s shot](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) · [Narration, timestamps and English captions](submission/judge-demo-narration.md) · [Devpost packet](submission/devpost-packet.md)
 
 ## Try the two Skeleton Crew applications
 
@@ -52,6 +52,8 @@ node scripts/browser-showdown-bounty-journey.mjs http://127.0.0.1:8000/
 ```
 
 ## Watch Kiro at work
+
+In three fresh Kiro CLI demonstrations, a reviewer returned a documented RED decision, a rule save made all ten Outrider replays stale until the original rule was restored, and Kiro won Boot Hill through the game’s public Cowboy tools in 17 legal actions. [Run receipts](evidence/dec4-live-kiro/README.md)
 
 Open the **Replay Inspector** at the first move where Billy's two attack values change the outcome. Step both recordings together and inspect the public events on that move. The one-point attack is the candidate in this comparison. [Open Replay Inspector](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/)
 
