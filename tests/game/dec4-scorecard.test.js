@@ -279,9 +279,21 @@ test("hooks: enabled supported triggers with runnable actions count once; IDE na
   writeFileSync(join(noSaloon, ".kiro/hooks/night-shift-activity.json"), JSON.stringify({version: "v1", hooks: [command("Stop", "scripts/saloon-activity.mjs Stop")]}));
   assert.equal(sc.measureHooks(noSaloon).pass, true);
 
+  // A v1 agent action counts by its prompt; an empty prompt, or a prompt naming the Saloon script, does not.
+  const agent = (trigger, prompt) => ({name: trigger, trigger, action: {type: "agent", prompt}});
+  const prompts = fixture(t, {
+    ".kiro/hooks/ask.json": {version: "v1", hooks: [agent("PostFileSave", "Report evidence for node scripts/gone.mjs."), agent("PostFileCreate", " "), agent("Stop")]},
+    ".kiro/hooks/night-shift-activity.json": {version: "v1", hooks: [agent("PreToolUse", "node scripts/saloon-activity.mjs PreToolUse")]},
+  });
+  const pr = sc.measureHooks(prompts);
+  assert.deepEqual([pr.value, pr.pass], [2, false]);
+  assert.deepEqual(pr.details.triggers, {PostFileSave: ["CLI ask.json"], PreToolUse: ["CLI night-shift-activity.json"]});
+  assert.deepEqual(pr.details.problems, ["ask.json: PostFileCreate has no runnable action", "ask.json: Stop has no runnable action"]);
+
   // The repository's own hooks, including the new Stop hook, all resolve.
   const real = sc.measureHooks(ROOT);
   assert.deepEqual(real.details.problems, []);
+  assert.deepEqual(real.details.triggers.PostFileSave.filter((w) => w.endsWith("spec-task-evidence.json")), ["CLI spec-task-evidence.json"]);
   const scorecardHook = JSON.parse(readFileSync(join(ROOT, ".kiro/hooks/dec4-scorecard.json"), "utf8")).hooks;
   assert.deepEqual(scorecardHook.map((h) => [h.trigger, h.action.command]), [["Stop", "node scripts/scorecard.mjs --log"]]);
 });
@@ -324,19 +336,19 @@ test("agents: a counted writer has narrow write paths, a fenced shell, its own p
 });
 
 test("frontier kit: the kit must exist, the staged second game must import it, nothing crosses games, and the live page decides", (t) => {
-  const stage = {"scripts/stage-pages.mjs": 'const POKER_SOURCE = new URL("../experiments/boot-hill-poker/", import.meta.url);'};
-  assert.equal(sc.frontierKitLocal(fixture(t, {...stage, "experiments/boot-hill-poker/app.js": "import {x} from './engine.js';"})).kit, false);
+  const stage = {"scripts/stage-pages.mjs": 'const POKER_SOURCE = new URL("../apps/boot-hill-poker/", import.meta.url);'};
+  assert.equal(sc.frontierKitLocal(fixture(t, {...stage, "apps/boot-hill-poker/app.js": "import {x} from './engine.js';"})).kit, false);
   const good = sc.frontierKitLocal(fixture(t, {...stage,
     "packages/frontier-kit/package.json": {name: "frontier-kit"},
     "packages/frontier-kit/index.js": "export const deal = () => 1;",
-    "experiments/boot-hill-poker/app.js": "import {deal} from '../../packages/frontier-kit/index.js';",
+    "apps/boot-hill-poker/app.js": "import {deal} from '../../packages/frontier-kit/index.js';",
     "src/game/showdown/rules.js": "export const rules = 1;",
   }));
-  assert.deepEqual(good, {kit: true, staged: true, importers: ["experiments/boot-hill-poker/app.js"], cross: []});
+  assert.deepEqual(good, {kit: true, staged: true, importers: ["apps/boot-hill-poker/app.js"], cross: []});
   const crossing = sc.frontierKitLocal(fixture(t, {...stage,
     "packages/frontier-kit/index.js": "import {rules} from '../../src/game/showdown/rules.js';",
-    "experiments/boot-hill-poker/app.js": "import 'frontier-kit';\nimport {rules} from '../../src/game/showdown/rules.js';",
-    "src/app.js": "const poker = await import('../experiments/boot-hill-poker/engine.js');",
+    "apps/boot-hill-poker/app.js": "import 'frontier-kit';\nimport {rules} from '../../src/game/showdown/rules.js';",
+    "src/app.js": "const poker = await import('../apps/boot-hill-poker/engine.js');",
   }));
   assert.equal(crossing.cross.length, 3);
   assert.equal(sc.kitRow(crossing, "https://x.github.io/y/", null).pass, false);

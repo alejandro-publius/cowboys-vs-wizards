@@ -1,17 +1,17 @@
 # Tasks: Deadeye (`cowboy-deadeye`)
 
-Status words as in the Sheriff tasks. No test title cites these IDs, so the trace lists them as orphans. No test was run for this spec in this session. Rules test file: `prototypes/showdown/rules.test.js`; progress test file: `prototypes/showdown/progress.test.js`.
+Status words as in the Sheriff tasks. Every CARD-COWBOY-DEADEYE ID is cited in a test title: all 13 in the Deadeye test of `tests/game/card-ears-catalog-proofs.test.js`, -04 also in a fast-check test of `tests/game/card-specs.test.js`, and each row below that names `tests/game/dec4-proof-combat.test.js` in its own test there, titled with the row's ID. No test was run for this spec when this list was written; on 2026-12-03 `node --test tests/game/dec4-proof-combat.test.js` passed all 52 tests, 8 of them for this card. Rules test file: `prototypes/showdown/rules.test.js`; progress test file: `prototypes/showdown/progress.test.js`.
 
-- [ ] CARD-COWBOY-DEADEYE-01 covered: `tests/game/card-specs.test.js`, "canonical Showdown values for a sample of cards": `TYPES["cowboy-deadeye"]` deep-equals the spell shape with `rarity: "common", effect: "shot"`.
-- [ ] CARD-COWBOY-DEADEYE-02 partial: rules, "Ghostly troops cannot be targeted by spells, but Hellfire still burns them": targets `[1, 1]` for Deadeye and Lasso. A stunned target is not asserted.
-- [ ] CARD-COWBOY-DEADEYE-03 partial: rules, "gear: a Six-Shooter adds 1 attack, Bone Armor adds 2 orbs, and gear goes to the graveyard with its troop" casts a Deadeye but asserts only the shared allowance. Orb loss and defeat are not asserted.
-- [ ] CARD-COWBOY-DEADEYE-04 unsigned. Assertion to add: Deadeye at `troop("wizard-jack-o-lantern")`; no `laststand` event.
-- [ ] CARD-COWBOY-DEADEYE-05 covered: same gear test, "and a spell uses it too".
-- [ ] CARD-COWBOY-DEADEYE-06 unsigned. Assertion to add: `presentEvent({type: "spell", side: "cowboy", cardId: "cowboy-deadeye-1", target: "wizard-skeleton-1", left: 2, stunned: false})` equals the exact sentence.
-- [ ] CARD-COWBOY-DEADEYE-07 unsigned. Assertion to add: `DECKS.cowboy["cowboy-deadeye"] === 1`.
-- [ ] CARD-COWBOY-DEADEYE-08 unsigned. Assertion to add: `STARTER["cowboy-deadeye"] === 3`.
-- [ ] CARD-COWBOY-DEADEYE-09 unsigned. Assertion to add: `newSave().collection` deep-equals `{"cowboy-deadeye": 3}`.
-- [ ] CARD-COWBOY-DEADEYE-10 unsigned. Assertion to add: `deckAfter(6)["cowboy-deadeye"] === 1`.
-- [ ] CARD-COWBOY-DEADEYE-11 covered: progress, "a Trail win pays its card into the deck and offers a choice of two cards the player has met": sorted offer `["cowboy-covered-wagon", "cowboy-deadeye"]`.
-- [ ] CARD-COWBOY-DEADEYE-12 covered: same test, `owned(chosen, "cowboy-deadeye")` equals 4.
-- [ ] CARD-COWBOY-DEADEYE-13 covered: progress, "deck rules: sixteen cards, only what you own, rarity limits across deck and side deck, four in the side deck": `/You own 4 Deadeye/`.
+- [x] CARD-COWBOY-DEADEYE-01 covered: `tests/game/card-specs.test.js`, "canonical Showdown values for a sample of cards": `TYPES["cowboy-deadeye"]` deep-equals the spell shape with `rarity: "common", effect: "shot"`.
+- [x] CARD-COWBOY-DEADEYE-02 covered: `tests/game/dec4-proof-combat.test.js`: against a Skeleton, a Ghostly Lantern Wraith and a stunned Skeleton, with two Deadeyes in hand, the `spell` actions deep-equal `[{type: "spell", cardId: "cowboy-deadeye-1", target: 0}, {type: "spell", cardId: "cowboy-deadeye-1", target: 2}]`: one for each troop that is not Ghostly, the stunned one included, and none for the second copy.
+- [x] CARD-COWBOY-DEADEYE-03 covered: `tests/game/dec4-proof-combat.test.js`: a Deadeye at a 3-orb Skeleton emits `{type: "spell", side: "cowboy", cardId: "cowboy-deadeye-1", target: "wizard-skeleton-1", left: 2, stunned: false}` and leaves Wizard health `[2, 1, null]`; cast instead at the 1-orb Skeleton beside it, it emits `left: 0` and leaves `[3, null, null]`, with Wizard graveyard `["wizard-skeleton-2"]` and Cowboy graveyard `["cowboy-deadeye-1"]`.
+- [x] CARD-COWBOY-DEADEYE-04 covered: `tests/game/dec4-proof-combat.test.js`: Deadeye at `troop("wizard-jack-o-lantern")` (1 orb) with a Sheriff on the Cowboy board; the events deep-equal `[{type: "spell", side: "cowboy", cardId: "cowboy-deadeye-1", target: "wizard-jack-o-lantern-1", left: 0, stunned: false}]`, so no `laststand`; the Jack's slot is null and the Cowboy board is unchanged.
+- [x] CARD-COWBOY-DEADEYE-05 covered: same gear test, "and a spell uses it too".
+- [x] CARD-COWBOY-DEADEYE-06 covered: `tests/game/dec4-proof-combat.test.js`: `presentEvent({type: "spell", side: "cowboy", cardId: "cowboy-deadeye-1", target: "wizard-skeleton-1", left: 2, stunned: false})` equals "The Cowboys' Deadeye hit Skeleton: 2 orbs left.", and a Deadeye cast at a 3-orb Skeleton emits exactly that event.
+- [x] CARD-COWBOY-DEADEYE-07 covered: `tests/game/dec4-proof-combat.test.js`: `assert.equal(DECKS.cowboy["cowboy-deadeye"], 1)`.
+- [x] CARD-COWBOY-DEADEYE-08 covered: `tests/game/dec4-proof-combat.test.js`: `assert.equal(STARTER["cowboy-deadeye"], 3)`.
+- [x] CARD-COWBOY-DEADEYE-09 covered: `tests/game/dec4-proof-combat.test.js`: `newSave().collection` deep-equals `{"cowboy-deadeye": 3}`, and `owned` gives 3 for the Deadeye and `Infinity` for the basic Sheriff.
+- [x] CARD-COWBOY-DEADEYE-10 covered: `tests/game/dec4-proof-combat.test.js`: `deckAfter(6)["cowboy-deadeye"] === 1`, and the counts after 2, 3 and 4 wins are `[3, 2, 1]`, one fewer for the Lasso (third duel) and one for the Bear Trap (fourth).
+- [x] CARD-COWBOY-DEADEYE-11 covered: progress, "a Trail win pays its card into the deck and offers a choice of two cards the player has met": sorted offer `["cowboy-covered-wagon", "cowboy-deadeye"]`.
+- [x] CARD-COWBOY-DEADEYE-12 covered: same test, `owned(chosen, "cowboy-deadeye")` equals 4.
+- [x] CARD-COWBOY-DEADEYE-13 covered: progress, "deck rules: sixteen cards, only what you own, rarity limits across deck and side deck, four in the side deck": `/You own 4 Deadeye/`.

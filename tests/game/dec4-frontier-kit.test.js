@@ -9,12 +9,12 @@ import {fileURLToPath} from "node:url";
 import * as kit from "../../packages/frontier-kit/index.js";
 import * as cohortModule from "../../packages/frontier-kit/paired-cohort.js";
 import * as compat from "../../src/review/paired-duel-kit.js";
-import {playPokerDuel} from "../../experiments/boot-hill-poker/engine.js";
+import {playPokerDuel} from "../../apps/boot-hill-poker/engine.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const KIT_DIR = "packages/frontier-kit";
 const RNG = "src/game/frontier-kit/seeded-rng.js";
-const POKER_DIR = "experiments/boot-hill-poker";
+const POKER_DIR = "apps/boot-hill-poker";
 const EXPORTS = ["DRAW", "MAX_DEALS", "PairedCohortError", "measurePairedCohort"];
 
 // ---------------------------------------------------------------- static import graph

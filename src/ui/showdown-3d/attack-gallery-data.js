@@ -142,6 +142,12 @@ export const ATTACK_MOVES = [
     effect: "Skeleton loses 2 orbs and hits back for 1.",
   },
   {
+    id: "scorpion-sting", cardId: "cowboy-ranger", mode: "scorpion-sting", label: "Scorpion Sting", tone: "gold",
+    description: "Ranger stomps open a scorpion den. Its claws catch the Wizard's robes before the tail strikes.",
+    target: "Wounded Wizard",
+    effect: `Ranger's ${TYPES["cowboy-ranger"].attack}-orb hit defeats the Wizard.`,
+  },
+  {
     id: "wagon", cardId: "cowboy-covered-wagon", mode: "attack", label: "Wagon Ram", tone: "steel",
     description: "Covered Wagon rolls forward and rams Skeleton.",
     target: "Skeleton",
@@ -158,6 +164,7 @@ const movesByCast = new Map(ATTACK_MOVES.map(move => [`${move.cardId}/${move.mod
 const replayMode = {
   "last-call": "last-call",
   "boot-trick": "boot-trick",
+  "scorpion-sting": "scorpion-sting",
   "canteen-shootout": "canteen-shootout",
   "buffalo-stampede": "buffalo-stampede",
   gun: "attack",
@@ -191,7 +198,11 @@ export function moveForAttackTarget(view, slot, target) {
   }
   const to = defender ? { slot: target } : { at: "base" };
   const event = { cardId: attacker.cardId, target: defender?.cardId ?? "base", covered: defender?.cover };
-  if (typeOf(event.cardId) === "cowboy-billy" && ["wizard-wizard", "wizard-skeleton"].includes(typeOf(event.target))) {
+  const actorType = typeOf(event.cardId);
+  const targetType = typeOf(event.target);
+  const wizardFinisher = targetType === "wizard-wizard" && ["cowboy-billy", "cowboy-ranger"].includes(actorType);
+  const skeletonFinisher = targetType === "wizard-skeleton" && actorType === "cowboy-billy";
+  if (wizardFinisher || skeletonFinisher) {
     event.targetLeft = attackOutcome(view, slot, target).targetLeft;
   }
   const animation = attackAnimation(event, to, foes.some(Boolean), view.turn, { match: true });

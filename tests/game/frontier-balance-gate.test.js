@@ -126,7 +126,7 @@ test("impossible card samples are rejected before a verdict is printed", t => {
 });
 
 test("Boot Hill Poker's recorded discard policies pass and reject through the external caller", t => {
-  const poker = new URL("../../experiments/boot-hill-poker/", import.meta.url);
+  const poker = new URL("../../apps/boot-hill-poker/", import.meta.url);
   const plan = JSON.parse(readFileSync(new URL("balance-plan.json", poker), "utf8"));
   const run = caller(t);
   for (const [policy, exit] of [["standard", 0], ["pat", 2]]) {

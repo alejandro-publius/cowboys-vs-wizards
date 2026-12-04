@@ -11,7 +11,7 @@ Choose a starting seed in the [Balance Lab](https://alejandro-publius.github.io/
 | [Showdown Replay Inspector](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/#move=23) | On move 23 the same Billy shot destroys Bone Wall in the original and leaves it at one orb in the proposal. Step back once to see the boards before the hit. |
 | [Boot Hill Poker](https://alejandro-publius.github.io/cowboys-vs-wizards/poker/) | Choose which cards to keep and replay the deal. The same Frontier Kit code also checks discard policies with both opening seats. [Two-game audit](evidence/frontier-kit-two-games.md) |
 
-A developer can install the kit and run the same checks on Switchyard Draft, a separate six-turn freight game. [Showdown source](../prototypes/showdown/) · [Poker source](../experiments/boot-hill-poker/) · [Standalone installation](../examples/frontier-kit-consumer/README.md)
+A developer can install the kit and run the same checks on Switchyard Draft, a separate six-turn freight game. [Showdown source](../prototypes/showdown/) · [Poker source](../apps/boot-hill-poker/) · [Standalone installation](../examples/frontier-kit-consumer/README.md)
 
 Download the [Frontier Kit package](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/frontier-kit.tgz) for your own game, or try the [Switchyard starter](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/switchyard-draft.tgz) with the kit already inside. With Node 22.18 or newer and npm, download both archives and their [checksums](https://alejandro-publius.github.io/cowboys-vs-wizards/kit/SHA256SUMS) into an empty directory.
 

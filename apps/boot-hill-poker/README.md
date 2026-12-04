@@ -7,7 +7,7 @@ At the Saloon’s back table you play five-card draw against the Wizard. Boot Hi
 From the repository root, start the browser version with `npm run dev` and open `/poker/?seed=17` at the printed address. For the same deal in the terminal, run the following command.
 
 ```sh
-node experiments/boot-hill-poker/cli.mjs --seed 17
+node apps/boot-hill-poker/cli.mjs --seed 17
 ```
 
 Use `1`–`5` to mark cards and `D` to draw. In the browser, Enter or Space activates
@@ -35,7 +35,7 @@ four in a row; else keep the highest card. `pat` never draws.
 - `controls.js`: shared key handling (`startSession`, `applyKey`).
 - `render.js`: shared BBS screen as tone segments, `toAnsi` and `toHtml`.
 - `cli.mjs`, `index.html`, `app.js`: terminal and browser front ends.
-- `engine.test.mjs`: `node --test experiments/boot-hill-poker/`
+- `engine.test.mjs`: `node --test apps/boot-hill-poker/`
 
 ## API
 

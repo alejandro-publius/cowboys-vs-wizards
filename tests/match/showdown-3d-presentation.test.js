@@ -8,7 +8,7 @@ import { viewFor } from "../../src/game/showdown/contract.js";
 import { applyAction, createShowdown, legalActions, opponent, random } from "../../src/game/showdown/rules.js";
 import { createShowdownSession } from "../../src/match/showdown-session.js";
 import { turnDuel } from "../../src/match/showdown-turn.js";
-import { BOOT_TRICK_TIMING, BUFFALO_STAMPEDE_TIMING, CANTEEN_SHOOTOUT_TIMING, LAST_CALL_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
+import { BOOT_TRICK_TIMING, BUFFALO_STAMPEDE_TIMING, CANTEEN_SHOOTOUT_TIMING, LAST_CALL_TIMING, SCORPION_STING_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
@@ -223,6 +223,29 @@ test("Boot Trick uses Billy's legal finishing hit in the gallery and in a match"
   assert.equal(present(duel, action, { match: true })[0].kind, "gun");
   assert.equal(moveForAttackTarget(viewFor(duel, duel.active), 0, 0)?.id, "twin-draw");
   assert.equal(presentationBeats(attackExample("cowboy-billy", "attack").trace)[0].kind, "gun");
+});
+
+test("Scorpion Sting presents the Ranger's finishing hit at tail contact", () => {
+  const { attack } = TYPES["cowboy-ranger"];
+  const example = attackExample("cowboy-ranger", "scorpion-sting");
+  const duel = fixture([actor("cowboy-ranger", 3)], [actor("wizard-wizard", attack)]);
+  const action = { type: "attack", slot: 0, target: 0 };
+  for (const beats of [presentationBeats(example.trace), present(duel, action, { match: true })]) {
+    assert.deepEqual(beats.map(beat => beat.kind), ["scorpion-sting", "burial"]);
+    const [sting] = beats;
+    assert.equal(sting.contact, SCORPION_STING_TIMING.contact);
+    assert.equal(sting.hit.sides.wizard.board[0].health, 0);
+    assert.deepEqual(orbChangesAtContact(sting), [{ mark: { side: "wizard", slot: 0 }, delta: -attack }]);
+  }
+  assert.equal(moveForAttackTarget(viewFor(duel, duel.active), 0, 0)?.id, "scorpion-sting");
+
+  duel.sides.wizard.board[0].cover = true;
+  assert.equal(present(duel, action, { match: true })[0].kind, "gun");
+  duel.sides.wizard.board[0].cover = false;
+  duel.sides.wizard.board[0].health = attack + 1;
+  assert.equal(moveForAttackTarget(viewFor(duel, duel.active), 0, 0)?.id, "ranger");
+  assert.equal(presentationBeats(attackExample("cowboy-ranger", "attack").trace)[0].kind, "gun");
+  assert.ok(presentationBeats(attackExample("cowboy-ranger", "scout").trace).some(beat => beat.kind === "draw"));
 });
 
 test("Canteen Shootout uses one Billy finishing hit after both visual shots", () => {
