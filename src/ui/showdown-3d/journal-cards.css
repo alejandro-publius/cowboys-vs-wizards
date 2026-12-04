@@ -195,3 +195,103 @@
   .table-card-painted .sd-card-art { forced-color-adjust: none; }
   #showdown.sd-diorama #sd-hand .sd-card:focus-visible { outline-color: Highlight; }
 }
+
+/* The foil stock sits behind the portrait. The lettering catches the same moving light. */
+.character-book .book-hero .sd-card.table-card-painted:has(> .cosmos-print) { padding: 0; }
+:is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .table-card-painted .cosmos-print {
+  --foil-x: .5;
+  --foil-y: .5;
+  gap: 1.2cqw;
+  padding: 6.4% 7.5% 5.8%;
+  border-radius: clamp(1px, .84cqw, 4px);
+  background:
+    linear-gradient(#110e1a 12.1%, transparent 12.1% 72.8%, #110e1a 72.8%),
+    radial-gradient(ellipse at 69% 56%, #502d3f, #271b48 46%, #191328 69%);
+  box-shadow: inset 0 0 0 1px #756986, 0 7px 15px #0a061a80;
+  filter: none;
+}
+.cosmos-print .card-foil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.table-card-face.cosmos-print .sd-card-art[data-scroll-art] {
+  position: relative;
+  align-self: center;
+  width: auto;
+  height: min(100%, 85cqw);
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+.table-card-face.cosmos-print .sd-card-art::after { display: none; }
+:is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .cosmos-print .table-card-title {
+  --foil-ink: #fff1d7;
+  --foil-ink-highlight: #c2f9ff;
+  --foil-ink-offset: 13%;
+  padding: 0 0 1.5cqw;
+  border: 0;
+  border-bottom: 1px solid #ba9ac151;
+  background: none;
+  color: var(--foil-ink);
+  font-size: clamp(9px, 10.2cqw, 38px);
+  line-height: .94;
+  text-shadow: 0 1px #070610;
+}
+:is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .cosmos-print .table-card-copy {
+  gap: 1.4cqw;
+  font-size: clamp(8px, 9.3cqw, 25px);
+}
+:is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .table-card-face.cosmos-print .hand-rarity {
+  --foil-ink: #f9bd77;
+  --foil-ink-highlight: #ffdf83;
+  --foil-ink-offset: -2%;
+  border-color: #ba9ac151;
+  color: var(--foil-ink);
+}
+.cosmos-print .scroll-ledger { border-color: #ba9ac151; padding-top: 1.8cqw; }
+.cosmos-print .scroll-ledger :is(.table-card-stats, [data-stat="health"]) { color: #fff1d7; }
+.cosmos-print .scroll-ledger .table-card-rule { color: #ead0ff; }
+.cosmos-print .scroll-reading { color: #f2dfdf; }
+.cosmos-print .scroll-imprint { color: #c9b7d1; }
+.cosmos-print .scroll-imprint [data-stat="tribute"] { color: #f9bd77; }
+@supports (background-clip: text) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .table-card-face.cosmos-print.is-catching-light :is(.table-card-title, .hand-rarity) {
+      --hit: calc(134% * var(--foil-x) - 38% * var(--foil-y) + var(--foil-ink-offset));
+      background-image: linear-gradient(
+        106deg,
+        var(--foil-ink) calc(var(--hit) - 18%),
+        var(--foil-ink-highlight) calc(var(--hit) - 7%),
+        #fffef1 calc(var(--hit) - 1%) calc(var(--hit) + 3%),
+        #dbfff3 calc(var(--hit) + 6%),
+        var(--foil-ink) calc(var(--hit) + 16%)
+      );
+      background-clip: text;
+      color: var(--foil-lettering-fill, transparent);
+      text-shadow: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.book-hero, #builder-inspect-card, #camp-claim) .cosmos-print {
+    transition: transform 170ms ease-out;
+  }
+  :is(.book-hero, #builder-inspect-card, #camp-claim) .cosmos-print.is-catching-light {
+    transform: perspective(650px) rotateZ(calc((var(--foil-x) - .5) * 6deg))
+      rotateX(calc((.5 - var(--foil-y)) * 30deg)) rotateY(calc((var(--foil-x) - .5) * 41deg));
+  }
+}
+@media (forced-colors: active) {
+  :is(#sd-hand, #sd-result, #camp-claim, #showdown-builder, .book-hero) .table-card-painted .cosmos-print {
+    --foil-lettering-fill: CanvasText;
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    transform: none;
+  }
+  .cosmos-print .card-foil { display: none; }
+}

@@ -2,6 +2,7 @@ import { EFFECTS, KEYWORDS, RARITY, TYPES, typeOf, tributes } from "../../game/s
 import { portrait as cardArtwork } from "./gallery.js";
 import { bindAttackForecasts } from "./attack-forecasts.js";
 import { bindAttackBadges } from "./attack-badges.js";
+import { mountCardFoil } from "./card-foil.js";
 
 import { FRAMES } from "../card-frames.js";
 
@@ -76,13 +77,17 @@ function statBadge(stat, text) {
   return badge;
 }
 
-export function paintedFace(type) {
+export function paintedFace(type, frameElement) {
   const card = TYPES[type];
   const face = el("span", "table-card-face");
   face.dataset.cardType = type;
   face.setAttribute("aria-hidden", "true");
   const title = el("span", "table-card-title", card.name);
   const illustration = cardArtwork(type);
+  if (type === "cowboy-captured-wraith" && illustration) {
+    face.classList.add("cosmos-print");
+    mountCardFoil(face, frameElement);
+  }
   const notes = el("span", "table-card-copy");
   const rarity = el("span", "hand-rarity", RARITY[card.rarity][0]);
   const ledger = el("span", "scroll-ledger");
@@ -130,7 +135,7 @@ export function paintCardFaces(root, selector, evenFight = false) {
     } else {
       card.title = original.textContent.replace(/\s+/g, " ").trim();
     }
-    const painted = paintedFace(type);
+    const painted = paintedFace(type, card);
     card.append(original, painted);
     card.classList.add("table-card-painted", TYPES[type].rarity);
     card.classList.toggle("table-captured", type.startsWith("cowboy-captured-"));
