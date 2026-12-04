@@ -3,8 +3,7 @@ import { EFFECT_COLOR_ALPHA } from "./graphics/pixel-renderer.js";
 
 const smooth = T.MathUtils.smoothstep;
 const pulse = (t, start, peak, end) => smooth(t, start, peak) * (1 - smooth(t, peak, end));
-const jade = { ring: 0x5cdeb0, rune: 0xc0ffdb, star: 0xa2ffcd, wick: 0xc4ffe6, trail: 0x59c69c };
-const amber = { ring: 0xea9f48, rune: 0xffdf9c, star: 0xffcc7d, wick: 0xffebbd, trail: 0xd39456 };
+const ink = { ring: 0x5cdeb0, rune: 0xc0ffdb, star: 0xa2ffcd, wick: 0xc4ffe6, trail: 0x59c69c };
 const tau = Math.PI * 2;
 const glyphs = [
   [[-1, 0], [0, -1], [1, 0], [0, 1], [-1, 0]],
@@ -115,7 +114,7 @@ export function createWraithAttack(parent, camera, bar, dot) {
 
   return {
     clear,
-    draw(token, origin, target, t, edge, duration, captured) {
+    draw(token, origin, target, t, edge, duration) {
       if (!token) return;
       if (actor !== token) {
         clear();
@@ -130,7 +129,6 @@ export function createWraithAttack(parent, camera, bar, dot) {
         seal = makeSeal();
         parent.add(seal);
       }
-      const ink = captured ? amber : jade;
       const dir = Math.sign(hit.x - origin.x) || 1;
       const age = t - edge;
       const fade = 1 - smooth(t, edge + 0.075, duration - 0.014);
@@ -138,7 +136,6 @@ export function createWraithAttack(parent, camera, bar, dot) {
       const lift = edge - 0.33;
       seal.visible = fade > 0.015;
       seal.position.set(origin.x, 0.30, origin.z);
-      seal.scale.setScalar(captured ? 0.80 : 1);
       const [rim, star, runes] = seal.children;
       showStroke(rim, smooth(t, 0, wind - 0.035), ink.ring, 0.92 * fade);
       showStroke(star, smooth(t, 0.063, wind + 0.010), ink.star, 0.99 * fade);
@@ -150,8 +147,8 @@ export function createWraithAttack(parent, camera, bar, dot) {
         const sweep = pulse(time, wind - 0.075, edge, edge + 0.18);
         const settle = pulse(time, edge + 0.13, edge + 0.27, duration);
         const bank = dir * (0.14 * gather - 0.24 * rush);
-        const yaw = dir * (0.28 * gather + (captured ? 0.98 : 1.23) * rush);
-        chain.rotation.set(0.46 * gather - (captured ? 0.88 : 1.21) * sweep + 0.24 * settle,
+        const yaw = dir * (0.28 * gather + 1.23 * rush);
+        chain.rotation.set(0.46 * gather - 1.21 * sweep + 0.24 * settle,
           0, dir * (-0.62 * gather + 0.84 * sweep - 0.34 * settle));
         token.model.rotation.set(0, yaw, bank);
         token.model.position.set(0, token.restY, -0.07);
@@ -195,7 +192,7 @@ export function createWraithAttack(parent, camera, bar, dot) {
       const decay = 1 - smooth(age, 0.025, 0.25);
       for (let i = 0; i < 7; i++) {
         const angle = tau * i / 7 + 0.21;
-      const r = (0.23 + 2.65 * age) * (captured ? 0.79 : 1);
+        const r = 0.23 + 2.65 * age;
         next.copy(right).multiplyScalar(Math.cos(angle)).addScaledVector(up, Math.sin(angle) * 0.83);
         start.copy(hit).addScaledVector(next, r);
         end.copy(start).addScaledVector(next, (0.22 + 0.14 * (i % 2)) * decay);

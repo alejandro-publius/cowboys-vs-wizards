@@ -8,6 +8,7 @@ function clipFor(beat) {
   if (beat.kind === "deadeye") return "deadeye";
   if (beat.kind === "lasso") return "lasso";
   if (beat.kind === "trap" && typeOf(beat.cardId) === "cowboy-bear-trap") return "bear-trap";
+  if (beat.kind === "blade" && typeOf(beat.cardId ?? "") === "cowboy-captured-wraith") return "lantern-rush";
   if (beat.kind === "gun" && typeOf(beat.cardId ?? "") === "cowboy-dynamiter") return "powder-blast";
   if (beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard") return "rune-cannon";
   return null;

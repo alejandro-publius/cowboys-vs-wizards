@@ -15,6 +15,7 @@ import { gatlingSweepShot } from "./gatling-sweep.js";
 import { powderBlastShot } from "./powder-blast.js";
 import { lassoShot } from "./lasso.js";
 import { bearTrapShot } from "./trap-effects.js";
+import { lanternRushShot } from "./lantern-rush.js";
 import { moveForBattleBeat } from "./attack-gallery-data.js";
 import { attackSprite } from "./attack-gallery.js";
 import { createCombatAudio } from "./combat-audio.js";
@@ -27,6 +28,7 @@ import gatlingSweepAudio from "../../../assets/audio/gatling-sweep.mp3";
 import powderBlastAudio from "../../../assets/audio/powder-blast.mp3";
 import lassoAudio from "../../../assets/audio/lasso.mp3";
 import bearTrapAudio from "../../../assets/audio/bear-trap.mp3";
+import lanternRushAudio from "../../../assets/audio/lantern-rush.mp3";
 import { locationBadge, locationTag, createLocationMist, tintLocation } from "./location-effects.js";
 import { makeBases } from "./bases.js";
 import { makeBoardCardModel, makeCardModel } from "./card-models.js";
@@ -54,6 +56,7 @@ const combatAudio = createCombatAudio({
   "last-call": lastCallAudio, "rune-cannon": runeCannonAudio,
   "twin-draw": twinDrawAudio, deadeye: deadeyeAudio, "gatling-sweep": gatlingSweepAudio,
   "powder-blast": powderBlastAudio, lasso: lassoAudio, "bear-trap": bearTrapAudio,
+  "lantern-rush": lanternRushAudio,
 });
 
 function soundToggle() {
@@ -696,10 +699,12 @@ function build(host, canvas, screen, closeup = false) {
     const lastCall = focusBeat?.kind === "last-call";
     const powderBlast = focusBeat?.kind === "gun" && typeOf(focusBeat.cardId) === "cowboy-dynamiter";
     const bearTrap = focusBeat?.kind === "trap" && typeOf(focusBeat.cardId) === "cowboy-bear-trap";
+    const lanternRush = focusBeat?.kind === "blade" && typeOf(focusBeat.cardId ?? "") === "cowboy-captured-wraith";
     const duelShot = lastCall ? lastCallShot : focusBeat?.kind === "twin-draw" ? twinDrawShot
       : focusBeat?.kind === "deadeye" ? deadeyeShot
       : focusBeat?.kind === "lasso" ? lassoShot
       : bearTrap ? bearTrapShot
+      : lanternRush ? lanternRushShot
       : focusBeat?.gatlingSweep ? gatlingSweepShot : powderBlast ? powderBlastShot : null;
     const dusk = duelShot ? 0.30 : 0;
     if (lastCall) fx.stageLastCall(beats[0]);

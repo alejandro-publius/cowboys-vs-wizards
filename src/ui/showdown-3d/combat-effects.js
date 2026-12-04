@@ -15,6 +15,7 @@ import { drawDeadeye } from "./deadeye.js";
 import { drawGatlingSweep } from "./gatling-sweep.js";
 import { createPowderBlast } from "./powder-blast.js";
 import { createLasso } from "./lasso.js";
+import { createLanternRush } from "./lantern-rush.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
 import { createWraithAttack } from "./wraith-attack.js";
 
@@ -99,6 +100,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
   const signatures = cowboySignatures(bar, dot);
   const powderBlast = createPowderBlast({at, movePawn, bar, dot, flecks, impactSparks, faultline: signatures.faultline});
   const lasso = createLasso({at, movePawn, bar, dot, flecks});
+  const lanternRush = createLanternRush(effect, {bar, dot, movePawn, impactSparks, flecks});
   const lastCall = createLastCall(effect, { at, movePawn, bar, dot, gunFlash, impactSparks, flecks });
   const spellStudies = createSpellStudyEffects(effect, camera, { at, feet: ground, movePawn });
   function dot(part, color, pos, w, h = w, d = w, rx = 0, ry = 0, rz = 0) {
@@ -514,6 +516,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     runeCannon.clear();
     powderBlast.clear();
     lasso.clear();
+    lanternRush.clear();
     if (castingWizard) {
       const { staff, hand, mantle } = castingWizard;
       for (const part of [staff, hand, mantle]) part?.rotation.set(0, 0, 0);
@@ -711,8 +714,10 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
               movePawn(victim, -dir * 0.09 * brace, -0.10 * brace, 0, dir * 0.18 * brace);
               victim.rig?.pose({ brace, aim: 0.11 * brace });
             }
+          } else if (id === "cowboy-captured-wraith") {
+            lanternRush.draw(actor, origin, b, ms);
           } else if (id.endsWith("-wraith")) {
-            wraith.draw(actor, origin, b, t, edge, step.duration / 1000, id === "cowboy-captured-wraith");
+            wraith.draw(actor, origin, b, t, edge, step.duration / 1000);
           } else if (actor && id === "wizard-raven-familiar") {
             creatures.raven(actor, b, t, edge, step.duration / 1000);
           } else if (actor && id === "wizard-imp") {
@@ -969,6 +974,12 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           react(token, age, troop?.health === 0, dir, at(mark, "hit", 0.93));
           if (kind === "gun" && id === "cowboy-dynamiter" && token && age >= 0 && age < 0.44) {
             token.model.position.y += 0.67 * Math.sin(Math.PI * age / 0.44);
+          }
+          if (kind === "blade" && id === "cowboy-captured-wraith" && token && troop?.health > 0 && age >= 0) {
+            const skid = pulse(age, 0, .13, .57);
+            token.model.position.x += dir * .67 * skid;
+            token.model.position.y += .16 * skid;
+            token.model.rotation.z += dir * .29 * skid;
           }
           if (kind === "spell-study" && token && troop?.health > 0) {
             spellStudies.react(step.spellStudy, token, age, dir);

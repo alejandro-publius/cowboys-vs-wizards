@@ -33,6 +33,7 @@ export const POWDER_BLAST_TIMING = Object.freeze({
 });
 export const LASSO_TIMING = Object.freeze({duration: 2075, contact: 1270, release: 730});
 export const BEAR_TRAP_TIMING = Object.freeze({duration: 1840, contact: 1040, click: 957});
+export const LANTERN_RUSH_TIMING = Object.freeze({duration: 2150, contact: 1335, launch: 800});
 
 const timings = {
   "last-call": [LAST_CALL_TIMING.duration, LAST_CALL_TIMING.contact],
@@ -83,7 +84,7 @@ const attackTimings = {
   "wizard-raven-familiar": [1080, 548],
   "wizard-headless-horseman": [1180, 690],
   "wizard-lantern-wraith": [1010, 550],
-  "cowboy-captured-wraith": [1010, 550],
+  "cowboy-captured-wraith": [LANTERN_RUSH_TIMING.duration, LANTERN_RUSH_TIMING.contact],
 };
 
 function attackKind(id, to, standing) {
