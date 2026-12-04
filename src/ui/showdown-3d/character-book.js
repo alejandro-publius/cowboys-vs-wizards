@@ -139,7 +139,7 @@ export function mountCharacterBook(title, duel, {ownedBySide, openReplay, portra
     frame.dataset.frame = card.kind;
     frame.dataset.face = id;
     if (id.startsWith("cowboy-captured-")) frame.classList.add("table-captured");
-    frame.append(handFace(id));
+    frame.append(handFace(id, frame));
     find(".book-hero").replaceChildren(frame);
     practice.hidden = !goPractice || !canPractice();
     find(".book-entry").dataset.side = card.side;
