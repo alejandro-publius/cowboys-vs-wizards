@@ -70,13 +70,17 @@ Open **Leaderboard** in Camp to see your solo Cowboy wins ranked by fewest turns
 
 ### Attacks
 
-Three hand-drawn sprite studies show the Wizard’s **Rune Cannon**, Billy’s **Boot Trick**, and **Canteen Shootout** with his posse. Open the Attacks gallery to replay the moves or queue them with **Play Reel**.
+These four GIFs come from the playable Showdown Attacks gallery. Open **Attacks** to replay them or queue a sequence with **Play Reel**.
 
 [![Showdown’s pixel-art Attacks gallery with Rune Cannon and its three rune gates selected.](docs/media/showdown-readme-attacks.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
 
-[![Three equal panels show a Rune Cannon bolt crossing the gates, Billy’s snake striking the Wizard, and Billy and his posse firing from the saloon.](docs/media/showdown-cinematic-attacks.webp)](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks)
+| 1. Rune Cannon | 2. Snake in My Boot · Boot Trick |
+| --- | --- |
+| ![The Wizard fires a bolt through three rune gates.](docs/media/showdown-rune-cannon.gif) | ![Billy shakes a snake out of his boot and sends it across the board.](docs/media/showdown-boot-trick.gif) |
+| **3. Buffalo Stampede** | **4. The Posse · Canteen Shootout** |
+| ![Mounted Billy leads buffalo across the Wizard line.](docs/media/showdown-buffalo-stampede.gif) | ![Billy and his posse charge out of the saloon and fire.](docs/media/showdown-canteen-shootout.gif) |
 
-[Open the Attacks gallery](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks) · [Image sources](docs/submission/devpost-gallery.md#readme-attack-studies)
+[Open the Attacks gallery](https://alejandro-publius.github.io/cowboys-vs-wizards/?gallery=attacks) · [GIF sources](docs/submission/devpost-gallery.md#readme-attack-replays)
 
 ### Update Arcs
 
