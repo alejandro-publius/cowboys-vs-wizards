@@ -9,6 +9,7 @@ import { replayIntro, showdownPace } from "./pace.js";
 import { createCombatEffects } from "./combat-effects.js";
 import { runeCannonShot } from "./rune-cannon.js";
 import { bootTrickShot } from "./boot-trick.js";
+import { scorpionStingShot } from "./scorpion-sting.js";
 import { canteenShootoutShot } from "./canteen-shootout.js";
 import { moveForBattleBeat } from "./attack-gallery-data.js";
 import { attackSprite } from "./attack-gallery.js";
@@ -17,6 +18,7 @@ import { mountBattlefieldMusic } from "./battlefield-music.js";
 import lastCallAudio from "../../../assets/audio/last-call.mp3";
 import runeCannonAudio from "../../../assets/audio/rune-cannon.mp3";
 import bootTrickAudio from "../../../assets/audio/boot-trick.mp3";
+import scorpionStingAudio from "../../../assets/audio/scorpion-sting.mp3";
 import canteenShootoutAudio from "../../../assets/audio/canteen-shootout.mp3";
 import { locationBadge, locationTag, createLocationMist, tintLocation } from "./location-effects.js";
 import { makeBases } from "./bases.js";
@@ -45,6 +47,7 @@ const combatAudio = createCombatAudio({
   "last-call": lastCallAudio,
   "rune-cannon": runeCannonAudio,
   "boot-trick": bootTrickAudio,
+  "scorpion-sting": scorpionStingAudio,
   "canteen-shootout": canteenShootoutAudio,
 });
 
@@ -735,16 +738,18 @@ function build(host, canvas, screen, closeup = false) {
       const lantern = beat.kind === "blade" && typeOf(beat.cardId ?? "").endsWith("-wraith");
       const cannon = beat.kind === "blade" && typeOf(beat.cardId ?? "") === "wizard-wizard";
       const bootTrick = beat.kind === "boot-trick";
+      const scorpionSting = beat.kind === "scorpion-sting";
       const canteenShootout = beat.kind === "canteen-shootout";
       const shot = bootTrick ? bootTrickShot(beat, local, closeup)
+        : scorpionSting ? scorpionStingShot(beat, local, closeup)
         : canteenShootout ? canteenShootoutShot(beat, local, closeup)
         : cannon && !lastCall ? runeCannonShot(beat, local, closeup) : null;
       stageAttackCamera(shot);
       const cowboyGun = beat.kind === "gun" && ["cowboy-billy", "cowboy-dynamiter", "cowboy-gatling-crew"].includes(typeOf(beat.cardId ?? ""));
       const cowboySignature = cowboyGun || ["last-call", "deadeye", "sweep"].includes(beat.kind);
-      const shade = cannon ? 0.85 : bootTrick ? 0.52 : canteenShootout ? 0.71 : cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : lantern ? 0.33 : 0;
+      const shade = cannon ? 0.85 : bootTrick ? 0.52 : scorpionSting ? 0.66 : canteenShootout ? 0.71 : cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : lantern ? 0.33 : 0;
       if (shade || host.style.getPropertyValue("--spell-darkness")) {
-        const shadeIn = bootTrick ? 970 : canteenShootout ? 560 : beat.contact * 0.60;
+        const shadeIn = bootTrick ? 970 : scorpionSting ? 1130 : canteenShootout ? 560 : beat.contact * 0.60;
         const darkness = shade
           ? shade * T.MathUtils.smoothstep(local, 120, shadeIn) * (1 - T.MathUtils.smoothstep(local, beat.contact + 45, beat.duration))
           : 0;

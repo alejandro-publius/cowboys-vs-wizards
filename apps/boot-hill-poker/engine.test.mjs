@@ -1,4 +1,4 @@
-// Run: node --test experiments/boot-hill-poker/
+// Run: node --test apps/boot-hill-poker/
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

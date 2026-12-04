@@ -469,17 +469,21 @@ export function measureHooks(root = ROOT) {
   for (const file of files) {
     const data = readJson(join(dir, file)), ide = file.endsWith(".kiro.hook");
     const hooks = ide ? (data?.when ? [{trigger: data.when.type, enabled: data.enabled, action: data.then?.command ?? data.then?.prompt}] : null)
-      : data?.version === "v1" && Array.isArray(data.hooks) ? data.hooks.map((h) => ({trigger: h?.trigger, enabled: h?.enabled, action: h?.action?.command})) : null;
+      : data?.version === "v1" && Array.isArray(data.hooks) ? data.hooks.map((h) => {
+        // v1 action: {type: "agent", prompt} injects a prompt; any other action runs its command.
+        const agent = h?.action?.type === "agent";
+        return {trigger: h?.trigger, enabled: h?.enabled, agent, action: agent ? h.action.prompt : h?.action?.command};
+      }) : null;
     if (!hooks) { problems.push(`${file}: neither a v1 hook file nor an IDE .kiro.hook`); continue; }
     for (const hook of hooks) {
       if (hook.enabled === false) continue;
-      const phase = canonicalPhase(hook.trigger), missing = scriptMissing(root, hook.action);
+      const phase = canonicalPhase(hook.trigger), missing = hook.agent ? null : scriptMissing(root, hook.action);
       if (!ide && UNREGISTERED_V1_TASK.test(String(hook.trigger))) { problems.push(`${file}: ${hook.trigger} is not a registered v1 trigger (native /hooks lists PreTaskExec/PostTaskExec)`); continue; }
       if (!phase) { problems.push(`${file}: unsupported trigger ${JSON.stringify(hook.trigger ?? null)}`); continue; }
       if (typeof hook.action !== "string" || !hook.action.trim() || missing) { problems.push(`${file}: ${hook.trigger} has no runnable action${missing ? ` (${missing} missing)` : ""}`); continue; }
       if (!used.has(phase)) used.set(phase, []);
       used.get(phase).push({file, surface: ide ? "IDE" : "CLI"});
-      if (file === "night-shift-activity.json" && /scripts\/saloon-activity\.mjs/.test(hook.action)) saloon = true;
+      if (file === "night-shift-activity.json" && !hook.agent && /scripts\/saloon-activity\.mjs/.test(hook.action)) saloon = true;
     }
   }
   const listed = LISTED_TRIGGERS.map(([trigger, ideName]) => {
@@ -570,7 +574,7 @@ export function measureAgents(root = ROOT) {
 // either game), and the deployed /poker/ page or its app.js references frontier-kit.
 // shortcut: the game's folder and route are fixed to the current stage-pages.mjs copy; update them if another
 // app becomes the second game.
-export const SECOND_GAME = "experiments/boot-hill-poker";
+export const SECOND_GAME = "apps/boot-hill-poker";
 const KIT = "packages/frontier-kit";
 const SHOWDOWN_DIRS = ["src", "prototypes/showdown"];
 const SPECIFIER = /\b(?:import|export)\s+(?:[^'";]*?\sfrom\s+)?["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/g;

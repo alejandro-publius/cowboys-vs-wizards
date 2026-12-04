@@ -982,7 +982,11 @@ test("CARD-WIZARD-HEADLESS-HORSEMAN-01 CARD-WIZARD-HEADLESS-HORSEMAN-02 CARD-WIZ
   });
   assertWizardDecks("wizard-headless-horseman", {even: 1, "hexed-mile": 2, "dragons-roost": 1, imp: 2, bonewright: 2, coven: 1});
 
-  const sum = applyAction(stage({active: "wizard", own: [troop("wizard-skeleton", 1)], hand: ["wizard-headless-horseman-1"]}), {type: "summon", cardId: "wizard-headless-horseman-1", tributes: [0]}).state;
+  const summonSt = stage({active: "wizard", own: [troop("wizard-skeleton", 1)], foe: [troop("cowboy-sheriff", 1)], hand: ["wizard-headless-horseman-1"]});
+  const summons = legalActions(summonSt).filter((a) => a.type === "summon" && a.cardId === "wizard-headless-horseman-1");
+  assert.deepEqual(summons.map((a) => a.tributes), [[0]]);
+  const sum = applyAction(summonSt, summons[0]).state;
+  assert.equal(sum.sides.wizard.board[0].cardId, "wizard-headless-horseman-1");
   assert.equal(canAttack(sum, sum.sides.wizard.board[0]), true);
 
   const raiseSt = stage({active: "wizard", own: [troop("wizard-imp", 1)], hand: ["wizard-wizard-1"]});
@@ -1001,6 +1005,8 @@ test("CARD-WIZARD-HEADLESS-HORSEMAN-01 CARD-WIZARD-HEADLESS-HORSEMAN-02 CARD-WIZ
 
   const vsWagon = stage({active: "wizard", own: [troop("wizard-headless-horseman", 1)], foe: [troop("cowboy-covered-wagon", 1), troop("cowboy-sheriff", 2), null]});
   assert.deepEqual(legalActions(vsWagon).filter((a) => a.type === "attack").map((a) => a.target), [0]);
+  const vsSheriffWagon = stage({active: "wizard", own: [troop("wizard-headless-horseman", 1)], foe: [troop("cowboy-sheriff", 1), troop("cowboy-covered-wagon", 1), null]});
+  assert.deepEqual(legalActions(vsSheriffWagon).filter((a) => a.type === "attack"), [{type: "attack", slot: 0, target: 1}]);
 
   const direct = applyAction(stage({active: "wizard", own: [troop("wizard-headless-horseman", 1)], foe: [], bases: {cowboy: 5}}), {type: "attack", slot: 0, target: "base"});
   assert.equal(direct.state.sides.cowboy.base, 3);

@@ -30,5 +30,9 @@ Boot Trick uses original synthesized boot, rattle, hiss and impact sounds.
 The cue starts with Billy's first animation beat and follows the timing in
 `src/ui/showdown-3d/event-positions.js`.
 
+Scorpion Sting uses original synthesized sounds for the stomp, cracking ground,
+scuttling feet, pincer snap and tail impact. Its cue follows the Ranger's
+cinematic beat in the same timing file.
+
 Canteen Shootout uses original synthesized smoke, porch creak, boot steps,
 breaking wood, shot and impact sounds timed to the posse's entrance.

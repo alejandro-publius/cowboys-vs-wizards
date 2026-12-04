@@ -22,6 +22,7 @@ export function attackPreviews(id) {
   }
   if (id === "cowboy-sheriff") return [["attack", "Watch attack"], ["last-call", "Last Call"]];
   if (id === "cowboy-billy") return [["attack", "Twin Draw"], ["boot-trick", "Boot Trick"], ["canteen-shootout", "Canteen Shootout"]];
+  if (id === "cowboy-ranger") return [["attack", "Ranger Shot"], ["scorpion-sting", "Scorpion Sting"], ["scout", "Watch Scout"]];
   const card = TYPES[id];
   if (card?.kind !== "troop") return [];
   if (card.attack === 0) return [["guard", "Watch Guard"]];
@@ -32,7 +33,6 @@ export function attackPreviews(id) {
   if (card.keys.includes("ride")) options.push(["ride", "Watch Ride"]);
   if (card.keys.includes("laststand")) options.push(["laststand", "Watch Last Stand"]);
   if (card.keys.includes("guard")) options.push(["guard", "Watch Guard"]);
-  if (id === "cowboy-ranger") options.push(["scout", "Watch Scout"]);
   return options;
 }
 
@@ -58,10 +58,12 @@ export function attackExample(id, mode) {
   const returning = mode === "guard" || mode === "laststand";
   const lastCall = id === "cowboy-sheriff" && mode === "last-call";
   const bootTrick = id === "cowboy-billy" && mode === "boot-trick";
+  const scorpionSting = id === "cowboy-ranger" && mode === "scorpion-sting";
   const canteenShootout = id === "cowboy-billy" && mode === "canteen-shootout";
   const wizardDuel = ["cowboy-billy", "cowboy-gatling-crew"].includes(id) || lastCall || mode === "guard" && side === "cowboy";
-  const opponentId = canteenShootout ? "wizard-skeleton" : wizardDuel ? "wizard-wizard" : defender;
-  const other = [{ type: opponentId, ...(bootTrick || canteenShootout ? { health: card.attack } : {}) }];
+  const opponentId = canteenShootout ? "wizard-skeleton" : wizardDuel || scorpionSting ? "wizard-wizard" : defender;
+  const finisher = bootTrick || scorpionSting || canteenShootout;
+  const other = [{ type: opponentId, ...(finisher ? { health: card.attack } : {}) }];
   if (mode === "guard") other.push({ type: side === "cowboy" ? "wizard-headless-horseman" : "cowboy-billy" });
   if (mode === "attack" && card.keys.includes("sweep"))
     other.push(
@@ -86,6 +88,7 @@ export function attackExample(id, mode) {
   if (id === "wizard-wizard" && SPELL_STUDIES[mode]) step.spellStudy = mode;
   if (lastCall) step.lastCall = true;
   if (bootTrick) step.bootTrick = true;
+  if (scorpionSting) step.scorpionSting = true;
   if (canteenShootout) step.canteenShootout = true;
   return { before, end, trace: [step], summary };
 }

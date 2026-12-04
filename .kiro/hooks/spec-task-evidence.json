@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "spec-task-evidence",
+      "description": "Agent action on saves of a spec checklist (.kiro/specs/<slug>/tasks.md only). Asks the current agent for a read-only evidence report on newly checked tasks. The prompt forbids file writes, so it saves nothing and cannot re-fire itself.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)\\.kiro/specs/[^/]+/tasks\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "SPEC TASK EVIDENCE CHECK (read-only). A spec checklist (.kiro/specs/<slug>/tasks.md) was just saved. Do not write, edit, create, delete or save any file, do not run a command that changes the repository, and do not re-save tasks.md; this report must never trigger another save. Steps: 1. Run `git diff -U0 -- <the saved tasks.md path>` (and `git diff --cached` if the change is staged) to find lines that changed from `- [ ]` to `- [x]`. 2. For each newly checked task, name the concrete evidence it cites or implies: requirement IDs, test files and test titles, commands, commit SHAs or receipts under docs/evidence/. Confirm each named file exists. Run a named focused test only when it is cheap and read-only (`node --test <file>`), and quote its real pass/fail count; otherwise mark it 'not run'. 3. Report gaps: a checked task with no evidence, a missing file, a requirement ID absent from that spec's requirements.md or bugfix.md, or a failing test. Reply with one short list, one line per newly checked task (task, evidence, verdict: supported / gap / not run). If no task was newly checked, reply 'No newly checked spec tasks.' and stop."
+      }
+    }
+  ]
+}
