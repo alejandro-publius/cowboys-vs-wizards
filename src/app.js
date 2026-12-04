@@ -11,6 +11,7 @@ import {TRAIL} from "./game/showdown/trail.js";
 import {parseDealSeed} from "./game/showdown/seed.js";
 import {EVEN_FIGHT_MODES, evenFightDuel, evenFightFromQuery} from "./match/showdown-even-fight.js";
 import {ATTACK_CHARGE_SEED, attackChargeDuel, createAttackLoadouts} from "./match/showdown-attack-charge.js";
+import {PROLOGUE_SEED, saloonSiege} from "./match/showdown-prologue.js";
 import {sitePageHref} from "./ui/showdown-3d/site-page.js";
 
 const node = (id) => document.getElementById(id);
@@ -53,12 +54,15 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   // K-096: a direct practice or Wizard preview visit writes no Cowboy key until the player chooses the Camp
   // (campaign.enter() in toCamp).
   const directBook = diorama && query.get("book") === "1";
+  const directSiege = contest && diorama && query.get("prologue") === "1" &&
+    !["turn", "outrider", "practice", "wizard", "lesson", "saloon", "replay", "room", "even-fight", "board", "book", "gallery", "attack-charge"].some(key => query.has(key));
   const chargeSide = query.get("attack-charge");
   const directCharge = diorama && ["cowboy", "wizard"].includes(chargeSide) &&
     !["turn", "outrider", "practice", "wizard", "lesson", "saloon", "replay", "room", "even-fight", "board", "book", "gallery"].some(key => query.has(key));
   const campaign = createCampaign(storage, {deferImport: practice !== null || wizard || directRoom || directBook || directCharge || evenFight !== null});
   const hasOpening = contest && VERIFIED.some((entry) => entry.id === "case-e");
   const startsWithOpening = () => hasOpening && campaign.trailDuel()?.battlefield === "boot-hill";
+  let openingFromTitle = false;
   function updateTitleModes() {
     const modes = node("menu-modes");
     if (modes) modes.hidden = !startsWithOpening();
@@ -150,10 +154,22 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     if (duel.kind === "trail") activeTrail = duel.battlefield;
     return true;
   };
+  function openSiege() {
+    back = () => { showOnly(title); (node("menu-challenge") ?? play).focus(); };
+    delete screen.dataset.contestChallenge;
+    showOnly(screen);
+    showdown.start(saloonSiege(), PROLOGUE_SEED, {fromTitle: true});
+    return true;
+  }
   const showdown = mountShowdown(screen, {onHome: home, campaign, writeCamp, playtest, nextSeed: seedFor, mountBoard: diorama?.mountDiorama,
     onBuildReward: openDeck,
     onOpenCaptureBook: diorama && openCollectionBook,
-    onBootHill: () => campaign?.trailDuel?.()?.battlefield === "boot-hill" ? startCampDuel("trail") : false,
+    onBootHill: () => {
+      if (campaign.trailDuel()?.battlefield !== "boot-hill") return false;
+      const saved = campaign.progress();
+      return openingFromTitle && !saved.prologueCleared && !saved.losses.trail ? openSiege() : startCampDuel("trail");
+    },
+    onSiegeContinue: () => startCampDuel("trail") || toCamp(),
     onReview: (record) => { showLesson(); lessonPage.openFromDuel(record); },
     onLessonBack: () => { showLesson(); lessonPage.reopen(); },
     // Between the games of a best of three with a side deck: the swap, then the next game.
@@ -294,6 +310,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
     const turn = outriderTurn(id, VERIFIED);
     if (!turn) return false;
     const fromTitle = from?.id === "menu-challenge";
+    openingFromTitle = fromTitle;
     if (fromTitle) back = () => { showOnly(title); from.focus(); };
     // Camp and Ledger visits still return to their own controls.
     last = from?.closest("#ledger-outrider") ? `#ledger-outrider [data-outrider="${id}"]` : "#camp-outrider-turn";
@@ -470,6 +487,7 @@ Promise.all([import("./ui/showdown-screen.js"), import("./ui/showdown-camp.js"),
   if (wizard) toWizard();
   if (evenFight !== null) openEvenFight(evenFight);
   if (directCharge) return openAttackCharge(chargeSide);
+  if (directSiege) return openSiege();
   if (query.get("lesson") === "saved" && !["turn", "outrider", "practice", "wizard"].some((key) => query.has(key))) openSavedLesson();
   if (!["turn", "outrider", "practice", "wizard", "lesson"].some((key) => query.has(key))) {
     if (outpost && query.get("saloon") === "review") {

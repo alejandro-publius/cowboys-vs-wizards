@@ -6,6 +6,7 @@ import {DECKS} from "../game/showdown/cards.js";
 import {viewFor} from "../game/showdown/contract.js";
 import {applyAction, createShowdown, legalActions, playTurn} from "../game/showdown/rules.js";
 import {duelFor, newSave} from "../game/showdown/progress.js";
+import {playSiegeOpening, siegeActions} from "./showdown-prologue.js";
 
 // Trail duel 1 for a player with nothing saved: progress.js duelFor on newSave() (starter deck, no grit).
 export const bootHill = () => duelFor(newSave(), "trail");
@@ -30,8 +31,18 @@ export function createShowdownSession({seed, duel, seat = "cowboy", players = 1,
     }
     return events;
   };
-  const opening = opponentTurns();
-  const legal = () => (state.result || state.active !== viewer() ? [] : legalActions(state));
+  const siege = duel.kind === "prologue";
+  const openingTrace = [];
+  const arranged = siege ? playSiegeOpening(state, (before, applied) => openingTrace.push({
+    before: viewFor(before, seat), after: viewFor(applied.state, seat), events: applied.events,
+  })) : null;
+  if (arranged) state = arranged.state;
+  const opening = arranged?.events ?? opponentTurns();
+  const legal = () => {
+    if (state.result || state.active !== viewer()) return [];
+    const actions = legalActions(state);
+    return siege ? siegeActions(state, actions) : actions;
+  };
   // duel.prefix (an allowlisted experiment turn, showdown-turn.js): this seat's recorded actions from the
   // fresh deal, each one checked against the legal actions, with the bot's turns between. It must end on
   // this seat's turn duel.at, or the session refuses to open.
@@ -47,6 +58,7 @@ export function createShowdownSession({seed, duel, seat = "cowboy", players = 1,
     players,
     duel,
     opening,
+    openingTrace,
     viewer,
     // The viewing seat's whole picture of the duel. Hidden zones of the other seat are counts only.
     view: () => viewFor(state, viewer()),
@@ -54,6 +66,7 @@ export function createShowdownSession({seed, duel, seat = "cowboy", players = 1,
     // Applies one of the active seat's legal actions once, then (solo) the bot's reply. Returns every event in order.
     act(action, onPresentation) {
       if (state.result || state.active !== viewer()) throw new Error("not this seat's turn");
+      if (siege && !legal().some(each => JSON.stringify(each) === JSON.stringify(action))) throw new Error("Follow the siege's highlighted move.");
       const perspective = viewer();
       const observe = onPresentation && ((before, applied) => onPresentation({
         before: viewFor(before, perspective), after: viewFor(applied.state, perspective), events: applied.events,

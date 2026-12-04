@@ -723,6 +723,7 @@
   gap: clamp(3px, .8vw, 12px);
 }
 .sd-diorama #sd-result .bounty-reward-group .sd-card { width: clamp(72px, 23vw, 161px); }
+.sd-diorama #sd-result .siege-reward .sd-card { width: clamp(72px, 17vh, 146px); }
 .sd-diorama #sd-result .bounty-earned [data-build-capture] {
   min-height: 44px;
   width: 100%;

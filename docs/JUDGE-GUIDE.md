@@ -35,6 +35,8 @@ npm test
 
 From a fresh save, **Play** opens Ride or Fight. Attack the Skeleton or ride past it to hit the Wizard Base, then replay the decision or continue to Boot Hill. Choose **Modes** to open Campaign or Even Fight directly. [Play the Outrider turn](https://alejandro-publius.github.io/cowboys-vs-wizards/?outrider=case-e)
 
+From the title's first ride, continue to the **Saloon Siege**. The weakened Wizards open with Singularity and Rune Cannon. Select Gatling Crew and use Buffalo Stampede on the Bone Wall, then select Billy and send the Saloon Posse after the last Skeleton. Your first win adds Gatling Crew to the collection. [Play the Saloon Siege](https://alejandro-publius.github.io/cowboys-vs-wizards/?prologue=1)
+
 For the expansion preview, choose a region and then a faction. Search the deck for Gear in Sundown Mesa, recover a card on the Veiled Coast, or cast Scorch in Frostcrown Divide. These practice games run separately from your saved Trail. [Play the three regions](https://alejandro-publius.github.io/cowboys-vs-wizards/playtests/arcs/)
 
 1. From the Night Shift Saloon, open **Wanted**. The posters name two bosses. On **The Graveyard Dragon** poster, choose **Scout with the Ranger**. This works on a fresh save. [Open the Saloon](https://alejandro-publius.github.io/cowboys-vs-wizards/?saloon=review) · [Direct Wanted board](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted)

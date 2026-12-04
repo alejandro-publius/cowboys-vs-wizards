@@ -9,6 +9,7 @@ export const DECK_SIZE = 16;
 export const SIDE_SIZE = 4;
 export const PACK_SIZE = 3;
 export const OPEN_WINS_PER_PACK = 3;
+export const SIEGE_REWARD = "cowboy-gatling-crew";
 
 // After the Trail: four rivals that bridge from the last Trail duel to the even match.
 // reward: cards paid on the first win. packs: packs paid on the first win.
@@ -147,6 +148,12 @@ function pick(types, roll) {
 export function settle(save, id, won) {
   const earned = {cards: [], packs: 0, captured: null};
   const [kind, key] = id.split(":");
+  if (kind === "prologue") {
+    if (!won || save.prologueCleared) return {save, earned};
+    const hasSpace = owned(save, SIEGE_REWARD) < cap(SIEGE_REWARD);
+    if (hasSpace) earned.cards.push([SIEGE_REWARD, 1]);
+    return {save: {...save, prologueCleared: true, collection: hasSpace ? plus(save.collection, SIEGE_REWARD) : save.collection}, earned};
+  }
   if (!won) return {save: kind === "open" ? save : {...save, losses: plus(save.losses, id)}, earned};
   let next = {...save, losses: {...save.losses, [id]: 0}};
   if (kind === "trail") {
@@ -233,7 +240,8 @@ export function migrate(raw) {
       || !Object.values(raw.losses).every(whole)
       || !(raw.offer === null || (Array.isArray(raw.offer) && raw.offer.length === 2 && raw.offer.every((type) => TYPES[type]?.side === "cowboy")))) return newSave();
     const save = {v: 2, wins: raw.wins, losses: raw.losses, collection: raw.collection, deck: raw.deck, side: raw.side, rivals: raw.rivals,
-      hunts: raw.hunts, openWins: raw.openWins, packs: raw.packs, rolls: raw.rolls, offer: raw.offer};
+      hunts: raw.hunts, openWins: raw.openWins, packs: raw.packs, rolls: raw.rolls, offer: raw.offer,
+      ...(raw.prologueCleared === true ? {prologueCleared: true} : {})};
     // The parts have to agree with each other: nothing a player could not have earned.
     const earnable = (type) => TYPES[type].side === "cowboy" && TYPES[type].rarity !== "basic";
     const captured = (type) => BOUNTIES.some((bounty) => bounty.reward === type && save.hunts[bounty.id] === HUNTS);
