@@ -68,7 +68,13 @@ page.on("console", (m) => { if (m.type() === "error") report.errors.push(m.text(
 const cdp = engine === "chrome" ? await page.context().newCDPSession(page) : null;
 
 const text = (sel) => page.locator(sel).first().textContent().then((t) => (t ?? "").trim());
-const resultShown = () => page.locator("#showdown .sd-result").count().then(Boolean);
+// A Trail duel that has just been decided reads "Saving duel result…", with End turn shown but disabled, until the
+// career save holds its lock; then the verdict replaces it and End turn hides (showdown-screen.js finish). Answer only
+// after that save, or the loop below clicks End turn on a decided duel.
+const resultShown = async () => {
+  await page.waitForFunction(() => document.getElementById("sd-status").textContent !== "Saving duel result…");
+  return page.locator("#showdown .sd-result").count().then(Boolean);
+};
 const click = (sel) => page.locator(sel).first().click();
 const yourTurn = () => page.waitForFunction(() => /your turn$/.test(document.getElementById("sd-status").textContent) || document.querySelector("#showdown .sd-result"), null, {timeout: 30000});
 
