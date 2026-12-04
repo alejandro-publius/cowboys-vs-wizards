@@ -68,4 +68,4 @@ Copies are listed once per card name, so two Lassos in hand give the same action
 
 ## Art
 
-Painting: `assets/cards/illustrated/cowboy-lasso.webp`. Brief: `LOOK["cowboy-lasso"]` in `prototypes/showdown/art.js` ("Nothing is hurt; it is held"). This spec changes no art.
+Card illustrations and layout are documented in `assets/cards/SCROLL-ART.md`. Brief: `LOOK["cowboy-lasso"]` in `prototypes/showdown/art.js` ("Nothing is hurt; it is held"). This spec changes no art.

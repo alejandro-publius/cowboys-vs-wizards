@@ -30,4 +30,4 @@ The Bonewright rival's lesson ("A location of your own replaces it") points at t
 
 ## Art
 
-Painting `assets/cards/illustrated/cowboy-sheriffs-office.webp`; brief `LOOK["cowboy-sheriffs-office"]`. This spec changes no art.
+Card illustrations and layout are documented in `assets/cards/SCROLL-ART.md`. Brief `LOOK["cowboy-sheriffs-office"]`. This spec changes no art.

@@ -64,7 +64,7 @@ The Captured Dragon and the Wizard Dragon share this keyword; the requirements h
 
 ## Art
 
-Paintings: `assets/cards/illustrated/cowboy-gatling-crew.webp` and `assets/cards/gatling-storybook.webp`. Brief: `LOOK["cowboy-gatling-crew"]` in `prototypes/showdown/art.js` ("a fan of gold tracer lines spreads ... across the whole width"). This spec changes no art.
+Card illustrations and layout are documented in `assets/cards/SCROLL-ART.md`. Brief: `LOOK["cowboy-gatling-crew"]` in `prototypes/showdown/art.js` ("a fan of gold tracer lines spreads ... across the whole width"). This spec changes no art.
 
 ## Design notes
 

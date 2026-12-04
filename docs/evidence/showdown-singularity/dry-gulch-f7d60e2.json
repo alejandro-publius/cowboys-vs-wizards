@@ -156,7 +156,6 @@
         },
         {
           "beat": "contact",
-          "file": "dry-gulch-390x844-contact.png",
           "sha256": "3f864de2a115e683e438536a1868f2888ceaaf7402e7a3a0e8419bfb9c8f331b",
           "phaseBefore": "vortex",
           "phaseAfter": "vortex"

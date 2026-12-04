@@ -71,12 +71,12 @@
   padding: 12px 10px 14px;
   border: 1px solid var(--showdown-copper);
   border-radius: 0;
-  background: linear-gradient(95deg, #1b111df5 8%, #281924d1 72%, #221824bd), var(--frontier-boot-hill) center 49% / cover;
+  background: linear-gradient(95deg, #1b111df5 8%, #281924d1 72%, #221824bd), #614134;
 }
 .play-flow-modes button + button {
   --frame-accent: var(--showdown-violet);
   border-color: #866193;
-  background: linear-gradient(95deg, #24152df5 8%, #271b32cf 72%, #22182fbf), var(--frontier-bone-fence) center 46% / cover;
+  background: linear-gradient(95deg, #24152df5 8%, #271b32cf 72%, #22182fbf), #494362;
 }
 .play-flow-modes .ag-sprite { width: clamp(44px, 9vw, 102px); margin: 0 auto; mix-blend-mode: lighten; }
 .play-flow-modes strong { display: block; font-size: clamp(17px, 3.3vw, 26px); font-weight: 400; text-transform: uppercase; }

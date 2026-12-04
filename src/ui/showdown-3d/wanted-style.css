@@ -85,13 +85,11 @@ dialog.outpost-wanted {
   aspect-ratio: auto;
   height: clamp(146px, 37dvh, 330px);
   border: 1px solid #765035;
-  background: var(--showdown-corners), linear-gradient(#25192b44, #1c142880), var(--wanted-scene) center / cover no-repeat, var(--showdown-tile);
+  background: var(--showdown-corners), linear-gradient(#25192b44, #1c142880), var(--showdown-tile);
   background-repeat: no-repeat;
   box-shadow: inset 0 0 0 2px #1c1621;
   mix-blend-mode: normal;
 }
-.outpost-wanted .wanted-portrait[data-portrait="wizard-dragon"] { --wanted-scene: var(--frontier-dragons-roost); }
-.outpost-wanted .wanted-portrait[data-portrait="wizard-lantern-wraith"] { --wanted-scene: var(--frontier-bone-fence); }
 .outpost-wanted .wanted-name {
   margin: .15em 0;
   font-size: clamp(20px, 6.7cqi, 36px);

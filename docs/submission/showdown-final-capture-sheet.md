@@ -1,6 +1,6 @@
 # Showdown final capture sheet
 
-The [current narrated repo demo](../media/showdown-trailer.mp4) runs 1:38.32. This page documents a separate longer edit.
+This page records the shot plan for a longer edit. [Live walkthrough](../JUDGE-GUIDE.md)
 
 Claude Code drafted this handoff on December 1, 2026, from `232b524`. The planned walkthrough runs 2:44, or 2:36 without the optional sixth shot. It opens with a Boot Hill win and ends with a developer reviewing a Kiro proposal. The first three shots now have a 37.083-second silent take from the illustrated `cf56e93` build. Label each segment by its filmed build. The owner still needs to approve the narration and final cut. [Recording details](#recorded-boot-hill-opening) · [Publication checklist](#left-open-for-the-owner)
 
@@ -165,8 +165,8 @@ Before the last command, create `.artifacts/capture-sheet/pending.decision.json`
 | --- | --- | --- | --- |
 | 1–3 | The 37.083-second illustrated take contains the last turn, reward and Raven Roost. | Filmed on `cf56e93` | Edit and caption the verified take |
 | 4 | 1:51 export 0:05–0:14, which is the trailer's `outrider` scene. Also the private November 23 draft (`35d7447`) and the 1:59 cut (`dad6175`). | `6a8f987` and `97ee4b8` (November 30) changed the troop silhouettes, and `5dd316b` changed the title | Recapture |
-| 5 | [Gallery still 01](../media/devpost/01-scout-the-graveyard-dragon.png), at `79c1d0d` | A still, from before the silhouette change | Capture new video |
-| 6 | Gallery stills [02](../media/devpost/02-capture-after-five-hunts.png) and [03](../media/devpost/03-captured-dragon-in-deck.png), at `79c1d0d` | Stills, from before the silhouette change. Card faces reuse the board miniatures ([3D README](../../src/ui/showdown-3d/README.md)), and `6a8f987` changed those models. | Recapture, or use the stills with the owner's approval |
+| 5 | Dragon scout still, at `79c1d0d` | A still, from before the silhouette change | Capture new video |
+| 6 | Capture and deck stills, at `79c1d0d` | Stills, from before the silhouette change. Card faces reuse the board miniatures ([3D README](../../src/ui/showdown-3d/README.md)), and `6a8f987` changed those models. | Recapture, or use the stills with the owner's approval |
 | 7 | 1:51 export 0:29.5–0:36.5, the trailer's `poker` scene on seed 17 | Poker changed in `a28720c` (November 29), after the trailer was committed in `e56a3b1` (November 27). There is no footage of Attacks, Even Fight or `/graybox/`. | Recapture Poker, capture the rest new |
 | 8–11 | None | — | New terminal and editor capture; output is deterministic |
 | 12 | 1:51 export 1:46.3–1:51.3 | Content not reviewed here | Reuse only if it shows just the URL |
@@ -230,7 +230,7 @@ This is the evidence note for this sheet. Everything below ran on December 1 in 
 | Engine: `settle(newSave(), "trail", true)` | Covered Wagon ×2 earned. The deck becomes Sheriff ×6, Billy ×5, Deadeye ×3, Covered Wagon ×2 (16). The offer is Covered Wagon or Deadeye. |
 | Engine: Trail list | Six stops. Raven Roost pays Outrider ×2. |
 | Replay lessons (`apps/replay-room/src/lessons.json`, imported by `src/app.js:9`) | Table A is seed 3 and Table B is seed 70, with the winners quoted in shot 5 |
-| [Source trailer](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/232b524998db7a0789383ae0b45184c55b180b9a/docs/media/showdown-trailer.mp4) | The MP4 header reads 55.000 s. `timeline.mjs` totals 3,300 frames at 60 fps, with `outrider` at 0:05–0:14 and `poker` at 0:29.5–0:36.5. |
+| Original trailer timing | The MP4 header reads 55.000 s. `timeline.mjs` totals 3,300 frames at 60 fps, with `outrider` at 0:05–0:14 and `poker` at 0:29.5–0:36.5. |
 | 1:51 composition | 36.5 + 69.8 + 5 = 111.3 s, per the [polish record](../evidence/kiro-submission-polish.md) |
 | Shot timings and narration rate | Shots are contiguous from 0:00 to 2:44, every shot is at or under 2.2 words per second, and the total is 275 words |
 | `node scripts/check-links.mjs` | Recorded in the commit message for this sheet |

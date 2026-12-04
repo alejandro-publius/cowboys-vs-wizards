@@ -1,12 +1,11 @@
 # Devpost image gallery
-
-Upload the first three PNGs in order to follow one boss from the Wanted board into a player's deck. Use the fourth to show the Saloon's separate poker game. Each image is 1200 × 800.
+Open the game links below to follow the capture path.
 
 | Upload | Caption | Alt text |
 | --- | --- | --- |
-| [01-scout-the-graveyard-dragon.png](../media/devpost/01-scout-the-graveyard-dragon.png) | Your Bear Trap is set. Should the Ranger attack the resting Dragon or the Jack-o’-Lantern? Try the turn from the Wanted board before starting the six-stop Trail. | The Ranger aims at the Dragon. The forecast says the Dragon would survive on two life and hit back, leaving the Ranger on one. |
-| [02-capture-after-five-hunts.png](../media/devpost/02-capture-after-five-hunts.png) | Win five Dragon hunts and the boss joins your collection. Lasso and Ranger are a separate bonus choice. | Captured Dragon appears under “Earned on hunt five” with a deck-building button. Lasso and Ranger appear under “Choose one bonus card.” |
-| [03-captured-dragon-in-deck.png](../media/devpost/03-captured-dragon-in-deck.png) | A boss you fought now fights for you. One Captured Dragon takes a slot in the player's saved 16-card deck. | The deck builder shows one Captured Dragon between Deadeye and Covered Wagon. The footer reads “Deck 16 of 16.” |
+| [Scout the Graveyard Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?turn=dragon-c5) | Your Bear Trap is set. Should the Ranger attack the resting Dragon or the Jack-o’-Lantern? Try the turn from the Wanted board before starting the six-stop Trail. | The Ranger aims at the Dragon. The forecast says the Dragon would survive on two life and hit back, leaving the Ranger on one. |
+| [Hunt for the Captured Dragon](https://alejandro-publius.github.io/cowboys-vs-wizards/?room=wanted) | Win five Dragon hunts and the boss joins your collection. Lasso and Ranger are a separate bonus choice. | Captured Dragon appears under “Earned on hunt five” with a deck-building button. Lasso and Ranger appear under “Choose one bonus card.” |
+| [View the Captured Dragon card](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1) | A boss you fought now fights for you. One Captured Dragon takes a slot in the player's saved 16-card deck. | The deck builder shows one Captured Dragon between Deadeye and Covered Wagon. The footer reads “Deck 16 of 16.” |
 | [04-boot-hill-poker.png](../media/devpost/04-boot-hill-poker.png) (optional) | At the Saloon's back table, play five-card draw against the Wizard. Choose which cards to toss or replay the same deal. | An amber terminal shows a ten-high Cowboy hand, five hidden Wizard cards and controls to hold, draw or replay seed 17. |
 
 ## How the images were captured

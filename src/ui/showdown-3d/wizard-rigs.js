@@ -165,49 +165,72 @@ export const ART = {
   },
 
   "wizard-wizard"(b) {
-    // embroidered robe
-    b.piece("cone", C.robe, 0, 0.56, 0, 0.82, 1.12, 0.72);
-    for (const [y, w] of [
-      [0.1, 0.78],
-      [0.36, 0.6],
-    ])
-      b.piece("ring", C.gold, 0, y, 0, w, 0.04, w * 0.88);
-    for (const y of [0.22, 0.5, 0.74]) b.piece("gem", C.gold, 0, y, 0.38 - y * 0.32, 0.08, 0.1, 0.04);
-    b.piece("orb", C.robe, 0, 1.0, 0, 0.5, 0.34, 0.4);
-    // head, long white beard, nose
-    b.piece("orb", C.skin, 0, 1.24, 0.02, 0.26, 0.26, 0.26);
-    b.piece("cone", C.beard, 0, 0.92, 0.17, 0.32, 0.6, 0.16, P);
-    b.piece("orb", C.beard, 0, 1.17, 0.12, 0.3, 0.12, 0.14);
-    b.piece("orb", 0xe0a880, 0, 1.23, 0.15, 0.07, 0.07, 0.07);
-    eyes(b, "orb", C.dark, 1.28, 0.13, 0.04, 0.06);
-    // crooked purple hat with gem
-    b.piece("ring", C.purple, 0, 1.36, 0, 0.62, 0.07, 0.62);
-    b.piece("cone", C.purple, 0.04, 1.6, 0, 0.38, 0.5, 0.38, 0, 0, -0.2);
-    b.piece("cone", C.purple, 0.2, 1.86, 0, 0.15, 0.26, 0.15, 0, 0, -0.95);
-    b.box(C.gold, 0, 1.4, 0, 0.36, 0.05, 0.36);
-    glow(b, "gem", C.cyan, 0, 1.42, 0.2, 0.1, 0.13, 0.06);
-    // sleeves and hands
-    limb(b, "cone", C.robe, 0.22, 1.05, 0.42, 0.9, 0.04, 0.18);
-    limb(b, "cone", C.robe, -0.22, 1.05, -0.4, 0.92, 0.08, 0.18);
-    b.piece("orb", C.skin, 0.45, 0.88, 0.06, 0.1, 0.1, 0.1);
-    b.piece("orb", C.skin, -0.42, 0.9, 0.12, 0.1, 0.1, 0.1);
-    // Keep the fork clear of the hat so the staff reads at board scale.
-    const staffZ = 0.06;
-    const crystal = [0.738, 1.714, staffZ];
-    b.piece("round", C.wood, 0.46, 0.44, staffZ, 0.072, 0.88, 0.072);
-    limb(b, "round", C.wood, 0.46, 0.87, 0.738, 1.52, staffZ, 0.075);
-    chain(b, "box", C.wood, [[0.738, 1.52], [0.547, 1.66], [0.51, 1.92]], staffZ, 0.075);
-    chain(b, "box", C.wood, [[0.738, 1.52], [0.938, 1.67], [0.986, 1.96]], staffZ, 0.075);
-    glow(b, "gem", C.cyan, ...crystal, 0.16, 0.24, 0.16);
-    b.anchor("staff-tip", ...crystal);
-    b.anchor("staff-foot", 0.46, 0, staffZ);
-    // off-hand magic
-    glow(b, "orb", C.pink, -0.46, 1.06, 0.18, 0.2, 0.2, 0.2);
-    [
-      [-0.6, 1.18],
-      [-0.34, 1.24],
-      [-0.56, 0.96],
-    ].forEach(([x, y]) => glow(b, "gem", C.pink, x, y, 0.2, 0.06, 0.08, 0.06));
+    const shade = 0x2d1d4d, coat = 0x69469e, fold = 0x9870c1;
+    const brass = 0xa5663e, gold = 0xffc77b, amethyst = 0xd59cfa;
+    b.piece("cone", shade, 0, 0.53, -0.06, 0.91, 1.05, 0.73);
+    b.piece("orb", coat, 0, 0.96, -0.01, 0.57, 0.43, 0.47);
+    for (const side of [-1, 1]) {
+      b.box(C.dark, side * 0.17, 0.063, 0.26, 0.20, 0.13, 0.30);
+      b.box(coat, side * 0.19, 0.54, 0.255, 0.28, 0.92, 0.095, -0.16, 0, side * 0.18);
+      limb(b, "box", brass, side * 0.085, 0.91, side * 0.26, 0.13, 0.31, 0.043);
+      for (let i = 0; i < 3; i++) {
+        b.piece("gem", gold, side * (0.19 + i * 0.034), 0.46 - i * 0.10, 0.324, 0.053, 0.064, 0.027);
+      }
+    }
+    b.box(shade, 0, 0.77, 0.259, 0.49, 0.085, 0.10);
+    b.piece("gem", brass, 0, 0.78, 0.325, 0.18, 0.15, 0.055);
+    b.piece("gem", gold, 0, 0.78, 0.355, 0.092, 0.084, 0.038);
+    b.group("wizard-mantle", () => {
+      b.piece("cone", coat, 0, 0.65, -0.28, 0.97, 1.05, 0.37, 0.17);
+      for (const side of [-1, 1]) {
+        b.piece("orb", shade, side * 0.29, 1.07, -0.07, 0.43, 0.23, 0.47);
+        b.box(fold, side * 0.27, 1.119, 0, 0.35, 0.078, 0.38, 0, 0, -side * 0.29);
+        b.box(brass, side * 0.38, 1.074, 0.126, 0.10, 0.061, 0.20, 0, 0, -side * 0.29);
+      }
+    }, [0, 1.12, -0.13]);
+    b.piece("orb", C.skin, 0, 1.29, 0.055, 0.29, 0.31, 0.26);
+    b.piece("cone", C.boneD, 0.005, 1.027, 0.215, 0.34, 0.5, 0.187, P, 0, -0.10);
+    b.piece("cone", C.beard, -0.038, 1.047, 0.276, 0.238, 0.43, 0.15, P, 0, 0.10);
+    for (const side of [-1, 1]) {
+      b.piece("orb", C.beard, side * 0.083, 1.216, 0.235, 0.15, 0.087, 0.11, 0, 0, side * 0.36);
+      b.box(C.beard, side * 0.067, 1.343, 0.2, 0.092, 0.025, 0.027, 0, 0, -side * 0.24);
+    }
+    b.piece("orb", 0xe0a880, 0, 1.279, 0.204, 0.079, 0.078, 0.085);
+    eyes(b, "box", C.dark, 1.318, 0.198, 0.041, 0.062);
+    b.piece("round", shade, 0.018, 1.418, 0.014, 0.88, 0.087, 0.71, 0, 0, -0.10);
+    b.piece("ring", brass, 0.023, 1.449, 0.014, 0.84, 0.27, 0.67, 0, 0, -0.10);
+    b.piece("cone", coat, 0.038, 1.681, -0.008, 0.53, 0.57, 0.46, 0, 0, -0.30);
+    b.piece("cone", fold, 0.173, 1.892, -0.016, 0.285, 0.34, 0.28, 0, 0, -0.92);
+    b.piece("round", shade, 0.005, 1.474, 0.016, 0.535, 0.088, 0.475, 0, 0, -0.10);
+    b.piece("gem", brass, 0.012, 1.487, 0.249, 0.161, 0.14, 0.04);
+    glow(b, "gem", amethyst, 0.012, 1.49, 0.278, 0.086, 0.085, 0.064);
+
+    b.group("wizard-staff-arm", () => {
+      const z = 0.127;
+      const crystal = [0.778, 1.765, z];
+      limb(b, "cone", coat, 0.23, 1.066, 0.50, 0.87, z, 0.195);
+      b.piece("round", brass, 0.48, 0.897, z, 0.19, 0.069, 0.18, 0, 0, 0.68);
+      b.piece("orb", C.skin, 0.536, 0.87, z + 0.024, 0.136, 0.122, 0.135);
+      chain(b, "round", C.wood, [[0.48, 0.03], [0.533, 0.87], [0.768, 1.523]], z, 0.095);
+      for (const [x, y] of [[0.496, 0.21], [0.538, 0.77], [0.721, 1.39]]) {
+        b.piece("round", brass, x, y, z, 0.148, 0.11, 0.145, 0, 0, -0.25);
+      }
+      for (const side of [-1, 1]) {
+        chain(b, "box", brass, [[0.768, 1.523], [0.779 + side * 0.205, 1.65],
+          [0.779 + side * 0.202, 1.88], [0.779 + side * 0.114, 1.984]], z, 0.090);
+        b.piece("gem", gold, 0.779 + side * 0.114, 1.975, z, 0.092, 0.105, 0.098);
+      }
+      glow(b, "gem", amethyst, ...crystal, 0.232, 0.349, 0.177, 0, 0, -0.10);
+      glow(b, "gem", 0xffedca, 0.767, 1.806, z + 0.082, 0.100, 0.19, 0.065, 0, 0, -0.10);
+      b.anchor("staff-tip", ...crystal);
+      b.anchor("staff-foot", 0.48, 0.03, z);
+    }, [0.245, 1.073, 0.015]);
+    b.group("wizard-free-arm", () => {
+      limb(b, "cone", coat, -0.22, 1.065, -0.49, 0.87, 0.118, 0.21);
+      b.piece("round", brass, -0.46, 0.89, 0.118, 0.19, 0.073, 0.18, 0, 0, -0.73);
+      b.piece("orb", C.skin, -0.532, 0.88, 0.156, 0.153, 0.098, 0.13);
+      b.piece("gem", gold, -0.558, 0.91, 0.205, 0.073, 0.053, 0.047);
+    }, [-0.245, 1.073, 0.019]);
   },
 
   "wizard-imp"(b) {

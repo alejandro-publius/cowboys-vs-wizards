@@ -11,8 +11,7 @@
 //                The import map loads the shared RNG staged beside them. The Camp saloon links here from / and /3d/.
 //   /kit/        Frontier Kit, the offline Switchyard starter and their SHA-256 checksums
 //   /playtests/arcs/  standalone regional deck playtest, also playable offline
-//   /trailer/    judge film with selectable English captions and a link to the original MP4
-//   /docs/submission/one-point/  the landscape and portrait player with captions and the production prompt
+//   /trailer/ and /docs/submission/one-point/  redirects to the Billy replay
 //   /build.json  with --commit: the release identity of /index.html (scripts/write-build-identity.mjs)
 // dist/web/ is deleted first, so nothing from an earlier layout survives.
 import {spawnSync} from "node:child_process";
@@ -55,16 +54,10 @@ await mkdir(new URL("poker/", web), {recursive: true});
 for (const name of POKER_FILES) await cp(new URL(name, POKER_SOURCE), new URL(`poker/${name}`, web));
 await mkdir(new URL("poker/frontier-kit/", web), {recursive: true});
 await cp(new URL("../src/game/frontier-kit/seeded-rng.js", import.meta.url), new URL("poker/frontier-kit/seeded-rng.js", web));
-await cp(new URL("../docs/media/showdown-trailer.mp4", import.meta.url), new URL("showdown-trailer.mp4", web));
-await mkdir(new URL("trailer/", web), {recursive: true});
-await cp(new URL("../docs/submission/trailer/index.html", import.meta.url), new URL("trailer/index.html", web));
-const srt = await readFile(new URL("../docs/submission/night-shift-demo.en.srt", import.meta.url), "utf8");
-const webCues = srt.replace(/^(\d{2}:\d{2}:\d{2}),(\d{3}) --> (\d{2}:\d{2}:\d{2}),(\d{3})/gm, "$1.$2 --> $3.$4");
-await writeFile(new URL("trailer/english.vtt", web), "WEBVTT\n\n" + webCues);
-const onePointFiles = ["index.html", "One_Point_Landscape.mp4", "One_Point_Portrait.mp4",
-  "One_Point_Landscape.webp", "One_Point_Portrait.webp", "One_Point.en.vtt", "One_Point_Prompt.pdf", "One_Point_Prompt.md"];
-for (const file of [...onePointFiles.map(name => `docs/submission/one-point/${name}`), "assets/fonts/mek-sans/MEKSans-Regular.woff2"]) {
-  await cp(new URL(`../${file}`, import.meta.url), new URL(file, web));
+await cp(new URL("../docs/media/showdown-readme-title.webp", import.meta.url), new URL("showdown-preview.webp", web));
+for (const [source, route] of [["trailer/", "trailer/"], ["one-point/", "docs/submission/one-point/"]]) {
+  await mkdir(new URL(route, web), {recursive: true});
+  await cp(new URL(`../docs/submission/${source}index.html`, import.meta.url), new URL(`${route}index.html`, web));
 }
 await cp(new URL("../experiments/arc-playtest/Showdown_Arc_Playtest.html", import.meta.url), new URL("playtests/arcs/index.html", web));
 await stageFrontierKit({repo: root, output: fileURLToPath(new URL("kit/", web))});

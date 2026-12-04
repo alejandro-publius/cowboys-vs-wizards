@@ -31,4 +31,4 @@ The new tests cover these cases.
 
 Codex opened real challenge links in both the illustrated and graybox Camps. The production game dealt the exact opening hand predicted by the engine for Boot Hill seed 11. Archived builds, locked stops and unclaimed rewards showed their reasons. A keyboard activation after another tab advanced the campaign preserved the new save. Replacing the score fragment in the same tab refreshed the comparison and removed an invalid challenge. Opening the link and dealing the hand left the local campaign and score log intact.
 
-The combined Node checks passed 45/45. The 390 × 844 screenshot uses a constructed nine-turn score on preview build `26031babb5ac`. [Phone screenshot](../media/showdown-play-shared-challenge.jpg) · [Browser check](../../scripts/check-showdown-leaderboard.mjs)
+The combined Node checks passed 45/45. [Browser check](../../scripts/check-showdown-leaderboard.mjs)

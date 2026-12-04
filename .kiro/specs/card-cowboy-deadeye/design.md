@@ -25,4 +25,4 @@ Author: Kiro (native Kiro CLI). Describes the current data path and runtime beha
 
 ## Art
 
-Paintings `assets/cards/illustrated/cowboy-deadeye.webp`, `assets/cards/deadeye-card.webp`, `assets/cards/deadeye-storybook.webp`. This spec changes no art.
+Card illustrations and layout are documented in `assets/cards/SCROLL-ART.md`. This spec changes no art.

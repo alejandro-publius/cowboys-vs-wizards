@@ -7,7 +7,7 @@ import { drawBearTrap, drawHex } from "./trap-effects.js";
 import { createCreatureCombat } from "./creature-combat.js";
 import { createHellfireColumns } from "./hellfire-columns.js";
 import { createGoldWard } from "./gold-ward.js";
-import { createRuneCannon } from "./rune-cannon.js";
+import { createRuneCannon, RUNE_CANNON_FLIGHT } from "./rune-cannon.js";
 import { cowboySignatures } from "./cowboy-signatures.js";
 import { createLastCall } from "./last-call.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
@@ -78,7 +78,8 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     prop,
     active,
     spare,
-    discardSpare;
+    discardSpare,
+    castingWizard;
   const at = (mark, key, y = 1.0) => {
     const v = ground(mark);
     v.y = y;
@@ -255,6 +256,22 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     const ranger = typeOf(actor.id) === "cowboy-ranger";
     arm.rotation.z = -(ranger ? 1.97 : 1.42) * aim + 0.21 * kick;
     arm.rotation.x = 0.19 * aim;
+  }
+  function poseCannonWizard(actor, dir, windup, cast, recoil, follow) {
+    if (!actor) return;
+    if (castingWizard?.actor !== actor) {
+      castingWizard = {
+        actor,
+        staff: actor.model.getObjectByName("wizard-staff-arm"),
+        hand: actor.model.getObjectByName("wizard-free-arm"),
+        mantle: actor.model.getObjectByName("wizard-mantle"),
+      };
+    }
+    const { staff, hand, mantle } = castingWizard;
+    staff?.rotation.set(0.12 * windup - 0.19 * cast, dir * 0.19 * cast,
+      dir * (0.23 * windup - 0.68 * cast + 0.24 * recoil));
+    hand?.rotation.set(-0.30 * windup, -dir * 0.32 * cast, dir * (0.85 * windup + 0.39 * cast));
+    mantle?.rotation.set(-0.11 * windup + 0.29 * follow, -dir * 0.24 * follow, dir * (0.12 * windup - 0.21 * follow));
   }
   function ridePose(actor, time, gallop, bank) {
     const rider = actor?.model?.getObjectByName("rider");
@@ -581,6 +598,11 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     hellfire.clear();
     goldWard.clear();
     runeCannon.clear();
+    if (castingWizard) {
+      const { staff, hand, mantle } = castingWizard;
+      for (const part of [staff, hand, mantle]) part?.rotation.set(0, 0, 0);
+      castingWizard = null;
+    }
     spellStudies.clear();
     wraith.clear();
     creatures.clear();
@@ -755,18 +777,21 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
             if (ready > 0.67) bar(tip, tip.clone().add(new T.Vector3(-0.14, 0.13, 0.09)), 0xf6e6ca, 0.1);
             cut(b, dir, age, palette.bone, 1.36);
           } else if (id === "wizard-wizard") {
-            const launch = edge - 0.44;
-            const windup = smooth(t, 0.06, launch - 0.10) * (1 - smooth(t, launch - 0.08, launch));
-            const release = pulse(t, launch - 0.075, launch + 0.028, edge + 0.33);
-            const recoil = pulse(t, launch + 0.023, launch + 0.12, edge + 0.22);
+            const launch = edge - RUNE_CANNON_FLIGHT / 1000;
+            const windup = smooth(t, 0.08, launch - 0.19) * (1 - smooth(t, launch - 0.13, launch + 0.01));
+            const release = smooth(t, launch - 0.105, launch + 0.035) * (1 - smooth(t, edge + 0.08, edge + 0.58));
+            const recoil = pulse(t, launch + 0.017, launch + 0.105, edge + 0.27);
+            const follow = pulse(t, launch - 0.035, launch + 0.19, edge + 0.62);
             movePawn(
               actor,
-              dir * (0.12 * release - 0.20 * windup - 0.22 * recoil),
-              -0.075 * windup,
+              dir * (0.18 * release - 0.16 * recoil),
+              -0.09 * windup + 0.045 * recoil,
               0,
-              dir * (0.18 * windup - 0.23 * release + 0.12 * recoil),
+              dir * (0.21 * windup - 0.26 * release + 0.21 * recoil),
+              dir * (0.26 * windup - 0.32 * release),
             );
-            runeCannon.draw(at(from, "staff-tip", 1.85), b, t, launch, edge);
+            poseCannonWizard(actor, dir, windup, release, recoil, follow);
+            runeCannon.draw(at(from, "staff-tip", 1.85), b, origin, ending, t, launch, edge);
             if (victim && body(victim.id) === "foot" && age < 0) {
               const brace = smooth(age, -0.24, -0.075);
               movePawn(victim, -dir * 0.09 * brace, -0.10 * brace, 0, dir * 0.18 * brace);

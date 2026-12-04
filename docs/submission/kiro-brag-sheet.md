@@ -1,7 +1,5 @@
 # How Kiro changed Cowboys vs. Wizards
 
-[Download the December 1 four-page snapshot (PDF)](Kiro_Brag_Sheet.pdf)
-
 <a id="showdown-on-december-1"></a>
 
 ## Showdown on December 2
@@ -30,7 +28,7 @@ The release-review study records both wins and misses. The original reviewers re
 | --- | --- |
 | First-time players and a moderator · K-005, K-092 | For the Trail study, open **Modes → Campaign** and give each of 3–5 newcomers 15 minutes. Record the first unassisted attack and where the player hesitates. The separate **Play → Ride or Fight?** exercise tests whether a newcomer can explain the two targets. Use observed confusion to revise the wording. [First-decision exercise](judge-demo-script.md#three-first-time-players) · [Playtest protocol](../../prototypes/showdown/PLAYTEST.md#first-time-session-results) · [Playtest issue](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/20) · [Copy revision](https://github.com/alejandro-publius/cowboys-vs-wizards/issues/23) |
 | iPhone owner and a player · K-006, K-098 | On physical iPhone Safari, try the deck editor and an attack in portrait and landscape. Save, reload, and use the edited deck in a duel. Record the device, build and what VoiceOver actually says for selection, result and a private handoff. Desktop Safari and emulated touch already have receipts. [Device checklist](../evidence/human-device-check.md#first-time-iphone-session) |
-| Alex and the release reviewer · K-101, K-102, K-103 | Pin the submission revision, replay the release checks and verify the served build. Confirm both application folders, credits and disclosures. Review the existing **1:38 narrated demo**, add Alex's own Kiro reflection, and check the final public YouTube URL signed out. The **0:21 One Point** spot is available for promotion. The submission deadline is **December 4 at 2 p.m. Pacific**. [Demo and captions](showdown-trailer.md) · [One Point](one-point/README.md) · [Owner fields](devpost-packet.md#required-form-fields-and-owner-inputs-still-open) · [Official rules](https://kiroween.devpost.com/rules) |
+| Alex and the release reviewer · K-101, K-102, K-103 | Pin the submission revision, replay the release checks and verify the served build. Confirm both application folders, credits and disclosures. Review the live demo, add Alex's own Kiro reflection, and check the final public YouTube URL signed out. The submission deadline is **December 4 at 2 p.m. Pacific**. [Demo and captions](showdown-trailer.md) · [One Point](one-point/README.md) · [Owner fields](devpost-packet.md#required-form-fields-and-owner-inputs-still-open) · [Official rules](https://kiroween.devpost.com/rules) |
 
 Seven register entries cover the player, device and submission work above. Three further demonstrations would bring the total to 120 if completed. They cover the separate Crew bonus entry (K-079), reading the shared spec with the Kiro VS Code extension (K-113), and reproducing Billy's two gate verdicts inside an interactive Kiro Dev Container (K-114). Nine other entries cover optional integrations. The lane-trap entry (K-007) is deferred. [Outstanding entries and completion criteria](../design/kiro-130-antigravity-handoff.md#2-finishing-at-120-verified-capabilities)
 
@@ -40,7 +38,7 @@ Seven register entries cover the player, device and submission work above. Three
 | --- | --- |
 | **Card-design R&D** | The Sheriff’s Office replaced one Sheriff and gained 73 Cowboy wins in 1,000 matched bot games. The shipped report measures card picks when offers were recorded and can hold the opponent and map mix fixed. Human choices in the Sheriff experiment remain unmeasured. [Card-choice review](../evidence/showdown-card-choice-review.md) · [Field comparison](../evidence/kiro-field-mix.md) |
 | **Playable balance comparison** · merged in #292 | Balance Lab reached `main` on December 1. A designer chooses 16 deals, compares both seats and replays the first changed move in Showdown or chooses the discards in Poker. The remaining check is for a second designer to reproduce one outcome from the seed alone. The exploratory sample and the separate 100,000-duel Billy audit are labeled individually. [Open Balance Lab](https://alejandro-publius.github.io/cowboys-vs-wizards/replay/?lab=showdown) · [Merged implementation](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/292) |
-| **Character Book and title** | The live book shows 19 full-body troop sprites and all 30 printed cards. The Sundown Mesa gallery poster animates the cape and orb and serves a still image for reduced motion. Desktop and short-landscape Chrome checks covered selection and layout. [Live book](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1) · [Captures and motion checks](../evidence/character-book-sprites.md) |
+| **Character Book and title** | The live book shows 30 illustrated parchment cards. The Sundown Mesa gallery poster animates the cape and orb and serves a still image for reduced motion. Desktop and short-landscape Chrome checks covered selection and layout. [Live book](https://alejandro-publius.github.io/cowboys-vs-wizards/?book=1) · [Captures and motion checks](../evidence/character-book-sprites.md) |
 
 For the next expansion, run one Rail Yard change on the same deals from both seats and attach a replay to the ship, revise or decline decision. The first-seat advantage still needs work. The beginner Wizard now chooses from visible information. The Cowboy still won 36 of the original 40 Boot Hill deals, and all ten recorded Outrider lessons replayed on both branches. The three regional decks are available for playtesting while Frostcrown’s campaign release stays open. [Proposal queue](../design/showdown-update-proposals.md#pick-up-the-next-draft) · [Wizard release evidence](https://github.com/alejandro-publius/cowboys-vs-wizards/blob/172fd07e36fce5400c8911e705456cbd80383900/docs/evidence/beginner-wizard-privacy/README.md) · [Try the three regions](https://alejandro-publius.github.io/cowboys-vs-wizards/playtests/arcs/) · [Frostcrown playtest](https://github.com/alejandro-publius/cowboys-vs-wizards/pull/274)
 
@@ -182,7 +180,6 @@ Fact check: Kiro CLI ran these steps by mouse clicks in headless Chrome against 
 ## What Kiro did on Showdown
 
 **Kiro can send an unsupported review back to its author.** In two native CLI runs, the named reviewer first had to correct a claim with no receipt, then passed a separate review on its first attempt by reporting a measured red result. The producer checks the revision, child identity and exact receipt before forwarding either verdict. [Native decisions and replay commands](../evidence/native-reviewer-handoff/README.md).
-
 
 Each row gives the checks recorded for that PR and its revision.
 
