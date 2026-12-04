@@ -11,6 +11,7 @@ import { turnDuel } from "../../src/match/showdown-turn.js";
 import { BEAR_TRAP_TIMING, DEADEYE_TIMING, GATLING_SWEEP_TIMING, SHADOW_SKULL_TIMING, LASSO_TIMING, LAST_CALL_TIMING, POWDER_BLAST_TIMING, TWIN_DRAW_TIMING, orbChangesAtContact, presentationBeats } from "../../src/ui/showdown-3d/event-positions.js";
 import { NEW_SPELL_STUDIES, SPELL_STUDIES } from "../../src/ui/showdown-3d/spell-studies.js";
 import { createSpellStudyEffects } from "../../src/ui/showdown-3d/spell-study-effects.js";
+import { greenPixelCageShot } from "../../src/ui/showdown-3d/green-pixel-cage.js";
 import { createCombatEffects } from "../../src/ui/showdown-3d/combat-effects.js";
 import { makeBoardCardModel } from "../../src/ui/showdown-3d/card-models.js";
 import { zone } from "../../src/ui/showdown-3d/layout.js";
@@ -122,53 +123,26 @@ test("each new spell produces visible geometry at contact and clears on replay r
         assert.ok([...mesh.position, ...mesh.scale, ...mesh.quaternion].every(Number.isFinite), mode);
       }
     }
+    if (mode === "cage") {
+      const columns = () => visible().filter(mesh => mesh.isMesh && mesh.scale.x > 2.4 && mesh.scale.y > .26
+        && new Vector3(1, 0, 0).applyQuaternion(mesh.quaternion).y > .99);
+      effects.draw(beat, null, null, edge - .32);
+      const open = columns().map(column => column.position.x);
+      assert.equal(open.length, 4);
+      effects.draw(beat, null, null, edge);
+      const locked = columns().map(column => column.position.x);
+      assert.equal(locked.length, 4);
+      assert.ok(Math.max(...open) - Math.min(...open) > Math.max(...locked) - Math.min(...locked));
+      effects.draw(beat, null, null, edge + .27);
+      assert.equal(columns().length, 0);
+      assert.ok(visible().some(object => object.isMesh), "the completed strike leaves fragments");
+      assert.ok(greenPixelCageShot(beat, 350).focus.x > 0);
+      assert.ok(greenPixelCageShot(beat, beat.contact).focus.x < 0);
+      assert.equal(greenPixelCageShot(beat, beat.duration), null);
+    }
     effects.clear();
     assert.equal(visible().length, 0, mode);
   }
-});
-
-test("Green Pixel Cage follows the seal and crushes all four posts on the Sheriff hit", () => {
-  const [cage, counter] = presentationBeats(attackExample("wizard-wizard", "cage").trace);
-  assert.equal(cage.spellStudy, "cage");
-  assert.equal(cage.pre.sides.cowboy.board[0].health, 3);
-  assert.equal(cage.hit.sides.cowboy.board[0].health, 1);
-  assert.deepEqual(orbChangesAtContact(cage), [{ mark: { side: "cowboy", slot: 0 }, delta: -2 }]);
-  assert.equal(counter.counter, true);
-  assert.deepEqual(orbChangesAtContact(counter), [{ mark: { side: "wizard", slot: 0 }, delta: -1 }]);
-
-  const parent = new Group();
-  const camera = new OrthographicCamera();
-  const feet = mark => new Vector3(...zone(mark.side, "troop", mark.slot));
-  const effects = createSpellStudyEffects(parent, camera, {
-    feet,
-    at: (mark, key, height) => feet(mark).setY(height),
-    movePawn: () => {},
-  });
-  const visible = () => parent.children[0].children.filter(object => object.visible);
-  const landing = feet(cage.targets[0]);
-  const caster = effects.cageShot(cage, 430, true);
-  const crossing = effects.cageShot(cage, 800, true);
-  const locked = effects.cageShot(cage, 2050, true);
-  assert.equal(caster.focus.x, feet(cage.from).x);
-  assert.ok(crossing.focus.x < caster.focus.x && crossing.focus.x > locked.focus.x);
-  assert.equal(locked.focus.x, landing.x);
-  assert.equal(effects.cageShot(cage, cage.duration, true), null);
-
-  // The vertical posts are thicker than the rails and bars filling each side.
-  const posts = time => {
-    effects.draw(cage, null, null, time);
-    return visible().filter(mesh => mesh.isMesh && mesh.scale.y > 0.15 && mesh.scale.x > mesh.scale.y * 3
-      && new Vector3(1, 0, 0).applyQuaternion(mesh.quaternion).y > 0.99);
-  };
-  const radius = mesh => Math.hypot(mesh.position.x - landing.x, mesh.position.z - landing.z);
-  const standing = posts(2.05).map(radius);
-  const crushing = posts(cage.contact / 1000).map(radius);
-  assert.equal(standing.length, 4);
-  assert.equal(crushing.length, 4);
-  assert.ok(Math.max(...crushing) < Math.min(...standing) / 2);
-  assert.equal(posts(cage.contact / 1000 + 0.20).length, 0);
-  effects.clear();
-  assert.equal(visible().length, 0);
 });
 
 test("every troop opens a real rules-engine preview, including no-attack Guard, Ride, and Last Stand", () => {

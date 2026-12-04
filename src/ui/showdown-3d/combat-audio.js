@@ -7,6 +7,7 @@ function clipFor(beat) {
   if (beat.kind === "twin-draw") return "twin-draw";
   if (beat.kind === "deadeye") return "deadeye";
   if (beat.kind === "lasso") return "lasso";
+  if (beat.kind === "spell-study" && beat.spellStudy === "cage") return "green-pixel-cage";
   if (beat.kind === "trap" && typeOf(beat.cardId) === "cowboy-bear-trap") return "bear-trap";
   if (beat.kind === "blade" && typeOf(beat.cardId ?? "").endsWith("-wraith")) return "shadow-skull";
   if (beat.kind === "gun" && typeOf(beat.cardId ?? "") === "cowboy-dynamiter") return "powder-blast";

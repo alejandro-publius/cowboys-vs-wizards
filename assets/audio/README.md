@@ -27,6 +27,9 @@ jaws closing, and spring rattle follow `BEAR_TRAP_TIMING`.
 `shadow-skull.mp3` is original synthesized stereo audio. The summoning tones,
 airborne rush, and bite follow `SHADOW_SKULL_TIMING`.
 
+`green-pixel-cage.mp3` is original synthesized stereo audio. The staff seal,
+sequential pillar locks, and cage collapse follow the Green Pixel Cage beat.
+
 | Cue | Source export | Time range |
 | --- | --- | --- |
 | `last-call.mp3` | `Last_Call_Audio_Review.mp4` | 0.550–2.740 s |

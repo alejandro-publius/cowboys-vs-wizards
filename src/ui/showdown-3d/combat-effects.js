@@ -16,6 +16,7 @@ import { drawGatlingSweep } from "./gatling-sweep.js";
 import { createPowderBlast } from "./powder-blast.js";
 import { createLasso } from "./lasso.js";
 import { createSpellStudyEffects } from "./spell-study-effects.js";
+import { CAGE_LAUNCH } from "./green-pixel-cage.js";
 import { createWraithAttack } from "./wraith-attack.js";
 
 const mounted = new Set(["cowboy-mounted-billy", "cowboy-outrider", "wizard-headless-horseman"]);
@@ -264,7 +265,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
     arm.rotation.z = -(ranger ? 1.97 : 1.42) * aim + 0.21 * kick;
     arm.rotation.x = 0.19 * aim;
   }
-  function poseCannonWizard(actor, dir, windup, cast, recoil, follow) {
+  function poseWizardCast(actor, dir, windup, cast, recoil, follow) {
     if (!actor) return;
     if (castingWizard?.actor !== actor) {
       castingWizard = {
@@ -530,7 +531,6 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
       lastCall.clear();
     },
     stageLastCall: lastCall.stage,
-    cageShot: spellStudies.cageShot,
     frameLastCallSet(ms) {
       lastCall.scenery(ms / 1000);
     },
@@ -583,6 +583,11 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
           drawTwinDraw(step, actor, victim, ms, {at, movePawn, tracer, gunFlash, dot, impactSparks, flecks});
           break;
         case "spell-study":
+          if (step.spellStudy === "cage") {
+            poseWizardCast(actor, dir, pulse(t, .07, .42, CAGE_LAUNCH),
+              pulse(t, CAGE_LAUNCH - .11, CAGE_LAUNCH + .04, edge + .08),
+              pulse(age, -.015, .06, .43), pulse(t, CAGE_LAUNCH, CAGE_LAUNCH + .31, edge + .45));
+          }
           spellStudies.draw(step, actor, victim, t);
           break;
         case "deadeye":
@@ -705,7 +710,7 @@ export function createCombatEffects(parent, pawnAt, bases, camera) {
               dir * (0.21 * windup - 0.26 * release + 0.21 * recoil),
               dir * (0.26 * windup - 0.32 * release),
             );
-            poseCannonWizard(actor, dir, windup, release, recoil, follow);
+            poseWizardCast(actor, dir, windup, release, recoil, follow);
             runeCannon.draw(at(from, "staff-tip", 1.85), b, origin, ending, t, launch, edge);
             if (victim && body(victim.id) === "foot" && age < 0) {
               const brace = smooth(age, -0.24, -0.075);

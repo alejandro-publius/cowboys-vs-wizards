@@ -8,6 +8,7 @@ import { orbChangesAtContact, presentationBeats } from "./event-positions.js";
 import { replayIntro, showdownPace } from "./pace.js";
 import { createCombatEffects } from "./combat-effects.js";
 import { runeCannonShot } from "./rune-cannon.js";
+import { greenPixelCageShot } from "./green-pixel-cage.js";
 import { lastCallShot } from "./last-call.js";
 import { twinDrawShot } from "./twin-draw.js";
 import { deadeyeShot } from "./deadeye.js";
@@ -22,6 +23,7 @@ import { createCombatAudio } from "./combat-audio.js";
 import { mountBattlefieldMusic } from "./battlefield-music.js";
 import lastCallAudio from "../../../assets/audio/last-call.mp3";
 import runeCannonAudio from "../../../assets/audio/rune-cannon.mp3";
+import greenPixelCageAudio from "../../../assets/audio/green-pixel-cage.mp3";
 import twinDrawAudio from "../../../assets/audio/twin-draw.mp3";
 import deadeyeAudio from "../../../assets/audio/deadeye.mp3";
 import gatlingSweepAudio from "../../../assets/audio/gatling-sweep.mp3";
@@ -54,6 +56,7 @@ const GALLERY_FOCUS = [0, 1.05, -1.74];
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
 const combatAudio = createCombatAudio({
   "last-call": lastCallAudio, "rune-cannon": runeCannonAudio,
+  "green-pixel-cage": greenPixelCageAudio,
   "twin-draw": twinDrawAudio, deadeye: deadeyeAudio, "gatling-sweep": gatlingSweepAudio,
   "powder-blast": powderBlastAudio, lasso: lassoAudio, "bear-trap": bearTrapAudio,
   "shadow-skull": shadowSkullAudio,
@@ -759,12 +762,12 @@ function build(host, canvas, screen, closeup = false) {
       const cameraShot = duelShot && (beat === focusBeat || continuingSweep)
         ? duelShot(beat, local)
         : cannon ? runeCannonShot(beat, local, closeup)
-          : shadowSkull ? shadowSkullShot(beat, local, closeup)
-            : cage ? fx.cageShot(beat, local, closeup) : null;
+        : shadowSkull ? shadowSkullShot(beat, local, closeup)
+        : cage ? greenPixelCageShot(beat, local, closeup) : null;
       stageCombatCamera(cameraShot);
       const cowboyGun = beat.kind === "gun" && ["cowboy-billy", "cowboy-dynamiter", "cowboy-gatling-crew"].includes(typeOf(beat.cardId ?? ""));
       const cowboySignature = cowboyGun || ["last-call", "twin-draw", "deadeye", "sweep"].includes(beat.kind);
-      const shade = cannon ? 0.85 : shadowSkull ? 0.79 : cage ? 0.68 : cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : 0;
+      const shade = cannon ? 0.85 : shadowSkull ? 0.79 : cage ? 0.72 : cowboySignature ? 0.55 : vortex ? 0.58 : beat.kind === "spell-study" ? 0.51 : beat.kind === "hellfire" ? 0.49 : 0;
       if (shade || dusk || host.style.getPropertyValue("--spell-darkness")) {
         const darkness = shade
           ? shade * T.MathUtils.smoothstep(local, 120, beat.contact * 0.60) * (1 - T.MathUtils.smoothstep(local, beat.contact + 45, beat.duration))

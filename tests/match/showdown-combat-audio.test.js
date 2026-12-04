@@ -41,6 +41,7 @@ function audioFixture(decoding = Promise.resolve()) {
     "last-call": new Uint8Array([1]),
     "rune-cannon": new Uint8Array([2]),
     "gatling-sweep": new Uint8Array([3]),
+    "green-pixel-cage": new Uint8Array([4]),
   }, AudioContext);
 
   function control() {
@@ -121,6 +122,19 @@ test("Gatling Sweep plays one uninterrupted cue across the primary and splash be
   assert.equal(started[0].source.buffer.id, 3);
   assert.equal(started[0].source.stops, 0);
   stage.frame(burial, 0);
+  assert.equal(started[0].source.stops, 1);
+});
+
+test("Green Pixel Cage plays one cue through the lock and clears before the counter", async () => {
+  const { audio, control, started } = audioFixture();
+  const [cage, counter] = presentationBeats(attackExample("wizard-wizard", "cage").trace);
+  await control().click();
+  const stage = audio.createPlayback();
+  stage.frame(cage, 10);
+  stage.frame(cage, cage.contact);
+  assert.equal(started.length, 1);
+  assert.deepEqual([started[0].source.buffer.id, started[0].offset], [4, .01]);
+  stage.frame(counter, 0);
   assert.equal(started[0].source.stops, 1);
 });
 
