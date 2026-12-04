@@ -23,13 +23,14 @@ jobs:
         run: |
           npm ci
           node scripts/build-graybox.mjs --diorama --contest
-          npm install --no-save --package-lock=false playwright-core@1.58.2
+          npm install --no-save --package-lock=false playwright-core@1.58.2 @ffmpeg-installer/ffmpeg@1.1.0
       - name: Record and verify the Attack Gallery replay
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: |
           node scripts/trailer/capture-green-cage.mjs
-          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of json Green_Pixel_Cage_Cinematic.mp4
+          cage_encoder=$(node -p "require('@ffmpeg-installer/ffmpeg').path")
+          "$cage_encoder" -nostdin -hide_banner -i Green_Pixel_Cage_Cinematic.mp4 -f null -
       - uses: actions/upload-artifact@v7
         with:
           name: Green_Pixel_Cage_Cinematic

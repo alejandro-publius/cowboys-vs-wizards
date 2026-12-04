@@ -5,6 +5,7 @@ import { once } from "node:events";
 import { writeFile } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
 import { chromium } from "playwright-core";
+import ffmpeg from "@ffmpeg-installer/ffmpeg";
 import { installFrameSampler } from "./capture-clock.mjs";
 
 const width = 1280, height = 720, fps = 30, total = 180;
@@ -71,7 +72,7 @@ try {
       yield bytes;
     }
   }
-  const encoder = spawn("ffmpeg",[
+  const encoder = spawn(ffmpeg.path,[
     "-nostdin","-hide_banner","-loglevel","error","-y",
     "-f","image2pipe","-c:v","mjpeg","-framerate",String(fps),"-i","pipe:0",
     "-an","-c:v","libx264","-preset","fast","-crf","17","-pix_fmt","yuv420p",
