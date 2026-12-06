@@ -314,6 +314,28 @@ try {
   assert.equal(log1[0].build, BUILD ?? undefined, "the line names the build it was finished under (K-087)");
   // FH-R3.9 (.kiro/specs/showdown-first-hour/requirements.md)
   check("The Boot Hill win is logged once under cvw-showdown-playtest-v1, with no personal fields", log1[0]);
+
+  const resultSnapshot = () => evaluate(`({status: document.getElementById('sd-status').textContent,
+    log: document.getElementById('sd-log').textContent,
+    offer: [...document.querySelectorAll('#sd-result [data-choose]')].map(node => node.dataset.choose)})`);
+  const firstResult = await resultSnapshot();
+  await click("#sd-practice");
+  await wait(`/Practice .*turn 1/.test(document.getElementById('sd-status').textContent)`);
+  await click("#sd-end");
+  await click("#sd-return-result");
+  assert.deepEqual(await resultSnapshot(), firstResult);
+  await click("#sd-practice");
+  for (let i = 0; i < 18 && !(await evaluate(`Boolean(document.getElementById('sd-practice-return'))`)); i += 1) {
+    await click("#sd-end");
+  }
+  await wait(`document.getElementById('sd-practice-return')`);
+  assert.match(await text("#sd-status"), /You lose.*Practice/);
+  assert.deepEqual(await savedProgress(), afterWin1, "a finished practice duel leaves the original reward offer in the save");
+  assert.deepEqual(await savedLog(), log1, "practice adds no playtest line");
+  await click("#sd-practice-return");
+  assert.deepEqual(await resultSnapshot(), firstResult);
+  check("Leaving active or completed practice restores the first result and its reward offer");
+
   // Choice in the result panel, then back to the Camp.
   const pick1 = won1.offer[0];
   await click(`#sd-result [data-choose="${pick1}"]`);

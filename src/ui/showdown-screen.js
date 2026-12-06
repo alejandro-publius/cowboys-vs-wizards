@@ -79,6 +79,7 @@ const TEMPLATE = `
     <button type="button" id="sd-cover" aria-describedby="sd-prompt" hidden>Take cover</button>
     <button type="button" id="sd-cancel" hidden>Cancel</button>
     <button type="button" id="sd-restart">Restart this duel</button>
+    <button type="button" id="sd-return-result" hidden>Back to first result</button>
   </div>
   <section id="sd-hand" aria-label="Your hand"></section>
   <section aria-label="What happened"><h2>What happened</h2><ol id="sd-log"></ol></section>
@@ -148,6 +149,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   let setup = null, cowboyActions = [], lesson = null;
   // seat: the solo player's side. camp: the campaign this duel settles through, or null (nothing is settled).
   let players = 1, match = null, curtain = false, seat = "cowboy", camp = campaign;
+  let firstResult = null;
   let settling = false;
   let deckLists, moves, sheet = null;
   // Play by ear (PBE-2): the live regions are rewritten only when they have something new. told counts recorded
@@ -168,6 +170,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") listen.cancel(); });
   globalThis.addEventListener?.("pagehide", stopListening);
   const solo = () => players === 1;
+  const canPractice = () => solo() && !match && !lesson && ["trail", "rival", "hunt", "open", "wizard", "even-fight"].includes(duel.kind);
   // A Wizard lesson reviews one single solo game of the Cowboy seat against the ordinary bot: not a game of a best of
   // three, two players, the Wizard seat, or a lesson rematch (whose Wizard may not be the ordinary one).
   const reviewable = (current) => Boolean(onReview) && solo() && seat === "cowboy" && !match && !lesson && !["lesson", "even-fight", "prologue"].includes(current.kind);
@@ -194,6 +197,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   function start(nextDuel, dealSeed, {players: seats = 1, best = 1, seat: side = "cowboy", campaign: own, lesson: rematch = null,
     fromWanted = false, fromBook = false, fromTitle = false} = {}) {
     const opener = document.activeElement; // the control that opened this duel, read before the deal
+    firstResult = null;
     [duel, players, seat] = [nextDuel, seats, seats === 1 ? side : "cowboy"];
     root.toggleAttribute("data-saloon-siege", duel.kind === "prologue");
     if (duel.kind === "prologue") $("sd-lesson").setAttribute("aria-live", "polite");
@@ -228,7 +232,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     deckLists = current.options.decks;
     // The lesson record is taken before the deal, from the duel as it is dealt (grit and all), and frozen. It is null
     // when the duel cannot be trained (wizard-lesson.js lessonSetup: level-2 Wizard, no landing bosses).
-    setup = reviewable(current) ? lessonSetup(current, seed) : null;
+    setup = !firstResult && reviewable(current) ? lessonSetup(current, seed) : null;
     cowboyActions = [...(current.prefix ?? [])];
     session = lesson ? lesson.createSession() : createShowdownSession({seed, duel: current, players, seat, ...(match?.first ? {first: match.first} : {})});
     curtain = !solo();
@@ -242,7 +246,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     challengeAttacked = false;
     atChallengeOpening = "contestChallenge" in root.dataset;
     openingShot = null;
-    $("sd-lesson").textContent = duel.lesson;
+    $("sd-lesson").textContent = firstResult ? "Practice the same opening deal. Return to your first result at any time." : duel.lesson;
     $("sd-restart").textContent = "Restart this duel";
     $("sd-restart").removeAttribute("data-replay-choice");
     playbackIdle = true;
@@ -273,6 +277,26 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
       // An experiment turn opens on its decision: its replayed history is in the log, not played as cues.
       cues.play(duel.prefix ? [] : batch);
     });
+  }
+  function beginPractice() {
+    if (firstResult || !outcome || !canPractice()) return;
+    firstResult = {session, lines, latest, outcome, picked, moves, setup, cowboyActions};
+    deal(seed);
+  }
+  function restoreFirstResult() {
+    if (!firstResult) return;
+    ({session, lines, latest, outcome, picked, moves, setup, cowboyActions} = firstResult);
+    firstResult = null;
+    run = newRunId();
+    playbackIdle = true;
+    pick = origin = null;
+    saidStatus = saidMoves = null;
+    $("sd-lesson").textContent = duel.lesson;
+    cues.clear();
+    boardPresentation?.clear();
+    listen.cancel();
+    render();
+    listen.say([statusText()], mayListen());
   }
   function act(action) {
     closeSheet(false);
@@ -319,8 +343,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
       match = recordGame(match, {winner: result.winner, first: view.first});
       outcome.matchOver = matchOver(match);
     }
-    // Two players, an experiment turn (showdown-turn.js) and a Wizard lesson rematch settle nothing and add no playtest line.
-    if (!solo() || duel.kind === "turn" || duel.kind === "lesson" || duel.kind === "even-fight") return present();
+    // Practice, two players, experiment turns, Wizard lesson rematches and Even Fight skip settlement and playtest logs.
+    if (firstResult || !solo() || duel.kind === "turn" || duel.kind === "lesson" || duel.kind === "even-fight") return present();
     // The run id makes the log ignore a second report of this same finished game. The log is the Cowboy career's.
     const logGame = () => {
       if (seat === "cowboy" && duel.kind !== "prologue") playtest?.add({name: duel.name, won: result.winner === session.seat, turns: view.turn,
@@ -363,6 +387,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   // The same Camp duel again, as progress now has it (the next hunt, grit after a loss), or null.
   const repeat = () => (!camp ? null : duel.kind === "trail" ? camp.trailDuel() : duel.id ? camp.duel(duel.id) : null);
   function again() {
+    if (firstResult) return deal(seed);
     const best = match ? 3 : 1;
     if (!outcome.matchOver) {
       match = nextGame(match);
@@ -429,6 +454,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
   // After a win: what it paid and the two cards to choose from. After a loss: the rematch's grit.
   // A game inside a match and a two-player game pay nothing, but they still need the button that moves on.
   function rewardPanel() {
+    if (firstResult) return `<div class="sd-row"><button type="button" id="sd-practice-return">Back to first result</button>
+      <button type="button" id="sd-again">Retry practice</button></div>`;
     if (duel.kind === "prologue") {
       const card = outcome.earned?.cards[0]?.[0];
       const reward = card ? `<h2 data-capture-title>${TYPES[card].name} joins your collection</h2><div class="sd-row bounty-rewards">
@@ -439,7 +466,8 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     const label = outcome.conflict ? null : againLabel();
     const review = setup && onReview ? `<button type="button" id="sd-review">Review a Wizard move</button>`
       : duel.kind === "lesson" && onLessonBack ? `<button type="button" id="sd-lesson-back">Back to the lesson</button>` : "";
-    const again = (label ? `<button type="button" id="sd-again">${label}</button>` : "") + review;
+    const practice = canPractice() ? '<button type="button" id="sd-practice">Practice this duel</button>' : "";
+    const again = (label ? `<button type="button" id="sd-again">${label}</button>` : "") + review + practice;
     if (!outcome.earned) {
       const notice = outcome.conflict ? `<p role="status">${outcome.conflict} This duel did not change your career.</p>` : "";
       return `${notice}<div class="sd-row">${again}<button type="button" id="sd-camp">${$("sd-home").textContent}</button></div>`;
@@ -658,13 +686,14 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     }).join("");
 
     const r = view.result;
+    const practiceLabel = firstResult ? " · Practice" : "";
     // data-series: the illustrated table (showdown-3d/table-ui.js) draws this same tally where the player can see it.
     const score = match ? ` · <span data-series>game ${match.game} of 3 · ${solo() ? `you ${match.wins[own]}, ${sides(foe)} ${match.wins[foe]}` : `Cowboys ${match.wins.cowboy}, Wizards ${match.wins.wizard}`}</span>` : "";
     const verdict = !r ? "" : r.winner === null ? "Draw." : !solo() ? `The ${sides(r.winner)} win: the ${FACTION[opponent(r.winner)]} Base fell.`
       : r.winner === own ? `You win: the ${FACTION[foe]} Base fell.` : "You lose: your Base fell.";
     const statusHtml = duel.kind === "prologue" && !r ? `${duel.name} · ${playbackIdle ? "Cowboys' stand" : "The Wizards' last shot"}`
-      : r ? `<span class="sd-result ${!solo() || r.winner === own ? "sd-good" : "sd-warn"}">${verdict}</span>${score}`
-      : `${duel.name}${score} · turn ${view.turn} · ${solo() ? (view.active === own ? "your turn" : `the ${sides(foe)}' turn`) : `the ${sides(view.active)}' turn`}`;
+      : r ? `<span class="sd-result ${!solo() || r.winner === own ? "sd-good" : "sd-warn"}">${verdict}</span>${score}${practiceLabel}`
+      : `${duel.name}${score}${practiceLabel} · turn ${view.turn} · ${solo() ? (view.active === own ? "your turn" : `the ${sides(foe)}' turn`) : `the ${sides(view.active)}' turn`}`;
     if (statusHtml !== saidStatus) $("sd-status").innerHTML = saidStatus = statusHtml;
     const feedback = session.failure?.() ? `The lesson Wizard stopped: ${session.failure()} Use Back to camp or Restart this duel.`
       : latest.length ? `Last: ${latest.join(" ")}` : "";
@@ -709,6 +738,7 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
     $("sd-cover").hidden = !canCover;
     $("sd-cancel").hidden = !pick;
     $("sd-restart").hidden = Boolean(r);
+    $("sd-return-result").hidden = !firstResult || Boolean(r);
     $("sd-log").innerHTML = lines.map((l, i) => `<li data-line="${i}"${l.cue ? ` data-cue-kind="${l.cue}"` : ""}${l.turn ? ' class="sd-turn"' : ""}>${l.text}</li>`).join("");
     $("sd-log").scrollTop = $("sd-log").scrollHeight;
     for (const side of ["cowboy", "wizard"]) $(`sd-${side}-graveyard`).textContent = view.sides[side].discard.map(name).join(", ") || "empty";
@@ -839,6 +869,16 @@ export function mountShowdown(root, {onHome, campaign, writeCamp = (change) => c
       boardPresentation?.clear();
       stopListening();
       onBuildReward(reward);
+    }
+    else if (b.id === "sd-practice") {
+      beginPractice();
+      if (keyboard) usable("#sd-board [data-own]", "#sd-hand button", "#sd-end")?.focus();
+      return;
+    }
+    else if (b.id === "sd-return-result" || b.id === "sd-practice-return") {
+      restoreFirstResult();
+      if (keyboard) $("sd-practice").focus();
+      return;
     }
     else if (b.id === "sd-again" && outcome) again();
     else if (b.id === "sd-review" && outcome && setup) {
